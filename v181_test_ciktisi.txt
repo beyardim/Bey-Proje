@@ -1,0 +1,70 @@
+# v176–v181 tam takım (web_t, derlenmiş HTML). İlk koşuda 2 test kaldı: rotapp (kaldırılan eski güzergâh arayüzünü sınıyordu → yeniden yazıldı) ve cadapp ad çakışması (eski v155 testi üzerine yazılmıştı → geri getirildi, yeni test tpcadapp.js). Aşağıda ilk koşu, sonra düzeltilen grubun yeniden koşusu.
+  ✓ hesap             test_dogrulama.js                91 ms 88 denetim
+  ✓ hesap             test_bagimsiz.js                 42 ms 39 denetim
+  ✓ hesap             altin/altin.js karsilastir      638 ms 
+  ✓ hesap             test_kural.js                    88 ms 549 denetim
+  ✓ hesap             test_aydinlatma.js               82 ms 33 denetim
+  ✓ hesap             foy.js                         8002 ms 
+  ✓ veri              test_veri.js                     57 ms 48 denetim
+  ✓ veri              test_adlar.js                    45 ms 
+  ✓ veri              test_derleme.js                  66 ms 9 denetim
+  ✓ abone/kat         katapp.js                    105268 ms 
+  ✓ abone/kat         katz.js                       23454 ms 
+  ✓ abone/kat         tasma3.js                     71137 ms  (1 adım atlandı: yerel veri yok)
+  ✓ abone/kat         yerlesimapp.js                16769 ms 
+  ✓ abone/kat         riskapp.js                     9253 ms 
+  ✓ mimari            test_mimari.js                  413 ms 126 denetim
+  ✓ mimari            test_hiz.js                    2195 ms 18 denetim
+  ✓ mimari            m1app.js                       9831 ms 
+  ✓ mimari            mimapp.js                     10637 ms 
+  ✓ mimari            kuralapp.js                    7693 ms 
+  ✓ güzergâh          test_guzergah.js                182 ms 31 denetim
+  ✓ güzergâh          test_duzen.js                  1189 ms 141 denetim
+  ✓ güzergâh          test_cad.js                      70 ms 166 denetim
+  ✓ güzergâh          cadapp.js                     18614 ms 
+  ✓ güzergâh          duzapp.js                      7282 ms 
+  ✗ güzergâh          rotapp.js                      8104 ms 
+  ✓ güzergâh          tpapp.js                      27895 ms 
+  ✓ hesap             mtapp.js                      38022 ms 25 denetim
+  ✓ güzergâh          prfapp.js                     15279 ms 11 denetim
+  ✓ güzergâh          odaapp.js                      9109 ms 7 denetim
+  ✓ çıktı             pafapp.js                     12938 ms 6 denetim
+  ✓ hesap             denapp.js                     10334 ms 9 denetim
+  ✓ mimari            katmapp.js                    13783 ms 9 denetim
+  ✗ güzergâh          cadapp.js                     18818 ms 
+  ✓ takip             revapp.js                     12424 ms 5 denetim
+  ✓ takip             dokapp.js                     28083 ms 17 denetim
+  ✓ çıktı             basapp.js                     11747 ms 9 denetim
+  ✓ çıktı             kisaapp.js                    33582 ms 7 denetim
+  ✓ uçtan uca         sadeapp.js                    11429 ms 17 denetim
+  ✓ uçtan uca         gorapp.js                      5278 ms 15 denetim
+  ✓ uçtan uca         otoapp.js                     22291 ms 19 denetim
+  ✓ uçtan uca         sade2app.js                    9611 ms 16 denetim
+  ✓ uçtan uca         anaapp.js                      7381 ms 6 denetim
+  ✓ güzergâh          aydapp.js                     11982 ms 
+  ✓ güzergâh          aydkatapp.js                   6973 ms 
+  ✓ zayıf             test_zayif.js                   113 ms 50 denetim
+  ✓ zayıf             zapp.js                        9509 ms 
+  ✓ zayıf             zpapp.js                      25210 ms 
+  ✓ zayıf             yanapp.js                     14457 ms 
+  ✓ kolon şeması      altsema.js                     5595 ms 
+  ✓ kolon şeması      bapp.js                        9498 ms 
+  ✓ kolon şeması      bapp2.js                       8641 ms 
+  ✓ kolon şeması      hidapp.js                      4034 ms 
+  ✓ PDF/DXF           altpdf.js                      5007 ms 
+  ✓ PDF/DXF           gapp.js                       25194 ms 
+  ✓ PDF/DXF           villa2.js                        64 ms 
+  ✓ PDF/DXF           zt.js                           116 ms 
+  ✓ PDF/DXF           zt2.js                          124 ms 
+  ✓ PDF/DXF           kt2.js                          149 ms 
+  ✓ kaydet/geri yükle test_depo.js                    230 ms 32 denetim
+  ✓ kaydet/geri yükle depoapp.js                    19765 ms 
+  ✓ uçtan uca         test.js                          58 ms 
+  ✓ uçtan uca         portalapp.js                    725 ms 
+Sonuç: 60 geçti, 2 kaldı, 0 atlandı
+
+## güzergâh grubu yeniden (12 test): test_guzergah, test_duzen, test_cad (166), tpcadapp, duzapp, rotapp, tpapp, prfapp, odaapp, cadapp, aydapp, aydkatapp
+Sonuç: 12 geçti, 0 kaldı, 0 atlandı
+
+ALTIN: 39 çıktı birebir aynı (karşılaştır)
+test_cad.js: 166 geçti, 0 hata

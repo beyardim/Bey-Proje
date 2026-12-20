@@ -1,0 +1,11 @@
+100 geçti, 0 hata
+40/40 denetim
+hata []
+0
+  ✓ güzergâh          test_serbest.js                  62 ms 100 denetim
+  ✓ güzergâh          tpserbest.js                  21801 ms 
+Sonuç: 67 geçti, 0 kaldı, 0 atlandı
+
+[exited with code 0]
+
+Altın karşılaştırma: 39 çıktı birebir aynı
