@@ -1,0 +1,23 @@
+process.chdir(__dirname);   // v133: testler hangi klasörden başlatılırsa başlatılsın kendi klasöründe çalışır
+const S=require('./sema.js'),C=require('./calc.js'),TP=require('./plan.js'),K=require('./kat.js');const fs=require('fs');
+const g=TP.oku(fs.readFileSync(__dirname+'/altin/dxf/kat_mimari.dxf'),{geometri:true});
+const Mi=K.ac(K.sikistir(K.mimariHazirla(g)));
+const pl={id:'t1',ad:'Zemin kat',pano:{x:5.4,y:5.7},semboller:[]};
+K.yasla(Mi,Object.assign(pl.pano,{t:'pano'}));delete pl.pano.t;
+const add=(t,x,y)=>{const q={t,x,y};K.yasla(Mi,q);pl.semboller.push(q);};
+[[1,0.5],[3,0.4],[4.75,2.5],[1,4.7],[0.4,3],[6,0.4],[8.3,2],[5.3,4]].forEach(p=>add('priz',...p));
+add('etanj',11.6,1);add('lamba',2.5,2.5);add('lamba',2.5,7.5);add('lamba',6.8,3);add('lamba',10,3);add('lamba',8,8);add('anahtar',4.75,1.5);add('anahtar',4.75,6.5);add('anahtar',5.3,2);add('anahtar',8.4,2.5);
+add('firin',1,9.6);add('bulasik',2,9.6);add('camasir',11.6,2);add('klima',7,5.8);
+console.log(pl.semboller.slice(0,6).map(q=>q.t+' '+q.x+','+q.y+' r'+q.r).join(' | '), 'pano', JSON.stringify(pl.pano));
+K.otoLinye(pl);
+let t0=Date.now();const L=K.linyeler(pl,{},Mi);console.log('ms',Date.now()-t0);
+L.forEach(l=>console.log(l.no,l.tur,l.sorti,'yatay',l.yatay.toFixed(1),'L',l.L.toFixed(1),'Lu',l.Lu.toFixed(1)));
+t0=Date.now();K.linyeler(pl,{},Mi);console.log('cache ms',Date.now()-t0);
+const P={ad:'Kat deneme',tur:'Yeni abonelik',ayar:{},aboneler:[{ad:'D-1',kat:'Zemin',cins:'KONUT',hatlar:K.hatlar(pl,{},Mi)}],ekYukler:[]};
+const R=C.hesapla(P);
+const pf=S.paftaCiz(P,R,{},{bloklar:K.paftaBloklar(pl,Mi),baslik:'ELEKTRİK TESİSAT PLANI',no:'T'});
+const css='<style>svg{width:2400px;height:auto} line,rect,circle{stroke:#000;fill:none;stroke-width:.2} polygon{fill:#000} text{fill:#000;font-family:sans-serif} .kesik{stroke-dasharray:1.5 .8}</style>';
+fs.writeFileSync('shots/kt2.html','<html><body style="background:#fff;margin:0">'+css+S.svg(K.paftaBloklar(pl,Mi)[0])+'</body></html>');
+const iz=K.izgara(Mi);const f=pl.semboller.find(q=>q.t==='firin');console.log('firin',f, iz.nx,iz.ny,iz.res);
+const c=iz.hc(f.x,f.y-0.15);console.log('cell',c,iz.dist[c],iz.duv[c]);
+const pc=iz.hc(pl.pano.x,pl.pano.y-0.15);console.log('pano cell',pc,iz.dist[pc]);

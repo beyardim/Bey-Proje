@@ -1,0 +1,29 @@
+# Bağımlılıklar
+node/
+node_modules/
+
+# Derleme çıktısı (GitHub Pages için yalnız index.html tutulur)
+tuelsan_proje.html
+t.html
+t_gercek.html
+
+# Test ve deneme çıktıları
+shots/
+t3_*.png
+out_*.json
+perf_sonuc.json
+test/sonuc.json
+
+# Gerçek proje verileri ve özel dosyalar (yüklemeyin)
+*.dwg
+ozel/
+gercek/
+*.xlsx
+*.docx
+*.zip
+
+# Sistem
+.DS_Store
+Thumbs.db
+desktop.ini
+__pycache__/

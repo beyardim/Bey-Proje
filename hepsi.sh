@@ -1,0 +1,48 @@
+#!/bin/bash
+# Tüm testler: derleme, hesap motoru, veri göçü, altın çıktı, taşma ve tarayıcı akışları. Kullanım: bash hepsi.sh [hizli]
+cd "$(dirname "$0")"
+[ -z "$LANG$LC_ALL" ] && export LANG=C.UTF-8 LC_ALL=C.UTF-8   # v134: ASCII dışı yolda Chromium dosya yükleyebilsin
+K=0; G=0; F=()
+kos(){ local ad=$1; shift; if out=$("$@" 2>&1); then G=$((G+1)); echo "  ✓ $ad"; else K=$((K+1)); F+=("$ad"); echo "  ✗ $ad"; echo "$out" | tail -5 | sed 's/^/      /'; fi; }
+tarayici(){ local f=$1; local out; out=$(timeout 170 node "$f" 2>&1); local rc=$?; local s=$(echo "$out" | tail -1); if [ $rc = 0 ] && echo "$s" | grep -q '^\(hata \)\?\[\]$'; then G=$((G+1)); echo "  ✓ $f"; else K=$((K+1)); F+=("$f"); echo "  ✗ $f"; echo "$out" | grep -v "^\s*'\|\[2m" | tail -6 | sed 's/^/      /'; fi; }
+echo "Derleme"; kos build python3 build.py
+cp tuelsan_proje.html t_gercek.html; sed 's/var ornekGizli = true;/var ornekGizli = false;/' tuelsan_proje.html > t.html
+echo "Saf JS"
+kos test_dogrulama bash -c 'node test_dogrulama.js | tail -1 | grep -q " 0 hata"'
+kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
+[ -f test_kural.js ] && kos test_kural bash -c 'node test_kural.js | tail -1 | grep -q " 0 hata"'
+[ -f test_mimari.js ] && kos test_mimari bash -c 'node test_mimari.js | tail -1 | grep -q " 0 hata"'
+[ -f test_guzergah.js ] && kos test_guzergah bash -c 'node test_guzergah.js | tail -1 | grep -q " 0 hata"'
+[ -f test_aydinlatma.js ] && kos test_aydinlatma bash -c 'node test_aydinlatma.js | tail -1 | grep -q " 0 hata"'
+[ -f test_zayif.js ] && kos test_zayif bash -c 'node test_zayif.js | tail -1 | grep -q " 0 hata"'
+[ -f test_depo.js ] && kos test_depo bash -c 'node test_depo.js | tail -1 | grep -q " 0 hata"'
+[ -f test_adlar.js ] && kos test_adlar node test_adlar.js
+[ -f test_v186.js ] && kos test_v186 node test_v186.js
+[ -f test_surum.js ] && kos test_surum bash -c 'node test_surum.js | tail -1 | grep -q " 0 hata"'
+[ -f test_tkgm.js ] && kos test_tkgm bash -c 'node test_tkgm.js | tail -1 | grep -q " 0 hata"'
+[ -f test_agbhat.js ] && kos test_agbhat bash -c 'node test_agbhat.js | tail -1 | grep -q " 0 hata"'
+[ -f test_epys.js ] && kos test_epys bash -c 'node test_epys.js | tail -1 | grep -q " 0 hata"'
+[ -f test_yks.js ] && kos test_yks bash -c 'node test_yks.js | tail -1 | grep -q " 0 hata"'
+[ -f test_sarj.js ] && kos test_sarj bash -c 'node test_sarj.js | tail -1 | grep -q " 0 hata"'
+[ -f test_ga_pafta.js ] && kos test_ga_pafta bash -c 'node test_ga_pafta.js | tail -1 | grep -q " 0 hata"'
+[ -f test_kapak.js ] && kos test_kapak bash -c 'node test_kapak.js | tail -1 | grep -q " 0 hata"'
+[ -f test_v193.js ] && kos test_v193 bash -c 'node test_v193.js | tail -1 | grep -q " 0 hata"'
+[ -f test_v195.js ] && kos test_v195 bash -c 'node test_v195.js | tail -1 | grep -q " 0 hata"'
+[ -f test_v196.js ] && kos test_v196 bash -c 'node test_v196.js | tail -1 | grep -q " 0 hata"'
+[ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'
+[ -f tpparsel.js ] && kos tpparsel node tpparsel.js
+[ -f test_derleme.js ] && kos test_derleme bash -c 'node test_derleme.js | tail -1 | grep -q " 0 hata"'
+[ -f test_hiz.js ] && kos test_hiz bash -c 'node test_hiz.js | tail -1 | grep -q " 0 hata"'
+[ -f test_bagimsiz.js ] && kos test_bagimsiz bash -c 'node test_bagimsiz.js | tail -1 | grep -q " 0 hata"'
+kos altin node altin/altin.js karsilastir
+kos test.js node test.js
+if [ "$1" != "hizli" ]; then
+  echo "Tarayıcı"
+  kos tasma3 bash -c 'node tasma3.js > /tmp/tasma.$$ 2>&1; r=$?; n=$(grep -ci "taşma [1-9]\|hata\|Error" /tmp/tasma.$$); rm -f /tmp/tasma.$$; [ $r = 0 ] && [ "$n" = 0 ]'
+  sed 's/var ornekGizli = true;/var ornekGizli = false;/' tuelsan_proje.html > t.html
+  for f in foy altpdf altsema zapp bapp bapp2 hidapp gapp tpapp m1app zpapp aydapp katapp katz kuralapp mimapp rotapp aydkatapp yanapp depoapp yerlesimapp portalapp riskapp; do [ -f $f.js ] && tarayici $f.js; done
+  echo "Node betikleri (çizim üretimi)"
+  for f in villa2 zt zt2 kt2; do [ -f $f.js ] && kos $f timeout 120 node $f.js; done
+fi
+echo "Sonuç: $G geçti, $K kaldı ${F[*]}"
+[ $K = 0 ]

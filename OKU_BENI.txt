@@ -1,0 +1,8 @@
+BEY PROJE v196 - kaynak paketi
+Surum kaynagi: SURUM dosyasi (tek yer). build.py bunu HTML'ye yazar (meta bey-surum, window.BEY_SURUM); klasor adi, bu baslik ve docs/asamalar son notu ayni olmali: node test_surum.js denetler.
+Derleme:      python3 build.py   (cikti: tuelsan_proje.html)
+Hizli test:   node test_cad.js ; node test_serbest.js
+Tarayici testleri node/ altinda playwright ve jspdf ister (pakette yok).
+Gercek AutoCAD DXF testi (ozel dosya, pakette yok): BEY_GERCEK_DXF=/yol/a.dxf node tpgercek.js
+Belgeler: docs/PROMPT_UYGUNLUK_MATRISI.md, docs/KULLANIM_CAD.md, docs/CAD_LINYE.md, docs/asamalar/
+Not: gercek proje verileri, altin/ veri klasorleri ve ozel DXF'ler pakete konmamistir; altin karsilastirma bu pakette calismaz.
