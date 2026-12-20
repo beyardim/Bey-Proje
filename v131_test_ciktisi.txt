@@ -1,0 +1,43 @@
+Derleme
+  ✓ build
+Saf JS
+  ✓ test_dogrulama
+  ✓ test_veri
+  ✓ test_kural
+  ✓ test_mimari
+  ✓ test_guzergah
+  ✓ test_aydinlatma
+  ✓ test_zayif
+  ✓ test_depo
+  ✓ test_adlar
+  ✓ altin
+  ✓ test.js
+Tarayıcı
+  ✓ tasma3
+  ✓ foy.js
+  ✓ altpdf.js
+  ✓ altsema.js
+  ✓ zapp.js
+  ✓ bapp.js
+  ✓ bapp2.js
+  ✓ hidapp.js
+  ✓ gapp.js
+  ✓ tpapp.js
+  ✓ m1app.js
+  ✓ zpapp.js
+  ✓ aydapp.js
+  ✓ katapp.js
+  ✓ katz.js
+  ✓ kuralapp.js
+  ✓ mimapp.js
+  ✓ rotapp.js
+  ✓ aydkatapp.js
+  ✓ yanapp.js
+  ✓ depoapp.js
+Node betikleri (çizim üretimi)
+  ✓ villa2
+  ✓ zt
+  ✓ zt2
+  ✓ kt2
+Sonuç: 37 geçti, 0 kaldı 
+BITTI

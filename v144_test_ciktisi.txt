@@ -1,0 +1,60 @@
+Derleme tamam (1994 KB). Node v22.23.4, Playwright var
+  ✓ hesap             test_dogrulama.js                69 ms 48 denetim
+  ✓ hesap             test_bagimsiz.js                 68 ms 39 denetim
+  ✓ hesap             altin/altin.js karsilastir     1052 ms 
+  ✓ hesap             test_kural.js                   137 ms 506 denetim
+  ✓ hesap             test_aydinlatma.js              144 ms 33 denetim
+  ✓ hesap             foy.js                         8102 ms 
+  ✓ veri              test_veri.js                     89 ms 48 denetim
+  ✓ veri              test_adlar.js                    38 ms 
+  ✓ veri              test_derleme.js                 104 ms 9 denetim
+  ✓ abone/kat         katapp.js                    105667 ms 
+  ✓ abone/kat         katz.js                       24020 ms 
+  ✓ abone/kat         tasma3.js                     95213 ms 
+  ✓ abone/kat         yerlesimapp.js                18525 ms 
+  ✓ abone/kat         riskapp.js                     9422 ms 
+  ✓ mimari            test_mimari.js                  603 ms 126 denetim
+  ✓ mimari            test_hiz.js                    3512 ms 18 denetim
+  ✓ mimari            m1app.js                      10022 ms 
+  ✓ mimari            mimapp.js                     10851 ms 
+  ✓ mimari            kuralapp.js                    7800 ms 
+  ✓ güzergâh          test_guzergah.js                205 ms 31 denetim
+  ✓ güzergâh          test_duzen.js                  1119 ms 93 denetim
+  ✓ güzergâh          duzapp.js                      7448 ms 
+  ✓ güzergâh          rotapp.js                     14659 ms 
+  ✓ güzergâh          tpapp.js                      28381 ms 
+  ✓ güzergâh          aydapp.js                     12436 ms 
+  ✓ güzergâh          aydkatapp.js                   7211 ms 
+  ✓ zayıf             test_zayif.js                   156 ms 50 denetim
+  ✓ zayıf             zapp.js                        9909 ms 
+  ✓ zayıf             zpapp.js                      25635 ms 
+  ✓ zayıf             yanapp.js                     14894 ms 
+  ✓ kolon şeması      altsema.js                     5562 ms 
+  ✓ kolon şeması      bapp.js                        9902 ms 
+  ✓ kolon şeması      bapp2.js                       8947 ms 
+  ✓ kolon şeması      hidapp.js                      4153 ms 
+  ✓ PDF/DXF           altpdf.js                      4464 ms 
+  ✓ PDF/DXF           gapp.js                       25318 ms 
+  ✓ PDF/DXF           villa2.js                        88 ms 
+  ✓ PDF/DXF           zt.js                           171 ms 
+  ✓ PDF/DXF           zt2.js                          147 ms 
+  ✓ PDF/DXF           kt2.js                          154 ms 
+  ✓ kaydet/geri yükle test_depo.js                    223 ms 32 denetim
+  ✓ kaydet/geri yükle depoapp.js                    19950 ms 
+  ✓ uçtan uca         test.js                          48 ms 
+  ✓ uçtan uca         portalapp.js                    606 ms 
+
+Grup               geçti  kaldı  atlandı
+hesap                  6      0        0
+veri                   3      0        0
+abone/kat              5      0        0
+mimari                 5      0        0
+güzergâh               7      0        0
+zayıf                  4      0        0
+kolon şeması           4      0        0
+PDF/DXF                6      0        0
+kaydet/geri yükle      2      0        0
+uçtan uca              2      0        0
+
+Sonuç: 44 geçti, 0 kaldı, 0 atlandı
+çıkış 0

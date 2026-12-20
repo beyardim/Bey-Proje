@@ -1,0 +1,257 @@
+{
+ "not": "altin/bagimsiz.py ile üretildi; elle düzenlemeyin",
+ "kalemler": {
+  "yildirim.Ng": {
+   "deger": 4.023786974985393,
+   "tol": 0.05,
+   "formul": "Ng = 0,04·Td^1,25",
+   "kaynak": "TS IEC 61024-1-1 Ek C",
+   "tur": "sayısal"
+  },
+  "yildirim.Ae": {
+   "deger": 12856.884177867836,
+   "tol": 0.05,
+   "formul": "Ae = L·W + 6H(L+W) + 9πH²",
+   "kaynak": "TS IEC 61024-1-1 Ek C",
+   "tur": "sayısal"
+  },
+  "yildirim.Nd": {
+   "deger": 0.02586668154690019,
+   "tol": 0.05,
+   "formul": "Nd = Ng·Ae·C1·10⁻⁶ (C1 = 0,5)",
+   "kaynak": "TS IEC 61024-1-1 Ek C",
+   "tur": "sayısal"
+  },
+  "yildirim.Nc": {
+   "deger": 0.0055,
+   "tol": 0.05,
+   "formul": "Nc = 5,5·10⁻³ / (C2·C3·C4·C5), hepsi 1",
+   "kaynak": "TS IEC 61024-1-1 Ek C",
+   "tur": "sayısal"
+  },
+  "yildirim.E": {
+   "deger": 0.7873712563388671,
+   "tol": 0.05,
+   "formul": "E = 1 − Nc/Nd",
+   "kaynak": "TS IEC 61024-1-1",
+   "tur": "sayısal"
+  },
+  "yildirim.gerekli": {
+   "deger": true,
+   "tol": null,
+   "formul": "Nd > Nc ise koruma gerekir",
+   "kaynak": "TS IEC 61024-1-1",
+   "tur": "nitel"
+  },
+  "yildirim.seviye": {
+   "deger": "IV",
+   "tol": null,
+   "formul": "E ≤ 0,80 → IV; ≤ 0,90 → III; ≤ 0,95 → II; ≤ 0,98 → I",
+   "kaynak": "TS IEC 61024-1-1 Tablo",
+   "tur": "nitel"
+  },
+  "yildirim.kucuk.gerekli": {
+   "deger": false,
+   "tol": null,
+   "formul": "8 × 6 × 6 m, Td 20: Nd = 0.00133 < Nc = 0,0055",
+   "kaynak": "TS IEC 61024-1-1",
+   "tur": "nitel"
+  },
+  "aydinlatma.A": {
+   "deger": 24.0,
+   "tol": 0.05,
+   "formul": "A = a·b",
+   "kaynak": "geometri",
+   "tur": "sayısal"
+  },
+  "aydinlatma.h": {
+   "deger": 2.5,
+   "tol": 0.05,
+   "formul": "h = H − 0,5 (çalışma düzlemi 0,85 m değil: programın kabulü, raporda yazılı)",
+   "kaynak": "program kabulü",
+   "tur": "sayısal"
+  },
+  "aydinlatma.k": {
+   "deger": 0.96,
+   "tol": 0.05,
+   "formul": "k = a·b / [h·(a+b)]",
+   "kaynak": "lümen yöntemi (CIE / LiTG)",
+   "tur": "sayısal"
+  },
+  "aydinlatma.n": {
+   "deger": 8,
+   "tol": 0,
+   "formul": "n = ⌈d·E·A / (Φ·η)⌉ = ⌈7.5758⌉",
+   "kaynak": "lümen yöntemi",
+   "tur": "sayısal"
+  },
+  "aydinlatma.P": {
+   "deger": 288.0,
+   "tol": 0.05,
+   "formul": "P = n·W",
+   "kaynak": "tanım",
+   "tur": "sayısal"
+  },
+  "komp.Qc": {
+   "deger": 18.225231521313358,
+   "tol": 0.1,
+   "formul": "Qc = P·(tanφ1 − tanφ2)",
+   "kaynak": "temel güç üçgeni",
+   "tur": "sayısal"
+  },
+  "komp.gerekli": {
+   "deger": true,
+   "tol": null,
+   "formul": "konut dışı, P > 9 kW (sözleşme/talep gücü)",
+   "kaynak": "SEDAŞ Dağıtım Direktörü açıklaması 31.08.2018: işletmelerde sözleşme gücü 9 kW üstü kompanzasyon zorunlu",
+   "tur": "nitel"
+  },
+  "komp.20kW.gerekli": {
+   "deger": true,
+   "tol": null,
+   "formul": "20 kW > 9 kW",
+   "kaynak": "aynı",
+   "tur": "nitel"
+  },
+  "snt.I1": {
+   "deger": 1.6732582902342563,
+   "tol": 0.01,
+   "formul": "I = P / (1,73·U)",
+   "kaynak": "temel",
+   "tur": "sayısal"
+  },
+  "snt.I2": {
+   "deger": 1.3636363636363635,
+   "tol": 0.01,
+   "formul": "I = P / U",
+   "kaynak": "temel",
+   "tur": "sayısal"
+  },
+  "snt.I": {
+   "deger": 2.129601460298144,
+   "tol": 0.01,
+   "formul": "I = ΣP / (1,73·U)",
+   "kaynak": "temel",
+   "tur": "sayısal"
+  },
+  "snt.du": {
+   "deger": 0.14466666666666667,
+   "tol": 0.01,
+   "formul": "%e = 0,0124·L·P/S (P kW)",
+   "kaynak": "İç Tesisleri Yönetmeliği gerilim düşümü, Cu k = 56",
+   "tur": "sayısal"
+  },
+  "snt.Rk": {
+   "deger": 1666.6666666666667,
+   "tol": 0.01,
+   "formul": "Rk = 50 V / IΔn",
+   "kaynak": "İç Tesisleri Yönetmeliği / TS HD 60364-4-41 (TT, dokunma gerilimi 50 V)",
+   "tur": "sayısal"
+  },
+  "snt.Re1": {
+   "deger": 29.78962336897908,
+   "tol": 0.01,
+   "formul": "R = ρ/(2πL)·ln(4L/d)",
+   "kaynak": "Topraklamalar Yönetmeliği Ek-J (çubuk elektrot)",
+   "tur": "sayısal"
+  },
+  "snt.Re": {
+   "deger": 14.89481168448954,
+   "tol": 0.01,
+   "formul": "iki çubuk paralel (karşılıklı etki ihmal): R/2",
+   "kaynak": "program kabulü",
+   "tur": "sayısal"
+  },
+  "agb.du": {
+   "deger": 1.2832759999999999,
+   "tol": 0.01,
+   "formul": "%e = 0,0124·P·L/S",
+   "kaynak": "Cu, k = 56, U = 380 V",
+   "tur": "sayısal"
+  },
+  "agb.I": {
+   "deger": 37.343737099021475,
+   "tol": 0.01,
+   "formul": "I = P / (√3·U·cosφ), U = 400 V (v175), cosφ 0,8",
+   "kaynak": "temel",
+   "tur": "sayısal"
+  },
+  "agb.du.al": {
+   "deger": 0.24589224,
+   "tol": 0.01,
+   "formul": "%e = 0,0198·P·L/S",
+   "kaynak": "Al, k = 35",
+   "tur": "sayısal"
+  },
+  "kd.Zs": {
+   "deger": 25.4024623740823,
+   "tol": 0.1,
+   "formul": "ZQ = c·Un/(√3·I″kQ); XQ = 0,995 ZQ; RQ = 0,1 XQ; Zs = √(RQ²+XQ²)",
+   "kaynak": "IEC 60909-0 md. 6.2",
+   "tur": "sayısal"
+  },
+  "kd.ikKaynak": {
+   "deger": 10.000373770954663,
+   "tol": 0.1,
+   "formul": "I″k = c·Un/(√3·Zs)",
+   "kaynak": "IEC 60909-0",
+   "tur": "sayısal"
+  },
+  "kd.630.sonsuz": {
+   "deger": 25.00648353427567,
+   "tol": null,
+   "formul": "sonsuz şebekede üst sınır c·Un/(√3·ZT), ZT = uk·U²/S; program bu sınırın altında ve %90 üstünde olmalı",
+   "kaynak": "IEC 60909-0",
+   "tur": "nitel"
+  },
+  "kablo.L": {
+   "deger": 15.0,
+   "tol": 0,
+   "formul": "temel projede varsayılan ana kolon boyu",
+   "kaynak": "program varsayılanı (açık beklenti)",
+   "tur": "sayısal"
+  },
+  "kablo.S": {
+   "deger": 6.0,
+   "tol": 0,
+   "formul": "temel projede seçilen ana kolon kesiti",
+   "kaynak": "program sonucu (açık beklenti)",
+   "tur": "sayısal"
+  },
+  "kablo.Rk": {
+   "deger": 44.642857142857146,
+   "tol": 0.01,
+   "formul": "Rk = L/(κ·S)·1000 mΩ",
+   "kaynak": "IEC 60909-0",
+   "tur": "sayısal"
+  },
+  "kablo.Xk": {
+   "deger": 1.2,
+   "tol": 0.01,
+   "formul": "Xk = x′·L",
+   "kaynak": "IEC 60909-0",
+   "tur": "sayısal"
+  },
+  "kd.ikPano": {
+   "deger": 4.696245471760718,
+   "tol": 0.01,
+   "formul": "I″k,pano = c·Un/(√3·√((RQ+Rk)²+(XQ+Xk)²))",
+   "kaynak": "IEC 60909-0",
+   "tur": "sayısal"
+  },
+  "kablo.kappa": {
+   "deger": 56.0,
+   "tol": 0,
+   "formul": "κ(Cu, 20 °C) = 56 m/(Ω·mm²)",
+   "kaynak": "IEC 60909-0 / yönetmelik",
+   "tur": "sayısal"
+  },
+  "kablo.x": {
+   "deger": 0.08,
+   "tol": 0,
+   "formul": "x′ = 0,08 mΩ/m (AG kablo reaktansı)",
+   "kaynak": "IEC 60909-2 tipik",
+   "tur": "sayısal"
+  }
+ }
+}

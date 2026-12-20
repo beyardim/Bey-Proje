@@ -1,0 +1,23 @@
+DXF: buyuk_plan.dxf (5314 KB)
+navigasyon: DOMContentLoaded 278 ms, load 279 ms, sayfa 1954 KB
+açılış (boş tarayıcı)                                   473 ms   (anonim@11085) 72 · (anonim@11107) 32 · renderProje 19 · (anonim@1) 17 · (anonim@2) 16 · (anonim@51) 10
+DXF oku + çözümle (5314 KB)                             706 ms   kutuBirlestir 112 · (garbage collector) [yerel] 69 · kutuda 67 · oku 61 · analiz 58 · (anonim@5851) 54
+planı ekle (analiz, odalar, çizim)                      989 ms   (anonim@11085) 136 · kutuda 94 · (anonim@5851) 86 · analiz 77 · odalar 55 · bolgeler 43
+pano koy (tıklama → çizim)                               48 ms   
+aydınlatma hesabına aktar                               340 ms   (anonim@11085) 118 · renderTplan 30 · (anonim@9212) 15 · (anonim@9262) 15 · (anonim@9210) 9 · tpAydSatir 7
+armatürleri plana yerleştir                            1257 ms   Yigin.al 245 · (anonim@11085) 145 · yolBul 138 · (anonim@6370) 72 · maliyet 69 · agac 40
+otomatik linye ve güzergâh                              683 ms   (anonim@11085) 115 · Yigin.al 90 · yolBul 59 · maliyet 56 · renderTplan 27 · querySelectorAll [yerel] 13
+tuval yakınlaştırma (1 adım, ort.)                      109 ms   
+tuş: tesisat planı [tplan.planlar.0.ad] (ortanca; eşzamanlı / kare dahil)20.6 / 94 ms   en kötü 40.0 / 120 ms · tpYan 8.2 · geriIzle 2.0 · linyeRota 1.6 · querySelectorAll 1.3 · sayi 0.6
+sekme: aboneler                                         163 ms   480 düğüm (option 149, td 88, button 49, input 46) · (anonim@11085) 31 · renderAboneler 18 · querySelectorAll [yerel] 5 · query 
+sekme: sema                                             219 ms   520 düğüm (line 176, text 153, rect 60, circle 38) · (anonim@11057) 30 · renderSema 5 · tembelDoldur 3 · (anonim@0) [sistem] 3 �
+sekme: zayif                                            352 ms   9339 düğüm (line 8129, polygon 471, text 332, td 66) · (anonim@11057) 48 · tembelDoldur 31 · (anonim@11085) 9 · yaziGen 7 · zsy
+sekme: hesap                                           2196 ms   24243 düğüm (td 10344, input 5929, option 4391, button 1085) · (anonim@11085) 464 · renderHesap 69 · (garbage collector) [yerel] 
+sekme: kontrol                                          250 ms   367 düğüm (span 214, div 60, button 28, td 16) · renderKontrol 86 · elementsFromPoint [yerel] 19 · query [yerel] 18 · elementFro
+sekme: tplan                                            488 ms   12651 düğüm (td 8324, b 1497, span 954, tr 780) · (anonim@11085) 169 · renderTplan 15 · (anonim@9262) 8 · (anonim@6370) 4 · (an
+tuş: aboneler (hat adedi) [aboneler.0.hatlar.0.adet] (ortanca; eşzamanlı / kare dahil)9.7 / 31 ms   en kötü 19.0 / 38 ms · geriIzle 1.3 · hesapla 0.3 · kimlikVer 0.3 · turBul 0.3 · aydinlatm
+tuş: proje adı [ad] (ortanca; eşzamanlı / kare dahil)9.5 / 31 ms   en kötü 12.7 / 34 ms · geriIzle 1.7 · hesapYenileProje 0.9 · hesapla 0.4 · trLower 0.4 · hasAttribute 0.4
+yeniden açılış (kayıtlı proje + mimari)                 948 ms   (anonim@5851) 84 · kutuda 80 · analiz 69 · (anonim@11085) 51 · (garbage collector) [yerel] 51 · cizgiIzgara 33
+tesisat planı sekmesi (ilk açılış, mimari çözme)        804 ms   (anonim@11085) 177 · Yigin.al 90 · yolBul 68 · maliyet 56 · bolgeler 28 · kucuk 16
+depo (IndexedDB, karakter): {"_tasindi":29,"mim:pmwnjb15s":648692,"proje:pmwnjazakrie9":302636}
+hata []

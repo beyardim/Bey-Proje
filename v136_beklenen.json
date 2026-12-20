@@ -1,0 +1,63 @@
+{
+ "v136_egri_arc.dxf": {
+  "oda": 1,
+  "oda_ad": "SALON",
+  "alan": 56.0,
+  "tol_alan": 0.04,
+  "egri_duvar": 1
+ },
+ "v136_egri_poly.dxf": {
+  "oda": 1,
+  "oda_ad": "SALON",
+  "alan": 56.0,
+  "tol_alan": 0.04,
+  "egri_duvar": 1
+ },
+ "v136_tek.dxf": {
+  "oda": 2,
+  "tek_cizgi": true,
+  "alanlar": {
+   "YATAK ODASI": 16.0,
+   "BANYO": 12.0
+  },
+  "tol_alan": 0.04
+ },
+ "v136_ust.dxf": {
+  "oda": 1,
+  "ust_uste": 3,
+  "alan": 25.76,
+  "tol_alan": 0.03
+ },
+ "v136_tl.dxf": {
+  "oda": 2,
+  "duvar": 5,
+  "L": 4,
+  "T": 2,
+  "kalinlik": {
+   "dis": 0.2,
+   "ic": 0.1
+  }
+ },
+ "v136_kapi.dxf": {
+  "kapi": 2,
+  "kanat": [
+   {
+    "genislik": 0.9,
+    "mentese": [
+     2,
+     0.2
+    ],
+    "yon": "ic"
+   },
+   {
+    "genislik": 0.8,
+    "mentese": [
+     4.8,
+     4.0
+    ],
+    "yon": "dis"
+   }
+  ],
+  "tol": 0.05
+ }
+}

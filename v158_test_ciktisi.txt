@@ -1,0 +1,72 @@
+Derleme tamam (2080 KB). Node v22.23.4, Playwright var
+  ✓ hesap             test_dogrulama.js                62 ms 48 denetim
+  ✓ hesap             test_bagimsiz.js                 53 ms 39 denetim
+  ✓ hesap             altin/altin.js karsilastir      746 ms 
+  ✓ hesap             test_kural.js                    98 ms 506 denetim
+  ✓ hesap             test_aydinlatma.js              101 ms 33 denetim
+  ✓ hesap             foy.js                         8005 ms 
+  ✓ veri              test_veri.js                     64 ms 48 denetim
+  ✓ veri              test_adlar.js                    40 ms 
+  ✓ veri              test_derleme.js                  75 ms 9 denetim
+  ✓ abone/kat         katapp.js                    105509 ms 
+  ✓ abone/kat         katz.js                       23664 ms 
+  ✓ abone/kat         tasma3.js                     94332 ms 
+  ✓ abone/kat         yerlesimapp.js                18392 ms 
+  ✓ abone/kat         riskapp.js                     9504 ms 
+  ✓ mimari            test_mimari.js                  691 ms 126 denetim
+  ✓ mimari            test_hiz.js                    2720 ms 18 denetim
+  ✓ mimari            m1app.js                      10069 ms 
+  ✓ mimari            mimapp.js                     10624 ms 
+  ✓ mimari            kuralapp.js                    7746 ms 
+  ✓ güzergâh          test_guzergah.js                196 ms 31 denetim
+  ✓ güzergâh          test_duzen.js                  1427 ms 141 denetim
+  ✓ güzergâh          duzapp.js                      7393 ms 
+  ✓ güzergâh          rotapp.js                     14571 ms 
+  ✓ güzergâh          tpapp.js                      28405 ms 
+  ✓ hesap             mtapp.js                      38758 ms 25 denetim
+  ✓ güzergâh          prfapp.js                     15699 ms 11 denetim
+  ✓ güzergâh          odaapp.js                      9349 ms 7 denetim
+  ✓ çıktı             pafapp.js                     13267 ms 6 denetim
+  ✓ hesap             denapp.js                     10618 ms 9 denetim
+  ✓ mimari            katmapp.js                    13788 ms 9 denetim
+  ✓ güzergâh          cadapp.js                     10018 ms 10 denetim
+  ✓ takip             revapp.js                     12710 ms 5 denetim
+  ✓ takip             dokapp.js                     28589 ms 17 denetim
+  ✓ çıktı             basapp.js                     11902 ms 9 denetim
+  ✓ güzergâh          aydapp.js                     12260 ms 
+  ✓ güzergâh          aydkatapp.js                   7313 ms 
+  ✓ zayıf             test_zayif.js                   195 ms 50 denetim
+  ✓ zayıf             zapp.js                        9879 ms 
+  ✓ zayıf             zpapp.js                      25616 ms 
+  ✓ zayıf             yanapp.js                     15031 ms 
+  ✓ kolon şeması      altsema.js                     5661 ms 
+  ✓ kolon şeması      bapp.js                        9916 ms 
+  ✓ kolon şeması      bapp2.js                       9113 ms 
+  ✓ kolon şeması      hidapp.js                      4216 ms 
+  ✓ PDF/DXF           altpdf.js                      4761 ms 
+  ✓ PDF/DXF           gapp.js                       25621 ms 
+  ✓ PDF/DXF           villa2.js                        92 ms 
+  ✓ PDF/DXF           zt.js                           159 ms 
+  ✓ PDF/DXF           zt2.js                          153 ms 
+  ✓ PDF/DXF           kt2.js                          148 ms 
+  ✓ kaydet/geri yükle test_depo.js                    276 ms 32 denetim
+  ✓ kaydet/geri yükle depoapp.js                    20244 ms 
+  ✓ uçtan uca         test.js                          45 ms 
+  ✓ uçtan uca         portalapp.js                    688 ms 
+
+Grup               geçti  kaldı  atlandı
+hesap                  8      0        0
+veri                   3      0        0
+abone/kat              5      0        0
+mimari                 6      0        0
+güzergâh              10      0        0
+çıktı                  2      0        0
+takip                  2      0        0
+zayıf                  4      0        0
+kolon şeması           4      0        0
+PDF/DXF                6      0        0
+kaydet/geri yükle      2      0        0
+uçtan uca              2      0        0
+
+Sonuç: 54 geçti, 0 kaldı, 0 atlandı
+çıkış 0

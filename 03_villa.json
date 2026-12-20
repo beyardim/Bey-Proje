@@ -1,0 +1,92 @@
+{
+ "id": "o3",
+ "ad": "Villa",
+ "tur": "Yeni abonelik",
+ "ayar": {
+  "panoKat": "Zemin",
+  "panoYer": "Bahçe duvarı"
+ },
+ "aboneler": [
+  {
+   "ad": "D-1",
+   "kat": "Zemin",
+   "cins": "KONUT",
+   "durum": "Yeni",
+   "hatlar": [
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "1800",
+     "sigorta": "16",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Fırın",
+     "adet": "1",
+     "guc": "2000",
+     "sigorta": "16",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Zil",
+     "adet": "1",
+     "guc": "100",
+     "sigorta": "6",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Hidrofor",
+     "adet": "1",
+     "guc": "1100",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ],
+   "altPanolar": [
+    {
+     "ad": "D-1.1",
+     "mesafe": "4",
+     "kat": "",
+     "hatlar": [
+      {
+       "aciklama": "Priz",
+       "adet": "5",
+       "guc": "1500",
+       "sigorta": "16",
+       "egri": "",
+       "mesafe": "",
+       "faz": ""
+      },
+      {
+       "aciklama": "Aydınlatma",
+       "adet": "6",
+       "guc": "600",
+       "sigorta": "10",
+       "egri": "",
+       "mesafe": "",
+       "faz": ""
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "ekYukler": []
+}

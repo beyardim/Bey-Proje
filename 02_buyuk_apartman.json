@@ -1,0 +1,3017 @@
+{
+ "id": "o2",
+ "ad": "Büyük apartman",
+ "tur": "Yeni abonelik",
+ "bolge": "SEDAŞ",
+ "il": "Sakarya",
+ "ayar": {
+  "binaCinsi": "Konut",
+  "ik3": "",
+  "temelL": "20",
+  "temelW": "12"
+ },
+ "yildirim": {
+  "L": "20",
+  "W": "12",
+  "H": "25"
+ },
+ "aboneler": [
+  {
+   "ad": "D-1",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "Zemin",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-2",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "Zemin",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-3",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "Zemin",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-4",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "Zemin",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-5",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "1. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-6",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "1. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-7",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "1. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-8",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "1. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-9",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "2. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-10",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "2. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-11",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "2. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-12",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "2. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-13",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "3. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-14",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "3. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-15",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "3. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-16",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "3. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-17",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "4. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-18",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "4. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-19",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "4. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-20",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "4. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-21",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "5. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-22",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "5. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-23",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "5. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-24",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "5. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-25",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "6. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-26",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "6. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-27",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "6. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-28",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "6. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-29",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "7. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-30",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "7. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-31",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "7. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "D-32",
+   "durum": "Yeni",
+   "cins": "KONUT",
+   "kat": "7. Kat",
+   "kolonMesafe": "",
+   "sayacTipi": "",
+   "sigorta": "",
+   "kesit": "",
+   "kablo": "",
+   "hatlar": [
+    {
+     "aciklama": "Fırın",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Bulaşık Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Çamaşır Makinesi",
+     "adet": "",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Priz",
+     "adet": "4",
+     "guc": "",
+     "sigorta": "10",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "8",
+     "guc": "800",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "7",
+     "guc": "700",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "2500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "DÜKKAN-1",
+   "durum": "Yeni",
+   "cins": "TİCARETHANE",
+   "kat": "Zemin",
+   "hatlar": [
+    {
+     "aciklama": "Priz",
+     "adet": "6",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "9",
+     "guc": "900",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Klima",
+     "adet": "1",
+     "guc": "3500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "DÜKKAN-2",
+   "durum": "Yeni",
+   "cins": "TİCARETHANE",
+   "kat": "Zemin",
+   "hatlar": [
+    {
+     "aciklama": "Priz",
+     "adet": "7",
+     "guc": "",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "6",
+     "guc": "600",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "ASANSÖR",
+   "durum": "Yeni",
+   "cins": "ASANSÖR",
+   "kat": "",
+   "sayacTipi": "Trifaze",
+   "hatlar": [
+    {
+     "aciklama": "Motor",
+     "adet": "1",
+     "guc": "7500",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": "RST"
+    }
+   ]
+  },
+  {
+   "ad": "HİDROFOR",
+   "durum": "Yeni",
+   "cins": "MEKANİK-YIL BOYU",
+   "kat": "",
+   "hatlar": [
+    {
+     "aciklama": "Hidrofor",
+     "adet": "1",
+     "guc": "4000",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": "RST"
+    }
+   ]
+  },
+  {
+   "ad": "EV ŞARJ",
+   "durum": "Yeni",
+   "cins": "EV ŞARJ",
+   "kat": "",
+   "sayacTipi": "Trifaze",
+   "hatlar": [
+    {
+     "aciklama": "Şarj Ünitesi (EV)",
+     "adet": "1",
+     "guc": "7400",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Şarj Ünitesi (EV)",
+     "adet": "1",
+     "guc": "7400",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Şarj Ünitesi (EV)",
+     "adet": "1",
+     "guc": "7400",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Şarj Ünitesi (EV)",
+     "adet": "1",
+     "guc": "7400",
+     "sigorta": "",
+     "egri": "C",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  },
+  {
+   "ad": "GENEL AYD.",
+   "durum": "Yeni",
+   "cins": "M.OTO",
+   "kat": "",
+   "hatlar": [
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "9",
+     "guc": "900",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "9",
+     "guc": "900",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    },
+    {
+     "aciklama": "Aydınlatma",
+     "adet": "6",
+     "guc": "600",
+     "sigorta": "",
+     "egri": "",
+     "mesafe": "",
+     "faz": ""
+    }
+   ]
+  }
+ ],
+ "ekYukler": [],
+ "aydinlatma": [
+  {
+   "mahal": "Dükkan",
+   "a": "6",
+   "b": "10",
+   "H": "3,2",
+   "h": "",
+   "E": "",
+   "tip": "LED panel 60x60 (40 W)",
+   "phi": "4000",
+   "W": "40",
+   "eta": "0,55",
+   "d": ""
+  },
+  {
+   "mahal": "Merdiven",
+   "a": "2,5",
+   "b": "5",
+   "H": "3",
+   "h": "",
+   "E": "",
+   "tip": "LED downlight (18 W)",
+   "phi": "1700",
+   "W": "18",
+   "eta": "0,45",
+   "d": ""
+  }
+ ]
+}

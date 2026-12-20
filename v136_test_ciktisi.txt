@@ -1,0 +1,81 @@
+Derleme tamam (1910 KB). Node v22.23.4, Playwright var
+  ✓ hesap             test_dogrulama.js                71 ms 48 denetim
+  ✓ hesap             test_bagimsiz.js                 67 ms 39 denetim
+  ✓ hesap             altin/altin.js karsilastir      696 ms 
+  ✓ hesap             test_kural.js                   127 ms 506 denetim
+  ✓ hesap             test_aydinlatma.js               95 ms 33 denetim
+  ✓ hesap             foy.js                         7909 ms 
+  ✓ veri              test_veri.js                     66 ms 48 denetim
+  ✓ veri              test_adlar.js                    42 ms 
+  ✓ veri              test_derleme.js                  74 ms 9 denetim
+  ✓ abone/kat         katapp.js                    105421 ms 
+  ✓ abone/kat         katz.js                       23524 ms 
+  ✓ abone/kat         tasma3.js                     93363 ms 
+  ✓ abone/kat         yerlesimapp.js                18245 ms 
+  ✓ abone/kat         riskapp.js                     9380 ms 
+  ✓ mimari            test_mimari.js                  569 ms 126 denetim
+  ✓ mimari            test_hiz.js                    2745 ms 18 denetim
+  ✓ mimari            m1app.js                       9863 ms 
+  ✓ mimari            mimapp.js                     10685 ms 
+  ✓ mimari            kuralapp.js                    7726 ms 
+  ✓ güzergâh          test_guzergah.js                190 ms 31 denetim
+  ✓ güzergâh          rotapp.js                     13593 ms 
+  ✓ güzergâh          tpapp.js                      28219 ms 
+  ✓ güzergâh          aydapp.js                     12170 ms 
+  ✓ güzergâh          aydkatapp.js                   6998 ms 
+  ✓ zayıf             test_zayif.js                   191 ms 50 denetim
+  ✓ zayıf             zapp.js                        9762 ms 
+  ✓ zayıf             zpapp.js                      25473 ms 
+  ✓ zayıf             yanapp.js                     14539 ms 
+  ✓ kolon şeması      altsema.js                     5566 ms 
+  ✓ kolon şeması      bapp.js                        9859 ms 
+  ✓ kolon şeması      bapp2.js                       8849 ms 
+  ✓ kolon şeması      hidapp.js                      4068 ms 
+  ✓ PDF/DXF           altpdf.js                      4554 ms 
+  ✓ PDF/DXF           gapp.js                       25353 ms 
+  ✓ PDF/DXF           villa2.js                        87 ms 
+  ✓ PDF/DXF           zt.js                           158 ms 
+  ✓ PDF/DXF           zt2.js                          143 ms 
+  ✓ PDF/DXF           kt2.js                          125 ms 
+  ✓ kaydet/geri yükle test_depo.js                    275 ms 32 denetim
+  ✓ kaydet/geri yükle depoapp.js                    19994 ms 
+  ✓ uçtan uca         test.js                          62 ms 
+  ✓ uçtan uca         portalapp.js                    637 ms 
+
+Grup               geçti  kaldı  atlandı
+hesap                  6      0        0
+veri                   3      0        0
+abone/kat              5      0        0
+mimari                 5      0        0
+güzergâh               5      0        0
+zayıf                  4      0        0
+kolon şeması           4      0        0
+PDF/DXF                6      0        0
+kaydet/geri yükle      2      0        0
+uçtan uca              2      0        0
+
+Sonuç: 42 geçti, 0 kaldı, 0 atlandı
+çıkış 0
+DXF: buyuk_plan.dxf (5314 KB)
+navigasyon: DOMContentLoaded 312 ms, load 312 ms, sayfa 1988 KB
+açılış (boş tarayıcı)                                   577 ms   (anonim@11407) 101
+DXF oku + çözümle (5314 KB)                             854 ms   kutuBirlestir 143 · (
+planı ekle (analiz, odalar, çizim)                     1199 ms   (anonim@6044) 141 · ku
+pano koy (tıklama → çizim)                               39 ms   (anonim@0) [sistem] 1
+aydınlatma hesabına aktar                               304 ms   (anonim@11407) 96 · re
+armatürleri plana yerleştir                            1485 ms   Yigin.al 286 · yolBul 
+otomatik linye ve güzergâh                              757 ms   Yigin.al 132 · (anonim
+tuval yakınlaştırma (1 adım, ort.)                      112 ms   
+tuş: tesisat planı [tplan.planlar.0.ad] (ortanca; eşzamanlı / kare dahil)21.9 / 97 ms 
+sekme: aboneler                                         165 ms   481 düğüm (option 150,
+sekme: sema                                             192 ms   520 düğüm (line 176, t
+sekme: zayif                                            383 ms   9339 düğüm (line 8129,
+sekme: hesap                                           2285 ms   24243 düğüm (td 10344,
+sekme: kontrol                                          337 ms   367 düğüm (span 214, d
+sekme: tplan                                            523 ms   12682 düğüm (td 8324, 
+tuş: aboneler (hat adedi) [aboneler.0.hatlar.0.adet] (ortanca; eşzamanlı / kare dahil)1
+tuş: proje adı [ad] (ortanca; eşzamanlı / kare dahil)14.0 / 32 ms   en kötü 16.8 / 3
+yeniden açılış (kayıtlı proje + mimari)                1078 ms   kutuBirlestir 134 �
+tesisat planı sekmesi (ilk açılış, mimari çözme)        875 ms   Yigin.al 115 · (a
+depo (IndexedDB, karakter): {"_tasindi":29,"mim:pmwooa2do":687258,"proje:pmwooa0cuhm0i":30
+hata []

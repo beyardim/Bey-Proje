@@ -1,0 +1,53 @@
+{
+ "sentetik_cift_cm": {
+  "oda": 5,
+  "kapi": 6,
+  "pencere": 5,
+  "merdiven": 1,
+  "asansor": 1,
+  "kolon": 3,
+  "saft": 1,
+  "birim": "cm"
+ },
+ "sentetik_tek_m": {
+  "oda": 5,
+  "kapi": 6,
+  "pencere": 5,
+  "merdiven": 1,
+  "asansor": 1,
+  "kolon": 3,
+  "saft": 1,
+  "birim": "m"
+ },
+ "sentetik_cift_mm_basliksiz": {
+  "oda": 5,
+  "kapi": 6,
+  "pencere": 5,
+  "merdiven": 1,
+  "asansor": 1,
+  "kolon": 3,
+  "saft": 1,
+  "birim": "mm"
+ },
+ "sentetik_yanlis_baslik": {
+  "oda": 5,
+  "kapi": 6,
+  "pencere": 5,
+  "merdiven": 1,
+  "asansor": 1,
+  "kolon": 3,
+  "saft": 1,
+  "birim": "cm"
+ },
+ "sentetik_acik_cm": {
+  "oda": 3,
+  "kapi": 6,
+  "pencere": 5,
+  "merdiven": 1,
+  "asansor": 1,
+  "kolon": 3,
+  "saft": 1,
+  "birim": "cm",
+  "acikOda": true
+ }
+}
