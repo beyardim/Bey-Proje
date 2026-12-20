@@ -1,0 +1,30 @@
+process.chdir(__dirname);   // v185: ana giriş ekranı (tarayıcı): iki kart, araçlar sayfası, kısayollar, ana sayfa düğmesi
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const hata=[];let ok=0,say=0;
+const dogru=(ad,k,ek)=>{say++;if(k)ok++;else{hata.push('HATA '+ad+(ek!==undefined?' '+JSON.stringify(ek):''));console.log('  HATA',ad,ek===undefined?'':JSON.stringify(ek));}};
+const p=await b.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>hata.push('PE '+e.message));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.abort());await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.addInitScript(()=>{window.claude={use:async()=>null};});
+await p.goto('file://'+__dirname+'/tuelsan_proje.html?ana=1');await p.waitForTimeout(1200);
+const gor=s=>p.$eval(s,e=>{const r=e.getBoundingClientRect(),c=getComputedStyle(e);return c.visibility!=='hidden'&&c.display!=='none'&&r.width>0&&r.height>0;}).catch(()=>false);
+dogru('Açılışta giriş ekranı görünür',await gor('#anaGiris')&&await gor('[data-ana-git=proje]')&&await gor('[data-ana-git=araclar]'));
+dogru('Giriş açıkken üst çubuk ve ana alan gizli',!(await gor('header.bar'))&&!(await gor('#main')));
+dogru('Rozette gerçek BEY logosu (path transform)',(await p.$eval('.ana-rozet',e=>e.innerHTML)).includes('translate(5.93,39.53)'));
+dogru('Giriş ekranında "BEY PROJE" alt yazısı yok',!(await p.$('.ana-alt')));
+await p.click('[data-ana-git=araclar]');await p.waitForTimeout(150);
+dogru('Araçlar sayfası açıldı, eski 6 kısayol kartı yok, rapor kartı + dış bağlantı var',await gor('[data-ana=araclar]')&&(await p.$$('[data-ana-tab]')).length===0&&!!(await p.$('#raporAc'))&&!!(await p.$('a[href*="alifuataydin.tr"][rel*=noopener]')));
+await p.click('[data-ana-git=giris]');await p.waitForTimeout(100);
+dogru('Geri düğmesi girişe döndürür',await gor('[data-ana=giris]')&&!(await gor('[data-ana=araclar]')));
+await p.click('[data-ana-git=proje]');await p.waitForTimeout(400);
+dogru('Proje Hazırlama: giriş kapandı',!(await gor('#anaGiris')));
+dogru('Giriş kapanınca üst çubuk görünür',await gor('header.bar')&&await gor('#main'));
+await p.click('#anaSayfaDugme');await p.waitForTimeout(200);
+dogru('Ana sayfa düğmesi girişi yeniden açar',await gor('#anaGiris')&&!(await gor('header.bar')));
+await p.click('[data-ana-git=proje]');await p.waitForTimeout(200);
+dogru('Proje Hazırlama kartı uygulamaya geçer',!(await gor('#anaGiris'))&&await gor('header.bar'));
+// test tarayıcısında (ana=1 yok) giriş otomatik kapanır
+const q=await b.newPage();await q.route('**/cdn.jsdelivr.net/**',r=>r.abort());await q.route('**/fonts.googleapis.com/**',r=>r.abort());await q.addInitScript(()=>{window.claude={use:async()=>null};});
+await q.goto('file://'+__dirname+'/tuelsan_proje.html');await q.waitForTimeout(800);
+dogru('Test tarayıcısında giriş ekranı otomatik kapalı (diğer testler bozulmaz)',await q.$eval('#anaGiris',e=>e.hidden));
+dogru('Sayfa hatası yok',!hata.some(x=>x.startsWith('PE ')),hata.filter(x=>x.startsWith('PE ')));
+console.log(ok+'/'+say+' denetim');console.log('hata',JSON.stringify(hata.filter(x=>!/Failed to load/.test(x))));
+await b.close();process.exit(ok===say?0:1);})();

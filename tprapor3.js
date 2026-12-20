@@ -1,0 +1,52 @@
+process.chdir(__dirname);   // v185: periyodik rapor — tesis kaydı, geçen yıldan doldurma, tutarsızlık denetimi
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const hata=[];let ok=0,say=0;
+const dogru=(ad,k,ek)=>{say++;if(k)ok++;else{hata.push('HATA '+ad+(ek!==undefined?' '+JSON.stringify(ek):''));console.log('  HATA',ad,ek===undefined?'':JSON.stringify(ek));}};
+const p=await b.newPage({viewport:{width:1440,height:900}});p.on('pageerror',e=>hata.push('PE '+e.message));p.on('dialog',d=>d.accept(d.type()==='prompt'?'Deneme Apartmanı':undefined));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.abort());await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.addInitScript(()=>{window.claude={use:async()=>null};});
+await p.goto('file://'+__dirname+'/tuelsan_proje.html');await p.waitForTimeout(1000);
+await p.evaluate(()=>window.TuelsanRapor.ac());
+await p.click('[data-tpl="ag-topraklama"]');await p.waitForTimeout(200);
+await p.click('text=Yeni tesis');await p.waitForTimeout(300);
+dogru('Yeni tesis oluşturuldu ve seçili',(await p.$eval('#rpTesis select',e=>e.selectedOptions[0].textContent))==='Deneme Apartmanı');
+// 1. rapor: kimlik + ölçüm + tarih alanlarını doldur
+const ilk=await p.evaluate(()=>{const T=window.TuelsanRapor,DB=T.DB(),R=Object.values(DB.raporlar).pop(),tpl=T.sablonlar[R.tpl];const f=(re)=>T.alanlar(tpl).filter(a=>a.tur==='alan'&&re.test(((a.h.l||'')+' '+(a.h.b||'')).toLocaleLowerCase('tr')));
+ const firma=f(/firma ad/)[0],rt=f(/^rapor tarihi/)[0],sn=f(/bir sonraki/)[0],ol=f(/seri numarası/)[0];
+ R.v[firma.k]='ACME Elektrik';R.v[rt.k]='10.03.2025';R.v[ol.k]='SN-123';
+ const sec=T.alanlar(tpl).filter(a=>a.tur==='sec'&&/şebeke tipi/i.test(a.h.l||''))[0];R.s[sec.k]=[2];
+ return {firma:firma.k,rt:rt.k,ol:ol.k,sec:sec&&sec.k,rid:R.id};});
+dogru('Kimlik, tarih ve şebeke tipi alanları bulundu',!!(ilk.firma&&ilk.rt&&ilk.ol&&ilk.sec),ilk);
+// 2. rapor aynı tesis, aynı şablon
+const ikinci=await p.evaluate((ilk)=>{const T=window.TuelsanRapor,DB=T.DB(),R1=DB.raporlar[ilk.rid];const tid=R1.tesis;T.yeni('ag-topraklama');const R2=Object.values(DB.raporlar).pop();R2.tesis=tid;R1.g=Date.now()-5000;T.duzenle(R2.id);return {r2:R2.id,tid};},ilk);
+await p.waitForTimeout(300);
+dogru('Önceki rapor bulunur',await p.evaluate(id=>!!window.TuelsanRapor.oncekiRapor(window.TuelsanRapor.DB().raporlar[id]),ikinci.r2));
+const ph=await p.$eval(`[data-k="${ilk.ol}"]`,e=>e.placeholder);
+dogru('Ölçüm alanında “Geçen yıl” ipucu görünür (değer taşınmaz)',/Geçen yıl: SN-123/.test(ph)&&(await p.$eval(`[data-k="${ilk.ol}"]`,e=>e.value))==='',ph);
+await p.click('text=Geçen yıldan doldur');await p.waitForTimeout(300);
+const v=await p.evaluate(({ilk,r2})=>{const R=window.TuelsanRapor.DB().raporlar[r2];return {firma:R.v[ilk.firma],rt:R.v[ilk.rt]||'',ol:R.v[ilk.ol]||'',sec:(R.s[ilk.sec]||[]).join()};},{ilk,r2:ikinci.r2});
+dogru('Firma adı geçen yıldan geldi',v.firma==='ACME Elektrik',v);
+dogru('Şebeke tipi seçimi geçen yıldan geldi',v.sec==='2',v);
+dogru('Rapor tarihi ve ölçüm değeri TAŞINMADI',v.rt===''&&v.ol==='',v);
+// tutarsızlıklar
+const t=await p.evaluate(({ilk,r2})=>{const T=window.TuelsanRapor,DB=T.DB(),R=DB.raporlar[r2],tpl=T.sablonlar[R.tpl];const f=(re)=>T.alanlar(tpl).filter(a=>a.tur==='alan'&&re.test(((a.h.l||'')+' '+(a.h.b||'')).toLocaleLowerCase('tr')));
+ const out={};R.v[ilk.rt]='10.03.2026';
+ const g=f(/kalibrasyon geçerlilik tarihi/)[0],k=f(/^kalibrasyon tarihi/)[0],bas=f(/başlangıç/)[0],bit=f(/bitiş/)[0],sn=f(/bir sonraki/)[0];
+ R.v[g.k]='01.01.2026';out.gec=T.tutarsizliklar(tpl,R).map(x=>x.m);
+ R.v[g.k]='01.01.2027';R.v[k.k]='05.05.2027';out.kal=T.tutarsizliklar(tpl,R).map(x=>x.m);R.v[k.k]='01.01.2026';
+ R.v[bas.k]='12.03.2026';R.v[bit.k]='11.03.2026';out.bb=T.tutarsizliklar(tpl,R).map(x=>x.m);R.v[bas.k]='10.03.2026';R.v[bit.k]='10.03.2026';
+ R.v[sn.k]='01.01.2026';out.sn=T.tutarsizliklar(tpl,R).map(x=>x.m);R.v[sn.k]='10.03.2027';
+ R.v[ilk.ol]='bozuk';const tt=f(/^rapor tarihi/)[0];R.v[tt.k]='32.13.2026';out.bicim=T.tutarsizliklar(tpl,R).map(x=>x.m);R.v[tt.k]='10.03.2026';
+ out.temiz=T.tutarsizliklar(tpl,R).map(x=>x.m);return out;},{ilk,r2:ikinci.r2});
+dogru('Süresi dolmuş kalibrasyon uyarısı',t.gec.some(m=>/süresi dolmuş/.test(m)),t.gec);
+dogru('Kalibrasyon tarihi > geçerlilik uyarısı',t.kal.some(m=>/geçerlilik tarihinden/.test(m)),t.kal);
+dogru('Bitiş < başlangıç uyarısı',t.bb.some(m=>/bitiş tarihi başlangıç/.test(m)),t.bb);
+dogru('Bir sonraki kontrol tarihi geçmişte uyarısı',t.sn.some(m=>/Bir sonraki/.test(m)),t.sn);
+dogru('Bozuk tarih biçimi uyarısı',t.bicim.some(m=>/biçiminde değil/.test(m)),t.bicim);
+dogru('Düzgün tarihlerde uyarı yok',t.temiz.length===0,t.temiz);
+await p.evaluate(r2=>window.TuelsanRapor.duzenle(r2),ikinci.r2);await p.waitForTimeout(200);
+await p.evaluate(({ilk,r2})=>{const R=window.TuelsanRapor.DB().raporlar[r2];R.v[ilk.rt]='bozuk';window.TuelsanRapor.duzenle(r2);},{ilk,r2:ikinci.r2});await p.waitForTimeout(200);
+dogru('Arayüzde uyarı paneli görünür',await p.$eval('#rpUyari',e=>!e.hidden&&e.querySelectorAll('button').length>=1));
+dogru('Sayfa hatası yok',!hata.some(x=>x.startsWith('PE ')),hata.filter(x=>x.startsWith('PE ')));
+console.log(ok+'/'+say+' denetim');console.log('hata',JSON.stringify(hata.filter(x=>!/Failed to load/.test(x))));
+await b.close();process.exit(ok===say?0:1);})();

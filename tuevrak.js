@@ -1,0 +1,20 @@
+process.chdir(__dirname);   // v186: başvuru evrakları paneli, hatırlatma, teslim öncesi portal uyumu
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();let ok=0,say=0;const dogru=(a,k,e)=>{say++;if(k)ok++;else console.log('  HATA',a,e===undefined?'':JSON.stringify(e));};
+const p=await b.newPage({viewport:{width:1500,height:900}});const pe=[];p.on('pageerror',e=>pe.push(e.message));
+await p.route('**/cdn.jsdelivr.net/**',r=>r.abort());await p.route('**/fonts.googleapis.com/**',r=>r.abort());
+await p.addInitScript(()=>{window.claude={use:async()=>null};});
+await p.goto('file://'+__dirname+'/tuelsan_proje.html');await p.waitForTimeout(1200);
+await p.click('#tabs [data-tab=takip]');await p.waitForTimeout(600);
+dogru('evrak paneli var',!!(await p.$('[data-act=evrakIsaret]')));
+const n0=await p.evaluate(()=>document.querySelectorAll('[data-act=evrakIsaret]').length);
+dogru('belge kutuları listelendi',n0>=6,n0);
+await p.click('[data-act=evrakIsaret]');await p.waitForTimeout(400);
+dogru('işaret kaydedildi',await p.evaluate(()=>document.querySelector('[data-act=evrakIsaret]').checked));
+const txt=await p.evaluate(()=>document.body.innerText);
+dogru('sayaç görünür',/1\/\d+ belge hazır/.test(txt));
+dogru('hatırlatma alanı var',!!(await p.$('[data-bind="takip.hatirlat"]')));
+await p.fill('[data-bind="takip.hatirlat"]','01.01.2020');await p.fill('[data-bind="takip.hatirlatNot"]','SEDAŞ ara');await p.waitForTimeout(400);
+await p.click('#tabs [data-tab=cikti]').catch(()=>{});await p.waitForTimeout(300);
+dogru('sayfa hatası yok',pe.length===0,pe);
+console.log(ok+'/'+say);await b.close();process.exit(ok===say?0:1);})();

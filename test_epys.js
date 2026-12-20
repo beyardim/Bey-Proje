@@ -1,0 +1,15 @@
+const E=require('./epys.js'),S=require('./sema.js'),C=require('./calc.js'),fs=require('fs');let ok=0,say=0;const t=(a,k,e)=>{say++;if(k)ok++;else console.log('HATA',a,e===undefined?'':JSON.stringify(e));};
+t('bilinen katman',E.ad('SEMA_HAT')==='EE-KUVA-TEKHAT'&&E.ad('SEMA_TOPRAK')==='EE-TOST-TOPRAK'&&E.ad('PARSEL')==='EE-GENL-PARSEL');
+t('kullanıcı katmanı: Türkçe harf ve noktalama temizlenir',E.ad('3-Tek.Yazı')==='EE-GENL-3TEKYAZI'&&E.ad('Çatı Şeması')==='EE-GENL-CATISEMASI',[E.ad('3-Tek.Yazı'),E.ad('Çatı Şeması')]);
+t('malzeme alanı en çok 15 karakter',E.ad('ÇOK_UZUN_BİR_KATMAN_ADI_BURADA').split('-')[2].length<=15,E.ad('ÇOK_UZUN_BİR_KATMAN_ADI_BURADA'));
+t('0 ve Defpoints değişmez, kural dışı ad boş değil',E.ad('0')==='0'&&E.ad('')==='EE-GENL-GENEL'&&E.ad('...')==='EE-GENL-GENEL');
+t('idempotent',E.ad(E.ad('SEMA_PE'))===E.ad('SEMA_PE')&&E.ad(E.ad('x y'))===E.ad('x y'));
+t('tablodaki tüm adlar kurala uyar (EE-XXXX-KELİME, büyük harf, ASCII, ≤15)',Object.values(E.TABLO).every(v=>/^EE-(KUVA|ZAYA|AYDT|GUDT|DJGT|CAYT|TOST|OGET|TBIA|MYAS|YAVA|CTVS|GENL|DIGR)-[A-Z0-9]{1,15}$/.test(v)),Object.values(E.TABLO).filter(v=>!/^EE-(KUVA|ZAYA|AYDT|GUDT|DJGT|CAYT|TOST|OGET|TBIA|MYAS|YAVA|CTVS|GENL|DIGR)-[A-Z0-9]{1,15}$/.test(v)));
+const P=JSON.parse(fs.readFileSync('altin/projeler/01_ornek.json')),R=C.hesapla(P),pf=S.paftaCiz(P,R,{}),el=[].concat(...pf.sayfalar);
+const dx=Buffer.from(S.dxf(el,{katman:'epys'})).toString('utf8'),L=dx.split('\r\n');
+const kat=new Set();for(let i=0;i+1<L.length;i+=2)if(L[i].trim()==='8')kat.add(L[i+1]);
+t('e-PYS DXF: tüm varlık katmanları EE- ile başlar',[...kat].every(k=>k==='0'||/^EE-[A-Z]{4}-[A-Z0-9]{1,15}$/.test(k)),[...kat]);
+t('e-PYS DXF: varlık "0" katmanında değil',!(()=>{const V=[];let c=null;for(let i=0;i+1<L.length;i+=2){if(L[i].trim()==='0'){c={tip:L[i+1],g:{}};V.push(c);}else if(c&&c.g[L[i].trim()]==null)c.g[L[i].trim()]=L[i+1];}return V.some(v=>['LINE','TEXT','CIRCLE','LWPOLYLINE','SOLID','ARC','INSERT'].includes(v.tip)&&v.g['8']==='0');})());
+const norm=Buffer.from(S.dxf(el)).toString('utf8');t('varsayılan DXF: Bey katman adları aynen',/SEMA_HAT/.test(norm)&&!/EE-KUVA/.test(norm));
+fs.writeFileSync('/tmp/dx/epys.dxf',dx);
+console.log(ok+' geçti, '+(say-ok)+' hata');
