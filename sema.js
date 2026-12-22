@@ -1737,15 +1737,24 @@
     // 3) müellif tablosu (+ kaşe imza)
     y += 10 + G; var mh = 20, mr = 8;
     var kol = [['ODA SİCİL|NO', M.odaSicil, 1], ['SMM NO', M.smm, 1], ['BÜRO|TESCİL NO', M.buroTescil, 1], [bolge + ' NO', M.dagitimKayit, 1], ['DİPLOMA|NO', M.diploma, !!M.diploma], ['VERGİ D. / NO', M.vergi, !!M.vergi]].filter(function (q) { return q[2]; });
-    var kW = 48, c0 = (X1 - X0) * 0.24, xk = X1 - kW, kw = (xk - X0 - c0) / kol.length;
-    Kt(X0, y, X1 - X0, mh, IN); Ln(X0, y + mr, xk, y + mr); Ln(xk, y, xk, y + mh, IN);
+    var kW = 48, c0 = (X1 - X0) * 0.24, xk = X1 - kW;
+    var eI = !P.bolge || P.bolge === 'SEDAŞ' ? 28 : 0, xe = xk - eI, kw = (xe - X0 - c0) / kol.length;   // v198: e-imza notu yalnız SEDAŞ projelerinde, kaşe–imza kutusunun solunda
+    Kt(X0, y, X1 - X0, mh, IN); Ln(X0, y + mr, X0 + c0, y + mr); Ln(xk, y, xk, y + mh, IN); if (eI) Ln(xe, y, xe, y + mh, IN);
     var iki = function (t, x1, x2, ym, h, kalin) { var p = String(t).split('|'); if (p.length === 1) Y(p[0], x1, x2, ym, h, 'c', kalin); else { Y(p[0], x1, x2, ym - h * 0.75, h, 'c', kalin); Y(p[1], x1, x2, ym + h * 0.75, h, 'c', kalin); } };
     iki('ELEKTRİK PROJE MÜELLİFİNİN|ADI SOYADI', X0, X0 + c0, y + mr / 2, 1.6);
     var mad = TR(M.muellifAd), mw = mad.split(/\s+/);
     if (mw.length > 1 && yaziGen(ara(mad), 2.3) > c0 - 2) iki(ara(mw.slice(0, -1).join(' ')) + '|' + ara(mw[mw.length - 1]), X0, X0 + c0, y + mr + (mh - mr) / 2, 2.3, true);
     else Y(ara(mad), X0, X0 + c0, y + mr + (mh - mr) / 2, 2.3, 'c', true);
-    kol.forEach(function (q, i) { var a = X0 + c0 + i * kw; Ln(a, y, a, y + mh); iki(q[0], a, a + kw, y + mr / 2, 1.55); Y(q[1], a, a + kw, y + mr + (mh - mr) / 2, 1.9, 'c', true); });
+    if (eI && kol.length > 4) {   // v198: dar alanda 5-6 numara iki satıra bölünür (okunur boyda kalsın)
+      var ks = Math.ceil(kol.length / 2), k2 = (xe - X0 - c0) / ks, yr = mh / 2; Ln(X0 + c0, y, X0 + c0, y + mh); Ln(X0 + c0, y + yr, xe, y + yr);
+      kol.forEach(function (q, i) { var a = X0 + c0 + (i % ks) * k2, y2 = y + (i < ks ? 0 : yr); if (i % ks) Ln(a, y2, a, y2 + yr); Y(q[0].replace('|', ' '), a, a + k2, y2 + 2.8, 1.5, 'c'); Y(q[1], a, a + k2, y2 + 6.8, 1.9, 'c', true); });
+      if (kol.length % 2) Ln(xe - k2, y + yr, xe - k2, y + mh);
+    } else {
+      Ln(X0 + c0, y + mr, xe, y + mr);
+      kol.forEach(function (q, i) { var a = X0 + c0 + i * kw; Ln(a, y, a, y + mh); iki(q[0], a, a + kw, y + mr / 2, 1.55); Y(q[1], a, a + kw, y + mr + (mh - mr) / 2, 1.9, 'c', true); });
+    }
     Y('PROJE MÜELLİFİ KAŞE – İMZA', xk, X1, y + 2.4, 1.6, 'l', true);
+    if (eI) ['Evrakın e-imzalı suretine', 'https://online.sedas.com', 'adresinden ulaşılabilir.'].forEach(function (t, i) { Y(t, xe, xk, y + mh / 2 + (i - 1) * 3.4, 1.6, 'c', i === 1); });
     // 4) onay kutuları
     y += mh + G; var ow = (X1 - X0 - G) / 2;
     [['E.M.O ONAYI', 'BELEDİYE ONAYI'], ['YAPI DENETİM ONAYI', 'TESİSATÇI / ENSİLATÖR']].forEach(function (sr) {

@@ -23,4 +23,10 @@ const E2=S.kapak(Object.assign({},P,{tur:'Yeni bağlantı'}),Object.assign({},M,
 {const Pp=Object.assign({},P),tx2=(M2)=>S.paftaCiz(Pp,R,M2).sayfalar[0].filter(e=>e.t==='T').map(e=>e.s.replace(/ /g,''));
 const y1=tx2(M);t('pafta antedinde BEY kapağı',y1.includes('MÜLKSAN')&&y1.includes('SEDAŞONAYI')&&y1.includes('PROJEMÜELLİFİKAŞE–İMZA'));
 const y2=tx2(Object.assign({},M,{kapakTip:'eski'}));t('eski düzen seçilince kapak yok',!y2.includes('PROJEMÜELLİFİKAŞE–İMZA'));}
+// v198: e-imza notu kaşe–imza kutusunun yanında, yalnız SEDAŞ
+{const not=['Evrakın e-imzalı suretine','https://online.sedas.com','adresinden ulaşılabilir.'],nv=q=>{const x=q.filter(e=>e.t==='T').map(e=>e.s);return not.every(n=>x.includes(n));};
+t('e-imza notu ve kaşe kutusu birlikte',nv(E)&&var_('PROJE MÜELLİFİ KAŞE – İMZA'));
+t('pafta antedinde e-imza notu',nv(S.paftaCiz(P,R,M).sayfalar[0]));
+t('başka dağıtım şirketinde not yok',!nv(S.kapak(Object.assign({},P,{bolge:'UEDAŞ'}),M,R)));
+t('Diğer bölgede not yok',!nv(S.kapak(Object.assign({},P,{bolge:'Diğer'}),M,R)));}
 console.log(ok+' geçti, '+(say-ok)+' hata');
