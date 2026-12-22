@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v200">
-<script>window.BEY_SURUM="v200";</script>
+<meta name="bey-surum" content="v201">
+<script>window.BEY_SURUM="v201";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -13718,7 +13718,10 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     var cocuklar = function (d, gelis) {   // gerçek dallar + düğüm bir çıkışsa odaya doğru sahte dal; gelen yöne göre soldan sağa
       var L0 = d.cocuk.map(function (x) { return { x: x, dr: dirOf(d.p, x.p) }; });
       if (cikisYon[d.c] && d.cocuk.length) L0.push({ x: null, sahte: d.c, dr: cikisYon[d.c] });
-      return L0.map(function (o) { o.ac = gelis ? Math.atan2(gelis[0] * o.dr[1] - gelis[1] * o.dr[0], gelis[0] * o.dr[0] + gelis[1] * o.dr[1]) : Math.atan2(o.dr[1], o.dr[0]); return o; }).sort(function (a, b) { return b.ac - a.ac; });
+      return L0.map(function (o) { o.ac = gelis ? Math.atan2(gelis[0] * o.dr[1] - gelis[1] * o.dr[0], gelis[0] * o.dr[0] + gelis[1] * o.dr[1]) : Math.atan2(o.dr[1], o.dr[0]); return o; }).map(function (o, i, H) {
+        // v201: karşı duvardaki sorti (yön tam geri): öbür linyelerin döndüğü yanda sayılır
+        if (sabit && !o.x && gelis && Math.abs(o.ac) > 3) { var tp = H.reduce(function (a, k) { return a + (k.x ? k.ac : 0); }, 0); o.ac = tp >= 0 ? Math.PI : -Math.PI; } return o;
+      }).sort(function (a, b) { return b.ac - a.ac; });
     };
     var aralik = {};   // düğüm → alt ağacındaki yaprak sıraları [ilk, son]
     var gez = function (d, gelis) {
@@ -13729,7 +13732,9 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     };
     gez(om.kok, null);
     // linye sırası: çıkışlarının DFS yaprak sırasının (en küçük, en büyük) çifti, sözlük sırasıyla → her düğümde dallar soldan sağa
-    var anahtarL = {}; Object.keys(linyeCikis).forEach(function (no) { var m = Infinity, M = -Infinity; linyeCikis[no].forEach(function (c) { if (c >= 0 && yaprakSira[c] != null) { m = Math.min(m, yaprakSira[c]); M = Math.max(M, yaprakSira[c]); } }); anahtarL[no] = m === Infinity ? [1e9, 1e9] : [m, M]; });
+    // v201 (sabit): sırayı linyenin bittiği yer belirler; yol üstündeki ara sortiler sırayı değiştirmez
+    var bitis = function (no) { if (!sabit) return linyeCikis[no]; var ara = {}; linyeCikis[no].forEach(function (c) { var d = om.dug[c]; d = d && d.ust; while (d) { ara[d.c] = 1; d = d.ust; } }); return linyeCikis[no].filter(function (c) { return !ara[c]; }); };
+    var anahtarL = {}; Object.keys(linyeCikis).forEach(function (no) { var m = Infinity, M = -Infinity; bitis(no).forEach(function (c) { if (c >= 0 && yaprakSira[c] != null) { m = Math.min(m, yaprakSira[c]); M = Math.max(M, yaprakSira[c]); } }); anahtarL[no] = m === Infinity ? [1e9, 1e9] : [m, M]; });
     var kars = function (a, b) { return (anahtarL[a][0] - anahtarL[b][0]) || (anahtarL[a][1] - anahtarL[b][1]) || (+a - +b); };
     // kenar (çocuk düğüm c ile anılır) başına linyeler
     var kenarL = {}, yolL = {};
@@ -14065,6 +14070,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   //  - hat duvarları izler, 90° döner; paralel linyeler eşit aralıklıdır ve kesişmez (MEGEP Elektrik Tesisat Projeleri 2.2.7); sıva altı hat yatay / düşey gider (EİTY md. 58 a.4)
   //  - duvar yalnız dik geçilir; geçiş bedeli (≈ 1 m hat) hattı gereksiz delik açmaktan alıkoyar; kapı boşluğundan geçmez, kasanın yanındaki duvardan geçer
   //  - banyo / duştan yalnız kendi sortisi için geçilir (EİTY md. 63 a.3); baca, şaft, asansör, merdiven, kolon ve bina dışı kapalıdır (EİTY md. 58 a.4)
+  //  - demet sırası (v201, kullanıcı kuralı): önce biten linye duvardan en uzakta, en uzağa giden duvarın dibinde; biten linyenin sorti ucu devam edenlerin üstünden duvara iner
   //  - lamba: anahtarın buatından yayla (en kısa) bağlanır; anahtarsız lambaya hat doğrudan gider
   // Linyeler ortak bir güzergâh ağacını paylaşır, böylece ortak duvarda demet olurlar. Birkaç linye sırası denenir; kablosu en az, kesişmesi az olan seçilir.
   var KISA = { duvar: 4, orta: 3, bant2: 1.2, donus: 3, islak: 8, kapali: 60, derin: 0.12 };   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
@@ -14271,7 +14277,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
         // uçta duvara dik kısa parça (≤ 1 hücre): sorti bağlantısı zaten duvara dik iner, parça kaldırılır
         T.forEach(function (h, i) { var d = om.dug[A.uc[i]], u = d && d.ust; if (!u || !h.nb || d.cocuk.length || u.c === 'k0' || u.c === c0) return; var v = [d.p[0] - u.p[0], d.p[1] - u.p[1]]; if (Math.hypot(v[0], v[1]) > iz.res * 1.6 || Math.abs(v[0] * h.nb[1] - v[1] * h.nb[0]) > 0.01) return;
           A.uc.forEach(function (c, j) { if (c === d.c) A.uc[j] = u.c; }); u.cocuk.splice(u.cocuk.indexOf(d), 1); delete om.dug[d.c]; });
-        T.forEach(function (h, i) { var c = A.uc[i]; if (c < 0) return; if (!hiza[c]) hiza[c] = [h.x, h.y]; (lc[h.no] = lc[h.no] || []).push(c); if (h.nb) cy[c] = [-h.nb[0], -h.nb[1]]; });
+        T.forEach(function (h, i) { var c = A.uc[i]; if (c < 0) return; if (!hiza[c]) hiza[c] = [h.x, h.y]; (lc[h.no] = lc[h.no] || []).push(c); if (h.nb) cy[c] = h.nb; });   // v201 (kullanıcı kuralı): önce biten linye demette duvardan en uzakta, en uzağa giden duvarın dibinde
         dugumOtur(Mi, om, pr.holBant, hiza);
         if (om.dug.k0) { var kc = om.dug[c0]; if (Math.abs(om.dug.k0.p0[0] - kc.p0[0]) < 1e-6) om.dug.k0.p[0] = kc.p[0]; else om.dug.k0.p[1] = kc.p[1]; }
         // panonun iki yanına giden linye panodan iki kolla çıkar (demetin üstünden geçmesin): kol numarası no + k/100
