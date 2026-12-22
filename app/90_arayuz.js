@@ -799,9 +799,9 @@
       case 'birlesikDxf': try { birlesikDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
       case 'zayifPdf': try { zayifPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
       case 'zayifDxf': try { zayifDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
-      case 'hesapSec': { P.pafta = P.pafta || {}; var an = b.dataset.g === 'GD' ? 'hesapGD' : 'hesapAkim', ls = (P.pafta[an] || []).slice(), ix = ls.indexOf(b.dataset.ad); if (b.checked && ix < 0) ls.push(b.dataset.ad); if (!b.checked && ix >= 0) ls.splice(ix, 1); P.pafta[an] = ls; degisti(); render(); return; }
-      case 'hesapSecTum': { P.pafta = P.pafta || {}; var an2 = b.dataset.g === 'GD' ? 'hesapGD' : 'hesapAkim', ads = []; try { ads = JSON.parse(b.dataset.ads || '[]'); } catch (er) { } var ls2 = (P.pafta[an2] || []).filter(function (a) { return ads.indexOf(a) < 0; }); if (b.dataset.hep !== '1') ls2 = ls2.concat(ads); P.pafta[an2] = ls2; degisti(); render(); return; }
-      case 'hesapSecTemiz': if (P.pafta) { delete P.pafta.hesapGD; delete P.pafta.hesapAkim; } degisti(); render(); return;
+      case 'hesapSec': { P.pafta = P.pafta || {}; var an = b.dataset.g === 'GD' ? 'hesapGD' : 'hesapAkim', ls = (P.pafta[an] || []).slice(), ix = ls.indexOf(b.dataset.ad); if (b.checked && ix < 0) ls.push(b.dataset.ad); if (!b.checked && ix >= 0) ls.splice(ix, 1); P.pafta[an] = ls; degisti(); paftaSecimYenile(); return; }
+      case 'hesapSecTum': { P.pafta = P.pafta || {}; var an2 = b.dataset.g === 'GD' ? 'hesapGD' : 'hesapAkim', ads = []; try { ads = JSON.parse(b.dataset.ads || '[]'); } catch (er) { } var ls2 = (P.pafta[an2] || []).filter(function (a) { return ads.indexOf(a) < 0; }); if (b.dataset.hep !== '1') ls2 = ls2.concat(ads); P.pafta[an2] = ls2; degisti(); paftaSecimYenile(); return; }
+      case 'hesapSecTemiz': if (P.pafta) { delete P.pafta.hesapGD; delete P.pafta.hesapAkim; } degisti(); paftaSecimYenile(); return;
       case 'paftaDxf': try { paftaDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
       case 'paftaPdf': try { paftaPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
       case 'onayPdf': try { onayPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;

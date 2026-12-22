@@ -545,16 +545,25 @@
     (function () {
       var yk = y - 3, an = R.ana || {}, grp = {};
       y -= 3; baslik(x1, y - 4, 'KAÇAK AKIM KORUMA CETVELİ', W1); y -= 9;
-      var cw = [0.30, 0.16, 0.13, 0.15, 0.26].map(function (q) { return q * (W1 - 8); }), cx = [x1 + 4];
-      cw.forEach(function (w, i) { cx.push(cx[i] + w); });
-      var satir = function (cells, bas) { cells.forEach(function (c2, i) { T(bas ? 'SEMA_BASLIK' : 'SEMA_YAZI', cx[i] + 0.8, y, bas ? 1.45 : 1.5, String(c2 == null ? '' : c2)); }); y -= 4.2; };
-      satir(['Yer', 'Adet', 'IΔn', 'Tip', 'Görev'], true);
-      if (an.kar && an.kar !== '—') satir(['Ana pano / bina girişi', 1, an.kar, 'AC / A', 'Yangın koruma']);
+      // v197: sütun genişlikleri yazıya göre (taşma ve üst üste binme olmasın), açıklama satırlara bölünür
+      var rows = [['Yer', 'Adet', 'IΔn', 'Tip', 'Görev']];
+      if (an.kar && an.kar !== '—') rows.push(['Ana pano / bina girişi', 1, an.kar, 'AC / A', 'Yangın koruma']);
       (R.icmal || []).forEach(function (o) { if (!o.kar) return; var k2 = o.kar; grp[k2] = (grp[k2] || 0) + 1; });
-      Object.keys(grp).forEach(function (k2) { satir(['Sayaç kolonu / daire panosu', grp[k2], k2, 'A', 'Hayat koruma']); });
+      Object.keys(grp).forEach(function (k2) { rows.push(['Sayaç kolonu / daire panosu', grp[k2], k2, 'A', 'Hayat koruma']); });
       var sj = (R.aboneler || []).filter(function (a2) { return a2.sarjKurulu > 0; }).length;
-      if (sj) satir(['Elektrikli araç şarj devresi', sj, '30mA', 'B (ya da A + 6 mA DC)', 'Hayat koruma']);
-      y -= 0.5; T('SEMA_ETIKET', x1 + 4, y, 1.3, 'EİTY md. 18: yapı bağlantı kutusunda yangın koruma, sayaç kolon devrelerinde hayat koruma eşikli düzenek; düzenekler arasında seçicilik (300 mA › 30 mA).'); y -= 4.5;
+      if (sj) rows.push(['Elektrikli araç şarj devresi', sj, '30mA', 'B ya da A + 6 mA DC', 'Hayat koruma']);
+      var Wk = W1 - 8, cw = [0, 1, 2, 3, 4].map(function (i) { return Math.max.apply(null, rows.map(function (r2, j) { return yaziGen(String(r2[i]), j ? 1.5 : 1.45); })) + 3; });
+      var top = cw.reduce(function (q, w) { return q + w; }, 0), art = (Wk - top) / 5;
+      cw = cw.map(function (w) { return top <= Wk ? w + art : w * Wk / top; });
+      var hs = top <= Wk ? 1 : Wk / top, cx = [x1 + 4];
+      cw.forEach(function (w, i) { cx.push(cx[i] + w); });
+      rows.forEach(function (cells, j) { cells.forEach(function (c2, i) { T(j ? 'SEMA_YAZI' : 'SEMA_BASLIK', cx[i] + 0.8, y, (j ? 1.5 : 1.45) * hs, String(c2 == null ? '' : c2)); }); y -= 4.2; });
+      y -= 0.5;
+      var not = 'EİTY md. 18: yapı bağlantı kutusunda yangın koruma, sayaç kolon devrelerinde hayat koruma eşikli düzenek; düzenekler arasında seçicilik (300 mA › 30 mA).';
+      var sat = [''], kel = not.split(' ');
+      kel.forEach(function (k) { var d = sat[sat.length - 1] ? sat[sat.length - 1] + ' ' + k : k; if (yaziGen(d, 1.3) > Wk && sat[sat.length - 1]) sat.push(k); else sat[sat.length - 1] = d; });
+      sat.forEach(function (sx) { T('SEMA_ETIKET', x1 + 4, y, 1.3, sx); y -= 2.6; });
+      y -= 1.9;
       kutu(x1, y, W1, yk - y);
     })();
     var ySol = y, iTP = E.length;

@@ -283,7 +283,9 @@
     hatlar.forEach(function (h, i) {
       if (!(h.guc > 0)) { h.du = null; return; }
       var si = sec(LINYE_SIG, roundup(num(h.sigorta)));
-      var S = h.altPano ? h.altPano.kesit : Math.max(si == null ? 2.5 : LINYE_KESIT[si], num(A.linyeMinKesit) || 0);   // v170: md. 52 d-ix/x linye en az 2,5 mm²
+      // v170: md. 52 d-ix/x linye en az 2,5 mm². v197: aydınlatma linyesi kesiti ayrı ayar (aydLinyeKesit, SEDAŞ uygulaması 1,5 mm²; sapma Kontrol'de UYARI)
+      var aydK0 = num(A.aydLinyeKesit) || num(AYAR.aydLinyeKesit), minK = (h.tur === 8 && aydK0 > 0) ? aydK0 : (num(A.linyeMinKesit) || 0);
+      var S = h.altPano ? h.altPano.kesit : Math.max(si == null ? 2.5 : LINYE_KESIT[si], minK);
       var L = h.mesafe != null ? h.mesafe : num(A.linyeVars);
       h.linyeKesit = S; h.L = L;
       h.du = (h.fazGirilen === 'RST' ? 100 : 200) * h.guc * L / (duK(A.k, A) * S * (h.fazGirilen === 'RST' ? A.U3 * A.U3 : A.U1 * A.U1));
@@ -1096,7 +1098,7 @@
     ekle('GİRDİ', 'Negatif güç / adet girişi', neg.length ? 'KRİTİK' : 'UYGUN', neg.length + ' hat', neg.slice(0, 5).join(', '), 'Hat gücü ve adedi sıfır ya da pozitif olmalıdır.');
     // v195: EİTY md. 52 d-xiii — tek fazlı linyede en çok 7 priz, 9 aydınlatma sortisi; md. 52 d-xi — konutta en az 2 aydınlatma linyesi, aydınlatma ≥ 12 W/m²
     (function () {
-      var sortiK = [], aydK = [], alanK = [], alanYok = [], monoK = [];
+      var sortiK = [], aydK = [], alanK = [], alanYok = [], monoK = [], aydKes = [];
       ic.forEach(function (o, i) {
         var r = (s.aboneler || [])[i]; if (!r || o.mevcut) return;
         var tum = (r.hatlar || []).filter(function (h) { return !h.altPano; }).concat((r.altlar || []).reduce(function (a, al) { return a.concat(al.hatlar || []); }, []));
@@ -1106,6 +1108,8 @@
           var lim = h.tur === 0 ? 7 : (h.tur === 8 ? 9 : 0);
           if (lim && h.adet > lim) sortiK.push(o.ad + ' / ' + ((gh[j] || {}).aciklama || (h.tur === 0 ? 'priz' : 'aydınlatma')) + ': ' + h.adet + ' sorti (en çok ' + lim + ')');
         });
+        var ak = tum.filter(function (h) { return h.tur === 8 && h.guc > 0 && h.linyeKesit && h.linyeKesit < 2.5 - 1e-9; });
+        if (ak.length) aydKes.push(o.ad + ' (' + ak.length + ' linye, ' + String(ak[0].linyeKesit).replace('.', ',') + ' mm²)');
         if (o.cins === 'KONUT') {
           var nAyd = tum.filter(function (h) { return h.tur === 8 && h.guc > 0; }).length;
           if (nAyd < 2) aydK.push(o.ad + ' (' + nAyd + ')');
@@ -1116,6 +1120,7 @@
         if (o.faz === 'Monofaze' && o.talep > A.monoSinir + 1e-9) monoK.push(o.ad + ' (' + Math.round(o.talep) + ' W)');
       });
       ekle('LİNYE', 'Linye başına sorti sayısı', sortiK.length ? 'KRİTİK' : 'UYGUN', sortiK.length + ' linye', sortiK.slice(0, 5).join(' | ') + (sortiK.length > 5 ? ' | +' + (sortiK.length - 5) : ''), 'EİTY md. 52 d-xiii: tek fazlı linyede en çok 7 priz, 9 aydınlatma sortisi. Linyeyi ikiye bölün.');
+      ekle('LİNYE', 'Aydınlatma linyesi kesiti', aydKes.length ? 'UYARI' : 'UYGUN', aydKes.length ? aydKes.length + ' abone' : 'en az 2,5 mm²', aydKes.join(', '), aydKes.length ? 'EİTY md. 52 d-ix: aydınlatma sortileri en az 1,5 mm², aydınlatma linyeleri en az 2,5 mm². 1,5 mm² linye ayar gereği seçildi (Proje > Besleme ve kolon hatları); dağıtım şirketi kabul etmezse 2,5 seçin.' : 'EİTY md. 52 d-ix.');
       ekle('LİNYE', 'Konutta aydınlatma linyesi sayısı', aydK.length ? 'KRİTİK' : 'UYGUN', aydK.length + ' abone', aydK.join(', '), 'EİTY md. 52 d-xi: konutlarda en az iki aydınlatma linyesi bulunur.');
       if (alanK.length || alanYok.length) ekle('AYDINLATMA', 'Aydınlatma gücü ≥ 12 W/m²', alanK.length ? 'KRİTİK' : 'BİLGİ', alanK.length ? alanK.length + ' abone' : 'alan girilmedi', alanK.length ? alanK.join(' | ') : alanYok.slice(0, 6).join(', ') + (alanYok.length > 6 ? ' …' : '') + ': kullanım alanı girilmedi, denetlenemedi.', 'EİTY md. 52 d-xi: aydınlatma hesabı yapılmayan yerlerde en az 12 W/m². Abone kartına kullanım alanını girin ya da aydınlatma gücünü artırın.');
       ekle('SAYAÇ', 'Monofaze bağlantı gücü ≤ ' + Math.round(A.monoSinir / 1000) + ' kW', monoK.length ? 'KRİTİK' : 'UYGUN', monoK.length + ' abone', monoK.join(', '), 'EİTY md. 22: faz-nötr arasına bağlanan yük en çok 5 kW; üstü trifaze beslenir. Abone kartında sayaç tipini Oto ya da Trifaze yapın.');

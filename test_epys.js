@@ -11,5 +11,5 @@ const kat=new Set();for(let i=0;i+1<L.length;i+=2)if(L[i].trim()==='8')kat.add(L
 t('e-PYS DXF: tüm varlık katmanları EE- ile başlar',[...kat].every(k=>k==='0'||/^EE-[A-Z]{4}-[A-Z0-9]{1,15}$/.test(k)),[...kat]);
 t('e-PYS DXF: varlık "0" katmanında değil',!(()=>{const V=[];let c=null;for(let i=0;i+1<L.length;i+=2){if(L[i].trim()==='0'){c={tip:L[i+1],g:{}};V.push(c);}else if(c&&c.g[L[i].trim()]==null)c.g[L[i].trim()]=L[i+1];}return V.some(v=>['LINE','TEXT','CIRCLE','LWPOLYLINE','SOLID','ARC','INSERT'].includes(v.tip)&&v.g['8']==='0');})());
 const norm=Buffer.from(S.dxf(el)).toString('utf8');t('varsayılan DXF: Bey katman adları aynen',/SEMA_HAT/.test(norm)&&!/EE-KUVA/.test(norm));
-fs.writeFileSync('/tmp/dx/epys.dxf',dx);
+fs.mkdirSync('/tmp/dx',{recursive:true});fs.writeFileSync('/tmp/dx/epys.dxf',dx);
 console.log(ok+' geçti, '+(say-ok)+' hata');

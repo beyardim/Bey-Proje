@@ -255,18 +255,10 @@
 
   // ============================================================ PAFTA (antetli elektrik paftası)
   function paftaHesap() { return window.TuelsanSema.paftaCiz(S.P, S.R, S.M); }
-  function renderPafta() {
-    var pf = paftaHesap();
-    var h = '<h2>Elektrik paftası</h2><p class="lead">Kolon şeması, hesaplar, icmal ve yükleme tabloları, daire panosu tek hat şemaları, sembol listesi ve antet tek paftada. ' + (pf.secim ? 'Kâğıt: ' + pf.kagit + ' ' + (pf.yon || (pf.W >= pf.H ? 'yatay' : 'dikey')) + (pf.sayfalar.length > 1 ? ', ' + pf.sayfalar.length + ' pafta' : '') + '.' : 'Kağıt boyutu içeriğe göre seçilir (' + pf.kagit + (pf.sayfalar.length > 1 ? ', ' + pf.sayfalar.length + ' pafta' : '') + ').') + ' Antet bilgileri Proje sekmesindeki "Pafta ve antet" ile "Müellif ve firma" bölümlerinden gelir.</p><div class="row" style="margin-bottom:12px"><span class="spacer"></span>' +
-      '<button class="btn sm pri" data-act="paftaDxf" type="button">DXF indir (.zip)</button><button class="btn sm" data-act="paftaPdf" type="button">PDF indir</button></div>';
-    // v151: kâğıt boyu ve yön (tüm paftalar: elektrik, tesisat planı, zayıf akım, birleşik, GES)
-    h += '<section class="panel" style="margin:12px 0"><div class="fields">' + alan('Kâğıt boyu', 'pafta.kagit', { secenek: [['', 'Oto (A3–A0, tek pafta)'], ['A0', 'A0 (1189 × 841)'], ['A1', 'A1 (841 × 594)'], ['A2', 'A2 (594 × 420)'], ['A3', 'A3 (420 × 297)'], ['A4', 'A4 (297 × 210)'], ['S300', 'Şerit 300 (yükseklik 300, genişlik otomatik)'], ['S600', 'Şerit 600'], ['S900', 'Şerit 900']] }) +
-      alan('Yön', 'pafta.yon', { secenek: [['', 'Yatay'], ['dikey', 'Dikey']], not: 'Oto seçimde yön yataydır; şeritte yön yoktur (yatay)' }) + '</div>' +
-      '<p style="margin:6px 0 0" id="paftaBilgi"><b>' + pf.kagit + ' ' + (pf.yon || (pf.W >= pf.H ? 'yatay' : 'dikey')) + (pf.sayfalar.length > 1 ? ' · ' + pf.sayfalar.length + ' pafta' : ' · tek pafta') + '</b>' + (pf.secim ? '' : ' (otomatik seçim)') + '</p>' + '<p class="note" style="margin:6px 0 0">Seçilen kâğıda sığmayan çizimler küçültülür, içerik gerekirse birden çok paftaya bölünür; her paftada antet bulunur' + (pf.antetOlcek < 1 ? ' (bu kâğıtta antet %' + Math.round(pf.antetOlcek * 100) + ' boyutunda)' : '') + '.</p>' +
-      (function () { if (!pf.secim || !window.TuelsanKat) return ''; var tl = []; try { tl = tpPaftalar(); } catch (e) { } return tl.length ? '<p class="note" style="margin:6px 0 0" id="tpOlcekBilgi">Tesisat planları: ' + tl.map(function (q) { var kc = (q.kucult || []).some(function (z) { return z.i === 0; }); return esc(q.plan) + ' ' + (q.olcek ? '1/' + q.olcek : 'oto') + (kc ? ' (küçültüldü: ölçek yazısı geçersiz)' : ''); }).join(' · ') + '. Plan ölçeği "Oto" ise kâğıda küçültmeden sığan ilk ölçek (1/50, 1/100, 1/200) seçilir.</p>' : ''; })() +
-      (pf.kucult && pf.kucult.length ? '<div class="banner warn" style="margin-top:8px">' + pf.kucult.length + ' çizim kâğıda sığmadığı için küçültüldü (en çok %' + Math.round(Math.min.apply(null, pf.kucult.map(function (q) { return q.f; })) * 100) + '). Küçültülen çizimlerde yazılı ölçek (1/50, 1/100) geçerli değildir; ölçekli basım için daha büyük kâğıt seçin.</div>' : '') + '</section>';
-    // v174/v175: Hesaplar sayfasında gösterilecek GD ve akım kontrolü hesapları (boş = otomatik)
-    (function () {
+  // v197: Hesaplar sayfası seçimi değişince tüm sekme yeniden kurulmaz (sayfa zıplıyor, çizim yeniden yükleniyordu).
+  // Yalnız seçim paneli ve pafta çizimi yerinde yenilenir; yakınlaştırma ve kaydırma konumu korunur.
+  function hesapSecPanelHtml() {
+    var h = '';
       var R0 = S.R || {}, ic = (R0.icmal || []).filter(function (o) { return o.du != null; }), ic2 = (R0.icmal || []).filter(function (o) { return o.I != null; }), PS = (S.P && S.P.pafta) || {};
       var sg = PS.hesapGD || [], sa = PS.hesapAkim || [], hic = !sg.length && !sa.length;
       // v190: seçim abone adına göre yapılır; aynı adlı aboneler tek kutu olur, ayrıca uyarılır
@@ -277,15 +269,48 @@
       // v196: grup başına "Tümünü seç" düğmesi (hepsi seçiliyse "Seçimi kaldır")
       var tum = function (g, adlar, sec) { if (!adlar.length) return ''; var hep = adlar.every(function (a) { return sec.indexOf(a) >= 0; }); return '<button class="btn sm" type="button" data-act="hesapSecTum" data-g="' + g + '" data-hep="' + (hep ? 1 : 0) + '" data-ads="' + esc(JSON.stringify(adlar)) + '" style="margin:0 0 0 8px;padding:1px 8px">' + (hep ? 'Seçimi kaldır' : 'Tümünü seç') + '</button>'; };
       var adGD = ic.map(function (o) { return o.ad; }), adAK = ['AT'].concat(ic2.map(function (o) { return o.ad; }));
-      h += '<section class="panel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Hesaplar sayfasında gösterilecekler</b>' + (hic ? '<span class="note">Otomatik</span>' : '<button class="btn sm" data-act="hesapSecTemiz" type="button">Otomatiğe dön</button>') + '</div>' +
+      h += '<section class="panel" id="hesapSecPanel" style="margin:12px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>Hesaplar sayfasında gösterilecekler</b>' + (hic ? '<span class="note">Otomatik</span>' : '<button class="btn sm" data-act="hesapSecTemiz" type="button">Otomatiğe dön</button>') + '</div>' +
         '<div class="note" style="margin:8px 0 4px;display:flex;align-items:center">Gerilim düşümü' + tum('GD', adGD, sg) + '</div><div>' + (ic.length ? ic.map(function (o) { return kut('GD', o.ad, sg); }).join('') : '<span class="note">Abone yok</span>') + '</div>' +
         '<div class="note" style="margin:4px 0 4px;display:flex;align-items:center">Akım kontrolü' + tum('AK', adAK, sa) + '</div><div>' + kut('AK', 'AT', sa) + ic2.map(function (o) { return kut('AK', o.ad, sa); }).join('') + '</div>' +
         (cift.length ? '<div class="banner warn" style="margin-top:8px">Aynı adla birden çok abone var: <b>' + cift.map(esc).join(', ') + '</b>. Hesaplarda ve şemada karışmaması için Aboneler sekmesinde adlarını ayırın (ör. D-3 ve D-4).</div>' : '') +
         (hic ? '<p class="note" style="margin:4px 0 0">Seçim yoksa en kötü 2 abone (ve AT) gösterilir.</p>' : '') + '</section>';
-    })();
+    return h;
+  }
+  var paftaSecZ = null;
+  function paftaSecimYenile() {
+    var sp = main.querySelector('#hesapSecPanel'); if (sp) sp.outerHTML = hesapSecPanelHtml();
+    clearTimeout(paftaSecZ);
+    paftaSecZ = setTimeout(function () {
+      var ps = main.querySelector('#paftaSayfalar'); if (!ps || S.sekme !== 'pafta') return;
+      var pf = paftaHesap(), kaps = ps.querySelectorAll('[data-zoom]'), imza = pf.kagit + '|' + pf.W + 'x' + pf.H + '|' + pf.sayfalar.length;
+      var yerinde = ps.dataset.kagit === imza && kaps.length === pf.sayfalar.length && Array.prototype.every.call(kaps, function (k) { return k._z && k._olc; });
+      if (!yerinde) {   // kâğıt boyu ya da pafta sayısı değişti: yalnız çizim alanı yeniden kurulur, sayfa konumu korunur
+        var se = document.scrollingElement || document.documentElement, y = se.scrollTop, mt = main.scrollTop;
+        render(); se.scrollTop = y; main.scrollTop = mt; return;
+      }
+      pf.sayfalar.forEach(function (E, i) {
+        var tmp = document.createElement('div'); tmp.innerHTML = window.TuelsanSema.svg(E);
+        var yeni = tmp.querySelector('svg'), sv = kaps[i].querySelector('.zoom-ic svg'); if (!yeni || !sv) return;
+        sv.setAttribute('viewBox', yeni.getAttribute('viewBox')); sv.innerHTML = yeni.innerHTML; kaps[i]._olc();
+      });
+    }, 120);
+  }
+  function renderPafta() {
+    var pf = paftaHesap();
+    var h = '<h2>Elektrik paftası</h2><p class="lead">Kolon şeması, hesaplar, icmal ve yükleme tabloları, daire panosu tek hat şemaları, sembol listesi ve antet tek paftada. ' + (pf.secim ? 'Kâğıt: ' + pf.kagit + ' ' + (pf.yon || (pf.W >= pf.H ? 'yatay' : 'dikey')) + (pf.sayfalar.length > 1 ? ', ' + pf.sayfalar.length + ' pafta' : '') + '.' : 'Kağıt boyutu içeriğe göre seçilir (' + pf.kagit + (pf.sayfalar.length > 1 ? ', ' + pf.sayfalar.length + ' pafta' : '') + ').') + ' Antet bilgileri Proje sekmesindeki "Pafta ve antet" ile "Müellif ve firma" bölümlerinden gelir.</p><div class="row" style="margin-bottom:12px"><span class="spacer"></span>' +
+      '<button class="btn sm pri" data-act="paftaDxf" type="button">DXF indir (.zip)</button><button class="btn sm" data-act="paftaPdf" type="button">PDF indir</button></div>';
+    // v151: kâğıt boyu ve yön (tüm paftalar: elektrik, tesisat planı, zayıf akım, birleşik, GES)
+    h += '<section class="panel" style="margin:12px 0"><div class="fields">' + alan('Kâğıt boyu', 'pafta.kagit', { secenek: [['', 'Oto (A3–A0, tek pafta)'], ['A0', 'A0 (1189 × 841)'], ['A1', 'A1 (841 × 594)'], ['A2', 'A2 (594 × 420)'], ['A3', 'A3 (420 × 297)'], ['A4', 'A4 (297 × 210)'], ['S300', 'Şerit 300 (yükseklik 300, genişlik otomatik)'], ['S600', 'Şerit 600'], ['S900', 'Şerit 900']] }) +
+      alan('Yön', 'pafta.yon', { secenek: [['', 'Yatay'], ['dikey', 'Dikey']], not: 'Oto seçimde yön yataydır; şeritte yön yoktur (yatay)' }) + '</div>' +
+      '<p style="margin:6px 0 0" id="paftaBilgi"><b>' + pf.kagit + ' ' + (pf.yon || (pf.W >= pf.H ? 'yatay' : 'dikey')) + (pf.sayfalar.length > 1 ? ' · ' + pf.sayfalar.length + ' pafta' : ' · tek pafta') + '</b>' + (pf.secim ? '' : ' (otomatik seçim)') + '</p>' + '<p class="note" style="margin:6px 0 0">Seçilen kâğıda sığmayan çizimler küçültülür, içerik gerekirse birden çok paftaya bölünür; her paftada antet bulunur' + (pf.antetOlcek < 1 ? ' (bu kâğıtta antet %' + Math.round(pf.antetOlcek * 100) + ' boyutunda)' : '') + '.</p>' +
+      (function () { if (!pf.secim || !window.TuelsanKat) return ''; var tl = []; try { tl = tpPaftalar(); } catch (e) { } return tl.length ? '<p class="note" style="margin:6px 0 0" id="tpOlcekBilgi">Tesisat planları: ' + tl.map(function (q) { var kc = (q.kucult || []).some(function (z) { return z.i === 0; }); return esc(q.plan) + ' ' + (q.olcek ? '1/' + q.olcek : 'oto') + (kc ? ' (küçültüldü: ölçek yazısı geçersiz)' : ''); }).join(' · ') + '. Plan ölçeği "Oto" ise kâğıda küçültmeden sığan ilk ölçek (1/50, 1/100, 1/200) seçilir.</p>' : ''; })() +
+      (pf.kucult && pf.kucult.length ? '<div class="banner warn" style="margin-top:8px">' + pf.kucult.length + ' çizim kâğıda sığmadığı için küçültüldü (en çok %' + Math.round(Math.min.apply(null, pf.kucult.map(function (q) { return q.f; })) * 100) + '). Küçültülen çizimlerde yazılı ölçek (1/50, 1/100) geçerli değildir; ölçekli basım için daha büyük kâğıt seçin.</div>' : '') + '</section>';
+    h += hesapSecPanelHtml();   // v174/v175: Hesaplar sayfasında gösterilecek GD ve akım kontrolü hesapları (boş = otomatik)
+    h += '<div id="paftaSayfalar" data-kagit="' + esc(pf.kagit + '|' + pf.W + 'x' + pf.H + '|' + pf.sayfalar.length) + '">';
     pf.sayfalar.forEach(function (E, i) {
       h += (pf.sayfalar.length > 1 ? '<h3>Pafta ' + (i + 1) + '</h3>' : '') + tembel(function () { return zoomHtml(window.TuelsanSema.svg(E), true); }, 480);
     });
+    h += '</div>';
     if (!S.M.muellifAd || !S.M.firmaUnvan) h += '<div class="banner warn">Antette müellif ya da firma bilgisi eksik: Proje sekmesi > Müellif ve firma bölümünü doldurun (bir kez girilir, tüm projelerde kullanılır).</div>';
     main.innerHTML = h;
   }

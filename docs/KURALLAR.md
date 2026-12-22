@@ -50,12 +50,14 @@ Bir kuralın alanları: `kod, ad, deger, birim, kaynak, surum, gecerlilik, kosul
 | `talep.konut.k1` | Konut talep katsayısı (dilime kadar) | 0.6 | - | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 57 a.2 | konut, ilk 8 kW |
 | `talep.konut.k2` | Konut talep katsayısı (dilim üstü) | 0.4 | - | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 57 a.2 | konut, 8 kW üstü |
 | `secicilik.ana` | Ana sigorta seçiciliği: ana sigorta ≥ en büyük sayaç önü sigorta × oran | 1.6 | × | varsayım | genel | Yaygın pratik (akım seçiciliği, 1,6 oranı) | v165: önceden "bir kademe büyük" |
+| `linye.ayd.kesit` | Aydınlatma linyesi kesiti (Cu) | 1.5 | mm² | şablon | genel | Kullanıcı kararı (SEDAŞ projelerinde aydınlatma linyesi 3x1,5 mm², 10 A) | v197: EİTY md. 52 d-ix aydınlatma linyesi için en az 2,5 mm² ister; 1,5 seçiliyse Kontrol UYARI verir. 2,5 seçilirse yönetmelik değeri |
 | `linye.kesit.min` | Aydınlatma ve priz linyesi en küçük kesiti (Cu) | 2.5 | mm² | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 52 d-ix, d-x | v170: önceden 10 A linye 1,5 mm² idi; sorti hattı 1,5 mm² kalır. 0 yazılırsa tablo değeri kullanılır |
 | `talep.konut.min` | Konut eşzamanlı yük alt sınırı | 3000 | W | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 57 a.2 | konut; v170. Köy, kasaba, imar planı olmayan alandaki tek ev ve yazlıkta uygulanmayabilir: 0 yazılırsa devre dışı |
 | `du.kolon` | Kolon hattı kesit seçiminde ΔU hedefi | 1.5 | % | şablon | genel | Yükleme İcmal Otomasyonu Excel şablonu v35 (kullanıcının SEDAŞ uygulaması) |  |
 | `du.kumulatif` | Toplam ΔU sınırı (aydınlatma / priz) | 1.5 | % | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 57 | yapı bağlantı kutusu → tüketici |
 | `du.motor` | Toplam ΔU sınırı (motor) | 3 | % | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 57 | motorlu yük |
-| `faz.mono.sinir` | Monofaze abone üst sınırı (kurulu) | 9000 | W | şablon | SEDAŞ | Yükleme İcmal Otomasyonu Excel şablonu v35 (kullanıcının SEDAŞ uygulaması) | Mevzuattaki tek faz bağlantı sınırıyla ayrıca doğrulanmadı |
+| `faz.mono.sinir` | Monofaze abone üst sınırı (talep / bağlantı gücü) | 5000 | W | mevzuat | genel | Elektrik İç Tesisleri Yönetmeliği (RG 04.11.1984/18565, değişiklikleriyle) md. 22 | v195: faz-nötr arasına bağlanan yük en çok 5 kW; SEDAŞ uygulaması 5 kW talep gücü (kullanıcı teyidi, 19.12.2026). Abone kartında sayaç tipi elle Monofaze seçilirse uyarı verilir. |
+| `faz.alt.sinir` | Alt pano beslemesi monofaze üst sınırı (kurulu) | 9000 | W | şablon | genel | Yükleme İcmal Otomasyonu Excel şablonu v35 (kullanıcının SEDAŞ uygulaması) | v195: alt pano (dubleks üst kat vb.) beslemesinin faz sayısı; abone monofaze sınırından ayrı |
 | `sayac.amper` | Tek fazlı direkt sayaç amperi (In (Imaks)) | 5 (80) | A | standart | genel | Milli Akıllı Sayaç Sistemleri Teknik Şartnamesi (Aralık 2020, v11) madde 54: akım tablosu | v168: önceden 10 (80) (Excel şablonu) |
 | `sayac.amper.tri` | Üç fazlı direkt sayaç amperi (In (Imaks)) | 5 (100) | A | standart | genel | Milli Akıllı Sayaç Sistemleri Teknik Şartnamesi (Aralık 2020, v11) madde 54: akım tablosu | v168: önceden tek değer 10 (80) idi |
 | `sayac.direkt.sinir` | Direkt sayaç üst sigorta sınırı (üstü X5) | 80 | A | şablon | SEDAŞ | Yükleme İcmal Otomasyonu Excel şablonu v35 (kullanıcının SEDAŞ uygulaması) |  |
@@ -99,6 +101,7 @@ Bir kuralın alanları: `kod, ad, deger, birim, kaynak, surum, gecerlilik, kosul
 | `kesit.kolon` | Kolon / besleme kesit kademeleri | standart | genel | TS IEC 60228 | 6, 10, 16, 25, 35, 50 … (9) |
 | `kesit.pe` | Kesite karşılık koruma iletkeni | standart | genel | HD 60364-5-54 Çizelge 54.2 | 6, 10, 16, 16, 16, 25 … (9) |
 | `kablo.iz` | Akım taşıma kapasitesi (kolon havada, ana besleme toprakta), sütun 1..8 | katalog | genel | Vatan Kablo NYY / NAYY ürün sayfaları | [45; 43; 0; 0; 61; 59; 0; 0], [62; 59; 0; 0; 81; 79; 0; 0], [82; 79; 0; 0; 105; 102; 0; 0], [110; 106; 85; 82; 136; 133; 104; 102], [134; 129; 104; 100; 162; 159; 125; 123], [163; 157; 125; 119; 192; 188; 148; 144] … (9) |
+| `kablo.iz.nya` | NYA (H07V) tek damarlı, boru içinde (B1), PVC 70 °C, 30 °C ortam: [kesit, 2 yüklü iletken (monofaze), 3 yüklü iletken (trifaze)] | standart | genel | DIN VDE 0298-4 Tablo 3 / TS HD 60364-5-52 Çizelge B.52.4 (B1) | [6; 41; 36], [10; 57; 50], [16; 76; 68], [25; 101; 89], [35; 125; 110], [50; 151; 134] … (9) |
 | `kablo.vatan.yvv` | YVV (NYY) 0,6/1 kV: [kesit, 2 damar havada, 2 damar toprakta, 3-4 damar havada, 3-4 damar toprakta, indirgenmiş nötr] | katalog | genel | Vatan Kablo (vatan.com.tr), TS IEC 60502-1 | [1.5; 20; 29; 20; 27; 0], [2.5; 27; 38; 25; 36; 0], [4; 36; 49; 34; 47; 0], [6; 45; 61; 43; 59; 0], [10; 62; 81; 59; 79; 6], [16; 82; 105; 79; 102; 10] … (16) |
 | `kablo.vatan.yavv` | YAVV (NAYY) 0,6/1 kV: aynı sütunlar | katalog | genel | Vatan Kablo (vatan.com.tr) | [25; 85; 104; 82; 102; 16], [35; 104; 125; 100; 123; 16], [50; 125; 148; 119; 144; 25], [70; 159; 182; 152; 179; 35], [95; 196; 219; 186; 215; 50], [120; 228; 249; 216; 245; 70] … (10) |
 | `kablo.tip` | Kablo tipleri: [akım katsayısı, iletkenlik, malzeme] | şablon | genel | Yükleme İcmal Otomasyonu Excel şablonu v35 (kullanıcının SEDAŞ uygulaması) | Nya: [1,56,"Cu"], NYM: [1,56,"Cu"], NYY: [1,56,"Cu"], N2XH: [1.2,56,"Cu"], NHXMH: [1.2,56,"Cu"] … |
@@ -152,8 +155,9 @@ Bir kuralın alanları: `kod, ad, deger, birim, kaynak, surum, gecerlilik, kosul
 - `cos.genel` Güç katsayısı (genel) (varsayım)
 - `iletken.k.cu.sicak` Bakır iletkenlik (sıcak iletken) (varsayım)
 - `secicilik.ana` Ana sigorta seçiciliği: ana sigorta ≥ en büyük sayaç önü sigorta × oran (varsayım)
+- `linye.ayd.kesit` Aydınlatma linyesi kesiti (Cu) (şablon)
 - `du.kolon` Kolon hattı kesit seçiminde ΔU hedefi (şablon)
-- `faz.mono.sinir` Monofaze abone üst sınırı (kurulu) (şablon)
+- `faz.alt.sinir` Alt pano beslemesi monofaze üst sınırı (kurulu) (şablon)
 - `sayac.direkt.sinir` Direkt sayaç üst sigorta sınırı (üstü X5) (şablon)
 - `sayac.kombi.sinir` Kombi sayaç üst sigorta sınırı (şablon)
 - `kar.mevcut` Abone kaçak akım rölesi (mevcut) (şablon)

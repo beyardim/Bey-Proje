@@ -181,6 +181,7 @@
       alan('Kofre (yapı bağlantı kutusu)', 'ayar.kofre', { secenek: [['', 'Yok'], ['Var', 'Var']], not: 'SEDAŞ kofre uygulamıyor; gerekirse seçin. Tek sayaçlı yapıda kofre yapılmaz (EİTY md. 18)' }) +
       alan('Kofre sigortası (A)', 'ayar.kofreSigorta', { num: 1, ph: 'oto', not: 'Boşsa ana sigortadan seçici NH kademe' }) +
       alan('Ana sigorta tipi', 'ayar.anaTip', { secenek: [['', 'Kompakt şalter (TMŞ)'], ['C otomat', 'C otomat'], ['YKŞ', 'YKŞ (kompakt + kaçak akım, tek cihaz)']], not: 'C otomat: 63 A\'e kadar ve girişte Ik3 ≤ 10 kA ise; YKŞ: kolon şemasında tek sembol, akım ana sigortadan, mA ve kA aşağıdaki alanlardan; Kontrol uyarır' }) +
+      alan('Aydınlatma linyesi kesiti', 'ayar.aydLinyeKesit', { secenek: [['1.5', '1,5 mm² (10 A)'], ['2.5', '2,5 mm² (EİTY md. 52 d-ix)']], not: 'Yönetmelik aydınlatma linyesi için 2,5 mm² ister; 1,5 seçilirse Kontrol uyarı verir. Gerilim düşümü yetmezse kesit kendiliğinden büyür' }) +
       alan('Ana besleme', 'ayar.anaBeslemeDurum', { secenek: [['', 'Var'], ['yok', 'Yok']] }) +
       alan('Ana besleme kesiti (mm²)', 'ayar.anaKesit', { num: 1, ph: 'oto', not: 'Boşsa yükleme, ana sigorta ve gerilim düşümüne göre otomatik seçilir' }) +
       alan('Ana besleme mesafesi (m)', 'ayar.anaBesMesafe', { num: 1, ph: A0.anaBesMesafe, not: 'Kofre → sayaç panosu' }) +

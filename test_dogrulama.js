@@ -140,7 +140,7 @@ const temel = () => ({ ad: 'T', tur: 'Yeni abonelik', aboneler: [{ ad: 'NT-1', d
   const tam = [{ aciklama: 'Fırın', adet: 1 }, { aciklama: 'Bulaşık Makinesi', adet: 1 }, { aciklama: 'Çamaşır Makinesi', adet: 1 }, { aciklama: 'Priz', adet: 4, sigorta: 10 }, { aciklama: 'Aydınlatma', adet: 8, guc: 600 }];
   let R = H.hesapla(PK({}, 1, tam));
   const hk = R.aboneler[0].hatlar;
-  dogru('Aydınlatma linyesi (10 A) en az 2,5 mm²', hk[4].linyeKesit === 2.5, hk[4].linyeKesit);
+  dogru('Aydınlatma linyesi varsayılan 1,5 mm² (v197 ayarı)', hk[4].linyeKesit === 1.5, hk[4].linyeKesit);
   dogru('Priz linyesi (10 A) en az 2,5 mm²', hk[3].linyeKesit === 2.5, hk[3].linyeKesit);
   dogru('Linye kesit tabanı 0 yazılırsa tablo değeri (1,5)', H.hesapla(PK({ linyeMinKesit: 0 }, 1, tam)).aboneler[0].hatlar[4].linyeKesit === 1.5);
   R = H.hesapla(PK({}, 1, [{ aciklama: 'Priz', adet: 2 }]));

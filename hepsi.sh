@@ -29,6 +29,7 @@ kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v193.js ] && kos test_v193 bash -c 'node test_v193.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v195.js ] && kos test_v195 bash -c 'node test_v195.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v196.js ] && kos test_v196 bash -c 'node test_v196.js | tail -1 | grep -q " 0 hata"'
+[ -f test_v197.js ] && kos test_v197 bash -c 'node test_v197.js | tail -1 | grep -q " 0 hata"'
 [ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'
 [ -f tpparsel.js ] && kos tpparsel node tpparsel.js
 [ -f test_derleme.js ] && kos test_derleme bash -c 'node test_derleme.js | tail -1 | grep -q " 0 hata"'
