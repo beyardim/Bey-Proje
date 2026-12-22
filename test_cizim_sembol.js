@@ -2,7 +2,7 @@ process.chdir(__dirname);
 // v199: DXF sembol blokları → tesisat planı sembolleri; yazıdan cihaz (F, BM, ÇM, KM); daire ayırma; linye bölme
 const fs=require('fs'),CS=require('./cizim_sembol.js'),P=require('./plan.js'),K=require('./kat.js');
 let g0=0,h=0;const t=(a,ok,x)=>{if(ok)g0++;else{h++;console.log('HATA',a,x===undefined?'':JSON.stringify(x))}};
-for(const [ad,b] of [['PRIZ','priz'],['Topraklı Priz','priz'],['ETANJ PRIZ','etanj'],['3FAZLI PRIZ','priz3'],['3Fazlı','priz3'],['Banyo Armatür','lamba'],['LAMBA','lamba'],['APLİK','aplik'],['Etanj Armatür','etanjL'],['ANAHTAR','anahtar'],['Vaviyen','komutator'],
+for(const [ad,b] of [['PRIZ','priz'],['Topraklı Priz','priz'],['ETANJ PRIZ','etanj'],['3FAZLI PRIZ','priz3'],['3Fazlı','priz3'],['Banyo Armatür','lamba'],['LAMBA','lamba'],['APLİK','aplik'],['Etanj Armatür','etanjL'],['ANAHTAR','anahtar'],['Vaviyen','vaviyen'],
   ['FIRIN','firin'],['Fırın Prizi','firin'],['BULASIK','bulasik'],['BULAŞIK MAK','bulasik'],['ÇAMAŞIR','camasir'],['CAMASIR','camasir'],['ÇAMAŞIR KURUTMA','kurutma'],['KURUTMA','kurutma'],['PANO','pano'],['ZAYIF AKIM PANO',''],['DUMAN DEDEKTÖRÜ',''],['X17',null],['KAPI90',null]])
   t('blok '+ad,CS.turBul(ad,'0')===b,CS.turBul(ad,'0'));
 t('ad tanınmazsa katman',CS.turBul('A','2-Priz')==='priz'&&CS.turBul('K1','1-Lamba')==='lamba');

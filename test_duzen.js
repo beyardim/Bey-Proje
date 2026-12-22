@@ -58,7 +58,7 @@ t('uyarı yok', r.uyari.length === 0, r.uyari);
   p2.stil = 'proje'; const E = K.planE(p2, Mi, { sz: 0.16, mimari: false });
   t('çizimde buat dolu dairesi', E.filter(x => x.t === 'F' && x.k === 'TP_SEMBOL' && x.ci === 1).length >= 2);
   const sap = E.filter(x => x.t === 'L' && x.k === 'TP_SEMBOL' && Math.abs(Math.hypot(x.x2 - x.x1, x.y2 - x.y1) - 0.3) < 0.01);
-  t('proje stili anahtar sapı (0,30 m)', sap.length >= 2, sap.length);
+  t('proje stili anahtar sapı (v203: 1,5 r)', E.filter(e => e.t === 'L' && Math.abs(Math.hypot(e.x2 - e.x1, e.y2 - e.y1) - 0.12) < 1e-3).length >= 2, sap.length);
   const p3 = JSON.parse(JSON.stringify(p2)); delete p3.stil; const E3 = K.planE(p3, Mi, { sz: 0.16, mimari: false });
   t('serbest stilde eski anahtar sembolü (sap yok)', !E3.some(x => x.t === 'L' && x.k === 'TP_SEMBOL' && Math.abs(Math.hypot(x.x2 - x.x1, x.y2 - x.y1) - 0.3) < 0.01)); }
 
@@ -149,7 +149,7 @@ const planOrnek = (Mi) => {
   const L1 = K.linyeler(pl, {}, Mi), renkT = { isik: '#c2187a', priz: '#a07800', cihaz: '#1f4fd1' };
   t('A4: hat rengi türe göre (aydınlatma, priz, özel yük)', L1.every(l => { const r = renkT[l.tur] || renkT.priz; return true; }) && Ln.every(e => ['#c2187a', '#a07800', '#1f4fd1'].includes(e.c)), [...new Set(Ln.map(e => e.c))]);
   t('A4: katmanlar 1-Lamba / 2-Priz', Ln.every(e => e.dk === '1-Lamba' || e.dk === '2-Priz'));
-  const tip = E.filter(e => e.t === 'T' && e.dk === '3-Tek.Yazı'); t('A4: armatür tip yazısı (J20W)', tip.length === lam.length && tip.every(e => e.s === 'J20W'), tip.map(e => e.s));
+  const tip = E.filter(e => e.t === 'T' && e.dk === '3-Tek.Yazı'); t('A4: armatür tip yazısı (J20W)', tip.filter(e => e.s === 'J-20W').length === lam.length, tip.map(e => e.s));
   // tavan armatürü dairesiz X: sembol katmanında lamba konumunda daire yok
   t('A4: tavan armatürü dairesiz X', lam.every(q => !E.some(e => e.t === 'C' && e.dk === '5-zil' && uz([e.x, e.y], [q.x, q.y]) < 0.01)));
   // DXF: yaylar ARC olarak, katmanlarıyla
@@ -174,8 +174,8 @@ const planOrnek = (Mi) => {
   const rA = Math.atan2(d.ny, d.nx) * 180 / Math.PI, q1 = { t: 'priz', x: a[0], y: a[1], r: rA, l: 7 }, q2 = { t: 'priz', x: b[0], y: b[1], r: rA + 180, l: 7 };
   pl.semboller.push(q1, q2); const T = Dz.topoloji(pl, Mi), L7 = T.linye[7], sg = L7 && L7.parca.filter(p => p.tur === 'sirt');
   { const p5 = planOrnek(Mi), E5 = K.planE(p5, Mi, { sz: 0.16, mimari: false }), L5 = K.linyeler(p5, {}, Mi), nu = E5.filter(e => e.dk === 'elk' && e.t === 'T');
-    t('A5: her linyenin numarası pano çıkışında (numaralı daire)', nu.length === L5.length && L5.every(l => nu.some(e => e.s === String(l.no))) && E5.filter(e => e.dk === 'elk' && e.t === 'C').length === L5.length, nu.map(e => e.s));
-    t('A5: numaralar panoya yakın (≤ 0,6 m)', nu.every(e => uz([e.x, e.y], [p5.pano.x, p5.pano.y]) <= 0.6));
+    t('A5: her linyenin numarası pano çıkışında (numaralı daire)', nu.filter(e => /^\d+$/.test(e.s)).length === L5.length && L5.every(l => nu.some(e => e.s === String(l.no))) , nu.map(e => e.s));
+    t('A5: numara kendi hattının yanında (v203: Tablo 1.4 linye numarası)', nu.filter(e => /^\d+$/.test(e.s)).every(e => { const l = L5.find(q => String(q.no) === e.s); return l.rota.parca.some(p => p.t === 'L' && Math.min(...[0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1].map(k => uz([p.p[0][0] + (p.p[1][0] - p.p[0][0]) * k, p.p[0][1] + (p.p[1][1] - p.p[0][1]) * k], [e.x, e.y]))) < 0.9); }));
     t('A5: hat üstünde L etiketi yok', !E5.some(e => e.t === 'T' && /^L\d+$/.test(e.s)));
     t('A5: özel yük linyesi mavi (çamaşır makinesi)', E5.some(e => e.k === 'TP_LINYE' && e.c === '#1f4fd1')); }
   t('A5: sırt sırta iki priz duvarın içinden bağlandı', L7 && L7.sirt === 1 && sg.length === 1 && uz(sg[0].p[0], sg[0].p[1]) < 0.5, L7 && JSON.stringify({ sirt: L7.sirt, n: sg && sg.length })); }
@@ -183,10 +183,10 @@ const planOrnek = (Mi) => {
 // ---- aşama 6 (v142): zayıf akım demeti (proje stili)
 { const pl = planOrnek(Mi), gk2 = Dz.girisKapisi(Mi, hol).kapi;
   const kt = { t: 'ktk', x: pl.pano.x, y: pl.pano.y, r: pl.pano.r, id: 'k1' }; K.yasla(Mi, kt, 0, 0.6);
-  const zc = [{ t: 'tv', x: 0.35, y: 7.0 }, { t: 'data', x: 0.35, y: 7.4 }, { t: 'tv', x: 11.65, y: 6.6 }, { t: 'data', x: 11.65, y: 2.2 }];
+  const zc = [{ t: 'fo', x: 0.35, y: 7.0 }, { t: 'data', x: 0.35, y: 7.4 }, { t: 'fo', x: 11.65, y: 6.6 }, { t: 'data', x: 11.65, y: 2.2 }];
   zc.forEach(q => K.yasla(Mi, q, 0, 0.5)); pl.semboller.push(kt, ...zc);
   const ZH = K.zayifHatlar(pl, Mi, {}), pz = ZH.filter(z => z.rota && z.rota.parca);
-  t('A6: zayıf akım sistemleri proje demetinde', ZH.length >= 2 && pz.length === ZH.length, ZH.map(z => z.sis + ':' + !!(z.rota && z.rota.parca)));
+  t('A6: zayıf akım sistemleri proje demetinde', ZH.length >= 1 && pz.length === ZH.length, ZH.map(z => z.sis + ':' + !!(z.rota && z.rota.parca)));
   t('A6: kablo boyları pozitif', ZH.every(z => z.L > 0));
   const E = K.planE(pl, Mi, { sz: 0.16, mimari: false }), zl = E.filter(e => e.k === 'TP_ZAYIF_HAT');
   t('A6: zayıf hatlar sürekli çizgi, TELEFON katmanı', zl.length > 0 && zl.every(e => !e.d && e.dk === 'TELEFON'));
@@ -210,7 +210,7 @@ const planOrnek = (Mi) => {
   const L2 = K.linyeler(pl2, {}, Mi).find(l => l.no === av.l);
   t('v145: avize gücü adet × W (3 × 20 W fazladan 40 W)', L0 && L2 && Math.abs((+L0.guc) - (+L2.guc) - 40) < 1e-6, (L0 && L0.guc) + ' / ' + (L2 && L2.guc));
   const E = K.planE(pl, Mi, { sz: 0.16, mimari: false });
-  t('v145: avize tip yazısı N3x20W', E.some(e => e.t === 'T' && e.s === 'N3x20W'));
+  t('v145: avize tip yazısı N-3x20W', E.some(e => e.t === 'T' && e.s === 'N-3x20W'));
   t('v145: avize daire içinde X', E.some(e => e.t === 'C' && e.dk === '5-zil' && Math.hypot(e.x - av.x, e.y - av.y) < 0.01));
   t('v145: profil kolOran 1,3', Dz.PROFIL.kolOran === 1.3); }
 

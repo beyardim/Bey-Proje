@@ -33,6 +33,7 @@ kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
 [ -f test_cizim_sembol.js ] && kos test_cizim_sembol bash -c 'node test_cizim_sembol.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v200.js ] && kos test_v200 bash -c 'node test_v200.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v202.js ] && kos test_v202 bash -c 'node test_v202.js | tail -1 | grep -q " 0 hata"'
+[ -f test_v203.js ] && kos test_v203 bash -c 'node test_v203.js | tail -1 | grep -q " 0 hata"'
 [ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'
 [ -f tpparsel.js ] && kos tpparsel node tpparsel.js
 [ -f test_derleme.js ] && kos test_derleme bash -c 'node test_derleme.js | tail -1 | grep -q " 0 hata"'

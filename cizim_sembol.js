@@ -3,18 +3,21 @@
    Cihaz prizleri iki yolla tanınır: ayrı adlı blok (FIRIN, BULASIK…) ya da normal prizin yanındaki / bloğun içindeki kısa yazı (F, BM, ÇM, KM…). */
 (function (root) {
   'use strict';
-  var TURLER = [['', '— alınmaz —'], ['pano', 'Pano'], ['priz', 'Priz'], ['etanj', 'Etanj priz'], ['priz3', 'Trifaze priz'], ['lamba', 'Tavan armatürü'], ['aplik', 'Aplik'], ['etanjL', 'Etanj armatür'], ['spot', 'Spot'],
-    ['anahtar', 'Anahtar'], ['komutator', 'Komütatör / vaviyen'], ['firin', 'Fırın'], ['ocak', 'Ocak'], ['bulasik', 'Bulaşık makinesi'], ['camasir', 'Çamaşır makinesi'], ['kurutma', 'Kurutma makinesi'],
-    ['klima', 'Klima'], ['kombi', 'Kombi'], ['termosifon', 'Termosifon'], ['data', 'Data prizi'], ['tel', 'Telefon prizi'], ['tv', 'TV prizi']];
+  var TURLER = [['', '— alınmaz —'], ['pano', 'Pano'], ['priz', 'Priz'], ['etanj', 'Etanj priz'], ['priz3', 'Trifaze priz'], ['lamba', 'Tavan armatürü'], ['aplik', 'Aplik'], ['etanjL', 'Etanj armatür'], ['spot', 'Spot'], ['avize', 'Avize'],
+    ['anahtar', 'Anahtar'], ['komutator', 'Komütatör'], ['vaviyen', 'Vaviyen'], ['firin', 'Fırın'], ['ocak', 'Ocak'], ['bulasik', 'Bulaşık makinesi'], ['camasir', 'Çamaşır makinesi'], ['kurutma', 'Kurutma makinesi'],
+    ['klima', 'Klima'], ['kombi', 'Kombi'], ['termosifon', 'Termosifon'], ['suisitici', 'Su ısıtıcısı'], ['data', 'Data prizi'], ['tel', 'Telefon prizi'], ['tv', 'TV prizi'], ['zil', 'Zil'], ['zilbtn', 'Zil butonu'], ['ktk', 'KTK (telefon)']];
   var AD = {}; TURLER.forEach(function (t) { AD[t[0]] = t[1]; });
-  var CIHAZ = { firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1 }, PRIZ = { priz: 1, etanj: 1, priz3: 1 };
+  var CIHAZ = { firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1, suisitici: 1 }, PRIZ = { priz: 1, etanj: 1, priz3: 1 };
   function sade(s) { return String(s == null ? '' : s).replace(/[İIı]/g, 'i').toLowerCase().replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/i̇/g, 'i'); }
 
   function adTur(ad) {   // null: tanınmadı, '': bilerek alınmaz
     var a = sade(ad);
-    if (/dedekt|duman|ihbar|buton|hoparl|\bzil\b|diafon|kamera|siren|zayif/.test(a)) return '';
+    if (/(^|[^a-z])zil/.test(a)) return /but/.test(a) ? 'zilbtn' : 'zil';
+    if (/(^|[^a-z])ktk([^a-z]|$)/.test(a)) return 'ktk';
+    if (/dedekt|duman|ihbar|buton|hoparl|diafon|kamera|siren|zayif/.test(a)) return '';
     if (/pano(?!ram)/.test(a)) return 'pano';
-    if (/komutator|komitator|vaviyen|vavien|veavien/.test(a)) return 'komutator';
+    if (/vaviyen|vavien|veavien/.test(a)) return 'vaviyen';
+    if (/komutator|komitator/.test(a)) return 'komutator';
     if (/anahtar|switch/.test(a)) return 'anahtar';
     if (/kurutma/.test(a)) return 'kurutma';
     if (/firin|oven/.test(a)) return 'firin';
@@ -24,6 +27,8 @@
     if (/klima|split/.test(a)) return 'klima';
     if (/kombi(?!n)/.test(a)) return 'kombi';
     if (/termosif|sofben/.test(a)) return 'termosifon';
+    if (/su[ _-]*isit|kettle/.test(a)) return 'suisitici';
+    if (/avize/.test(a)) return 'avize';
     if (/data|rj ?45/.test(a)) return 'data';
     if (/telefon/.test(a)) return 'tel';
     if (/(^|[^a-z])tv([^a-z]|$)|televizyon/.test(a)) return 'tv';

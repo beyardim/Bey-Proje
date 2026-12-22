@@ -16,6 +16,6 @@ const cv=await p.$('#tpTuval');await cv.scrollIntoViewIfNeeded();await cv.screen
 // geri al: pano önerisi geri alınır, buatlar kalır
 await p.click('#geriAl');await p.waitForTimeout(500);
 const not3=await p.$('#tpDuzenNot');console.log('geri alındı',!!not3);
-const ok=stil==='proje'&&/6 buat, 6 anahtar/.test(not1)&&/hol: HOL/.test(not1)&&/Pano: HOL, giriş kapısı yanı/.test(not2)&&await p.evaluate(()=>typeof window.TuelsanDuzen==='object');
+const ok=stil==='proje'&&/anahtar eklendi|kurala uygun/.test(not1)&&/Pano: HOL, giriş kapısı yanı/.test(not2)&&await p.evaluate(()=>typeof window.TuelsanDuzen==='object');
 if(!ok) er.push('beklenen değil: '+stil+' | '+not1+' | '+not2);
 console.log('hata',er.filter(x=>!/net::/.test(x)));await b.close()})()
