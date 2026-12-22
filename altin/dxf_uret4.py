@@ -15,9 +15,12 @@ for k, ad in enumerate(['D-1', 'D-2']):
     o = k * 1500
     duvar(o, 0, o + 1000, 0); duvar(o, 800, o + 1000, 800); duvar(o, 0, o, 800); duvar(o + 1000, 0, o + 1000, 800)
     duvar(o + 500, 0, o + 500, 250); duvar(o + 500, 340, o + 500, 800); duvar(o + 500, 400, o + 700, 400); duvar(o + 790, 400, o + 1000, 400)
+    # kapı kanatları: salon–oda (menteşe altta, salona açılır), oda–mutfak (menteşe sağda, mutfağa açılır)
+    m.add_line((o + 490, 250), (o + 400, 250), {'layer': 'KAPI'}); m.add_arc((o + 490, 250), 90, 90, 180, dxfattribs={'layer': 'KAPI'})
+    m.add_line((o + 790, 410), (o + 790, 500), {'layer': 'KAPI'}); m.add_arc((o + 790, 410), 90, 90, 180, dxfattribs={'layer': 'KAPI'})
     m.add_lwpolyline([(o - 40, -40), (o + 1040, -40), (o + 1040, 840), (o - 40, 840)], close=True, dxfattribs={'layer': 'DAIRE_SINIR'})
     yazi(ad, o + 420, 860 - 60, 20); yazi('SALON', o + 200, 400); yazi('MUTFAK', o + 720, 600); yazi('ODA', o + 740, 200)
-    koy('PANO', (o + 520, 200)); koy('LAMBA', (o + 250, 300), (o + 250, 600), (o + 750, 600), (o + 750, 180)); koy('ANAHTAR', (o + 480, 360), (o + 520, 370), (o + 690, 380))
+    koy('PANO', (o + 520, 200)); koy('LAMBA', (o + 250, 300), (o + 250, 600), (o + 750, 600), (o + 750, 180)); koy('ANAHTAR', (o + 480, 360), (o + 520, 370), (o + 690, 420))
     koy('PRIZ', (o + 100, 20), (o + 400, 20), (o + 20, 300), (o + 20, 600), (o + 200, 780), (o + 600, 20), (o + 980, 100), (o + 980, 300), (o + 530, 700))  # 9 genel priz
     koy('PRIZ', (o + 980, 480), (o + 980, 600), (o + 900, 780)); yazi('F', o + 945, 475); yazi('BM', o + 940, 595); yazi('ÇM', o + 890, 740)
     if k == 1: koy('PRIZ', (o + 700, 780)); yazi('KM', o + 690, 740); koy('KLIMA', (o + 300, 780))

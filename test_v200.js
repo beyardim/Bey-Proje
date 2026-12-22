@@ -5,7 +5,7 @@ let ok=0,h=0;const t=(a,k,x)=>{if(k)ok++;else{h++;console.log('HATA',a,x===undef
 const kur=(dosya,profil,sec)=>{const g=P.oku(fs.readFileSync('altin/dxf/'+dosya),{geometri:true}),ta=CS.tara(g,{}),g2=CS.ayikla(g,ta.esle,ta.daireKatman),M=K.mimariHazirla(g2),r=CS.coz(g,{esle:ta.esle,mod:ta.daireKatman?'sinir':'tek',daireKatman:ta.daireKatman,f:M.f});
   return r.gruplar.map(x=>{const Mh=x.poly?K.mimariHazirla(CS.kirp(g2,x.poly,0.6/M.f),M.birim):M,Mi=K.temizle(Mh,{mod:'elektrik',duvar:true,aciklik:true}),pl={id:(x.ad||dosya)+profil,H:2.8,pay:10,stil:'proje',semboller:[],profil:{prizDuzen:profil}};
     const koy=q=>{const s=CS.tasi(q,Mh);K.yasla(Mi,s);Dz.yonDuzelt(Mi,s);return s;};pl.pano=koy(x.pano);if(sec&&sec.anahtarsiz)x.sem=x.sem.filter(q=>q.t!=='anahtar');x.sem.forEach(q=>pl.semboller.push(koy(q)));
-    const ek=Dz.anahtarTamamla(pl,Mi,true);K.otoLinye(pl,Mi,{aydEnAz:2});Dz.anahtarTamamla(pl,Mi,false);return{ad:x.ad||dosya,pl,Mi,ek,L:K.linyeler(pl,{},Mi),T:Dz.topoloji(pl,Mi)};});};
+    const ek=Dz.anahtarTamamla(pl,Mi,true);K.otoLinye(pl,Mi,{aydEnAz:2});Dz.anahtarTamamla(pl,Mi,false);return{ad:x.ad||dosya,pl,Mi,ek:ek.eklenen,rap:ek,L:K.linyeler(pl,{},Mi),T:Dz.topoloji(pl,Mi)};});};
 const uz=(p,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],u=dx*dx+dy*dy,s=u?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/u)):0;return Math.hypot(a[0]+dx*s-p[0],a[1]+dy*s-p[1]);};
 const E=2e-3,degen=(A,B)=>A.some(p=>uz(p,B[0],B[1])<E)||B.some(p=>uz(p,A[0],A[1])<E)||(()=>{const [p,q]=A,[r,s]=B,d=(q[0]-p[0])*(s[1]-r[1])-(q[1]-p[1])*(s[0]-r[0]);if(Math.abs(d)<1e-12)return false;const a=((r[0]-p[0])*(s[1]-r[1])-(r[1]-p[1])*(s[0]-r[0]))/d,b=((r[0]-p[0])*(q[1]-p[1])-(r[1]-p[1])*(q[0]-p[0]))/d;return a>=0&&a<=1&&b>=0&&b<=1;})();
 const toplam=x=>x.L.reduce((s,l)=>s+l.yatay,0),duz=x=>{const c={};Object.keys(x.T.linye).forEach(n=>c[n]=x.T.linye[n].parca.filter(p=>p.t==='L').map(p=>p.p));return c;};
@@ -13,7 +13,7 @@ let sirali=0;const demet=x=>{const c={};Object.keys(x.T.linye).forEach(n=>c[n]=x
 for(const dosya of ['v199_iki_daire.dxf','v200_alti_oda.dxf'])for(const sec of [null,{anahtarsiz:true}]){
   const Y=kur(dosya,'kisa',sec),S=kur(dosya,'seri',sec);
   Y.forEach((x,k)=>{const ad=x.ad+(sec?' (anahtarsız çizim)':'');
-    if(sec)t(ad+' anahtarlar tamamlandı',x.ek.length>=3&&x.pl.semboller.filter(q=>q.t==='anahtar').length===x.ek.length,x.ek);
+    if(sec)t(ad+' anahtarlar tamamlandı',x.ek.length>=3&&x.pl.semboller.filter(q=>q.t==='anahtar').length===x.ek.length&&x.rap.tahmin.length<=1,x.rap);
     t(ad+' yol bulunamayan sorti yok',!x.T.uyari.some(u=>/bulunamadı/.test(u)),x.T.uyari);
     Object.keys(x.T.linye).forEach(n=>{const pr=x.T.linye[n].parca.map(q=>q.p),a=x.pl.pano.r*Math.PI/180,pn=p=>{const v=[p[0]-x.pl.pano.x,p[1]-x.pl.pano.y];return Math.abs(v[0]*Math.cos(a)+v[1]*Math.sin(a))<0.011&&Math.abs(-v[0]*Math.sin(a)+v[1]*Math.cos(a))<0.35;};
       const y=pr.map((q,i)=>i).filter(i=>pr[i].some(pn)),gor=new Set(y);t(ad+' L'+n+' panoya değer',y.length>0);

@@ -692,6 +692,7 @@
       case 'tpPlanSec': tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
         render(); return;
       case 'tpYeniEkle': tpYeniEkle(); return;
+      case 'tpAnahtarKapat': TPV.anahtarNot = null; render(); return;
       case 'tpYeniIptal': TPV.yeni = null; render(); return;
       case 'tpPlanBos': { var tv = tpVeri(); tv.planlar.push({ id: 'p' + Date.now().toString(36), ad: 'Plan ' + (tv.planlar.length + 1), hedef: ((S.P.aboneler || [])[S.abSec || 0] || {}).uid || '', H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], profil: tpVarsayilanProfil() }); tv.aktif = tv.planlar.length - 1; TPV.arac = 'pano'; kaydetPlanla(); render(); return; }
       case 'tpKatmanHepsi': case 'tpKatmanKat': case 'tpKatmanIzole': {   // v154: katman yöneticisi

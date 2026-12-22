@@ -32,4 +32,9 @@ await p.click('[data-act=tpYeniIptal]');await p.waitForTimeout(500);t('vazgeçin
 // sembolsüz mimari eskisi gibi
 await p.setInputFiles('#tpDosya',__dirname+'/altin/dxf/sentetik_cift_cm.dxf');await p.waitForTimeout(1200);await p.click('[data-act=tpYeniEkle]');await p.waitForTimeout(1200);
 t('sembolsüz DXF: yalnız plan',(await p.$$('[data-act=tpPlanSec]')).length===3&&(await p.evaluate(()=>window.__tpSemboller())).length===0);
+// v202: anahtar kuralı raporu
+await p.setInputFiles('#tpDosya',__dirname+'/altin/dxf/v202_anahtar.dxf');await p.waitForTimeout(1500);t('anahtar kuralı seçeneği açık',await p.isChecked('[data-ts=anahtar]'));
+await p.click('[data-act=tpYeniEkle]');await p.waitForTimeout(2500);{const n=await p.$eval('#tpAnahtarNot',e=>e.innerText).catch(()=>'');t('anahtar raporu',/tersine taşındı:[^\n]*YATAK ODASI/.test(n)&&/BANYO/.test(n)&&/eklendi:[^\n]*OTURMA ODASI/.test(n),n);const A=(await p.evaluate(()=>window.__tpSemboller())).filter(q=>q.t==='anahtar');t('7 anahtar',A.length===7,A.length);
+if(process.env.BEY_SHOT)await p.screenshot({path:process.env.BEY_SHOT+'_anahtar.png'});await p.click('[data-act=tpAnahtarKapat]');await p.waitForTimeout(500);t('rapor kapanır',!(await p.$('#tpAnahtarNot')));}
+await p.setInputFiles('#tpDosya',__dirname+'/altin/dxf/v202_anahtar.dxf');await p.waitForTimeout(1500);await p.uncheck('[data-ts=anahtar]');await p.waitForTimeout(400);await p.click('[data-act=tpYeniEkle]');await p.waitForTimeout(2500);t('seçenek kapalıyken çizimdeki 4 anahtar kalır',(await p.evaluate(()=>window.__tpSemboller())).filter(q=>q.t==='anahtar').length===4&&!(await p.$('#tpAnahtarNot')));
 console.log(ok+' geçti, '+hata+' hata');await b.close();console.log('hata '+JSON.stringify(er.concat(hata?[hata+' denetim']:[])));process.exit(hata||er.length?1:0);})();

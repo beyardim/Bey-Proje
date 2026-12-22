@@ -15,7 +15,7 @@ t('blok listesi',ta.bloklar.length===6&&ta.esle.PRIZ==='priz'&&ta.esle.PANO==='p
 t('daire katmanı bulundu',ta.daireKatman==='DAIRE_SINIR',ta.daireKatman);
 t('seçim hatırlanır',CS.tara(g,{X17:'spot'}).esle.X17==='spot');
 const g2=CS.ayikla(g,ta.esle,ta.daireKatman);
-t('sembol ve sınır çizgileri mimariden çıktı',g2.cizgiler.every(c=>c[4]==='DUVAR'||c[4]==='ELK')&&g2.cizgiler.filter(c=>c[4]==='ELK').length>0&&g2.cizgiler.filter(c=>c[4]==='ELK').length<30,g2.cizgiler.filter(c=>c[4]!=='DUVAR').length);
+t('sembol ve sınır çizgileri mimariden çıktı',g2.cizgiler.every(c=>['DUVAR','KAPI','ELK'].includes(c[4]))&&g2.cizgiler.filter(c=>c[4]==='ELK').length>0&&g2.cizgiler.filter(c=>c[4]==='ELK').length<30,g2.cizgiler.filter(c=>c[4]==='ELK').length);
 const M=K.mimariHazirla(g2),r=CS.coz(g,{esle:ta.esle,mod:'sinir',daireKatman:ta.daireKatman,f:M.f,yaricap:1,adlar:[]});
 t('iki daire, adlarıyla',r.gruplar.map(x=>x.ad).join()==='D-1,D-2',r.gruplar.map(x=>x.ad));t('dışarıdaki priz alınmadı',r.disarida===1,r.disarida);
 const [a,b]=r.gruplar;
