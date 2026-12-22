@@ -2,6 +2,7 @@ process.chdir(__dirname);
 // "Proje" çizim stili testleri (v137–): kapı grafiği, hol, pano önerisi, buat ve anahtar; sentetik bilinen cevaplı daire
 // (altin/dxf_uret3.py) ve yerelde kullanıcının elle çizdiği proje (altin/yerel_mg, pakete konmaz) ile karşılaştırma.
 const fs = require('fs'), path = require('path'), K = require('./kat.js'), P = require('./plan.js'), Dz = require('./tesisat_duzen.js');
+Dz.PROFIL.prizDuzen = 'seri';   // v200: bu dosya hol üzerinden giden düzeni sınar; varsayılan 'kisa' güzergâh test_v200.js'te
 let ok = 0, hata = 0, atla = 0;
 const t = (ad, k, ek) => { if (k) ok++; else { hata++; console.log('HATA', ad, ek == null ? '' : ek); } };
 const D = path.join(__dirname, 'altin/dxf'), B = JSON.parse(fs.readFileSync(path.join(D, 'v137_beklenen.json')));

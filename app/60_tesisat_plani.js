@@ -369,7 +369,11 @@
     if (/^(yaricap|aktar|hedef)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
     tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
   }
-  function tpOtoLinye(pl) { var h = tpHedef(pl); return window.TuelsanKat.otoLinye(pl, tpMimari(pl), h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null); }
+  function tpYon(pl, q) { var Mi = tpMimari(pl); if (Mi) window.TuelsanDuzen.yonDuzelt(Mi, q); }   // v200
+  function tpOtoLinye(pl) {
+    var h = tpHedef(pl), Mi = tpMimari(pl), pj = Mi && pl.stil === 'proje', n = window.TuelsanKat.otoLinye(pl, Mi, h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null);
+    if (pj) window.TuelsanDuzen.anahtarTamamla(pl, Mi, false); return n;   // anahtar, beslediği lambanın linyesine
+  }
   function tpPlanKur(M, ad, kaynak, hedef) {
     var gizli = M.katmanlar.filter(function (k) { return k.gizli; }).map(function (k) { return k.ad; });
     var Z = window.TuelsanKat.sikistir(M, true), tum = true;
@@ -391,7 +395,7 @@
     }
     geriIzle();
     var hz = S.M.tpBlokEsle = S.M.tpBlokEsle || {}; m.ta.bloklar.forEach(function (b) { if (!b.bilinmiyor) hz[b.ad] = m.esle[b.ad] || ''; }); muellifKaydetPlanla();
-    var ilk = null, nL = 0, nA = 0, panosuz = [];
+    var ilk = null, nL = 0, nA = 0, panosuz = [], ekA = [];
     gr.forEach(function (x) {
       var i = -1, ad = m.mod === 'sinir' ? x.ad : Y.ad;
       if (m.mod === 'sinir') abs.forEach(function (a, k) { if (i < 0 && trEsit(a.ad, x.ad)) i = k; });
@@ -403,14 +407,14 @@
         Mx.katmanlar.forEach(function (k) { var o = M.katmanlar.filter(function (q) { return q.ad === k.ad; })[0]; if (o) k.gizli = o.gizli; });
       }
       var pl = tpPlanKur(Mx, m.mod === 'sinir' ? x.ad : Y.ad, Y.ad, ab.uid); if (!ilk) ilk = pl;
-      if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); pl.pano = p; }
-      x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); tpYasla(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
-      V.kimlikVer(S.P); tpOtoLinye(pl);
+      if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); tpYon(pl, p); pl.pano = p; }
+      x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); tpYasla(pl, q); tpYon(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
+      ekA = ekA.concat(window.TuelsanDuzen.anahtarTamamla(pl, tpMimari(pl), true)); V.kimlikVer(S.P); tpOtoLinye(pl);
       if (!pl.pano) panosuz.push(pl.ad); else if (m.aktar) { nL += tpAktarUygula(pl, ab); nA++; }
     });
     var t = tpVeri(); t.aktif = t.planlar.indexOf(ilk);
     TPV.yeni = null; TPV.s = 0; TPV.linye = 'oto'; TPV.arac = panosuz.length ? 'pano' : 'sec'; hesapla(); kaydetPlanla(); render();
-    toast((nA ? nA + ' abonenin yükleme tablosu dolduruldu (' + nL + ' linye). ' : 'Plan ve semboller eklendi. ') + (panosuz.length ? 'Pano bulunamadı (' + panosuz.join(', ') + '): yerini işaretleyip "Yükleme tablosuna aktar"a basın' : 'Linyeleri planda kontrol edin'));
+    toast((nA ? nA + ' abonenin yükleme tablosu dolduruldu (' + nL + ' linye). ' : 'Plan ve semboller eklendi. ') + (panosuz.length ? 'Pano bulunamadı (' + panosuz.join(', ') + '): yerini işaretleyip "Otomatik linyele"ye, sonra "Yükleme tablosuna aktar"a basın' : 'Linyeleri planda kontrol edin') + (ekA.length ? '. Anahtar eklenen odalar: ' + ekA.join(', ') : ''));
   }
   function tpArac(a) { TPV.arac = a; TPV.sec = null; main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
@@ -923,7 +927,7 @@
       n('prizOfs', 'Priz hattı duvara uzaklık (m)') + n('holBant', 'Hol demeti duvara uzaklık (m)') + n('demet', 'Demette hat aralığı (m)') +
       n('kasa', 'Buat kapı kasasına uzaklık (m)') + n('anahtarBoy', 'Anahtar uzantısı (m)') + n('yayAci', 'Armatür yay açısı (°)') +
       n('kolOran', 'İki kol oranı', 'Girişten iki kol, toplamı tek hattın bu katını aşmıyorsa (1 = yalnız kısaysa)') +
-      alan('Priz hattı düzeni', yol + 'prizDuzen', { secenek: [['', 'Seri (tek parça, varsayılan)'], ['agac', 'Ağaç (girişten kollar)']] }) +
+      alan('Linye güzergâhı', yol + 'prizDuzen', { secenek: [['', 'En kısa (duvar kenarından, varsayılan)'], ['seri', 'Hol üzerinden, seri'], ['agac', 'Hol üzerinden, kollu']] }) +
       alan('Islak hacim anahtarı', yol + 'islakDisari', { secenek: [['', 'Kapının dışında (varsayılan)'], ['Hayır', 'Kapının içinde']] }) + '</div>' +
       '<h4 style="margin:12px 0 4px">DXF katmanları</h4><div class="fields">' +
       Object.keys(katAd).map(function (k) { return alan(katAd[k], yol + 'katman.' + k, { ph: C0.katman[k] }); }).join('') +

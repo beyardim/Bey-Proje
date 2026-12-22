@@ -1497,7 +1497,8 @@
     if (pl.cad && cadM()) cadM().planE(E, pl, sz, opt, panoE);   // v176: elle çizilen hatlar, düğümler, bağlantı noktaları, ek panolar (ELEKTRIK_* katmanları)
     if (pl.cad && pl.cad.serbest && serbestM()) serbestM().planE(E, pl, sz, opt);   // v184: serbest çizim nesneleri (hesaba girmez; ekran, PDF ve DXF'te görünür)
     // v137: buatlar (dolu küçük daire; 1/50'de ≈ 5,6 cm çap)
-    (pl.buatlar || []).forEach(function (b) { var n1 = E.length; buatE(E, b, sz); if (pj) for (var i1 = n1; i1 < E.length; i1++) E[i1].dk = pj.katman.buat; });
+    var btl = (pl.buatlar || []).concat(pj ? (pl.semboller || []).filter(function (q) { return TUR[q.t] && TUR[q.t].g === 'anahtar' && !q.buat && q.r != null; }) : []);   // v200: buatı olmayan (elle ya da DXF'ten gelen) anahtarın buatı da gösterilir
+    btl.forEach(function (b) { var n1 = E.length; buatE(E, b, sz); if (pj) for (var i1 = n1; i1 < E.length; i1++) E[i1].dk = pj.katman.buat; });
     if (pl.pano) { var n2 = E.length; panoE(E, pl.pano, sz); if (pj) for (var i2 = n2; i2 < E.length; i2++) E[i2].dk = pj.katman.pano; }
     // kat geçişleri: üst / alt kattaki linyelerin panodan geldiği düşey geçiş (her katta bir işaret)
     var gc = {}; L1.forEach(function (l) { ((l.rota && l.rota.gecisler) || []).forEach(function (g) { var k = g.bolge; (gc[k] = gc[k] || { g: g, no: [] }).no.push(l.no); }); });

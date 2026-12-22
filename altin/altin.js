@@ -1,4 +1,5 @@
 process.chdir(require('path').join(__dirname, '..'));   // v133: proje kökünde çalışır
+const RD_=Date;global.Date=class extends RD_{constructor(...a){a.length?super(...a):super('2026-12-22T12:00:00Z')}};   // v200: kapaktaki tarih bugüne bağlı; karşılaştırma sabit günle yapılır
 // Regresyon: hesap motoru ve çizim çıktılarının altın kopyası. node altin.js kaydet | karsilastir [klasor]
 const fs=require('fs'),path=require('path');
 const kok=process.env.KOK||path.join(__dirname,'..');
