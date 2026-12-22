@@ -88,7 +88,7 @@
     var Tm = function (q) { return [+((q[0] - x1) * f).toFixed(3), +((q[1] - y1) * f).toFixed(3)]; };
     var yaylarM = (geo.yayNesne || []).filter(function (a) { var r = a.r * f; return r >= 0.4 && r <= 1.6; }).slice(0, 5000)
       .map(function (a) { var c = Tm(a.c); return { c: c, r: +(a.r * f).toFixed(3), p1: Tm(a.p1), p2: Tm(a.p2), pm: Tm(a.pm), tar: Math.round(a.tar), k: a.katman }; });
-    var M = { seg: seg, katmanlar: katmanlar, f: f, birim: f === 0.001 ? 'mm' : f === 0.01 ? 'cm' : 'm', W: (x2 - x1) * f, H: (y2 - y1) * f, yazilar: yazilar, yaylar: yaylarM };
+    var M = { seg: seg, katmanlar: katmanlar, f: f, birim: f === 0.001 ? 'mm' : f === 0.01 ? 'cm' : 'm', W: (x2 - x1) * f, H: (y2 - y1) * f, yazilar: yazilar, yaylar: yaylarM, kx: x1, ky: y1 };   // v199: kx, ky = çizim kökeni (DXF sembolleri plana taşınırken)
     M.birimKaynak = birim ? 'kullanıcı' : olc.kaynak; if (olc && olc.not) M.olcekNot = olc.not; if (olc) M.olcekKanit = olc.kanit;
     return M;
   }
@@ -1320,9 +1320,9 @@
     return { bolgeler: bl.map(function (b) { return { ad: b.ad, kat: b.kat }; }), say: out, sembol: sem };
   }
   // otomatik linyeleme: cihazlar tek tek, prizler ≤ 7, ışık + anahtarlar ≤ 9 sorti; yakın olanlar aynı linyede (panodan uzaklık sırasıyla)
-  function otoLinye(pl, Mi) {
+  function otoLinye(pl, Mi, sec) {   // sec (v199): { aydEnAz: 2 } konutta en az iki aydınlatma linyesi (EİTY md. 52 d-xi)
     // v144: proje stilinde (mimari verildiyse) linyeler oda oda doldurulur: bir odanın prizleri / armatürleri aynı linyede kalır (elle çizimdeki gibi)
-    if (Mi && pl.stil === 'proje' && duzenM() && duzenM().odaLinye) return duzenM().odaLinye(pl, Mi);
+    if (Mi && pl.stil === 'proje' && duzenM() && duzenM().odaLinye) return duzenM().odaLinye(pl, Mi, sec);
     var s = pl.semboller || [], p0 = pl.pano || { x: 0, y: 0 }, no = 0;
     var uz = function (q) { return Math.abs(q.x - p0.x) + Math.abs(q.y - p0.y); };
     var grup = function (liste, mx, sayan) {

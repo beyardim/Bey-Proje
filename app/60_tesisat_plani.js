@@ -308,25 +308,109 @@
       try {
         var g = window.TuelsanPlan.oku(r.result, { geometri: true });
         if (!g.cizgiler.length) { toast('DXF\'te çizgi bulunamadı'); return; }
-        var M = window.TuelsanKat.mimariHazirla(g);
-        TPV.yeni = { M: M, g: g, ad: dosya.name.replace(/\.dxf$/i, ''), birim: '' }; render();
+        var CS = window.TuelsanCizimSembol, ta = CS.tara(g, S.M.tpBlokEsle), var_ = ta.bloklar.some(function (b) { return b.tur; });
+        TPV.yeni = { g: g, ad: dosya.name.replace(/\.dxf$/i, ''), birim: '', sem: { acik: var_, ta: ta, esle: ta.esle, mod: ta.daireKatman ? 'sinir' : 'tek', daireKatman: ta.daireKatman || Object.keys(ta.polyK)[0] || '', hedef: '', etiket: true, yaricap: '1', aktar: true } };
+        tpYeniHazirla(); render();
       } catch (e) { console.error(e); toast(window.TuelsanPlan.hataMetni(e)); }
     };
     r.readAsArrayBuffer(dosya);
   }
-  function tpYeniEkle() {
-    var Y = TPV.yeni; if (!Y) return;
-    var M = Y.birim ? window.TuelsanKat.mimariHazirla(Y.g, Y.birim) : Y.M;
-    M.katmanlar.forEach(function (k) { var c = main.querySelector('[data-tpk="' + CSS.escape(k.ad) + '"]'); if (c) k.gizli = !c.checked; });
+  // v199: sembolü alınacak bloklar çıkarılmış mimari (TPV.yeni.M) ve daire/sembol çözümü (TPV.yeni.co)
+  function tpYeniHazirla() {
+    var Y = TPV.yeni, CS = window.TuelsanCizimSembol, m = Y.sem;
+    Y.g2 = m.acik ? CS.ayikla(Y.g, m.esle, m.mod === 'sinir' ? m.daireKatman : '') : Y.g;
+    if (!Y.g2.cizgiler.length) Y.g2 = Y.g;
+    Y.M = window.TuelsanKat.mimariHazirla(Y.g2, Y.birim || undefined);
+    Y.M.katmanlar.forEach(function (k) { if (m.acik && /linye|kablo|sorti|tesisat|elektrik/i.test(k.ad)) k.gizli = true; if (Y.katSec && k.ad in Y.katSec) k.gizli = !Y.katSec[k.ad]; });
+    tpYeniCoz();
+  }
+  function tpYeniCoz() {
+    var Y = TPV.yeni, m = Y.sem; Y.co = !m.acik ? null : window.TuelsanCizimSembol.coz(Y.g, { esle: m.esle, mod: m.mod, daireKatman: m.daireKatman, etiket: m.etiket, f: Y.M.f, yaricap: Math.max(0.2, parseFloat(String(m.yaricap).replace(',', '.')) || 1), adlar: (S.P.aboneler || []).map(function (a) { return a.ad; }) });
+  }
+  function tpYeniKatOku() { var Y = TPV.yeni; Y.katSec = Y.katSec || {}; main.querySelectorAll('[data-tpk]').forEach(function (c) { Y.katSec[c.dataset.tpk] = c.checked; }); }
+  function tpYeniOzet() {
+    var Y = TPV.yeni, CS = window.TuelsanCizimSembol, m = Y.sem, abs = S.P.aboneler || []; if (!Y.co) return '';
+    var gr = Y.co.gruplar; if (!gr.length || !gr.some(function (x) { return x.sem.length; })) return '<p class="note">Alınacak sembol yok: yukarıdan blok türlerini seçin.</p>';
+    var h = gr.map(function (x) {
+      var ad = m.mod === 'sinir' ? x.ad : m.hedef === 'yeni' ? Y.ad : (abs[+m.hedef || 0] || {}).ad || Y.ad, var_ = m.mod === 'sinir' ? abs.some(function (a) { return trEsit(a.ad, x.ad); }) : m.hedef !== 'yeni' && abs.length > 0;
+      var say = Object.keys(x.sayim).map(function (t) { return x.sayim[t] + ' ' + CS.AD[t].toLocaleLowerCase('tr'); }).join(' · ');
+      var et = x.etiket.liste;
+      return '<div class="olay"><div class="row" style="flex-wrap:wrap"><b>' + esc(ad) + '</b><span class="note">' + (var_ ? (m.aktar && x.pano ? 'yükleme tablosu yenilenir' : 'mevcut abone') : 'yeni abone') + '</span>' +
+        (x.pano ? '' : '<span class="chip warn">pano yok: plan eklenir, tabloya aktarılmaz</span>') + (x.panoFazla ? '<span class="chip warn">' + (x.panoFazla + 1) + ' pano var, ilki alınır</span>' : '') + (x.adsiz ? '<span class="chip warn">sınırın içinde abone adı yok</span>' : '') + '</div>' +
+        '<div class="note">' + esc(say) + '</div>' +
+        (et.length ? '<div class="note" style="margin-top:4px">Yazıdan cihaz olanlar: ' + et.map(function (e) { return '<b>' + esc(e.s) + '</b> → ' + esc(CS.AD[e.t]) + (e.supheli ? ' <span class="chip warn">iki prize de yakın, kontrol edin</span>' : ''); }).join(' · ') + '</div>' : '') +
+        (x.etiket.bos.length ? '<div class="note" style="margin-top:4px"><span class="chip warn">yanında priz bulunamayan yazı: ' + esc(x.etiket.bos.join(', ')) + '</span></div>' : '') + '</div>';
+    }).join('');
+    if (Y.co.disarida) h += '<p class="note"><span class="chip warn">' + Y.co.disarida + ' sembol daire sınırlarının dışında: alınmaz</span></p>';
+    return h;
+  }
+  function tpYeniSemHtml() {
+    var Y = TPV.yeni, CS = window.TuelsanCizimSembol, m = Y.sem, B = m.ta.bloklar, abs = S.P.aboneler || [];
+    if (!B.length) return '<p class="note" style="margin:10px 0 0">Bu çizimde sembol bloğu yok. Sembolleriniz çizgi hâlindeyse AutoCAD\'de <b>BSEARCH</b> ile bloğa çevirip yeniden yükleyin; ya da planı ekleyip sembolleri burada yerleştirin.</p>';
+    var sec = function (k, ops, v) { return '<select data-ts="' + esc(k) + '">' + ops.map(function (o) { return '<option value="' + esc(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + esc(o[1]) + '</option>'; }).join('') + '</select>'; };
+    var h = '<div id="tpYeniSem" style="margin-top:12px"><label class="chk"><input type="checkbox" data-ts="acik"' + (m.acik ? ' checked' : '') + '> <b>Çizimdeki sembolleri al ve linyeleri çek</b></label>';
+    if (!m.acik) return h + '</div>';
+    var bil = B.filter(function (b) { return b.bilinmiyor; }).length, poly = Object.keys(m.ta.polyK);
+    h += '<p class="note" style="margin:6px 0">Seçtiğiniz türler hatırlanır.' + (bil ? ' <span class="chip warn">' + bil + ' bloğun türü tanınamadı</span>' : '') + '</p>' +
+      '<div class="scroll" style="max-height:320px;overflow-y:auto"><table class="pl"><thead><tr><th>Blok adı</th><th class="n">Adet</th><th>Tür</th></tr></thead><tbody>' +
+      B.slice().sort(function (a, b) { var sr = function (q) { return q.bilinmiyor ? 2 : q.tur ? 1 : 0; }; return sr(b) - sr(a) || b.n - a.n; }).map(function (b) { return '<tr' + (b.bilinmiyor ? ' class="mevcut-satir"' : '') + '><td><b>' + esc(b.ad) + '</b><br><span class="note">' + esc(b.katman.join(', ')) + '</span></td><td class="n">' + b.n + '</td><td>' + sec('esle:' + b.ad, CS.TURLER, m.esle[b.ad]) + '</td></tr>'; }).join('') + '</tbody></table></div>' +
+      '<div class="fields" style="margin-top:10px">' + alanHam('Daireler', sec('mod', [['tek', 'Çizim tek daire / pano']].concat(poly.length ? [['sinir', 'Daire sınırlarına göre (kapalı çizgi)']] : []), m.mod)) +
+      (m.mod === 'sinir' ? alanHam('Daire sınırı katmanı', sec('daireKatman', poly.map(function (k) { return [k, k + ' (' + m.ta.polyK[k] + ')']; }), m.daireKatman)) : alanHam('Abone', sec('hedef', abs.map(function (a, i) { return [String(i), a.ad || 'Abone ' + (i + 1)]; }).concat([['yeni', '+ Yeni abone (dosya adıyla)']]), m.hedef === '' ? String(Math.min(abs.length - 1, S.abSec || 0)) : m.hedef))) +
+      (m.etiket ? alanHam('Yazı arama uzaklığı (m)', '<input data-ts="yaricap" class="num" inputmode="decimal" value="' + esc(m.yaricap) + '">') : '') + '</div>' +
+      '<div style="margin-top:10px"><label class="chk"><input type="checkbox" data-ts="etiket"' + (m.etiket ? ' checked' : '') + '> Prizin yanındaki yazıdan cihazı tanı: <b>F</b> fırın, <b>BM</b> bulaşık, <b>ÇM</b> çamaşır, <b>KM</b> kurutma</label></div>' +
+      '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="aktar"' + (m.aktar ? ' checked' : '') + '> Yükleme tablosunu da doldur (icmal kendiliğinden yenilenir)</label></div>' +
+      '<p class="note" style="margin:10px 0 4px"><b>Önizleme</b></p><div id="tpYeniOzet" class="stack" style="gap:8px">' + tpYeniOzet() + '</div></div>';
+    return h;
+  }
+  function tpYeniSecim(t) {   // [data-ts] alanları
+    var Y = TPV.yeni; if (!Y) return; var m = Y.sem, k = t.dataset.ts, v = t.type === 'checkbox' ? t.checked : t.value;
+    if (/^esle:/.test(k)) { var ad = k.slice(5); m.esle[ad] = v; m.ta.bloklar.forEach(function (b) { if (b.ad === ad) { b.tur = v; b.bilinmiyor = false; } }); } else m[k] = v;
+    tpYeniKatOku();
+    if (/^(yaricap|aktar|hedef)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
+    tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
+  }
+  function tpOtoLinye(pl) { var h = tpHedef(pl); return window.TuelsanKat.otoLinye(pl, tpMimari(pl), h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null); }
+  function tpPlanKur(M, ad, kaynak, hedef) {
     var gizli = M.katmanlar.filter(function (k) { return k.gizli; }).map(function (k) { return k.ad; });
     var Z = window.TuelsanKat.sikistir(M, true), tum = true;
     if (Z.s.length > 700000) { Z = window.TuelsanKat.sikistir(M); tum = false; toast('Çizim çok büyük: kapalı katmanlar kaydedilmedi'); }
-    var t = tpVeri(), id = 'p' + Date.now().toString(36);
-    var abI = Math.max(0, Math.min((S.P.aboneler || []).length - 1, S.abSec || 0));
-    t.planlar.push({ id: id, ad: Y.ad || ('Plan ' + (t.planlar.length + 1)), hedef: ((S.P.aboneler || [])[abI] || {}).uid || '', H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', profil: tpVarsayilanProfil(), kaynak: Y.ad + ' · ' + M.birim + ' · ' + Z.s.split(';').length + ' çizgi', temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } });
-    t.aktif = t.planlar.length - 1; tpMimariKaydet(id, Z);
-    TPV.yeni = null; TPV.s = 0; TPV.arac = 'pano'; kaydetPlanla(); render();
-    toast('Plan eklendi: önce panonun yerini işaretleyin');
+    var t = tpVeri(), id = 'p' + Date.now().toString(36) + (t.planlar.length || '');
+    var pl = { id: id, ad: ad || ('Plan ' + (t.planlar.length + 1)), hedef: hedef, H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', profil: tpVarsayilanProfil(), kaynak: kaynak + ' · ' + M.birim + ' · ' + Z.s.split(';').length + ' çizgi', temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } };
+    t.planlar.push(pl); t.aktif = t.planlar.length - 1; tpMimariKaydet(id, Z); return pl;
+  }
+  function tpYeniEkle() {
+    var Y = TPV.yeni; if (!Y) return;
+    tpYeniKatOku(); tpYeniHazirla(); var M = Y.M, m = Y.sem, CS = window.TuelsanCizimSembol, abs = S.P.aboneler = S.P.aboneler || [];
+    V.kimlikVer(S.P);
+    var gr = Y.co ? Y.co.gruplar.filter(function (x) { return x.sem.length || x.pano; }) : [];
+    if (!gr.length) {
+      var abI = Math.max(0, Math.min(abs.length - 1, S.abSec || 0));
+      tpPlanKur(M, Y.ad, Y.ad, (abs[abI] || {}).uid || '');
+      TPV.yeni = null; TPV.s = 0; TPV.arac = 'pano'; kaydetPlanla(); render();
+      toast('Plan eklendi: önce panonun yerini işaretleyin'); return;
+    }
+    geriIzle();
+    var hz = S.M.tpBlokEsle = S.M.tpBlokEsle || {}; m.ta.bloklar.forEach(function (b) { if (!b.bilinmiyor) hz[b.ad] = m.esle[b.ad] || ''; }); muellifKaydetPlanla();
+    var ilk = null, nL = 0, nA = 0, panosuz = [];
+    gr.forEach(function (x) {
+      var i = -1, ad = m.mod === 'sinir' ? x.ad : Y.ad;
+      if (m.mod === 'sinir') abs.forEach(function (a, k) { if (i < 0 && trEsit(a.ad, x.ad)) i = k; });
+      else if (m.hedef !== 'yeni' && abs.length) i = m.hedef === '' ? Math.max(0, Math.min(abs.length - 1, S.abSec || 0)) : +m.hedef;
+      if (!abs[i]) { var y = tipikDaire(ad); y.hatlar = []; abs.push(y); i = abs.length - 1; V.kimlikVer(S.P); }
+      var ab = abs[i], Mx = M;
+      if (x.poly && gr.length > 1) {   // her daire kendi planı: sınırın çevresindeki mimariyle
+        Mx = window.TuelsanKat.mimariHazirla(CS.kirp(Y.g2, x.poly, 0.6 / M.f), M.birim);
+        Mx.katmanlar.forEach(function (k) { var o = M.katmanlar.filter(function (q) { return q.ad === k.ad; })[0]; if (o) k.gizli = o.gizli; });
+      }
+      var pl = tpPlanKur(Mx, m.mod === 'sinir' ? x.ad : Y.ad, Y.ad, ab.uid); if (!ilk) ilk = pl;
+      if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); pl.pano = p; }
+      x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); tpYasla(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
+      V.kimlikVer(S.P); tpOtoLinye(pl);
+      if (!pl.pano) panosuz.push(pl.ad); else if (m.aktar) { nL += tpAktarUygula(pl, ab); nA++; }
+    });
+    var t = tpVeri(); t.aktif = t.planlar.indexOf(ilk);
+    TPV.yeni = null; TPV.s = 0; TPV.linye = 'oto'; TPV.arac = panosuz.length ? 'pano' : 'sec'; hesapla(); kaydetPlanla(); render();
+    toast((nA ? nA + ' abonenin yükleme tablosu dolduruldu (' + nL + ' linye). ' : 'Plan ve semboller eklendi. ') + (panosuz.length ? 'Pano bulunamadı (' + panosuz.join(', ') + '): yerini işaretleyip "Yükleme tablosuna aktar"a basın' : 'Linyeleri planda kontrol edin'));
   }
   function tpArac(a) { TPV.arac = a; TPV.sec = null; main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
@@ -855,10 +939,10 @@
   }
   function renderTplan() {
     var t = tpVeri(), pl = tpPlan(), K = window.TuelsanKat, abs = S.P.aboneler || [];
-    var h = '<h2>Tesisat planı</h2><p class="lead">Mimarın DXF\'ini yükleyin, prizleri, aydınlatmaları, anahtarları ve cihazları plan üzerine yerleştirin: linyeler, sorti sayıları ve uzunluklar kendiliğinden çıkar, yükleme tablosuna aktarılır, tesisat planı paftaya girer.</p>';
+    var h = '<h2>Tesisat planı</h2><p class="lead">AutoCAD planınızı DXF olarak yükleyin: içindeki priz, armatür, anahtar, cihaz ve pano blokları alınır ya da sembolleri burada yerleştirirsiniz. Linyeler, sorti sayıları ve uzunluklar kendiliğinden çıkar, yükleme tablosuna aktarılır, tesisat planı paftaya girer.</p>';
     h += '<section class="panel"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">' +
       t.planlar.map(function (p, i) { return '<button class="btn sm" data-act="tpPlanSec" data-i="' + i + '" aria-pressed="' + String(i === t.aktif) + '" type="button">' + esc(p.ad) + (tpAboneAd(p) ? ' · ' + esc(tpAboneAd(p)) : '') + '</button>'; }).join('') +
-      '<label class="btn sm pri" style="cursor:pointer">Mimari DXF yükle<input type="file" accept=".dxf,.dwg" id="tpDosya" hidden></label>' +
+      '<label class="btn sm pri" style="cursor:pointer">Plan DXF\'i yükle<input type="file" accept=".dxf,.dwg" id="tpDosya" hidden></label>' +
       (pl ? '<button class="btn sm" data-act="tpPlanBos" type="button" title="Mimarisi olmayan boş bir plan">Boş plan</button><span class="spacer"></span><button class="btn sm dan" data-act="tpPlanSil" type="button">' + (S.tpSilOnay ? 'Planı silmeyi onayla' : 'Seçili planı sil') + '</button>' : '<button class="btn sm" data-act="tpPlanBos" type="button">Mimarisiz başla</button>') + '</div>';
     if (TPV.yeni) {
       var Y = TPV.yeni, M = Y.M;
@@ -872,7 +956,8 @@
         '<div class="fields">' + alanHam('Çizim birimi', '<select id="tpBirim"><option value="">Oto (' + (Y.birim ? 'seçim: ' : '') + M.birim + ')</option>' + ['mm', 'cm', 'm'].map(function (b) { return '<option value="' + b + '"' + (Y.birim === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select>') + '</div>' +
         '<p class="note" style="margin:8px 0 4px">Planda gösterilecek katmanlar (ölçü, tarama, yazı, mobilya gibi katmanlar kapalı gelir; kapalı katmanlar silinmez, sonra açılabilir):</p><div class="tp-katman">' +
         M.katmanlar.map(function (k) { return '<label><input type="checkbox" data-tpk="' + esc(k.ad) + '"' + (k.gizli ? '' : ' checked') + '> ' + esc(k.ad) + ' <span class="note">(' + k.n + ')</span></label>'; }).join('') + '</div>' +
-        '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-act="tpYeniEkle" type="button">Planı ekle</button><button class="btn sm" data-act="tpYeniIptal" type="button">Vazgeç</button></div></div>';
+        tpYeniSemHtml() +
+        '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-act="tpYeniEkle" type="button">' + (Y.co && Y.co.gruplar.some(function (x) { return x.sem.length; }) ? 'Planı ekle ve linyeleri çek' : 'Planı ekle') + '</button><button class="btn sm" data-act="tpYeniIptal" type="button">Vazgeç</button></div></div>';
     }
     h += '</section>';
     if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>ASCII DXF</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
@@ -927,7 +1012,7 @@
   }
   function tpBagla() {
     var fi = $('#tpDosya'); if (fi) fi.addEventListener('change', function () { if (fi.files[0]) tpDxfOku(fi.files[0]); fi.value = ''; });
-    var bs = $('#tpBirim'); if (bs) bs.addEventListener('change', function () { TPV.yeni.birim = bs.value; TPV.yeni.M = window.TuelsanKat.mimariHazirla(TPV.yeni.g, bs.value); render(); });
+    var bs = $('#tpBirim'); if (bs) bs.addEventListener('change', function () { tpYeniKatOku(); TPV.yeni.birim = bs.value; tpYeniHazirla(); render(); });
   }
   function alanHam(et, ic) { return '<label class="field"><span>' + esc(et) + '</span>' + ic + '</label>'; }
   function tpPaftalar(ankraj) {   // ankraj: DXF için; serbest çizim geri okumada plan koordinatını bulmak üzere iki görünmez yazı eklenir (v184)

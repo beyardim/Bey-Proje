@@ -66,6 +66,8 @@ const T = [
   ['rapor', 'tprapor13.js', 'tarayici', 'periyodik rapor benzerinden başla + Excel yapıştır + foto-madde (v185; BEY_NM)'],
   ['rapor', 'tprapor14.js', 'tarayici', 'periyodik rapor sesle yazma + sıradaki boş alan (v185; BEY_NM)'],
   ['rapor', 'tprapor15.js', 'tarayici', 'periyodik rapor gömülü jsPDF, ağ olmadan PDF (v185)'],
+  ['güzergâh', 'test_cizim_sembol.js', 'sayac', 'DXF sembol blokları, yazıdan cihaz, daire ayırma, linye bölme (v199)'],
+  ['güzergâh', 'dxfsembolapp.js', 'tarayici', 'DXF yükle → semboller, linyeler, yükleme tablosu, icmal (v199)'],
   ['güzergâh', 'duzapp.js', 'tarayici', 'proje çizim stili: arayüz düğmeleri ve çizim'],
   ['güzergâh', 'rotapp.js', 'tarayici', 'eski güzergâh arayüzü kaldırıldı; otomatik algoritma ve rotaNokta verisi duruyor'],
   ['güzergâh', 'tpapp.js', 'tarayici', 'tesisat planı uçtan uca'],

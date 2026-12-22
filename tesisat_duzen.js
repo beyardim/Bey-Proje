@@ -758,25 +758,40 @@
   // v144: oda oda linye ataması (proje stili). Cihazlar tek tek; trifaze prizler ≤ 4; prizler ≤ 7; armatür + anahtar ≤ 9 armatür.
   // Odalar panoya uzaklık sırasıyla (panonun katındakiler önce) linyeye eklenir; bir oda sığmıyorsa yeni linye açılır, tek başına sınırı aşan oda bölünür.
   // Bir odanın sortileri böylece tek linyede kalır ve oda içinde tek parça (seri) hatla bağlanabilir.
-  function odaLinye(pl, Mi) {
+  function odaLinye(pl, Mi, sec) {
     var K = Kt(); K.odalar(Mi);   // oda ızgarası (sortiOda için)
     var S = pl.semboller || [], p0 = pl.pano || { x: 0, y: 0 }, no = 0, bl = K.bolgeler(Mi), pb = bl.length && pl.pano ? K.bolgeBul(Mi, p0.x, p0.y) : -1;
     var g = function (q) { var T0 = K.TUR[q.t]; return T0 ? T0.g : ''; };
     S.filter(function (q) { return g(q) === 'cihaz'; }).forEach(function (q) { q.l = ++no; });
-    var grupla = function (liste, mx, sayan) {
+    var grupla = function (liste, mx, sayan, enAz) {
       var oda = {}; liste.forEach(function (q) { var o = sortiOda(Mi, q); (oda[o] = oda[o] || []).push(q); });
       var od = Object.keys(oda).map(function (k) { var L = oda[k], c = L.reduce(function (a, q) { return [a[0] + q.x / L.length, a[1] + q.y / L.length]; }, [0, 0]), b = bl.length ? K.bolgeBul(Mi, c[0], c[1]) : -1;
-        return { L: L, d: (b === pb ? 0 : 1000) + Math.hypot(c[0] - p0.x, c[1] - p0.y), b: b }; }).sort(function (a, b) { return a.d - b.d; });
-      var cur = -1, n = 0, curB = null;
+        return { L: L, c: c, d: (b === pb ? 0 : 1000) + Math.hypot(c[0] - p0.x, c[1] - p0.y), b: b }; }).sort(function (a, b) { return a.d - b.d; });
+      var G = [], cur = null;   // linyeler: { q: semboller, n: sorti, b: kat bölgesi }
       od.forEach(function (o) {
         var m = o.L.filter(sayan).length;
-        if (cur < 0 || n + m > mx || o.b !== curB) { cur = ++no; n = 0; curB = o.b; }
-        o.L.slice().sort(function (a, b) { return Math.hypot(a.x - p0.x, a.y - p0.y) - Math.hypot(b.x - p0.x, b.y - p0.y); }).forEach(function (q) { if (sayan(q) && n >= mx) { cur = ++no; n = 0; } q.l = cur; if (sayan(q)) n++; });
+        if (!cur || cur.n + m > mx || o.b !== cur.b) G.push(cur = { q: [], n: 0, b: o.b });
+        o.L.slice().sort(function (a, b) { return Math.hypot(a.x - p0.x, a.y - p0.y) - Math.hypot(b.x - p0.x, b.y - p0.y); }).forEach(function (q) { if (sayan(q) && cur.n >= mx) G.push(cur = { q: [], n: 0, b: o.b }); cur.q.push(q); if (sayan(q)) cur.n++; });
       });
+      // v199: 1-2 sortilik linye kalmasın: sığıyorsa aynı kattaki en yakın linyeye katılır
+      var orta = function (g0) { return [g0.q.reduce(function (a, q) { return a + q.x; }, 0) / g0.q.length, g0.q.reduce(function (a, q) { return a + q.y; }, 0) / g0.q.length]; };
+      for (var i = G.length - 1; i >= 0 && G.length > 1; i--) {
+        if (G[i].n > 2) continue;
+        var c0 = orta(G[i]), en = -1, ed = Infinity;
+        G.forEach(function (g1, j) { if (j === i || g1.b !== G[i].b || g1.n + G[i].n > mx) return; var c1 = orta(g1), d = Math.hypot(c1[0] - c0[0], c1[1] - c0[1]); if (d < ed) { ed = d; en = j; } });
+        if (en >= 0) { G[en].q = G[en].q.concat(G[i].q); G[en].n += G[i].n; G.splice(i, 1); }
+      }
+      // v199: konutta en az iki aydınlatma linyesi: tek linye kaldıysa oda sınırından ikiye bölünür
+      if (enAz > 1 && G.length === 1 && od.length > 1 && G[0].n > 1) {
+        var yari = G[0].n / 2, A = { q: [], n: 0, b: G[0].b }, B = { q: [], n: 0, b: G[0].b };
+        od.forEach(function (o) { var h = A.n < yari || !o.L.some(sayan) ? A : B; o.L.forEach(function (q) { h.q.push(q); if (sayan(q)) h.n++; }); });
+        if (A.n && B.n) G = [A, B];
+      }
+      G.forEach(function (g2) { no++; g2.q.forEach(function (q) { q.l = no; }); });
     };
     grupla(S.filter(function (q) { return q.t === 'priz3'; }), 4, function () { return true; });
     grupla(S.filter(function (q) { return g(q) === 'priz'; }), 7, function () { return true; });
-    grupla(S.filter(function (q) { return g(q) === 'isik' || g(q) === 'anahtar'; }), 9, function (q) { return g(q) === 'isik'; });
+    grupla(S.filter(function (q) { return g(q) === 'isik' || g(q) === 'anahtar'; }), 9, function (q) { return g(q) === 'isik'; }, sec && sec.aydEnAz);
     return no;
   }
   var api = { _duvIcCeza: duvIcCeza, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,

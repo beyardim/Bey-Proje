@@ -551,6 +551,7 @@
     if (t.dataset && t.dataset.ku) { S.ku[t.dataset.ku] = t.value; kuListe(); return; }
     if (t.dataset && t.dataset.fiyat != null) { malzemeFiyatGir(t.dataset.fiyat, t.value); return; }
     if (t.dataset && t.dataset.sh) { S.sh[t.dataset.sh] = t.value; var oz = $('#shOzet'); if (oz) oz.innerHTML = shOzet(); return; }
+    if (t.dataset && t.dataset.ts) { tpYeniSecim(t); return; }   // v199: DXF sembolleri
     if (t.dataset && t.dataset.pl && S.plan) {
       var k = t.dataset.pl, a = S.plan.ayar;
       if (/^esle:/.test(k)) { a.esle[k.slice(5)] = t.value; if (S.plan.adlar[k.slice(5)]) S.plan.adlar[k.slice(5)].bilinmiyor = false; }
@@ -750,7 +751,7 @@
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
       case 'tpSorunGit': { TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
-      case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); window.TuelsanKat.otoLinye(pl0, tpMimari(pl0)); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
+      case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;
       case 'tpPanoOner': { var pp = tpPlan(), Mp = pp && tpMimari(pp); if (!Mp) { toast('Pano önerisi için mimari plan gerekli'); return; }
         var po = window.TuelsanDuzen.panoOner(pp, Mp); if (!po.length) { toast('Hol bulunamadı: panoyu "Pano" aracıyla yerleştirin'); return; }

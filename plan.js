@@ -146,7 +146,7 @@
       if (Math.abs(tar) >= 359) return;
       var at = function (a) { var aa = a * Math.PI / 180; return tf(cx + r * Math.cos(aa), cy + r * Math.sin(aa)); };
       var c = tf(cx, cy), p1 = at(a0), p2 = at(a0 + tar), pm = at(a0 + tar / 2);
-      yayNesne.push({ c: c, p1: p1, p2: p2, pm: pm, r: Math.hypot(p1[0] - c[0], p1[1] - c[1]), tar: Math.abs(tar), katman: katman });
+      yayNesne.push({ c: c, p1: p1, p2: p2, pm: pm, r: Math.hypot(p1[0] - c[0], p1[1] - c[1]), tar: Math.abs(tar), katman: katman, sem: semUst });
     }
     // LWPOLYLINE / POLYLINE köşeleri: yay kodlu (bulge) kenarlar yay noktalarına açılır. b = tan(θ/4), θ işaretli iç açı.
     function polyNoktalari(p, kapali, tf, katman, kayit) {
@@ -162,6 +162,7 @@
       }
       return out;
     }
+    var semUst = -1;   // v199: açılmakta olan bloğun semboller sırası (çizgi ve yaylar hangi bloktan geldiğini taşır)
     function ac(liste, tf0, derinlik, ustKatman) {
       liste.forEach(function (e) {
         // v137: OCS ekstrüzyonu (0,0,-1): AutoCAD'de aynalanmış yay, çoklu çizgi, blok ve yazıların yerel x ekseni ters (WCS x = -OCS x). LINE her zaman WCS.
@@ -169,19 +170,21 @@
         var p = tf(e.x, e.y);
         if (e.tip === 'INSERT') {
           var b = bloklar[e.ad];
-          semboller.push({ ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik });
+          semboller.push({ ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik, ust: semUst });
+          var semOnce = semUst; semUst = semboller.length - 1;
           if (b && derinlik < 4 && b.ents.length) {
             var r = (e.rot || 0) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
             var tf2 = function (x, y) { var dx = (x - b.x) * e.sx, dy = (y - b.y) * e.sy; return tf(e.x + dx * cs - dy * sn, e.y + dx * sn + dy * cs); };
             ac(b.ents, tf2, derinlik + 1, e.katman);
           }
-        } else if (e.tip === 'YAZI') { if (derinlik === 0 && e.s) yazilar.push({ s: e.s, x: p[0], y: p[1], katman: e.katman, derinlik: derinlik, h: e.h }); }
+          semUst = semOnce;
+        } else if (e.tip === 'YAZI') { if (derinlik === 0 && e.s) yazilar.push({ s: e.s, x: p[0], y: p[1], katman: e.katman, derinlik: derinlik, h: e.h }); else if (e.s && semUst >= 0) (semboller[semUst].ic = semboller[semUst].ic || []).push(e.s); }
         else if (geo && (e.tip === 'LINE' || e.tip === 'ARC' || e.tip === 'POLY')) {   // mimari çizim: blok içindekiler dönüştürülerek düz çizgilere açılır
           var kt = e.katman === '0' && ustKatman ? ustKatman : e.katman, pts;
           if (e.tip === 'LINE') pts = [p, tf(e.x2 || 0, e.y2 || 0)];
           else if (e.tip === 'ARC') { var a1 = e.a1 || 0, a2 = e.a2 == null ? 360 : e.a2; if (a2 <= a1) a2 += 360; if (a2 - a1 >= 60 && a2 - a1 <= 120 && derinlik < 3) yaylar.push(e.r * Math.abs(e.sx || 1)); yayKaydet(e.x, e.y, e.r, a1, a2 - a1, tf, kt); var nA = Math.max(4, Math.min(48, Math.ceil((a2 - a1) / 15))); pts = []; for (var q = 0; q <= nA; q++) { var aa = (a1 + (a2 - a1) * q / nA) * Math.PI / 180; pts.push(tf(e.x + e.r * Math.cos(aa), e.y + e.r * Math.sin(aa))); } }
-          else { pts = polyNoktalari(e.p, e.kapali, tf, kt, derinlik < 3).map(function (q) { return tf(q[0], q[1]); }); if (e.kapali && pts.length > 2) pts.push(pts[0]); }
-          for (var q2 = 1; q2 < pts.length; q2++) cizgiler.push([pts[q2 - 1][0], pts[q2 - 1][1], pts[q2][0], pts[q2][1], kt]);
+          else { pts = polyNoktalari(e.p, e.kapali, tf, kt, derinlik < 3).map(function (q) { return tf(q[0], q[1]); }); if (e.kapali && pts.length > 2) { if (derinlik === 0) poligonlar.push({ katman: e.katman, p: pts.slice() }); pts.push(pts[0]); } }   // v199: kapalı çizgi geometri modunda da daire sınırı olabilir
+          for (var q2 = 1; q2 < pts.length; q2++) cizgiler.push([pts[q2 - 1][0], pts[q2 - 1][1], pts[q2][0], pts[q2][1], kt, semUst]);
         }
         else if (e.tip === 'POLY' && e.kapali && e.p.length >= 3 && derinlik === 0) poligonlar.push({ katman: e.katman, p: polyNoktalari(e.p, true, tf, e.katman, false).map(function (q) { return tf(q[0], q[1]); }) });
       });
@@ -205,8 +208,8 @@
     if (/fırın|firin|oven/.test(a)) return 'firin';
     if (/ocak/.test(a)) return 'ocak';
     if (/bula[şs]/.test(a)) return 'bulasik';
+    if (/kurutma/.test(a)) return 'kurutma';   // v199: "çamaşır kurutma" çamaşır makinesi sayılmasın
     if (/çama[şs]|camas/.test(a)) return 'camasir';
-    if (/kurutma/.test(a)) return 'kurutma';
     if (/klima|split/.test(a)) return 'klima';
     if (/kombi/.test(a)) return 'kombi';
     if (/termosif|şofben|sofben/.test(a)) return 'termosifon';
