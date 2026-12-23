@@ -765,10 +765,16 @@
   //  - lamba: anahtarın buatından yayla (en kısa) bağlanır; anahtarsız lambaya hat doğrudan gider
   // Linyeler ortak bir güzergâh ağacını paylaşır, böylece ortak duvarda demet olurlar. Birkaç linye sırası denenir; kablosu en az, kesişmesi az olan seçilir.
   var KISA = { duvar: 4, orta: 3, bant2: 1.2, donus: 3, islak: 20, kapali: 60, derin: 0.12 };   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
+  // v204: çizimde adı olmayan küçük mahalde etanj priz ya da termosifon varsa ıslak hacim sayılır: hat içinden geçirilmez, anahtarı dışarı konur
+  function islakIsaret(pl, Mi, tam) {   // tam: bütün semboller verildi (etanj priz silindiyse ad geri alınır)
+    if (!Mi) return; var OM = odaHarita(Mi), var_ = {}, deg = false; (pl.semboller || []).forEach(function (q) { if (q.t === 'etanj' || q.t === 'termosifon') var_[sortiOda(Mi, q)] = 1; });
+    Object.keys(OM).forEach(function (k) { var o = OM[k]; if (o._adsiz) { if (tam && !var_[k]) { o.isim = o._adsiz; delete o._adsiz; deg = true; } } else if (var_[k] && /^mahal \d+$/i.test(o.isim) && o.A < 10) { o._adsiz = o.isim; o.isim = 'Islak hacim ' + o.isim.replace(/\D+/, ''); deg = true; } });
+    if (deg) { gizliYaz(Mi, '_dzKisaM', null); var iz = Mi._iz; if (iz && iz._dzBel) gizliYaz(iz, '_dzBel', null); }
+  }
   function kisaMaliyet(Mi, iz) {
     var onb = Mi._dzKisaM; if (onb && onb.iz === iz) return onb;
     var K = Kt(), OM = odaHarita(Mi), D = kapilar(Mi), N = iz.N, m = new Float32Array(N), sinif = new Uint8Array(N), islak = {}, kapali = {}, c, p;
-    Object.keys(OM).forEach(function (k) { var ad = kucuk(OM[k].isim); if (/banyo|du[sş]\b|du[sş] |\bwc\b|tuvalet|lavabo|hela/.test(ad + ' ')) islak[k] = 1; if (/baca|[sş]aft|asans/.test(ad)) kapali[k] = 1; });
+    Object.keys(OM).forEach(function (k) { var ad = kucuk(OM[k].isim); if (/banyo|du[sş]\b|du[sş] |\bwc\b|tuvalet|lavabo|hela|[ıi]slak/.test(ad + ' ')) islak[k] = 1; if (/baca|[sş]aft|asans/.test(ad)) kapali[k] = 1; });
     var ic = new Float32Array(N); duvIcCeza(Mi, iz, ic, 1);
     for (c = 0; c < N; c++) { var d = iz.dist[c]; m[c] = d === 0 || ic[c] ? KISA.duvar : d === 1 ? 1 : d === 2 ? KISA.bant2 : KISA.orta; sinif[c] = d === 0 || ic[c] ? 1 : 0; }
     // oda içindeki serbest duvar parçası (kiriş, eşya çizgisi) engel değildir
@@ -864,7 +870,7 @@
   //  3) öbür odalar: odadaki anahtarlar; birden çok anahtar ve lamba varsa eşleştirme toplam boyu en az olacak biçimde, her anahtara bir lamba
   //  4) vaviyen çifti tek anahtar gibi sayılır; panoya yakın olan beslenir, öbürü lambaya bağlanır (vav)
   //  5) bina dışındaki lamba (giriş kapısı önü): 3 m içinde boşta kalan anahtar ya da komütatörün ikinci devresi
-  function anahtarDagit(pl, Mi) {
+  function anahtarDagit(pl, Mi) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [], O = K.odalar(Mi), OM = odaHarita(Mi), D = kapilar(Mi), odaAnah = {}, A = [], lam = {}, eksik = [], eksikDis = [], vav = {}, p0 = pl.pano || { x: 0, y: 0 };
     O.forEach(function (o) { odaAnah[o.anahtar] = o.i; });
     var gr = function (i) { var T0 = K.TUR[S[i].t]; return T0 ? T0.g : ''; }, uz = function (a, b) { return Math.hypot(a.x - b.x, a.y - b.y); };
@@ -906,7 +912,7 @@
   // balkonda kapının öbür yanında. Lambası olan ama anahtarı bulunamayan yere: önce kapının yanlış yanındaki boştaki anahtar taşınır, yoksa eklenir.
   // Kapı kanadı çizilmiş kapının menteşe tarafındaki anahtar kilit tarafına alınır. Kanat çizilmemişse yön bilinmez: anahtara dokunulmaz, eklenen 'tahmin' sayılır.
   // Tür: avizeye ya da iki lambaya komütatör; hol / antre / koridora iki vaviyen.
-  function anahtarKural(pl, Mi) {
+  function anahtarKural(pl, Mi) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller, OM = odaHarita(Mi), D = kapilar(Mi), rap = { eklenen: [], tasinan: [], tahmin: [], ters: [], tur: [] }, g0 = anahtarDagit(pl, Mi), pr = profil(pl);
     var eks = {}; g0.eksik.forEach(function (o) { eks[o.i] = 1; });
     var L0 = S.filter(function (q, i) { if (!K.TUR[q.t] || K.TUR[q.t].g !== 'isik' || g0.lam[i]) return false; return g0.eksikDis.indexOf(i) >= 0 || eks[sortiOda(Mi, q)]; });
@@ -1088,7 +1094,7 @@
       for (var i = 0; i <= n + 1; i++) { var u = i * 0.05, ok = i <= n && bos([a[0] + ux * u, a[1] + uy * u]); if (ok && bas == null) bas = u; if (!ok && bas != null) { var l = u - 0.05 - bas; if (!en || l > en.L + 1e-6) en = { L: l, p: [a[0] + ux * (bas + l / 2), a[1] + uy * (bas + l / 2)], r: Math.abs(ux) > Math.abs(uy) ? 0 : 90 }; bas = null; } } });
     return en;
   }
-  function topolojiKisa(pl, Mi, pr) {
+  function topolojiKisa(pl, Mi, pr) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [];
     var anah = 'k' + (pl._sig ? 's' : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;
@@ -1237,7 +1243,7 @@
   // v144: oda oda linye ataması (proje stili). Cihazlar tek tek; trifaze prizler ≤ 4; prizler ≤ 7; armatür + anahtar ≤ 9 armatür.
   // Odalar panoya uzaklık sırasıyla (panonun katındakiler önce) linyeye eklenir; bir oda sığmıyorsa yeni linye açılır, tek başına sınırı aşan oda bölünür.
   // Bir odanın sortileri böylece tek linyede kalır ve oda içinde tek parça (seri) hatla bağlanabilir.
-  function odaLinye(pl, Mi, sec) {
+  function odaLinye(pl, Mi, sec) { islakIsaret(pl, Mi, true);
     var K = Kt(); K.odalar(Mi);   // oda ızgarası (sortiOda için)
     var S = pl.semboller || [], p0 = pl.pano || { x: 0, y: 0 }, no = 0, bl = K.bolgeler(Mi), pb = bl.length && pl.pano ? K.bolgeBul(Mi, p0.x, p0.y) : -1;
     var prK = profil(pl); if (prK.prizDuzen === 'kisa' && pl.pano && !pl.zayif && bl.length < 2) { var nk = kisaLinye(pl, Mi, sec, prK); if (nk != null) return nk; }   // v200: tek katlı planda güzergâha göre

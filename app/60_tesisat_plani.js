@@ -381,6 +381,11 @@
     tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
   }
   function tpYon(pl, q) { var Mi = tpMimari(pl); if (Mi) window.TuelsanDuzen.yonDuzelt(Mi, q); }   // v200
+  // v204: elle yerleştirilen ya da eski planda "Otomatik linyele" de anahtarı eksik lambayı kurala göre tamamlar (yalnız yüklemede yapılıyordu: lamba hatları odanın ortasından gidiyordu)
+  function tpOtoTamam(pl) {
+    var Mi = tpMimari(pl); if (!Mi || pl.stil !== 'proje' || pl.anahtarOto === false) return; if (pl.pano) tpYon(pl, pl.pano);
+    var r = window.TuelsanDuzen.anahtarTamamla(pl, Mi, true); V.kimlikVer(S.P); TPV.anahtarNot = r && Object.keys(r).some(function (k) { return r[k].length; }) ? r : null;
+  }
   function tpOtoLinye(pl) {
     var h = tpHedef(pl), Mi = tpMimari(pl), pj = Mi && pl.stil === 'proje', n = window.TuelsanKat.otoLinye(pl, Mi, h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null);
     if (pj) window.TuelsanDuzen.anahtarTamamla(pl, Mi, false); return n;   // anahtar, beslediği lambanın linyesine
@@ -406,7 +411,7 @@
     }
     geriIzle();
     var hz = S.M.tpBlokEsle = S.M.tpBlokEsle || {}; m.ta.bloklar.forEach(function (b) { if (!b.bilinmiyor) hz[b.ad] = m.esle[b.ad] || ''; }); muellifKaydetPlanla();
-    var ilk = null, nL = 0, nA = 0, panosuz = [], anR = { eklenen: [], tasinan: [], tahmin: [], ters: [], tur: [], telTv: [], kitapGiris: [] };
+    var ilk = null, nL = 0, nA = 0, panosuz = [], anR = { eklenen: [], tasinan: [], tahmin: [], ters: [], tur: [], telTv: [], kitapGiris: [], disarida: [] };
     gr.forEach(function (x) {
       var i = -1, ad = m.mod === 'sinir' ? x.ad : Y.ad;
       if (m.mod === 'sinir') abs.forEach(function (a, k) { if (i < 0 && trEsit(a.ad, x.ad)) i = k; });
@@ -419,7 +424,8 @@
       }
       var pl = tpPlanKur(Mx, m.mod === 'sinir' ? x.ad : Y.ad, Y.ad, ab.uid); if (!ilk) ilk = pl;
       if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); tpYon(pl, p); pl.pano = p; }
-      x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); tpYasla(pl, q); tpYon(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
+      if (!m.anahtar) pl.anahtarOto = false; var kD = [1e9, 1e9, -1e9, -1e9], MD = tpMimari(pl), dD = MD ? window.TuelsanKat.duvarlar(MD) : []; dD.forEach(function (d) { kD = [Math.min(kD[0], d[0], d[2]), Math.min(kD[1], d[1], d[3]), Math.max(kD[2], d[0], d[2]), Math.max(kD[3], d[1], d[3])]; });
+      x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); if (dD.length >= 4 && (q.x < kD[0] - 3 || q.y < kD[1] - 3 || q.x > kD[2] + 3 || q.y > kD[3] + 3)) { anR.disarida.push((CS.AD[q.t] || q.t).toLocaleLowerCase('tr')); return; } tpYasla(pl, q); tpYon(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
       var rA = window.TuelsanDuzen.anahtarTamamla(pl, tpMimari(pl), m.anahtar); var Mg = tpMimari(pl); rA = rA || {}; if (m.telTv && Mg) rA.telTv = window.TuelsanDuzen.telTvEkle(pl, Mg); if (m.giris && m.mod !== 'sinir' && Mg && pl.pano) { if (window.TuelsanDuzen.girisEkle(pl, Mg)) rA.kitapGiris = []; else rA.kitapGiris = ['dışarı açılan kapı bulunamadı']; }
       Object.keys(anR).forEach(function (k) { (rA[k] || []).forEach(function (o) { anR[k].push((gr.length > 1 ? pl.ad + ' ' : '') + o); }); }); V.kimlikVer(S.P); tpOtoLinye(pl);
       if (!pl.pano) panosuz.push(pl.ad); else if (m.aktar) { nL += tpAktarUygula(pl, ab); nA++; }
@@ -500,7 +506,7 @@
     E.forEach(function (e) {
       var c = e.c || (e.k === 'TP_PANO' ? (koyu ? '#e6e9ee' : '#111') : '#333'); if (koyu && c === '#333333') c = '#d0d4da';
       if (e.yz && e.t === 'T' && e.h * TPV.s * 1.38 < 6 * dpr) return;   // v203: hat yazıları uzaktan bakışta gizlenir, yakınlaşınca görünür
-      var lw = (e.lw ? 2.2 : e.k === 'TP_LINYE' && !e.ince ? 1.6 : 1.1) * dpr;
+      var lw = (e.lw ? (e.k === 'TP_LINYE' ? Math.min(2.2, Math.max(0.9, 0.03 * TPV.s / dpr)) : 2.2) : e.k === 'TP_LINYE' && !e.ince ? 1.6 : 1.1) * dpr;
       if (!e.hayal && (e.t === 'L' || e.t === 'C' || e.t === 'R')) {
         var an = c + '|' + lw + '|' + (e.d ? 1 : 0);
         if (yolA !== an) { yolBit(); g.globalAlpha = 1; g.strokeStyle = c; g.fillStyle = c; g.lineWidth = lw; g.setLineDash(e.d ? [6 * dpr, 4 * dpr] : []); g.beginPath(); yolA = an; }
@@ -981,7 +987,7 @@
     if (TPV.anahtarNot && !TPV.yeni) {   // v202: yükleme sonrası anahtar raporu
       var aN = TPV.anahtarNot, aS = function (k, y) { return (aN[k] || []).length ? '<div>' + y + ': <b>' + esc(aN[k].filter(function (o, i, L) { return L.indexOf(o) === i; }).join(', ')) + '</b></div>' : ''; };
       h += '<section class="panel" id="tpAnahtarNot" style="margin-top:12px"><div class="row"><b>Yüklemede yapılanlar</b><span class="spacer"></span><button class="btn sm" data-act="tpAnahtarKapat" type="button">Kapat</button></div><div class="note" style="margin-top:6px">' +
-        aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + '</div></section>';
+        aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + aS('disarida', 'Binanın 3 m’den uzağındaki (lejant, detay) semboller alınmadı') + '</div></section>';
     }
     if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>ASCII DXF</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
     var i0 = t.aktif;

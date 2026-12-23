@@ -752,7 +752,7 @@
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
       case 'tpSorunGit': { TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
-      case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
+      case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoTamam(pl0); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;
       case 'tpPanoOner': { var pp = tpPlan(), Mp = pp && tpMimari(pp); if (!Mp) { toast('Pano önerisi için mimari plan gerekli'); return; }
         var po = window.TuelsanDuzen.panoOner(pp, Mp); if (!po.length) { toast('Hol bulunamadı: panoyu "Pano" aracıyla yerleştirin'); return; }

@@ -75,7 +75,9 @@
   function ayikla(g, esle, daireKatman) {
     var at = []; g.semboller.forEach(function (s, i) { at[i] = !!(esle[s.ad] && !g.kap[s.ad]) || (s.ust >= 0 && at[s.ust]); });
     var kal = function (katman, sem) { return !(sem >= 0 && at[sem]) && !(daireKatman && katman === daireKatman); };
-    var o = Object.assign({}, g); o.cizgiler = g.cizgiler.filter(function (c) { return kal(c[4], c[5]); }); o.yayNesne = (g.yayNesne || []).filter(function (a) { return kal(a.katman, a.sem); }); return o;
+    var o = Object.assign({}, g); o.cizgiler = g.cizgiler.filter(function (c) { return kal(c[4], c[5]); }); o.yayNesne = (g.yayNesne || []).filter(function (a) { return kal(a.katman, a.sem); });
+    if (at.some(Boolean)) o.yazilar = (g.yazilar || []).filter(function (y) { return !/^\s*[A-ZÇĞİÖŞÜ]{0,2}\d?\s*[-–]?\s*(\d+\s*[x×*]\s*)?\d+\s*W\s*$/i.test(String(y.s)); });   // v204: armatür tip yazısı (N-2x20W) yeniden yazılır, çizimdeki altta kalmasın
+    return o;
   }
   // cihaz yazıları: en yakın prizle birebir eşleşir. R: arama yarıçapı (çizim birimi). Dönüş: { liste: [{ s, t, x, y, supheli }], bos: [yazı] }
   function etiketle(sem, yazilar, R) {

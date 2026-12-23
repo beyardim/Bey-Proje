@@ -187,10 +187,12 @@
       (anah[k] = anah[k] || []).push(j);
     }
     Object.keys(anah).forEach(function (k) { var l = anah[k]; if (l.length < 2) return; l.sort(function (a, b) { return t1[a] - t1[b]; }); var sonB = t2[l[0]], sonI = l[0];
-      for (var q = 1; q < l.length; q++) { var s = l[q]; if (t1[s] < sonB - 0.01) { var tamIc = t2[s] <= sonB + 0.005; if (tamIc) { ust[s] = 1; ustSay++; } } if (t2[s] > sonB) { sonB = t2[s]; sonI = s; } } });
+      for (var q = 1; q < l.length; q++) { var s = l[q]; if (t1[s] < sonB - 0.01) { var tamIc = t2[s] <= sonB + 0.005; if (tamIc && !(kat[S[s * 5 + 4]] === 'duvar' && kat[S[sonI * 5 + 4]] !== 'duvar')) { ust[s] = 1; ustSay++; } } if (t2[s] > sonB) { sonB = t2[s]; sonI = s; } } });
     // 2) çift çizgili duvarlar: aynı doğrultuda, 5–50 cm aralıklı, en az 20 cm örtüşen paralel çizgiler
     var DISLA = { kapi: 1, pencere: 1, merdiven: 1 };
-    var aday = []; for (var c = 0; c < n; c++) if (!ust[c] && len[c] >= 0.2 && !GEREKSIZ[kat[S[c * 5 + 4]]] && !DISLA[kat[S[c * 5 + 4]]]) aday.push(c);
+    // v204: duvar katmanına çizilmiş kapı kanadı (bir ucu kapı yayının merkezinde, boyu yarıçapı kadar) duvar değildir
+    var kanatS = {}, kanatMi = function (i) { return kanatS[i] = (Mi.yaylar || []).some(function (y) { if (!(y.r >= 0.4) || Math.abs(len[i] - y.r) > y.r * 0.12) return false; var a = Math.hypot(S[i * 5] - y.c[0], S[i * 5 + 1] - y.c[1]), b = Math.hypot(S[i * 5 + 2] - y.c[0], S[i * 5 + 3] - y.c[1]); return Math.min(a, b) < 0.07; }); };
+    var aday = []; for (var c = 0; c < n; c++) if (!ust[c] && !(kat[S[c * 5 + 4]] === 'duvar' && kanatMi(c)) && len[c] >= 0.2 && !GEREKSIZ[kat[S[c * 5 + 4]]] && !DISLA[kat[S[c * 5 + 4]]]) aday.push(c);
     var kova = {}; aday.forEach(function (c) { var b = Math.round(ang[c] * 180 / Math.PI) % 180; (kova[b] = kova[b] || []).push(c); });
     var duvarSeg = new Uint8Array(n), parca = [], kal = {};
     Object.keys(kova).forEach(function (b) {
@@ -227,7 +229,7 @@
     for (var c1 = 0; c1 < n; c1++) {
       if (duvarSeg[c1] || ust[c1] || len[c1] < 0.6 || kat[S[c1 * 5 + 4]] !== 'duvar') continue;
       var serde = parca.some(function (p2) { var da = Math.abs(p2.a - ang[c1]); return (da < 0.02 || da > Math.PI - 0.02) && Math.abs(off[c1] - p2.o) < p2.t / 2 + 0.06 && Math.min(p2.s2, t2[c1]) - Math.max(p2.s1, t1[c1]) > 0.5 * len[c1]; });
-      if (serde) continue;
+      if (serde || kanatMi(c1)) continue;
       parca.push({ a: ang[c1], o: off[c1], t: TEK_T, s1: t1[c1], s2: t2[c1], tek: true }); duvarSeg[c1] = 1; tekSay++;
     }
     // 3) boşluklar: aynı duvar şeridindeki (doğrultu + eksen + kalınlık) parçalar arasındaki 0,6–2,6 m aralıklar
@@ -345,7 +347,7 @@
     for (var s3 = 0; s3 < n; s3++) { var ki = S[s3 * 5 + 4]; katSay[ki].n++; if (duvarSeg[s3]) katSay[ki].duvar++; }
     var katmanlar = Mi.katmanlar.map(function (k, i) { var kt = kat[i]; if (kt === 'diger' && !over[k.ad] && katSay[i].n >= 4 && katSay[i].duvar / katSay[i].n > 0.6) kt = 'duvar'; return { ad: k.ad, kat: kt, n: katSay[i].n, duvarOran: katSay[i].n ? katSay[i].duvar / katSay[i].n : 0 }; });
     var kalinlik = Object.keys(kal).map(function (k3) { return { cm: +k3, m: kal[k3] }; }).sort(function (a, b) { return b.m - a.m; });
-    var an = { k: anK, parcalar: parca, katmanlar: katmanlar, duvarSeg: duvarSeg, ust: ust, ustSay: ustSay, parca: parca.length, tek: tekSay, kalinlik: kalinlik, bosluk: bosluk, acik: acik, ozel: ozel, n: n };
+    var an = { k: anK, kanat: kanatS, parcalar: parca, katmanlar: katmanlar, duvarSeg: duvarSeg, ust: ust, ustSay: ustSay, parca: parca.length, tek: tekSay, kalinlik: kalinlik, bosluk: bosluk, acik: acik, ozel: ozel, n: n };
     try { Object.defineProperty(Mi, '_an', { value: an, enumerable: false, configurable: true }); } catch (e) { }
     return an;
   }
@@ -487,7 +489,7 @@
       var ki = Mi.seg[i * 5 + 4]; if (gizliKat[ki]) { sil.katman.push(i); continue; }
       if (mod !== 'yok' && an.ust[i]) { sil.kopya.push(i); continue; }                          // üst üste binen kopyalar
       if (mod === 'elektrik' && an.katmanlar[ki].kat === 'diger' && !an.duvarSeg[i] && Math.hypot(Mi.seg[i * 5 + 2] - Mi.seg[i * 5], Mi.seg[i * 5 + 3] - Mi.seg[i * 5 + 1]) < 0.1) { sil.kisa.push(i); continue; }   // kısa süs çizgileri
-      if (an.duvarSeg[i] || an.katmanlar[ki].kat === 'duvar' || an.katmanlar[ki].kat === 'kolon') duv.push(seg.length / 5);
+      if (an.duvarSeg[i] || (an.katmanlar[ki].kat === 'duvar' && !(an.kanat && an.kanat[i])) || an.katmanlar[ki].kat === 'kolon') duv.push(seg.length / 5);
       seg.push(Mi.seg[i * 5], Mi.seg[i * 5 + 1], Mi.seg[i * 5 + 2], Mi.seg[i * 5 + 3], ki);
     }
     var yGiz = { olcu: 1, aks: 1, tarama: 1 }, kAd = {}; an.katmanlar.forEach(function (k) { kAd[k.ad] = k.kat; });
