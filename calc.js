@@ -27,7 +27,7 @@
     for (var it = 0; it < 12; it++) {
       var enk = null, pay = Infinity, ADIM, yeni;
       (r.hatlar || []).forEach(function (h, hi) {
-        if (hi >= n0b || h.altPano || !(h.du > 0)) return;
+        if (hi >= n0b || h.altPano || h.barali || !(h.du > 0)) return;   // baralı panodan çıkan şarj hattı kolondan geçmez
         var p = (motorMu(h.tur) ? A.duMotor : A.duKumulatif) - h.du - (anaDu || 0);
         if (p < pay) { pay = p; enk = h; }
       });
@@ -39,11 +39,11 @@
     }
     var h0 = A.duKolon, n0 = (r.girdi && r.girdi.hatlar || []).length, hed = Infinity;
     (r.hatlar || []).forEach(function (h, hi) {
-      if (h.altPano || !(h.du > 0)) return;
+      if (h.altPano || h.barali || !(h.du > 0)) return;
       hed = Math.min(hed, (motorMu(h.tur) ? A.duMotor : A.duKumulatif) - h.du - (anaDu || 0));
     });
     (r.altlar || []).forEach(function (al, ai) {
-      var hb = r.hatlar[n0 + ai]; if (!hb || !(hb.du > 0)) return;
+      var hb = r.hatlar[n0 + ai]; if (!hb || al.barali || !(hb.du > 0)) return;
       (al.hatlar || []).forEach(function (h2) { if (h2.du > 0) hed = Math.min(hed, (motorMu(h2.tur) ? A.duMotor : A.duKumulatif) - hb.du - h2.du - (anaDu || 0)); });
     });
     if (!isFinite(hed)) return h0;
@@ -54,7 +54,7 @@
   function sayacSigortaOto(I, r) {
     var STD = [6, 10, 16, 20, 25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250];
     var ust = function (v) { for (var i = 0; i < STD.length; i++) if (STD[i] > v + 1e-9) return STD[i]; return null; };
-    var hs = 0, altS = 0; (r && r.hatlar || []).forEach(function (h) { var s = +h.sigorta || 0; if (h.altPano) altS = Math.max(altS, s); else hs = Math.max(hs, s); });
+    var hs = 0, altS = 0; (r && r.hatlar || []).forEach(function (h) { var s = +h.sigorta || 0; if (h.altPano || h.barali) altS = Math.max(altS, s); else hs = Math.max(hs, s); });
     var q = sec(SIGORTA, roundup(I)), sg = q == null ? null : SIGORTA[q];
     var alt = Math.max(hs ? ust(ust(hs)) || 0 : 0, altS ? ust(altS) || 0 : 0);
     if (sg != null && alt > sg) { var q2 = sec(SIGORTA, alt); sg = q2 == null ? sg : SIGORTA[q2]; }
@@ -359,15 +359,43 @@
       hb.gucKurulu = hb.guc; hb.gucTalep = tal;
       hb.du = (rst ? 100 : 200) * tal * hb.L / (duK(A.k, A) * hb.linyeKesit * (rst ? A.U3 * A.U3 : A.U1 * A.U1));
     });
+    // v205: şarj istasyonu daire panosundan değil, sayaç çıkışındaki baralı panodan beslenir (SEDAŞ ret yazısı, Aralık 2026).
+    // Doğrudan şarj linyesi ve bütün yükü şarj olan alt pano baralı panoya geçer; abonede başka yük yoksa abonenin panosu zaten baralı panodur (baraliTek).
+    var n0B = (ab.hatlar || []).length, yukB = function (h) { return h.guc > 0; };
+    altlar.forEach(function (al) { var y = (al.hatlar || []).filter(yukB); al.sarjPano = y.length > 0 && y.every(function (h) { return h.sarj; }); al.sarjKarma = !al.sarjPano && y.some(function (h) { return h.sarj; }); });
+    var barMi = function (h, j) { return yukB(h) && (h.altPano ? !!(altlar[j - n0B] || {}).sarjPano : !!h.sarj); };
+    var barVar = p.hatlar.some(barMi), digVar = p.hatlar.some(function (h, j) { return yukB(h) && !barMi(h, j); }), barali = null, daire = null;
+    if (barVar && digVar) {
+      var bk = 0, fzB = { R: 0, S: 0, T: 0 };
+      p.hatlar.forEach(function (h, j) { h.barali = barMi(h, j); if (h.altPano) altlar[j - n0B].barali = h.barali; if (!h.barali) return; bk += h.guc; if (h.faz === 'RST') { fzB.R += h.guc / 3; fzB.S += h.guc / 3; fzB.T += h.guc / 3; } else if (fzB[h.faz] != null) fzB[h.faz] += h.guc; });
+      daire = { kurulu: kurulu - bk, talep: Math.max(0, talep - bk), faz: { R: Math.max(0, p.faz.R - fzB.R), S: Math.max(0, p.faz.S - fzB.S), T: Math.max(0, p.faz.T - fzB.T) } };
+      barali = { kurulu: bk, talep: bk, enKotu: null };
+    }
     // gerilim düşümü: alt panodaki en kötü hat, besleme hattıyla toplanır
     var enKotu = p.enKotu;
+    if (barali) {   // daire yolu (kolon + linye) ile şarj yolu (baralı pano + şarj hattı) ayrı değerlendirilir
+      enKotu = null; var enB = null;
+      p.hatlar.forEach(function (h, i) {
+        if (h.altPano || !(h.guc > 0) || h.du == null) return;
+        var q = { du: h.du, guc: h.guc, L: h.L, S: h.linyeKesit, i: i, rst: h.fazGirilen === 'RST', tur: h.tur };
+        if (h.barali) { q.ad = (girdi[i] || {}).aciklama || 'Şarj ünitesi'; if (!enB || q.du > enB.du) enB = q; }
+        else if (!enKotu || q.guc > enKotu.guc || (q.guc === enKotu.guc && q.du > enKotu.du)) enKotu = q;
+      });
+      altlar.forEach(function (al, k) {
+        var hb = p.hatlar[n0B + k]; if (!al.barali || !hb || hb.du == null) return;
+        al.hatlar.forEach(function (h2) { if (!(h2.guc > 0) || h2.du == null) return; var t = hb.du + h2.du;
+          if (!enB || t > enB.du) enB = { du: t, guc: h2.guc, L: h2.L, S: h2.linyeKesit, rst: h2.fazGirilen === 'RST', tur: h2.tur, ad: al.ad, alt: al.ad, linyeDu: h2.du, besleme: { du: hb.du, guc: hb.guc, L: hb.L, S: hb.linyeKesit, rst: hb.fazGirilen === 'RST' } }; });
+      });
+      barali.enKotu = enB;
+    }
     altlar.forEach(function (al, k) {
       var hb = p.hatlar[(ab.hatlar || []).length + k];
+      if (al.barali) return;
       if (al.enKotu && hb && hb.du != null && (!enKotu || al.enKotu.guc > enKotu.guc || (al.enKotu.guc === enKotu.guc && hb.du + al.enKotu.du > enKotu.du))) enKotu = { du: hb.du + al.enKotu.du, guc: al.enKotu.guc, L: al.enKotu.L, S: al.enKotu.S, rst: al.enKotu.rst, tur: al.enKotu.tur, linyeDu: al.enKotu.du, alt: al.ad,
         besleme: { du: hb.du, guc: hb.gucTalep != null ? hb.gucTalep : hb.guc, kurulu: hb.gucKurulu, talepMi: hb.gucTalep != null, L: hb.L, S: hb.linyeKesit, rst: hb.fazGirilen === 'RST' } };
     });
     return { hatlar: p.hatlar, girdiHatlar: girdi, altlar: altlar, kurulu: kurulu, talep: talep, faz: p.faz, dengesizlik: p.dengesizlik, otoDengesizlik: p.otoDengesizlik, elleFaz: p.elleFaz, cins: cins,
-      sarjKurulu: sarjKurulu, enKotu: enKotu, asim: p.asim + altlar.reduce(function (s2, al) { return s2 + al.asim; }, 0), isyeri: isyeri,
+      sarjKurulu: sarjKurulu, barali: barali, daire: daire, baraliTek: barVar && !digVar, enKotu: enKotu, asim: p.asim + altlar.reduce(function (s2, al) { return s2 + al.asim; }, 0), isyeri: isyeri,
       cos: cb ? cb[2] : A.cos, toplamSorti: p.hatlar.reduce(function (s2, h) { return s2 + (h.tur >= 0 && TUR[h.tur][1] === 'IŞIK' ? 0 : num(h.adet)); }, 0) };
   }
 
@@ -790,7 +818,8 @@
       var c2 = (al2 ? 2 : 0) + (mono ? 1 : 2), f = mono ? 2 : 1, U = mono ? A.U1 : A.U3;
       var ri = o.sigorta == null ? null : sec(izSutun(o.kablo, c2), roundup(o.sigorta / (A.izKolon * kb2[0])));
       o.duHedef = kolonHedef(r, A, A.duAnaDahil === 'Evet' ? (ana.du || 0) : 0);
-      var sd = sec(KESIT, roundup(100 * f * r.talep * o.L / (duK(o.k, A) * U * U * o.duHedef)));
+      o.kolonTalep = r.daire ? r.daire.talep : r.talep;   // v205: kolon hattı baralı panodan sonra yalnız daire yükünü taşır (akım, sigorta ve kesit alt sınırı toplam güçle kalır)
+      var sd = sec(KESIT, roundup(100 * f * o.kolonTalep * o.L / (duK(o.k, A) * U * U * o.duHedef)));
       o.R = ri == null ? 999 : KESIT[ri]; o.S = sd == null ? 999 : KESIT[sd];
       o.T = al2 ? Math.max(A.minAl, mono ? A.minMono : A.minTri) : (mono ? A.minMono : A.minTri);
       var gerek = Math.max(o.R, o.S, o.T);
@@ -801,7 +830,7 @@
       o.Iz = o.kesit && KESIT.indexOf(o.kesit) >= 0 ? izSutun(o.kablo, c2)[KESIT.indexOf(o.kesit)] * A.izKolon * kb2[0] : null;
       o.U = U; o.f = f; o.cos = A.cosKullan ? r.cos : 1;
       o.enKotu = r.enKotu;
-      o.du = o.kesit ? 100 * f * r.talep * o.L / (duK(o.k, A) * o.kesit * U * U) : null;
+      o.du = o.kesit ? 100 * f * o.kolonTalep * o.L / (duK(o.k, A) * o.kesit * U * U) : null;
       if (o.kesit && KESIT.indexOf(o.kesit) >= 0) {
         var pe2 = PE[KESIT.indexOf(o.kesit)];
         o.AU = o.L * (1 + o.kesit / pe2) / (A.kSicak * o.k / A.k * o.kesit);
@@ -821,19 +850,20 @@
       // ayrıca ≤ %1,5 kontrol edilir ("enerji müsaadesinden sonra AG bağlantı hattı projesinde gösterilecektir"). İstenirse ayarla toplama katılır.
       var anaDu = A.duAnaDahil === 'Evet' ? (ana.du || 0) : 0; o.anaDuDahil = A.duAnaDahil === 'Evet';
       o.kumulatif = o.du != null ? o.du + anaDu + (o.linyeDu || 0) : null;
+      o.barali = !!r.barali; o.baraliTek = !!r.baraliTek; o.sarjYol = r.barali && r.barali.enKotu ? r.barali.enKotu : null; o.sarjDu = o.sarjYol ? anaDu + o.sarjYol.du : null;
       o.duMotor = !!(r.enKotu && motorMu(r.enKotu.tur)); o.duSinir = o.duMotor ? A.duMotor : A.duKumulatif;   // EİTY md. 57: aydınlatma/priz %1,5, motor %3
       // hesap en büyük yüklü linyeyle yapılır; yükü küçük ama uzun/ince başka bir linye sınırı aşıyorsa Kontrol sekmesi uyarır
       var enL = null, nHat = (ab.hatlar || []).length;
       (r.hatlar || []).forEach(function (h, hi) {
         if (h.altPano || !(h.du > 0) || o.du == null) return;
-        var k = o.du + anaDu + h.du, sn = motorMu(h.tur) ? A.duMotor : A.duKumulatif;
+        var k = (h.barali ? 0 : o.du) + anaDu + h.du, sn = motorMu(h.tur) ? A.duMotor : A.duKumulatif;
         if (!enL || k - sn > enL.k - enL.sinir) enL = { k: k, sinir: sn, ad: ((r.girdiHatlar || [])[hi] || {}).aciklama || 'Hat ' + (hi + 1) };
       });
       (r.altlar || []).forEach(function (al, ai) {
         var hb = r.hatlar[nHat + ai]; if (!hb || !(hb.du > 0) || o.du == null) return;
         (al.hatlar || []).forEach(function (h2, hj) {
           if (!(h2.du > 0)) return;
-          var k = o.du + anaDu + hb.du + h2.du, sn = motorMu(h2.tur) ? A.duMotor : A.duKumulatif;
+          var k = (al.barali ? 0 : o.du) + anaDu + hb.du + h2.du, sn = motorMu(h2.tur) ? A.duMotor : A.duKumulatif;
           if (!enL || k - sn > enL.k - enL.sinir) enL = { k: k, sinir: sn, ad: al.ad + ' / ' + ((((ab.altPanolar || [])[ai] || {}).hatlar || [])[hj] || {}).aciklama };
         });
       });
@@ -1048,16 +1078,18 @@
       var anaS = ana.sigortaVar && ana.sigorta ? ana.sigorta : null;
       var sat = icmal.map(function (o, i) {
         // alt pano beslemesi linye değildir: zincire girmez, yalnızca daire panosu girişi ondan küçük seçilmez
-        var hs = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano ? m : Math.max(m, +h.sigorta || 0); }, 0);
-        var altS = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano ? Math.max(m, +h.sigorta || 0) : m; }, 0);
+        var hs = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano || h.barali ? m : Math.max(m, +h.sigorta || 0); }, 0);
+        var barS = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.barali ? Math.max(m, +h.sigorta || 0) : m; }, 0);   // baralı panodaki şarj çıkışı
+        var altS = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano && !h.barali ? Math.max(m, +h.sigorta || 0) : m; }, 0);
         var sig = o.sigorta || 0, pano = sig ? Math.min(sig, Math.max(alti(sig), hs ? ustu(hs + 1) : 0, altS)) : 0;
         var zincir = [anaS, sig || null, pano || null, hs || null].filter(function (q) { return q != null; });
         var sorun = [];
         if (anaS && sig) { if (sig > anaS) sorun.push('sayaç sigortası (' + sig + ' A) ana sigortadan (' + anaS + ' A) büyük'); else if (sig === anaS) sorun.push('sayaç sigortası ana sigortaya eşit (' + sig + ' A)'); }
         if (sig && pano) { if (pano >= sig) sorun.push('daire panosu girişi (' + pano + ' A) sayaç sigortasından küçük değil'); }
         if (pano && hs) { if (hs > pano) sorun.push('linye sigortası (' + hs + ' A) daire panosu girişinden (' + pano + ' A) büyük'); else if (hs === pano) sorun.push('linye sigortası daire panosu girişine eşit (' + hs + ' A)'); }
+        if (sig && barS && barS >= sig) sorun.push('baralı panodaki şarj çıkışı (' + barS + ' A) sayaç sigortasından (' + sig + ' A) küçük değil');
         var kritik = sorun.length > 0;   // v195: EİTY md. 18 seçicilik zorunlu, eşit kademe de seçici değildir
-        return { ad: o.ad, tri: o.faz !== 'Monofaze', ana: anaS, sayac: sig || null, pano: pano || null, linye: hs || null, mevcut: !abs[i],
+        return { ad: o.ad, tri: o.faz !== 'Monofaze', ana: anaS, sayac: sig || null, pano: pano || null, linye: hs || null, sarj: barS || null, mevcut: !abs[i],
           zincir: zincir, sorun: sorun, seviye: !sorun.length ? 'UYGUN' : (kritik ? 'KRİTİK' : 'UYARI') };
       });
       return { satirlar: sat, uygun: sat.every(function (q) { return q.seviye === 'UYGUN'; }), kritik: sat.some(function (q) { return q.seviye === 'KRİTİK'; }) };
@@ -1242,9 +1274,13 @@
       ayEk.length ? 'Eksik: ' + ayEk.map(function (r) { return r.mahal + ' (' + r.eksik.join(', ') + ')'; }).join('; ') : (tic.length && !ay.tamam.length ? 'Ticarethane abonesi var (' + tic.map(function (o) { return o.ad; }).join(', ') + '); SEDAŞ ticarethane projelerinde aydınlatma hesabı raporu ister.' : ''),
       'Hesaplar sekmesi > Aydınlatma hesabı bölümünde mahalleri girin.');
     var sarj = [];
-    s.aboneler.forEach(function (r) { var n = r.hatlar.filter(function (h) { return sarjMi(h.tur); }).length; (r.altlar || []).forEach(function (al) { n += al.hatlar.filter(function (h) { return sarjMi(h.tur); }).length; }); if (n) sarj.push(r.girdi.ad + ' (' + n + ')'); });
+    s.aboneler.forEach(function (r) { var n = r.hatlar.filter(function (h) { return sarjMi(h.tur) && !h.altPano; }).length; (r.altlar || []).forEach(function (al) { n += al.hatlar.filter(function (h) { return sarjMi(h.tur); }).length; }); if (n) sarj.push(r.girdi.ad + ' (' + n + ')'); });
+    var karma = []; s.aboneler.forEach(function (r) { (r.altlar || []).forEach(function (al) { if (al.sarjKarma) karma.push((r.girdi && r.girdi.ad || '') + ' · ' + al.ad); }); });
+    if (karma.length) ekle('LİNYE', 'Şarj ünitesi başka yüklerle aynı alt panoda', 'KRİTİK', karma.length + ' pano', karma.join(', ') + ': bu pano daire panosundan beslendiği için şarj ünitesi de daire panosundan çıkmış oluyor.', 'Şarj ünitesini kendi alt panosuna ya da doğrudan abonenin hat listesine alın; program onu sayaç çıkışındaki baralı panoya bağlar (SEDAŞ).');
+    var sjDu = (s.icmal || []).filter(function (o) { return o.sarjDu != null && o.sarjDu > s.ayar.duKumulatif + 1e-9; });
+    if (sjDu.length) ekle('GERİLİM DÜŞÜMÜ', 'Baralı pano › şarj ünitesi ΔU', 'KRİTİK', sjDu.length + ' abone', sjDu.map(function (o) { return o.ad + ' %' + o.sarjDu.toFixed(2).replace('.', ','); }).join(', '), 'Şarj hattının kesitini büyütün ya da mesafeyi kısaltın.');
     if (sarj.length) ekle('LİNYE', 'Elektrikli araç şarj ünitesi koruması', 'BİLGİ', sarj.length + ' abone', sarj.join(', '),
-      'Her şarj noktası ayrı linyeden beslenmeli; 30 mA Tip B ya da Tip A + 6 mA DC algılamalı kaçak akım koruma kullanılmalı (TS HD 60364-7-722).');
+      'Şarj istasyonu daire panosundan değil, sayaç çıkışındaki baralı panodan beslenir (SEDAŞ). Her şarj noktası ayrı linyeden beslenmeli; 30 mA Tip B ya da Tip A + 6 mA DC algılamalı kaçak akım koruma kullanılmalı (TS HD 60364-7-722).');
     var pd = num(A.panoDerinlik);
     if (ic.length) {
       ekle('SAYAÇ', 'Sayaç panosu derinliği', pd && pd < 25 ? 'KRİTİK' : 'UYGUN', (pd || 25) + ' cm', pd && pd < 25 ? 'Girilen derinlik 25 cm\'den az.' : 'Sayaç bölmeleri üç fazlı/kombi sayaç azami ölçüsüne (20 x 28 cm) göre çizilir.',

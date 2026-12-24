@@ -133,9 +133,10 @@
   function hatAciklama(r, j, gh) { var g = (gh || r.girdiHatlar || (r.girdi && r.girdi.hatlar) || [])[j]; return (g && g.aciklama) || ''; }
   function yuklemeSatirlari(r, gh) {
     return r.hatlar.map(function (x, j) {
-      var ac = hatAciklama(r, j, gh), isik = /aydınlatma|ışık/i.test(ac);
-      return [j + 1, isik ? '-' : (x.adet || '-'), isik ? (x.adet || '-') : '-', x.sigorta ? (x.faz === 'RST' ? '3x' : '') + x.sigorta : '', x.cinsi, x.guc || '', x.faz === 'R' ? 'x' : '', x.faz === 'S' ? 'x' : '', x.faz === 'T' ? 'x' : '', x.faz === 'RST' ? 'x' : '', ac, x.mesafe != null ? x.mesafe : ''];
-    });
+      if (x.barali && r.barali) return null;   // v205: baralı panodaki şarj çıkışı kendi tablosunda
+      var ac = x.aciklamaYazi && x.no ? x.aciklamaYazi : hatAciklama(r, j, gh), isik = /aydınlatma|ışık/i.test(ac);
+      return [x.no || j + 1, isik ? '-' : (x.adet || '-'), isik ? (x.adet || '-') : '-', x.sigorta ? (x.faz === 'RST' ? '3x' : '') + x.sigorta : '', x.cinsi, x.guc || '', x.faz === 'R' ? 'x' : '', x.faz === 'S' ? 'x' : '', x.faz === 'T' ? 'x' : '', x.faz === 'RST' ? 'x' : '', ac, x.mesafe != null ? x.mesafe : ''];
+    }).filter(Boolean);
   }
   function sortiToplam(r, gh, isikMi) { return r.hatlar.reduce(function (s2, x, j) { var i2 = /aydınlatma|ışık/i.test(hatAciklama(r, j, gh)); return s2 + (i2 === isikMi ? (+x.adet || 0) : 0); }, 0); }
   var YUK_BAS = ['LİNYE NO', 'PRİZ', 'IŞIK', 'AMP.(A)', 'CİNSİ', 'GÜCÜ (W)', 'R', 'S', 'T', 'RST', 'AÇIKLAMA', 'HAT MES. (m)'];
@@ -180,17 +181,18 @@
         sayi(r.faz.R), sayi(r.faz.S), sayi(r.faz.T), '', { content: ek, colSpan: 2 }];
     };
     R.aboneler.forEach(function (r, i) {
-      var o = R.icmal[i];
+      var o = R.icmal[i], Dr = r.daire || r, bp = window.TuelsanSema.baraliPano(r, o);
       var body = yuklemeSatirlari(r);
       var priz = sortiToplam(r, null, false), isik = sortiToplam(r, null, true);
-      body.push([{ content: 'TOPLAM', styles: { fontStyle: 'bold' } }, priz, isik, '', '', { content: sayi(r.kurulu), styles: { fontStyle: 'bold' } },
-        sayi(r.faz.R), sayi(r.faz.S), sayi(r.faz.T), '', { content: 'Kurulu ' + sayi(r.kurulu) + ' W   ·   Talep ' + sayi(r.talep) + ' W   ·   Dengesizlik %' + sayi(r.dengesizlik * 100), colSpan: 2 }]);
+      body.push([{ content: 'TOPLAM', styles: { fontStyle: 'bold' } }, priz, isik, '', '', { content: sayi(Dr.kurulu), styles: { fontStyle: 'bold' } },
+        sayi(Dr.faz.R), sayi(Dr.faz.S), sayi(Dr.faz.T), '', { content: 'Kurulu ' + sayi(Dr.kurulu) + ' W   ·   Talep ' + sayi(Dr.talep) + ' W   ·   Dengesizlik %' + sayi(r.dengesizlik * 100), colSpan: 2 }]);
       var altlar = r.altlar || [], ga = (r.girdi && r.girdi.altPanolar) || [];
-      tabloCiz(r, null, o.baslik + '   ·   ' + o.cins + '   ·   ' + o.sigortaYazi + ' A   ·   ' + o.kabloYazi, body, i, i === R.aboneler.length - 1 && !altlar.length);
+      tabloCiz(r, null, o.baslik + '   ·   ' + o.cins + '   ·   ' + o.sigortaYazi + ' A   ·   ' + o.kabloYazi, body, i, i === R.aboneler.length - 1 && !altlar.length && !bp);
+      if (bp) { var bb = yuklemeSatirlari(bp, []); bb.push(toplamSatir(bp, [], 'Kurulu ' + sayi(r.kurulu) + ' W   ·   Talep ' + sayi(r.talep) + ' W')); tabloCiz(bp, [], o.baslik + ' > BARALI PANO (SAYAÇ ÇIKIŞI)', bb, i, i === R.aboneler.length - 1 && !altlar.length); }
       altlar.forEach(function (al, k) {
         var gh = (ga[k] || {}).hatlar || [], b2 = yuklemeSatirlari(al, gh);
         b2.push(toplamSatir(al, gh, 'Besleme ' + al.besleme.sigorta + ' A · ' + (al.besleme.rst ? '5x' : '3x') + al.besleme.kesit + ' mm² · ' + sayi(al.mesafe) + ' m'));
-        tabloCiz(al, gh, o.baslik + ' > ALT PANO: ' + al.ad, b2, i, i === R.aboneler.length - 1 && k === altlar.length - 1);
+        tabloCiz(al, gh, o.baslik + (al.barali ? ' > ŞARJ PANOSU (baralı panodan): ' : ' > ALT PANO: ') + al.ad, b2, i, i === R.aboneler.length - 1 && k === altlar.length - 1);
       });
     });
     doc.addPage('a4', 'landscape'); bas('İCMAL TABLOSU');
@@ -218,13 +220,15 @@
     var y = [['YÜKLEME TABLOLARI', '', '', '', '', '', '', '', '', '', '', S.P.ad || '']];
     R.aboneler.forEach(function (r, i) {
       var o = R.icmal[i];
-      y.push([]); y.push([o.baslik, '', 'Kurulu (W)', Math.round(r.kurulu), 'Talep (W)', Math.round(r.talep), 'Cinsi', o.cins]);
+      y.push([]); y.push([o.baslik, '', 'Kurulu (W)', Math.round((r.daire || r).kurulu), 'Talep (W)', Math.round((r.daire || r).talep), 'Cinsi', o.cins]);
       y.push(YUK_BAS);
       yuklemeSatirlari(r).forEach(function (row) { y.push(row.map(function (v) { return v === '' ? null : v; })); });
-      y.push(['Faz yükü (W)', '', '', '', '', '', Math.round(r.faz.R), Math.round(r.faz.S), Math.round(r.faz.T)]);
+      var Dr = r.daire || r, bp = window.TuelsanSema.baraliPano(r, o);
+      y.push(['Faz yükü (W)', '', '', '', '', '', Math.round(Dr.faz.R), Math.round(Dr.faz.S), Math.round(Dr.faz.T)]);
+      if (bp) { y.push([]); y.push([o.baslik + ' > BARALI PANO (SAYAÇ ÇIKIŞI)', '', 'Kurulu (W)', Math.round(r.kurulu), 'Talep (W)', Math.round(r.talep)]); y.push(YUK_BAS); yuklemeSatirlari(bp, []).forEach(function (row) { y.push(row.map(function (v) { return v === '' ? null : v; })); }); }
       (r.altlar || []).forEach(function (al, k) {
         var gh = (((r.girdi && r.girdi.altPanolar) || [])[k] || {}).hatlar || [];
-        y.push([]); y.push([o.baslik + ' > ALT PANO: ' + al.ad, '', 'Kurulu (W)', Math.round(al.kurulu), 'Besleme', al.besleme.sigorta + ' A', 'Kesit', al.besleme.kesit]);
+        y.push([]); y.push([o.baslik + (al.barali ? ' > ŞARJ PANOSU (baralı panodan): ' : ' > ALT PANO: ') + al.ad, '', 'Kurulu (W)', Math.round(al.kurulu), 'Besleme', al.besleme.sigorta + ' A', 'Kesit', al.besleme.kesit]);
         y.push(YUK_BAS);
         yuklemeSatirlari(al, gh).forEach(function (row) { y.push(row.map(function (v) { return v === '' ? null : v; })); });
       });
