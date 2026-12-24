@@ -1,0 +1,392 @@
+/* OG pafta takımı (v207): og.js sonucundan TEDAŞ antetli A3 paftalar. DOM'suz, Node'da test edilir (test_v207.js).
+   Öğeler sema.js biçimindedir (t: L/R/C/F/T), birim kâğıt üzerinde mm, sol alt köşe (0,0).
+   Pafta düzeni onaylı köşk projesinden, direk tipi görünüş T-15 trafo direği çiziminden alınmıştır; çizimler burada yeniden kurulur. */
+(function (root) {
+  'use strict';
+  var OG = typeof require === 'function' && typeof module !== 'undefined' ? require('./og.js') : root.TuelsanOG;
+  var KR = typeof require === 'function' && typeof module !== 'undefined' ? require('./kurallar.js') : root.TuelsanKural;
+  var num = OG.num, fy = OG.fy, W = 420, H = 297, HT = 'SEMA_HAT', SY = 'SEMA_SEMBOL', KO = 'SEMA_KORUMA', TP = 'SEMA_TOPRAK', Y = 'SEMA_YAZI', CR = 'SEMA_CERCEVE', ET = 'SEMA_ETIKET', AN = 'SEMA_ANTET';
+  var ICX = 22, ICY = 12, ICW = 272, ICH = 273, AX = 300, AW = 110;   // çizim alanı ve antet sütunu
+  function f(n, d) { return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
+  function gen(s, h) { return String(s).length * h * 0.69; }
+  function sar(s, h, w) { var o = [], c = ''; String(s).split(/\s+/).forEach(function (k) { var y = c ? c + ' ' + k : k; if (c && gen(y, h) > w) { o.push(c); c = k; } else c = y; }); if (c) o.push(c); return o; }
+
+  // çizim yardımcısı: x' = ox + x·s (gerçek mm → kâğıt mm); yazı yükseklikleri her zaman kâğıt mm
+  function Cz(E, ox, oy, s) {
+    s = s || 1; var X = function (x) { return ox + x * s; }, V = function (y) { return oy + y * s; }, z = {};
+    z.X = X; z.Y = V; z.s = s; z.E = E;
+    z.L = function (k, a, b, c, d, o) { E.push(Object.assign({ t: 'L', k: k, x1: X(a), y1: V(b), x2: X(c), y2: V(d) }, o || {})); return z; };
+    z.P = function (k, p, o) { for (var i = 1; i < p.length; i++) z.L(k, p[i - 1][0], p[i - 1][1], p[i][0], p[i][1], o); return z; };
+    z.PK = function (k, p, o) { return z.P(k, p.concat([p[0]]), o); };
+    z.R = function (k, x, y, w, h) { E.push({ t: 'R', k: k, x: X(x), y: V(y), w: w * s, h: h * s }); return z; };
+    z.C = function (k, x, y, r, dolu) { E.push({ t: 'C', k: k, x: X(x), y: V(y), r: r * s, f: !!dolu }); return z; };
+    z.F = function (k, p) { E.push({ t: 'F', k: k, p: p.map(function (q) { return [X(q[0]), V(q[1])]; }) }); return z; };
+    z.T = function (x, y, h, t, o) { o = o || {}; t = String(t); var q = { t: 'T', k: o.k || Y, x: X(x), y: V(y), h: h, s: t }; if (o.b) q.b = 1; if (o.al === 'c') { q.al = 'c'; q.cx = X(x); q.x = q.cx - gen(t, h) / 2; } else if (o.al === 'r') q.x -= gen(t, h); if (o.rot) q.rot = o.rot; E.push(q); return z; };
+    z.M = function (x, y, h, t, w, o) { var L = sar(t, h, w); L.forEach(function (q, i) { E.push(Object.assign({ t: 'T', k: Y, x: X(x), y: V(y) - i * h * 1.65, h: h, s: q }, o || {})); }); return L.length * h * 1.65; };
+    // ölçü çizgisi: yatay (y sabit) ya da dikey (x sabit); etiket gerçek mm'den cm/m
+    z.O = function (x1, y1, x2, y2, et) { var dik = Math.abs(x2 - x1) < 1e-6, t = 1.1 / s; z.L(CR, x1, y1, x2, y2); [[x1, y1], [x2, y2]].forEach(function (q) { z.L(CR, q[0] - t, q[1] - t, q[0] + t, q[1] + t); }); if (dik) z.T(x1 - 1 / s, (y1 + y2) / 2 - gen(et, 1.8) / 2 / s, 1.8, et, { rot: 90 }); else z.T((x1 + x2) / 2, y1 + 0.9 / s, 1.8, et, { al: 'c' }); return z; };
+    // kılavuz çizgili etiket
+    z.K = function (x, y, tx, ty, t, sag) { var w = Math.max.apply(null, [].concat(t).map(function (q) { return gen(q, 1.9); })); z.P(ET, [[x, y], [tx, ty], [tx + (sag === false ? -w : w) / s, ty]]); z.C(ET, x, y, 0.35 / s, true); [].concat(t).forEach(function (q, i) { z.T(sag === false ? tx - w / s : tx, ty + (0.8 - i * 3.4) / s, 1.9, q); }); return z; };
+    return z;
+  }
+  function topr(z, x, y) { z.L(TP, x - 2.6, y, x + 2.6, y).L(TP, x - 1.7, y - 0.9, x + 1.7, y - 0.9).L(TP, x - 0.8, y - 1.8, x + 0.8, y - 1.8); }
+  function toprYan(z, x, y) { z.L(TP, x, y - 2.4, x, y + 2.4).L(TP, x + 0.9, y - 1.6, x + 0.9, y + 1.6).L(TP, x + 1.8, y - 0.8, x + 1.8, y + 0.8); }
+  function kod(z, x, y, t) { if (!t) return; z.C(ET, x, y, 3.1).T(x, y - 0.75, 1.8, t, { al: 'c', b: 1 }); }
+  function tablo(z, x, y, kol, bas, sat, o) {   // (x,y) sol üst; kol genişlikleri mm
+    o = o || {}; var hy = o.h || 1.7, tw = kol.reduce(function (a, b) { return a + b; }, 0), y0 = y, xs = [x], i;
+    kol.forEach(function (q) { xs.push(xs[xs.length - 1] + q); });
+    if (o.ad) { z.R(CR, x, y - 5.2, tw, 5.2).T(x + tw / 2, y - 3.6, 2.1, o.ad, { al: 'c', b: 1 }); y -= 5.2; }
+    var yb = y, sira = function (r, kal) { var H2 = r.map(function (q, j) { return sar(q == null ? '' : q, hy, kol[j] - 1.6); }), n = Math.max.apply(null, H2.map(function (q) { return q.length || 1; })), h = n * hy * 1.55 + 1.5; H2.forEach(function (L, j) { L.forEach(function (q, m) { z.T(xs[j] + 0.8, y - hy - 0.7 - m * hy * 1.55, hy, q, kal ? { b: 1 } : {}); }); }); y -= h; z.L(CR, x, y, x + tw, y); };
+    z.L(CR, x, y, x + tw, y); if (bas) sira(bas, true); sat.forEach(function (r) { sira(r); });
+    for (i = 0; i < xs.length; i++) z.L(CR, xs[i], yb, xs[i], y);
+    return y;   // alt kenar
+  }
+
+  // ------------------------------------------------------------ antet (Form-14 bölümleri, onaylı projedeki sıra)
+  var ATR = { idare: 'SEDAŞ', bolge: '', isAdi: '', il: '', ilce: '', mahalle: '', ada: '', parsel: '', projeNo: '', firma: '', firmaAdres: '', muellif: '', unvan: 'Elektrik Mühendisi', odaNo: '', smmNo: '', tarih: '', harita: '', haritaOda: '' };
+  function antet(E, P, ad, olcek, no, top) {
+    var z = Cz(E, 0, 0, 1), a = AX, w = AW, y0 = 10, ust = y0 + 142;
+    z.R(AN, 10, 5, W - 15, H - 10); z.R(AN, 20, 10, W - 30, H - 20); z.L(AN, a, 10, a, H - 10);
+    z.L(AN, a, ust, a + w, ust, { lw: 0.35 });
+    z.T(a + w / 2, ust - 5, 2.2, 'T.C. ENERJİ VE TABİİ KAYNAKLAR BAKANLIĞI', { al: 'c', b: 1 }).T(a + w / 2, ust - 9.4, 2.2, 'TÜRKİYE ELEKTRİK DAĞITIM A.Ş. GENEL MÜDÜRLÜĞÜ', { al: 'c', b: 1 });
+    if (P.bolge) z.T(a + w / 2, ust - 13.8, 2.2, P.bolge, { al: 'c', b: 1 });
+    z.L(AN, a, ust - 17, a + w, ust - 17).T(a + 2, ust - 20.6, 1.8, 'ONAY');
+    var y = ust - 62; z.L(AN, a, y, a + w, y).L(AN, a + w / 2, y, a + w / 2, y - 31).L(AN, a, y - 5.5, a + w, y - 5.5);
+    z.T(a + w / 4, y - 3.9, 2, P.idare || 'DAĞITIM ŞİRKETİ', { al: 'c', b: 1 }).T(a + w * 0.75, y - 3.9, 2, 'PROJE FİRMASI', { al: 'c', b: 1 });
+    var fy0 = y - 10; if (P.firma) fy0 -= z.M(a + w / 2 + 2, fy0, 2.1, P.firma, w / 2 - 4, { b: 1 }) + 0.8; if (P.firmaAdres) z.M(a + w / 2 + 2, fy0, 1.6, P.firmaAdres, w / 2 - 4);
+    y -= 31; z.L(AN, a, y, a + w, y).L(AN, a + w - 32, y, a + w - 32, y - 24).L(AN, a + w - 17, y, a + w - 17, y - 24).L(AN, a + w - 32, y - 8, a + w, y - 8).L(AN, a + w - 32, y - 16, a + w, y - 16);
+    z.T(a + 2, y - 4, 1.7, 'İŞİN ADI'); z.M(a + 2, y - 8, 2.2, P.isAdi || '', w - 38, { b: 1 }); z.T(a + 2, y - 18.3, 1.7, 'PAFTANIN ADI').T(a + 2, y - 22.4, 2.5, ad, { b: 1 });
+    [['ADA', P.ada], ['PARSEL', P.parsel], ['PAFTA NO', no + '/' + top]].forEach(function (q, i) { z.T(a + w - 31, y - 3 - 8 * i, 1.5, q[0]).T(a + w - 31, y - 6.8 - 8 * i, 2, q[1] || '', { b: 1 }); });
+    [['ÖLÇEK', olcek], ['PROJE NO', P.projeNo], ['TARİH', P.tarih]].forEach(function (q, i) { z.T(a + w - 16, y - 3 - 8 * i, 1.5, q[0]).T(a + w - 16, y - 6.8 - 8 * i, 1.8, q[1] || '', { b: 1 }); });
+    y -= 24; z.L(AN, a, y, a + w, y).T(a + w / 2, y - 3.6, 1.9, 'PROJE SORUMLUSU / SORUMLULARI', { al: 'c', b: 1 });
+    y -= 5; tablo(z, a, y, [17, 31, 27, 17, 18], ['', 'ADI SOYADI', 'ÜNVANI', 'ODA NO', 'SMM NO'], [['Elk. Müh.', P.muellif, P.unvan, P.odaNo, P.smmNo], ['Har. Müh.', P.harita, P.harita ? 'Harita Mühendisi' : '', P.haritaOda, '']], { h: 1.6 });
+  }
+  function notlar(E, bas, L, y) { var z = Cz(E, 0, 0, 1); y = y || H - 15; z.T(AX + 3, y, 2.3, bas, { b: 1 }); y -= 5; L.forEach(function (q, i) { y -= z.M(AX + 3, y, 1.75, (i + 1) + '. ' + q, AW - 6) + 1; }); return y; }
+
+  // ------------------------------------------------------------ şema sembolleri (kâğıt mm)
+  function yukAy(z, x, y) { z.L(SY, x - 2, y, x + 2, y).C(SY, x, y - 0.9, 0.9).L(SY, x - 4, y - 1.4, x, y - 9); }          // yük ayırıcısı, 9 mm
+  function ayir(z, x, y) { z.L(SY, x - 2, y, x + 2, y).L(SY, x - 4, y - 0.6, x, y - 9); }
+  function kesici(z, x, y) { z.L(SY, x - 1.4, y - 1.4, x + 1.4, y + 1.4).L(SY, x - 1.4, y + 1.4, x + 1.4, y - 1.4).L(SY, x - 4, y - 0.8, x, y - 9); }
+  function sig(z, x, y) { z.R(KO, x - 1.7, y - 9, 3.4, 9).L(KO, x, y, x, y - 9);[2.4, 4.5, 6.6].forEach(function (d) { z.L(KO, x - 3.4, y - d, x + 3.4, y - d); }); }   // 3 fazlı sigorta, 9 mm
+  function basl(z, x, y) { z.F(SY, [[x - 1.6, y], [x + 1.6, y], [x, y - 3]]); }
+  function at(z, x, y) { z.C(SY, x, y, 2.2).L(HT, x, y + 2.2, x, y - 2.2); }
+  function toprAy(z, x, y, L) { L = L || 11; z.L(HT, x, y, x + L - 6, y).L(TP, x + L - 6, y - 1.5, x + L - 6, y + 1.5).L(TP, x + L - 5.4, y + 2, x + L - 1, y).L(TP, x + L - 1, y, x + L, y); toprYan(z, x + L, y); }
+  function gerG(z, x, y) { z.L(HT, x, y, x - 4, y).L(SY, x - 4, y - 1.6, x - 4, y + 1.6).L(SY, x - 5, y - 1.6, x - 5, y + 1.6).L(HT, x - 5, y, x - 7, y).C(SY, x - 9, y, 2).L(SY, x - 10.4, y - 1.4, x - 7.6, y + 1.4).L(SY, x - 10.4, y + 1.4, x - 7.6, y - 1.4); }
+  function paraf(z, x, y) { z.R(KO, x - 1.8, y - 8, 3.6, 8).L(KO, x, y, x, y - 4.4).F(KO, [[x - 1, y - 3.6], [x + 1, y - 3.6], [x, y - 5.8]]).L(TP, x, y - 8, x, y - 10.5); topr(z, x, y - 10.5); }
+  function trafo(z, x, y, bag) {   // üst uç y, alt uç y-22
+    var r = 6.6; z.C(SY, x, y - r, r).C(SY, x, y - 22 + r, r); var a = y - r + 0.4, b = y - 22 + r - 0.6;
+    if (bag === 'Yzn11') { z.L(SY, x, a, x, a - 2.4).L(SY, x, a, x - 2, a + 1.5).L(SY, x, a, x + 2, a + 1.5); z.P(SY, [[x - 1.6, b + 1.8], [x + 1.6, b + 1.8], [x - 1.6, b - 1.8], [x + 1.6, b - 1.8]]); }
+    else { z.PK(SY, [[x - 2.2, a - 1.6], [x + 2.2, a - 1.6], [x, a + 2.2]]); z.L(SY, x, b, x, b - 2.4).L(SY, x, b, x - 2, b + 1.5).L(SY, x, b, x + 2, b + 1.5); }
+  }
+  function dsya(z, x, y) { z.L(KO, x - 1.4, y, x + 1.4, y).L(KO, x, y - 9, x - 3.6, y - 1.4); var a = [x - 3.6, y - 1.4], b = [x, y - 9], ux = (b[0] - a[0]) / 8.4, uy = (b[1] - a[1]) / 8.4, nx = -uy, ny = ux, p = function (t, n) { return [a[0] + ux * t + nx * n, a[1] + uy * t + ny * n]; }; z.PK(KO, [p(1.6, 1.1), p(6.4, 1.1), p(6.4, -1.1), p(1.6, -1.1)]);[2.8, 4, 5.2].forEach(function (t) { z.L(KO, p(t, 1.9)[0], p(t, 1.9)[1], p(t, -1.9)[0], p(t, -1.9)[1]); }); }
+
+  // ------------------------------------------------------------ AG çıkışları
+  var IZ = null;
+  function kabloSec(In) { IZ = IZ || KR.tablo('kablo.vatan.yvv').filter(function (q) { return q[0] >= 6 && q[0] <= 240; }); for (var i = 0; i < IZ.length; i++) if (IZ[i][3] >= In) return { S: IZ[i][0], N: IZ[i][5], iz: IZ[i][3] }; return null; }
+  var BUS = [25, 32, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400];
+  function cikislar(R, L) {
+    var g = R.g, poz = []; (R.cikis || [[250, g.cikis]]).forEach(function (q) { for (var i = 0; i < q[1]; i++) poz.push(q[0]); });
+    var gir = (L || []).filter(function (q) { return q && (q.ad || num(q.kW) > 0); }), kul = poz.map(function () { return null; }), tas = [];
+    gir.map(function (q, i) { return { q: q, i: i, kW: num(q.kW) }; }).sort(function (a, b) { return b.kW - a.kW; }).forEach(function (o) {
+      var In = o.kW / (Math.sqrt(3) * 0.4 * g.cos), b = BUS.filter(function (x) { return x >= In; })[0], k = -1; poz.forEach(function (p, j) { if (!kul[j] && b && p >= b && (k < 0 || p < poz[k])) k = j; });
+      var c = { ad: o.q.ad || 'Çıkış', kW: o.kW, L: num(o.q.L), I: In, bus: b || null, sira: o.i }, kb = b ? kabloSec(b) : null;
+      if (kb && o.kW > 0) { c.kablo = (kb.S > 16 ? '3x' + kb.S + '+' + kb.N : '4x' + kb.S) + ' mm² NYY'; c.iz = kb.iz; if (c.L) c.du = Math.sqrt(3) * In * c.L * (g.cos / (56 * kb.S) + 0.00008 * Math.sqrt(1 - g.cos * g.cos)) / 400 * 100; }
+      if (k >= 0) kul[k] = c; else tas.push(c);
+    });
+    return { poz: poz, c: kul, tasan: tas };
+  }
+
+  // ------------------------------------------------------------ 1. vaziyet planı
+  function vaz0(R) { return { bag: [6, 50], tr: [36, 50], pano: R.g.tip === 'direk' ? [44, 44] : null, yapi: [68, 26], isl: null }; }
+  function uz(p) { var t = 0; for (var i = 1; i < p.length; i++) t += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return t; }
+  function vaziyet(R, P, V, tam) {
+    V = V || {}; var E = [], temsil = !(V.parsel && V.parsel.length > 2), par = temsil ? [[0, 0], [88, 4], [84, 60], [4, 56]] : V.parsel, d = vaz0(R), n = {}, cx = 0, cy = 0, x1 = 1e18, x2 = -1e18, y1 = 1e18, y2 = -1e18;
+    par.forEach(function (q) { x1 = Math.min(x1, q[0]); x2 = Math.max(x2, q[0]); y1 = Math.min(y1, q[1]); y2 = Math.max(y2, q[1]); });
+    ['bag', 'tr', 'pano', 'yapi', 'isl'].forEach(function (k) { n[k] = V[k] || (d[k] ? [x1 + d[k][0] / 88 * (x2 - x1), y1 + d[k][1] / 60 * (y2 - y1)] : null); });
+    if (R.g.tip !== 'direk' || R.panoDirek) n.pano = null;
+    var ogY = [n.bag].concat(V.kog || [], [n.tr]), agY = [n.pano || n.tr].concat(V.kag || [], [n.yapi]);
+    ogY.concat(agY, n.isl ? [n.isl] : []).forEach(function (q) { x1 = Math.min(x1, q[0]); x2 = Math.max(x2, q[0]); y1 = Math.min(y1, q[1]); y2 = Math.max(y2, q[1]); });
+    var ol = [100, 200, 250, 500, 1000, 2000, 5000].filter(function (o) { return (x2 - x1) * 1000 / o <= ICW - 34 && (y2 - y1) * 1000 / o <= ICH - 90; })[0] || 10000;
+    var s = 1000 / ol, z = Cz(E, ICX + ICW / 2 - (x1 + x2) / 2 * s, ICY + 74 + (ICH - 74) / 2 - (y1 + y2) / 2 * s, s), q = Cz(E, 0, 0, 1), px = function (v) { return v / s; };
+    z.PK('AG_PARSEL', par, { lw: 0.35 }); par.forEach(function (c, i) { z.C('AG_PARSEL', c[0], c[1], px(0.8)); if (!temsil && par.length <= 24) z.T(c[0] + px(1.2), c[1] + px(1.2), 1.7, 'P' + (i + 1)); });
+    par.forEach(function (c, i) { cx += c[0] / par.length; cy += c[1] / par.length; });
+    z.T(cx, cy - px(9), 2.4, temsil ? 'PARSEL (temsilî)' : (P.ada || '-') + ' / ' + (P.parsel || '-'), { al: 'c', b: 1 });
+    // hatlar
+    var kab = R.g.ogKablo, orta = function (p) { var t = uz(p) / 2, i = 1, L; for (; i < p.length; i++) { L = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (t <= L || i === p.length - 1) break; t -= L; } var o = L ? t / L : 0; return [p[i - 1][0] + (p[i][0] - p[i - 1][0]) * o, p[i - 1][1] + (p[i][1] - p[i - 1][1]) * o]; };
+    z.P(HT, ogY, { lw: 0.5, d: kab ? 1 : 0 }); z.P('AG_KABLO', agY, { lw: 0.4 });
+    // hat etiketi: yatay hatta üstüne ortalı, dik ve çapraz hatta sağına
+    var het = function (p, yz) { var m = orta(p), i, en = 0, a = [1, 0]; for (i = 1; i < p.length; i++) { var l = Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); if (l > en) { en = l; a = [p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]]; } } var e = a[0] * a[1]; if (Math.abs(a[1]) < Math.abs(a[0]) * 0.12) z.T(m[0], m[1] + px(1.8), 1.9, yz, { al: 'c' }); else z.T(m[0] + px(2.2), m[1] + (e > 0 ? -px(3) : px(1.4)), 1.9, yz); };
+    var Lo = uz(ogY), La = uz(agY); het(ogY, (kab && R.ogKesit ? '3x(1x' + R.ogKesit + '/' + R.siper + ') mm² XLPE ' + R.g.ogMalz : 'YG havai hat') + ', ' + f(Lo, 0) + ' m'); het(agY, 'AG kablosu, ' + f(La, 0) + ' m');
+    // nokta etiketi: gelen hatlardan en uzak yöne
+    var net = function (c, kom, L, uzk) { var yon = [[0, 1], [0, -1], [1, 0], [-1, 0]], iyi = null, pu = -2; yon.forEach(function (v) { var k = 2; kom.forEach(function (q) { var a = q[0] - c[0], b = q[1] - c[1], l = Math.hypot(a, b); if (l > 1e-6) k = Math.min(k, 1 - (a * v[0] + b * v[1]) / l); }); if (k > pu + 0.05) { pu = k; iyi = v; } }); var n = L.length, th = 3.4; L.forEach(function (q, i) { var dy = iyi[1] > 0 ? uzk + (n - 1 - i) * th : iyi[1] < 0 ? -uzk - 1.6 - i * th : ((n - 1) / 2 - i) * th - 0.8; z.T(c[0] + px(iyi[0] * uzk), c[1] + px(dy), i ? 1.8 : 2, q, { al: iyi[0] > 0 ? 'l' : iyi[0] < 0 ? 'r' : 'c', b: i ? 0 : 1 }); }); };
+    // semboller (Form-15)
+    var b = n.bag, t = n.tr; z.C(SY, b[0], b[1], px(1.6)).C(SY, b[0], b[1], px(0.5), true); net(b, [ogY[1]], [P.bagAd || 'Mevcut YG bağlantısı'], 3);
+    if (R.g.tip === 'direk') z.C(SY, t[0], t[1], px(3)).F(SY, [[t[0] - px(1.7), t[1] - px(1.2)], [t[0] + px(1.7), t[1] - px(1.2)], [t[0], t[1] + px(2)]]);
+    else z.R(SY, t[0] - R.g.koskL / 2000, t[1] - R.g.koskW / 2000, R.g.koskL / 1000, R.g.koskW / 1000).F(SY, [[t[0] - px(1.4), t[1] - px(1)], [t[0] + px(1.4), t[1] - px(1)], [t[0], t[1] + px(1.6)]]);
+    net(t, [ogY[ogY.length - 2], n.pano || agY[1]].concat(n.isl ? [n.isl] : []), ['TR-1, ' + f(R.S) + ' kVA', R.g.tip === 'direk' ? 'yeni direk tipi trafo' : 'yeni beton köşk'], 5);
+    if (n.pano) z.R(SY, n.pano[0] - px(2.4), n.pano[1] - px(1.2), px(4.8), px(2.4)).L(SY, n.pano[0] - px(2.4), n.pano[1] - px(1.2), n.pano[0] + px(2.4), n.pano[1] + px(1.2)).T(n.pano[0] + px(3.4), n.pano[1] - px(0.6), 1.8, 'AG pano');
+    z.R(CR, n.yapi[0] - px(7), n.yapi[1] - px(5), px(14), px(10)).T(n.yapi[0], n.yapi[1] - px(8), 1.9, P.yapiAd || 'Beslenen tesis', { al: 'c' });
+    if (n.isl) { z.C(TP, n.isl[0], n.isl[1], px(1.2)).T(n.isl[0] + px(2), n.isl[1] - px(0.6), 1.7, 'işletme topraklaması'); z.L(TP, t[0], t[1], n.isl[0], n.isl[1], { d: 1 }); }
+    // kuzey oku
+    var kx = ICX + ICW - 12, ky = H - 40; q.L(SY, kx, ky, kx, ky + 18).F(SY, [[kx - 2.4, ky + 11], [kx, ky + 12.4], [kx, ky + 20]]).P(SY, [[kx, ky + 12.4], [kx + 2.4, ky + 11], [kx, ky + 20]]).T(kx, ky + 21, 3, 'K', { al: 'c', b: 1 });
+    q.T(ICX + 3, H - 17, 3, 'YG/AG GÜÇ DAĞITIM VAZİYET PLANI', { b: 1 }).T(ICX + 3, H - 21.5, 2, 'Ölçek 1/' + ol + (temsil ? '' : (V.sis ? ', ' + V.sis : '')));
+    if (temsil) q.T(ICX + 3, H - 26, 2, 'Parsel dosyası yüklenmedi: sınır ve konumlar temsilîdir.', { b: 1 });
+    // alt tablolar
+    var kt = [], ek = function (ad, c) { if (c) kt.push([ad, V.x0 != null ? f(c[0] + V.x0, 2) : f(c[0], 2), V.x0 != null ? f(c[1] + V.y0, 2) : f(c[1], 2)]); };
+    ek('Bağlantı noktası', n.bag); ek('TR-1', n.tr); ek('AG pano', n.pano); ek('İşletme topraklaması', n.isl); if (!temsil) par.slice(0, 11).forEach(function (c, i) { ek('P' + (i + 1), c); });
+    if (kt.length <= 8) tablo(q, ICX + 3, ICY + 60, [32, 26, 28], ['Nokta', 'Y (sağa) m', 'X (yukarı) m'], kt, { ad: temsil ? 'KOORDİNATLAR (yerel, temsilî)' : 'KOORDİNATLAR', h: 1.7 });
+    else { tablo(q, ICX + 3, ICY + 60, [32, 26, 28], ['Nokta', 'Y (sağa) m', 'X (yukarı) m'], kt.slice(0, 8), { ad: 'KOORDİNATLAR', h: 1.7 }); tablo(q, ICX + 92, ICY + 60, [20, 26, 28], ['Nokta', 'Y (sağa) m', 'X (yukarı) m'], kt.slice(8, 16), { ad: 'KOORDİNATLAR (devam)', h: 1.7 }); }
+    var lx = ICX + 182, ly = ICY + 57; q.T(lx, ly, 2.1, 'İŞARETLER (Form-15)', { b: 1 });
+    [['YG hattı' + (kab ? ' (kablo)' : ' (havai)'), function (x, y) { q.L(HT, x, y, x + 12, y, { lw: 0.5, d: kab ? 1 : 0 }); }], ['AG kablosu', function (x, y) { q.L('AG_KABLO', x, y, x + 12, y, { lw: 0.4 }); }], [R.g.tip === 'direk' ? 'Yeni direk tipi trafo' : 'Yeni beton köşk', function (x, y) { if (R.g.tip === 'direk') q.C(SY, x + 6, y, 2.4).F(SY, [[x + 4.6, y - 1], [x + 7.4, y - 1], [x + 6, y + 1.6]]); else q.R(SY, x + 2, y - 1.6, 8, 3.2).F(SY, [[x + 4.8, y - 0.9], [x + 7.2, y - 0.9], [x + 6, y + 1.2]]); }], ['Bağlantı noktası', function (x, y) { q.C(SY, x + 6, y, 1.6).C(SY, x + 6, y, 0.5, true); }], ['Parsel sınırı', function (x, y) { q.L('AG_PARSEL', x, y, x + 12, y, { lw: 0.35 }); }]].forEach(function (a, i) { a[1](lx, ly - 6 - 6 * i); q.T(lx + 16, ly - 6.8 - 6 * i, 1.9, a[0]); });
+    notlar(E, 'NOTLAR', ['Güzergâh ve merkez yeri uygulamadan önce yerinde kontrol edilir; altyapı kuruluşlarından yer altı bilgisi alınır.', 'Merkezin yeri imar planına ve yol genişlemesine uygun seçilir; araçla ulaşım ve teçhizat değişimi için serbest alan bırakılır.', 'Koruma ve işletme topraklayıcıları arasında en az 20 m bırakılır.', 'Uzunluklar plan üzerinden ölçülmüştür; kablo siparişinde başlık ve pano payı eklenir.']);
+    return { ad: 'VAZİYET PLANI', kisa: 'Vaziyet', olcek: '1/' + ol, E: E, ogU: Lo, agU: La, temsil: temsil, don: { ox: z.X(0), oy: z.Y(0), s: s } };
+  }
+
+  // ------------------------------------------------------------ 2. YG tek hat
+  function ygTekHat(R, P) {
+    var E = [], z = Cz(E, 0, 0, 1), g = R.g, dir = g.tip === 'direk', kv = fy(R.Um) + ' kV', kA = R.ik1 > 16 ? '25 kA' : '16 kA', pr = {}, x0 = ICX + 4;
+    R.primer.forEach(function (q) { pr[q[0].toUpperCase().replace(/[A-Z]$/, function (m) { return m; })] = q[0]; }); var KB = function (re) { var o = R.primer.filter(function (q) { return re.test(q[0]); })[0]; return o ? o[0] : ''; };
+    z.T(x0, H - 17, 3, 'YG TEK HAT ŞEMASI', { b: 1 }).T(x0, H - 21.5, 2, fy(g.Un) + '/0,4 kV, ' + f(R.S) + ' kVA ' + (dir ? 'direk tipi trafo merkezi' : 'beton köşk'));
+    // besleme zinciri
+    var y = H - 38, m = R.tm; z.R(CR, x0, y - 12, 180, 20); z.T(x0 + 2, y + 4.4, 1.8, 'MEVCUT ŞEBEKE (onay kapsamı dışı)', { b: 1 });
+    z.R(SY, x0 + 8, y - 5, 7, 6).P(SY, [[x0 + 7, y + 1], [x0 + 11.5, y + 3.4], [x0 + 16, y + 1]]).C(SY, x0 + 24, y - 2, 2.6).C(SY, x0 + 27.6, y - 2, 2.6).L(HT, x0 + 15, y - 2, x0 + 21.4, y - 2).L(HT, x0 + 30.2, y - 2, x0 + 160, y - 2);
+    z.T(x0 + 4, y - 9.6, 1.8, m ? (g.tmAd || 'İndirici merkez') + ' ' + f(g.tmS) + ' MVA, uk %' + fy(g.tmUk) : 'İndirici merkez (bilgisi SEDAŞ\'tan alınacak)');
+    var hx = x0 + 66; if (m) m.hat.forEach(function (q, i) { z.C(SY, hx + 46 * i - 4, y - 2, 0.7, true).T(hx + 46 * i, y - 0.6, 1.8, q[0]).T(hx + 46 * i, y - 5.4, 1.8, fy(q[1]) + ' km'); });
+    z.C(SY, x0 + 160, y - 2, 0.9, true).T(x0 + 131, y - 9.6, 1.8, 'Bağlantı: Ik" = ' + f(R.ik1, 1) + ' kA');
+    z.L(HT, x0 + 160, y - 2, x0 + 160, y - 20);
+    var alt;
+    if (dir) {
+      // direk tipi: hat → (kablo) → parafudr → sigortalı ayırıcı → trafo → pano
+      var x = x0 + 84, yy = y - 20, bas0 = E.length, yb = yy; z.L(HT, x, yy, x, yy - 10); yy -= 10;
+      if (R.ogKesit) { basl(z, x, yy); kod(z, x - 7, yy - 1.5, KB(/^2A$/i)); z.L(HT, x, yy - 3, x, yy - 21, { d: 1 }).T(x + 4, yy - 10, 2, '3x(1x' + R.ogKesit + '/' + R.siper + ') mm² XLPE ' + g.ogMalz).T(x + 4, yy - 13.6, 2, f(g.ogL) + ' m, yeni tesis'); basl(z, x, yy - 21); kod(z, x - 7, yy - 22.5, KB(/^2A$/i)); yy -= 24; z.L(HT, x, yy, x, yy - 5); yy -= 5; }
+      var yk = yy + 2; z.C(HT, x, yy - 3, 0.6, true).L(HT, x, yy, x, yy - 9).L(HT, x, yy - 3, x - 22, yy - 3).L(HT, x - 22, yy - 3, x - 22, yy - 6); paraf(z, x - 22, yy - 6); kod(z, x - 29, yy - 10, KB(/^6/)); z.T(x - 33, yy - 9.4, 1.9, 'OG parafudr', { al: 'r' }).T(x - 33, yy - 12.6, 1.7, '3 x ' + kv + ', 10 kA', { al: 'r' }).T(x - 33, yy - 15.6, 1.7, R.paraf.replace(', 10 kA', ''), { al: 'r' });
+      yy -= 9; ayir(z, x, yy); kod(z, x + 8, yy - 3, KB(/^4/)); z.T(x + 13, yy - 2, 2, 'Sigortalı ayırıcı (toprak bıçaklı)', { b: 1 }).T(x + 13, yy - 5.4, 1.9, kv + ', 630 A, ' + kA); yy -= 9; z.L(HT, x, yy, x, yy - 3); toprAy(z, x, yy - 1.5, 13); yy -= 3; sig(z, x, yy); kod(z, x + 8, yy - 5, KB(/^10/)); z.T(x + 13, yy - 4.4, 2, 'OG sigortası', { b: 1 }).T(x + 13, yy - 7.8, 1.9, '3 x ' + fy(R.ogSig) + ' A, ' + kv); yy -= 9; z.L(HT, x, yy, x, yy - 6); yy -= 6;
+      alt = trKisim(z, x, yy, R, KB, P); z.R(CR, x - 60, alt.y - 2, 168, yk - alt.y + 2); z.T(x + 13, yk - 3.4, 2.2, 'DİREK TİPİ TRAFO MERKEZİ, YENİ TESİS', { b: 1 }); alt = alt.y - 2;
+      // boş kalan alana göre büyüt (en çok 1,4 kat)
+      var lu = ICY + 28 + R.primer.length * 4.7, bk = Math.max(1, Math.min(1.4, (yb - lu - 6) / (yb - alt))), sx = function (v) { return x + (v - x) * bk; }, sy = function (v) { return yb + (v - yb) * bk; };
+      E.slice(bas0).forEach(function (e) { ['x', 'x1', 'x2', 'cx'].forEach(function (k) { if (e[k] != null) e[k] = sx(e[k]); }); ['y', 'y1', 'y2'].forEach(function (k) { if (e[k] != null) e[k] = sy(e[k]); }); ['w', 'h', 'r'].forEach(function (k) { if (e[k] != null) e[k] *= bk; }); if (e.p) e.p = e.p.map(function (q) { return [sx(q[0]), sy(q[1])]; }); });
+      z.L(HT, x0 + 160, yb, x, yb).T(x + 12, yb + 1.2, 1.9, P.bagAd || 'Mevcut YG hattı');
+    } else {
+      var hw = 62, hx0 = x0 + 64, hy = y - 33, hh = 78, hb = hy - 15; z.T(hx0 + hw, hy + 2, 2.4, 'TR-1 BETON KÖŞK (' + f(g.koskL) + 'x' + f(g.koskW) + 'x' + f(g.koskH) + ' mm), YENİ TESİS', { al: 'c', b: 1 });
+      z.R(CR, hx0, hy - hh, 2 * hw, hh).L(CR, hx0 + hw, hy, hx0 + hw, hy - hh).L(CR, hx0, hy - 9, hx0 + 2 * hw, hy - 9).L(CR, hx0 + 10, hy, hx0 + 10, hy - 9).L(CR, hx0 + hw + 10, hy, hx0 + hw + 10, hy - 9);
+      z.T(hx0 + 5, hy - 6, 2.8, 'H1', { al: 'c', b: 1 }).T(hx0 + hw + 5, hy - 6, 2.8, 'H2', { al: 'c', b: 1 }).T(hx0 + 12, hy - 5.4, 1.9, 'Yük ayırıcılı giriş hücresi').T(hx0 + hw + 12, hy - 5.4, 1.9, R.ogSig ? 'Sigortalı yük ayırıcılı trafo koruma' : 'Kesicili trafo koruma hücresi');
+      var a = hx0 + 26, b = hx0 + hw + 24; z.L(HT, a - 12, hb, b + 14, hb, { lw: 0.6 }).T(a + 14, hb + 1.2, 1.8, kv + ', 630 A bara');
+      [[a, 0], [b, 1]].forEach(function (q) { var xx = q[0], yy = hb; z.L(HT, xx, yy, xx, yy - 3); yy -= 3; yukAy(z, xx, yy); kod(z, xx + 8, yy - 3, q[1] ? KB(/^17[BD]/i) : KB(/^17A/i)); z.T(xx - 6, yy - 2.6, 1.8, kv, { al: 'r' }).T(xx - 6, yy - 5.6, 1.8, '630 A', { al: 'r' }).T(xx - 6, yy - 8.6, 1.8, '16 kA', { al: 'r' }); yy -= 9; z.L(HT, xx, yy, xx, yy - 6);
+        if (q[1]) { toprAy(z, xx, yy - 3, 15); yy -= 6; if (R.ogSig) { sig(z, xx, yy); kod(z, xx + 8, yy - 5, KB(/^10/)); z.T(xx + 13, yy - 4.2, 1.9, '3 x ' + fy(R.ogSig) + ' A').T(xx + 13, yy - 7.2, 1.7, 'OG sigortası'); yy -= 9; } else { kesici(z, xx, yy); z.T(xx + 5, yy - 3, 1.8, 'kesici 630 A, 16 kA').T(xx + 5, yy - 6, 1.7, '50/51, 50N/51N'); yy -= 9; z.L(HT, xx, yy, xx, yy - 3); at(z, xx, yy - 5.2); z.T(xx + 4, yy - 6, 1.7, 'AT 5P10'); yy -= 7.4; } }
+        else yy -= 6;
+        var yg = hy - hh + 15; z.L(HT, xx, yy, xx, hy - hh + 4); gerG(z, xx, yg); toprAy(z, xx, yg, 13); basl(z, xx, hy - hh + 4); kod(z, xx + 8, hy - hh + 4.4, q[1] ? KB(/^2C/i) : KB(/^2B/i)); });
+      var ya = hy - hh; z.L(HT, x0 + 160, y - 20, x0 + 160, y - 23).L(HT, x0 + 160, y - 23, x0 + 20, y - 23).L(HT, x0 + 20, y - 23, x0 + 20, ya - 9, { d: g.ogKablo ? 1 : 0 }).L(HT, x0 + 20, ya - 9, a, ya - 9, { d: g.ogKablo ? 1 : 0 }).L(HT, a, ya + 1, a, ya - 9, { d: g.ogKablo ? 1 : 0 });
+      z.C(HT, x0 + 20, y - 23, 0.7, true).L(HT, x0 + 20, y - 23, x0 + 20, y - 58); z.M(x0 + 1, y - 27, 1.9, P.bagAd || 'Mevcut YG bağlantı noktası', 17); z.C(HT, x0 + 20, y - 34, 0.6, true).L(HT, x0 + 20, y - 34, x0 + 34, y - 34).L(HT, x0 + 34, y - 34, x0 + 34, y - 37); paraf(z, x0 + 34, y - 37); kod(z, x0 + 41, y - 41, KB(/^6/)); z.T(x0 + 38, y - 48.6, 1.8, '3 x ' + kv).T(x0 + 38, y - 51.6, 1.8, 'parafudr'); if (g.ogKablo) { basl(z, x0 + 20, y - 58); kod(z, x0 + 13, y - 59.4, KB(/^2A/i)); } if (R.ogKesit) z.T(x0 + 23, ya - 7.6, 1.9, '3x(1x' + R.ogKesit + '/' + R.siper + ') mm² XLPE ' + g.ogMalz + ', ' + f(g.ogL) + ' m');
+      z.R(SY, hx0 + 2 * hw + 7, hy - 44, 9, 13).L(SY, hx0 + 2 * hw + 7, hy - 31, hx0 + 2 * hw + 16, hy - 44); kod(z, hx0 + 2 * hw + 11.5, hy - 26, KB(/^11/)); z.T(hx0 + 2 * hw + 4, hy - 48, 1.8, 'Akü-redresör').T(hx0 + 2 * hw + 4, hy - 51, 1.8, '24 V, 26 Ah');
+      z.L(HT, b, ya + 1, b, ya - 8).T(b + 4, ya - 5, 1.9, '3x(1x' + (R.ogSig ? 50 : 95) + '/16) mm² XLPE Cu'); alt = trKisim(z, b, ya - 8, R, KB, P).y;
+    }
+    // primer teçhizat listesi
+    var sat = R.primer.map(function (q) { return [q[0], q[1], q[2], String(q[3]), 'YENİ']; }), son = tablo(z, x0, ICY + 8 + sat.length * 4.7 + 12, [16, 82, 106, 14, 18], ['KOD', 'MALZEME', 'KARAKTERİSTİK', 'ADET', 'DURUM'], sat, { ad: 'PRİMER TEÇHİZAT LİSTESİ (Form-13 kodları)', h: 1.9 });
+    notlar(E, 'NOTLAR', ['Kısa devre akımları: OG ' + f(R.ik1, 1) + ' kA (' + (g.skqKay === 'tm' ? 'indirici merkezden hesaplandı' : g.skqKay === 'elle' ? 'dağıtım şirketi değeri ' + f(g.skq) + ' MVA' : 'şartname sistem değeri ' + f(g.skq) + ' MVA, SEDAŞ değeriyle doğrulanacak') + '), AG ' + f(R.ik2, 1) + ' kA.', R.ogSig ? 'OG sigortası değeri, seçilen imalatçının trafo koruma cetveliyle doğrulanır; üç faz birlikte değiştirilir.' : 'Koruma rölesi ayarları üst fiderle seçici olacak biçimde dağıtım şirketiyle belirlenir.', 'Trafo ' + R.tTip + ', ' + R.baglanti + ', uk %' + fy(R.uk) + '; P0 ve Pk değerleri ' + R.K.trafo.split(' (')[0] + ' sınırları içindedir.', 'Toprak ayırıcısı ile ana ayırıcı arasında mekanik kilit bulunur. Enerji, görünür açma, kilitleme, gerilim yokluğu kontrolü ve topraklama yapılmadan çalışılmaz.', 'Teçhizatın tamamı yürürlükteki TEDAŞ şartnamelerine uygun, tip testli ve markalı olur.', 'Trafo AG buşingleri dokunmaya karşı yalıtılır.'].concat(R.S >= 630 ? ['630 kVA ve üstünde trafo koruma rölesi (sıcaklık, basınç, gaz) açma devresine bağlanır.'] : []));
+    return { ad: 'YG TEK HAT ŞEMASI', kisa: 'YG tek hat', olcek: '-', E: E, son: son, alt: alt };
+  }
+  function trKisim(z, x, y, R, KB) {
+    var g = R.g; trafo(z, x, y, R.baglanti); kod(z, x - 12, y - 4, KB(/^8/)); z.T(x + 9, y - 3.6, 2.6, 'TR-1  ' + f(R.S) + ' kVA', { b: 1 }).T(x + 9, y - 7.4, 1.9, fy(g.Un) + '/0,4-0,231 kV, ' + R.baglanti).T(x + 9, y - 10.6, 1.9, 'uk %' + fy(R.uk) + ', ' + R.tTip);
+    var bir = g.topTip === 'birlesik'; z.L(TP, x - 6.6, y - 8, x - 38, y - 8).L(TP, x - 38, y - 8, x - 38, y - 20); topr(z, x - 38, y - 20); z.T(x - 38, y - 25, 1.8, bir ? 'birleşik' : 'koruma', { al: 'c' }).T(x - 38, y - 28, 1.7, g.tip === 'direk' ? '95 mm² çelik' : '1x120 mm² Cu', { al: 'c' });
+    z.L(TP, x - 6.6, y - 15.4, x - 15, y - 15.4).L(TP, x - 15, y - 15.4, x - 15, bir ? y - 8 : y - 20); if (!bir) { topr(z, x - 15, y - 20); z.T(x - 15, y - 25, 1.8, 'işletme', { al: 'c' }).T(x - 15, y - 28, 1.7, '1x' + islK(R) + ' NYY 20 m', { al: 'c' }); }
+    y -= 22; z.L(HT, x, y, x, y - 9).T(x + 3, y - 4.4, 1.9, (R.kabloYazi || 'bara') + ', ' + f(g.agL) + ' m'); y -= 9; z.R(SY, x - 11, y - 6, 22, 6).L(SY, x - 11, y - 6, x + 11, y).L(SY, x - 11, y, x + 11, y - 6).T(x + 14, y - 2.6, 2, 'AG pano ' + f(R.S) + ' kVA', { b: 1 }).T(x + 14, y - 5.6, 1.8, 'ana şalter 3x' + f(R.salter) + ' A');
+    return { y: y - 6 };
+  }
+  function islK(R) { return R.S >= 1000 ? 185 : R.S >= 630 ? 95 : 50; }
+
+  // ------------------------------------------------------------ 3. AG tek hat
+  function agTekHat(R, P, ck) {
+    var E = [], z = Cz(E, 0, 0, 1), g = R.g, C = cikislar(R, ck), n = C.poz.length, x0 = ICX + 4, ust = H - 28, m = x0 + 118, alt = ust - 160, i;
+    z.T(x0, H - 17, 3, 'AG TEK HAT ŞEMASI', { b: 1 }).T(x0, H - 21.5, 2, 'AG dağıtım panosu ' + f(R.S) + ' kVA, ' + R.panoTip + ', 400/231 V, 50 Hz');
+    var y = ust; z.L(HT, m, y + 14, m, y - 4); z.T(m + 3, y + 8, 2, 'TR-1 ' + f(R.S) + ' kVA').T(m + 3, y + 4.6, 1.9, (R.kabloYazi || 'bara') + ', ' + f(g.agL) + ' m');
+    z.R(CR, x0, alt, 264, ust - alt); z.T(x0 + 3, y - 5, 2.2, 'AG DAĞITIM PANOSU', { b: 1 });
+    // ana şalter
+    kesici(z, m, y - 5.4); z.T(m + 5, y - 7, 2, 'Ana şalter 3x' + f(R.salter) + ' A TMŞ', { b: 1 }).T(m + 5, y - 10.4, 1.8, 'Icu ' + R.icu + ' kA, termik ayar ≤ ' + f(R.I2) + ' A'); y -= 14.4; z.L(HT, m, y, m, y - 46);
+    // sol: iç ihtiyaç, voltmetre
+    var d = y - 6; z.C(HT, m, d, 0.6, true).L(HT, m, d, x0 + 34, d); sigY(z, x0 + 74, d, 'C 1x10 A'); z.L(HT, x0 + 34, d + 6, x0 + 34, d - 6).C(SY, x0 + 34, d + 8, 2).L(SY, x0 + 32.6, d + 6.6, x0 + 35.4, d + 9.4).L(SY, x0 + 32.6, d + 9.4, x0 + 35.4, d + 6.6).T(x0 + 30, d + 7.2, 1.8, 'pano aydınlatma 40 W', { al: 'r' }); z.P(SY, [[x0 + 31.6, d - 6], [x0 + 36.4, d - 6]]).P(SY, [[x0 + 31.6, d - 6], [x0 + 32.6, d - 8.2], [x0 + 35.4, d - 8.2], [x0 + 36.4, d - 6]]).T(x0 + 30, d - 7.6, 1.8, 'priz 10 A', { al: 'r' });
+    d = y - 21; z.C(HT, m, d, 0.6, true).L(HT, m, d, x0 + 50, d); sigY(z, x0 + 90, d, 'C 3x6 A'); z.R(SY, x0 + 38, d - 4, 12, 8).T(x0 + 44, d - 0.9, 2.2, 'V', { al: 'c', b: 1 }).T(x0 + 36, d - 0.6, 1.8, '0-500 V, komütatörlü', { al: 'r' });
+    // sağ: sabit kondansatör, parafudr
+    d = y - 6; z.C(HT, m, d, 0.6, true).L(HT, m, d, m + 62, d); sigY(z, m + 28, d, 'gG ' + f(BUS.filter(function (b) { return b >= R.sabit * 1000 / (Math.sqrt(3) * 400) * 1.6; })[0] || 125) + ' A'); z.L(SY, m + 62, d - 3, m + 62, d + 3, { lw: 0.35 }).L(SY, m + 64, d - 3, m + 64, d + 3, { lw: 0.35 }).T(m + 68, d + 0.4, 2, fy(R.sabit) + ' kVAr', { b: 1 }).T(m + 68, d - 2.8, 1.8, 'sabit kondansatör');
+    d = y - 17; z.C(HT, m, d, 0.6, true).L(HT, m, d, m + 50, d); sigY(z, m + 28, d, 'gG 125 A'); z.L(HT, m + 50, d, m + 50, d - 1.5); paraf(z, m + 50, d - 1.5); z.T(m + 55, d - 5, 1.9, 'AG parafudr Tip 1+2').T(m + 55, d - 8.2, 1.8, 'Uc ≥ 253 V, bağlantı ≤ 0,5 m');
+    // akım trafosu + ölçü
+    d = y - 36; at(z, m, d); z.T(m + 4, d + 1, 2, '3 x ' + R.pano[3] + ' A', { b: 1 }).T(m + 4, d - 2.2, 1.8, 'cl 0,5S, 5 VA, FS 5'); z.L(HT, m - 2.2, d, m - 34, d).R(SY, m - 50, d - 4.5, 16, 9).T(m - 42, d + 0.6, 1.8, 'Enerji', { al: 'c' }).T(m - 42, d - 2.4, 1.8, 'analizörü', { al: 'c' }).L(HT, m - 50, d, m - 60, d).R(SY, m - 78, d - 4.5, 18, 9).T(m - 69, d + 0.6, 1.8, 'Elektronik', { al: 'c' }).T(m - 69, d - 2.4, 1.8, 'sayaç X/5', { al: 'c' });
+    y -= 46; var adim = Math.min(34, 256 / (n + 1)), gx = x0 + 6; z.L(HT, x0 + 5, y, x0 + 259, y, { lw: 0.7 }).T(x0 + 176, y + 5.4, 1.9, 'Ana bara ' + R.pano[4] + ' mm² Cu, ' + f(R.pano[1]) + ' A').C(HT, m, y, 0.8, true);
+    for (i = 0; i <= n; i++) {
+      var x = gx + adim * (i + 0.5), c = C.c[i], q = i < n;
+      z.C(HT, x, y, 0.5, true).L(HT, x, y, x, y - 6);
+      if (!q) { z.L(TP, x, y - 6, x, y - 40); topr(z, x, y - 40); z.T(x, y - 45, 1.8, 'işletme top.', { al: 'c' }).T(x, y - 48, 1.7, '1x' + islK(R) + ' NYY', { al: 'c' }).T(x + 1, y - 4, 1.7, 'N / PEN'); continue; }
+      dsya(z, x, y - 6); z.T(x + 1.8, y - 9, 1.8, C.poz[i] + ' A').T(x + 1.8, y - 12, 1.6, 'DSYA'); if (c && c.bus) z.T(x + 1.8, y - 15, 1.6, 'gG ' + c.bus + ' A');
+      z.L(HT, x, y - 15, x, alt - 8).F(HT, [[x - 1.1, alt - 6], [x + 1.1, alt - 6], [x, alt - 9]]); z.T(x, y - 3.8 + 5.2, 1.8, 'Ç' + (i + 1), { al: 'c', b: 1 });
+      if (c && c.kablo) z.T(x - 1.2, alt + 4, 1.8, c.kablo + (c.L ? ', ' + f(c.L) + ' m' : ''), { rot: 90 });
+      sar(c ? c.ad : 'Yedek', 1.8, adim - 1.5).slice(0, 2).forEach(function (s, j) { z.T(x, alt - 13 - 3 * j, 1.8, s, { al: 'c', b: c ? 1 : 0 }); });
+    }
+    // tablo
+    var S = C.c.map(function (c, j) { return c ? ['Ç' + (j + 1), c.ad, c.kW ? f(c.kW, 1) : '-', c.kW ? f(c.I, 1) : '-', C.poz[j] + ' / ' + (c.bus || '-'), c.kablo || '-', c.iz ? f(c.iz) : '-', c.L ? f(c.L) : '-', c.du != null ? f(c.du, 2) : '-'] : null; }).filter(Boolean);
+    if (S.length) tablo(z, x0, alt - 22, [12, 66, 22, 22, 32, 44, 18, 22, 26], ['No', 'Beslenen yer', 'Güç (kW)', 'Akım (A)', 'DSYA / gG (A)', 'Kablo', 'Iz (A)', 'Boy (m)', 'Düşüm (%)'], S, { ad: 'PANO ÇIKIŞLARI', h: 1.8 });
+    else z.T(x0, alt - 26, 2, 'Çıkış yükleri girilmedi; bütün çıkışlar yedek gösterildi.');
+    notlar(E, 'NOTLAR', ['Pano ' + R.K.pano.split(' (')[0] + ' şartnamesine uygun, tip testli olur.', 'DSYA: dikey sigortalı yük ayırıcısı; buşonlar gG sınıfıdır.', 'Kablo seçimi: gG anma akımı ≤ kablonun akımı (Vatan YVV, havada). Yan yana ya da toprakta döşemede düzeltme katsayısı uygulanır.', 'Toplam kompanzasyon ihtiyacı ' + f(R.qc) + ' kVAr (cos φ ' + fy(g.cos1) + ' → ' + fy(g.cos2) + '); otomatik kademeler beslenen tesisin panosundadır.', 'AG kısa devre akımı trafo çıkışında ' + f(R.ik2, 1) + ' kA (3 faz), ' + f(R.ik1f, 1) + ' kA (faz-toprak).']);
+    return { ad: 'AG TEK HAT ŞEMASI', kisa: 'AG tek hat', olcek: '-', E: E, cikis: C };
+  }
+  function sigY(z, x, y, t) { z.R(KO, x - 4, y - 1.5, 8, 3);[-1.6, 0, 1.6].forEach(function (d) { z.L(KO, x + d, y - 2.6, x + d, y + 2.6); }); z.T(x, y + 3.6, 1.7, t, { al: 'c' }); }
+
+  // ------------------------------------------------------------ 4. yerleşim / montaj
+  // temsilî trafo ölçüleri (mm): boy, en, yükseklik
+  var TRO = { 50: [900, 650, 1250], 100: [1000, 700, 1400], 160: [1150, 750, 1450], 250: [1300, 800, 1550], 400: [1450, 900, 1650], 630: [1650, 1000, 1800], 800: [1750, 1050, 1850], 1000: [1850, 1100, 1900], 1250: [1950, 1200, 2050], 1600: [2050, 1250, 2200] };
+  function trOn(z, x, y, L, h) {   // trafo ön görünüşü: tekerlek altı (x,y) sol alt
+    var g = L * 0.62, gx = x + (L - g) / 2, t = 130, kh = h * 0.6; [0.12, 0.8].forEach(function (q) { z.C(SY, gx + g * q + 40, y + 60, 60); }); z.R(SY, gx - 30, y + t - 10, g + 60, 60).R(SY, gx, y + t + 50, g, kh - 50).R(SY, gx - 40, y + t + kh, g + 80, 45);
+    [x, gx + g].forEach(function (q) { var w = (L - g) / 2, i; z.R(SY, q, y + t + 100, w, kh - 160); for (i = 1; i < 5; i++) z.L(SY, q + w * i / 5, y + t + 100, q + w * i / 5, y + t + kh - 60); });
+    var ty = y + t + kh + 45; [0.2, 0.5, 0.8].forEach(function (q) { var bx = gx + g * q, bh = h - (ty - y), i; for (i = 0; i < 3; i++) z.R(SY, bx - 60 + i * 12, ty + bh * i / 3.6, 120 - 24 * i, bh / 3.6); z.L(SY, bx, ty + bh * 3 / 3.6, bx, ty + bh); }); return [gx + g / 2, y + h];
+  }
+  function kosk(R, P) {
+    var E = [], g = R.g, L = g.koskL, B = g.koskW, Hk = g.koskH, s = 1 / 50, ol = '1/50'; if (L > 8800) { s = 1 / 75; ol = '1/75'; }
+    var x0 = ICX + 12, q = Cz(E, 0, 0, 1), dv = 120, tr = TRO[R.S], agO = 900, trO = Math.max(1900, tr[1] + 900, tr[0] + 500), ogO = L - 2 * dv - agO - trO - 200, hw = 750, hd = 1400, hh = 2250;
+    q.T(ICX + 4, H - 17, 3, 'KÖŞK YERLEŞİM PLANI', { b: 1 }).T(ICX + 4, H - 21.5, 2, 'Ölçek ' + ol + ' (cepheler 1/75). Teçhizat ölçüleri temsilîdir, imalatçı ölçüsüyle kesinleşir.');
+    // üst görünüş
+    var z = Cz(E, x0, H - 40 - B * s, s), x1 = dv + ogO, x2 = x1 + 100 + trO, kx = x1 - 2 * hw - 60; q.T(x0, H - 29.5, 2.3, 'ÜST GÖRÜNÜŞ (çatı alınmış)', { b: 1 });
+    z.R(HT, 0, 0, L, B).R(HT, dv, dv, L - 2 * dv, B - 2 * dv).L(HT, x1, dv, x1, B - dv).L(HT, x1 + 100, dv, x1 + 100, B - dv).L(HT, x2, dv, x2, B - dv).L(HT, x2 + 100, dv, x2 + 100, B - dv);
+    [['H1', 'giriş'], ['H2', 'trafo koruma']].forEach(function (h, i) { var hx = kx + i * hw; z.R(SY, hx, B - dv - hd, hw, hd).T(hx + hw / 2, B - dv - hd / 2 + 60, 2.6, h[0], { al: 'c', b: 1 }).T(hx + hw / 2, B - dv - hd / 2 - 120, 1.5, h[1], { al: 'c' }); });
+    z.R(SY, dv + 30, B / 2 - 250, 350, 500).T(dv + 205, B / 2 - 40, 1.7, 'RED.', { al: 'c' });
+    var tx = x1 + 100 + (trO - tr[1]) / 2, ty = (B - Math.min(tr[0], B - 500)) / 2, tl = Math.min(tr[0], B - 500); z.R(SY, tx, ty, tr[1], tl);[0.22, 0.5, 0.78].forEach(function (k) { z.C(SY, tx + tr[1] * 0.3, ty + tl * k, 85).C(SY, tx + tr[1] * 0.3, ty + tl * k, 35); });[0.16, 0.38, 0.6, 0.82].forEach(function (k) { z.C(SY, tx + tr[1] * 0.72, ty + tl * k, 45); });
+    z.T(tx + tr[1] / 2, ty + 50, 1.7, f(R.S) + ' kVA', { al: 'c' }).R(SY, x2 + 130, dv + 150, agO - 130 - 250, B - 2 * dv - 300).T(x2 + 130 + (agO - 380) / 2, B / 2, 1.8, 'AG', { al: 'c', b: 1 }).T(x2 + 130 + (agO - 380) / 2, B / 2 - 150, 1.8, 'pano', { al: 'c' });
+    // kablo yolları
+    z.P('AG_KABLO', [[kx + 1.5 * hw, B - dv - hd], [kx + 1.5 * hw, dv + 180], [tx - 150, dv + 180], [tx - 150, ty + tl / 2], [tx + tr[1] * 0.3 - 90, ty + tl / 2]]).P('AG_KABLO', [[tx + tr[1] * 0.72 + 50, ty + tl * 0.5], [x2 + 130, ty + tl * 0.5]]);
+    // kapılar
+    var kp = [[dv + 350, 1200, 'OG'], [x1 + 100 + (trO - 1500) / 2, 1500, 'trafo']]; if (ogO > 3300) kp.unshift([dv + 1900, 1000, 'OG']); kp.forEach(function (k) { z.L(SY, k[0], 0, k[0], -k[1] / 2).L(SY, k[0] + k[1], 0, k[0] + k[1], -k[1] / 2); yay(z, k[0], 0, k[1] / 2, -90, 0); yay(z, k[0] + k[1], 0, k[1] / 2, 180, 270); }); z.L(SY, L, dv + 150, L + 600, dv + 150).L(SY, L, B - dv - 150, L + 600, B - dv - 150);
+    z.O(0, B + 250, L, B + 250, f(L)); z.O(-250, 0, -250, B, f(B));
+    z.O(dv, -1000, x1, -1000, f(ogO)).O(x1 + 100, -1000, x2, -1000, f(trO)).O(x2 + 100, -1000, L - dv, -1000, f(L - dv - x2 - 100));
+    // A-A kesiti
+    var y2 = H - 40 - B * s - 27 - (Hk + 200) * s; z = Cz(E, x0, y2, s); q.T(x0 + L * s + 8, y2 + Hk * s, 2.3, 'A-A KESİTİ', { b: 1 }); kabuk(z, L, Hk, dv); var td = 700;   // bodrum/kanal derinliği
+    z.R(HT, 0, -td, L, td).L(HT, dv, 0, L - dv, 0).L(HT, x1, 0, x1, Hk).L(HT, x1 + 100, 0, x1 + 100, Hk).L(HT, x2, 0, x2, Hk).L(HT, x2 + 100, 0, x2 + 100, Hk);
+    [0, 1].forEach(function (i) { var hx = kx + i * hw; z.R(SY, hx, 0, hw, hh).L(SY, hx, hh * 0.62, hx + hw, hh * 0.62).L(SY, hx, hh * 0.82, hx + hw, hh * 0.82).R(SY, hx + 150, hh * 0.68, 450, 170).R(SY, hx + 200, hh * 0.3, 350, 200).T(hx + hw / 2, hh * 0.1, 2.2, 'H' + (i + 1), { al: 'c', b: 1 }); });
+    z.R(SY, dv + 30, 900, 350, 500).T(dv + 205, 1120, 1.6, 'RED.', { al: 'c' }); var tb = trOn(z, tx - (Math.max(tr[1], 900) - tr[1]) / 2, 0, Math.max(tr[1], 900), tr[2]);
+    z.P('AG_KABLO', [[kx + 1.5 * hw, 0], [kx + 1.5 * hw, -400], [x1 + 160, -400], [x1 + 160, tr[2] + 250], [tb[0] - 250, tr[2] + 250], [tb[0] - 250, tr[2]]]).P('AG_KABLO', [[tb[0] + 250, tr[2]], [tb[0] + 250, tr[2] + 380], [x2 + 330, tr[2] + 380], [x2 + 330, 2000]]).R(SY, x2 + 130, 0, agO - 380, 2000).L(SY, x2 + 130, 1500, x2 + agO - 250, 1500);
+    z.O(-250, 0, -250, Hk, f(Hk)).O(-250, -td, -250, 0, f(td)); z.T(dv + 200, -450, 1.7, 'kablo bodrumu');
+    // cepheler (1/75)
+    var y3 = ICY + 18, s3 = 1 / 75, x3 = x0 + L * s3 + 22, x4 = x3 + B * s3 + 22; z = Cz(E, x0, y3, s3); kabuk(z, L, Hk, 0); q.T(x0 + L * s3 / 2, y3 - 10, 2.3, 'ÖN GÖRÜNÜŞ (1/75)', { al: 'c', b: 1 });
+    kp.forEach(function (k) { z.R(SY, k[0], 60, k[1], 2300).L(SY, k[0] + k[1] / 2, 60, k[0] + k[1] / 2, 2360); if (k[2] === 'trafo') [0, 1].forEach(function (i) { var px = k[0] + 80 + i * k[1] / 2, j; z.R(SY, px, 250, k[1] / 2 - 160, 750); for (j = 1; j < 8; j++) z.L(SY, px, 250 + j * 94, px + k[1] / 2 - 160, 250 + j * 94); }); z.F(KO, [[k[0] + k[1] / 2 - 420, 1500], [k[0] + k[1] / 2 - 180, 1500], [k[0] + k[1] / 2 - 300, 1710]]); });
+    z.T(kp[kp.length - 1][0] + 750, 2650, 2.4, 'TR-1', { al: 'c', b: 1 }).O(0, -260, L, -260, f(L));
+    [[x3, 'YAN GÖRÜNÜŞ, AG'], [x4, 'YAN GÖRÜNÜŞ, OG']].forEach(function (v, i) { z = Cz(E, v[0], y3, s3); kabuk(z, B, Hk, 0); q.T(v[0] + B * s3 / 2, y3 - 10, 2.3, v[1], { al: 'c', b: 1 }); if (!i) z.R(SY, 400, 60, B - 800, 2300).L(SY, B / 2, 60, B / 2, 2360); else { z.R(SY, 700, 2400, B - 1400, 500); [1, 2, 3, 4].forEach(function (n) { z.L(SY, 700, 2400 + n * 100, B - 700, 2400 + n * 100); }); } z.O(0, -260, B, -260, f(B)); if (i) z.O(B + 500, 0, B + 500, Hk, f(Hk)); });
+    if (x0 + L * s + 100 <= ICX + ICW) tablo(q, x0 + L * s + 20, H - 40, [44, 46], ['Teçhizat', 'Ölçü (mm) boy x en x yük.'], [['OG hücresi (2 adet)', hw + 'x' + hd + 'x' + hh], ['Trafo ' + f(R.S) + ' kVA', tr.join('x')], ['AG pano', (B - 2 * dv - 300) + 'x' + (agO - 380) + 'x2000'], ['Akü-redresör', '500x350x500'], ['Köşk', L + 'x' + B + 'x' + Hk]], { ad: 'TEÇHİZAT ÖLÇÜLERİ (temsilî)', h: 1.7 });
+    notlar(E, 'NOTLAR', ['Köşk TEDAŞ onaylı tip proje ve tip test raporuyla kullanılır; ölçüler imalatçının onaylı çizimiyle değiştirilir.', 'Kapılar dışa açılır, içeriden anahtarsız açılabilir olur. Her kapıya "Ölüm Tehlikesi" levhası konur.', 'Hücre önünde yalıtkan halı, merkezde tek hat şeması, ilk yardım levhası, manevra eldiveni ve ıstanka bulundurulur.', 'Trafo altında yağ toplama çukuru tüm yağı alacak hacimde yapılır.', 'Zemin tesviye betonu ve köşk çevresinde 1 m tretuvar yapılır.', 'Kapı, panjur ve bütün metal kısımlar potansiyel dengeleme barasına bağlanır (Topraklama planı).']);
+    return { ad: 'KÖŞK YERLEŞİM PLANI', kisa: 'Köşk yerleşim', olcek: ol + ', 1/75', E: E, sigmiyor: ogO < 2 * hw + 600 };
+  }
+  function kabuk(z, L, h, dv) { z.R(HT, 0, 0, L, h); if (dv) z.L(HT, dv, 0, dv, h).L(HT, L - dv, 0, L - dv, h); z.PK(HT, [[-80, h], [L + 80, h], [L, h + 200], [0, h + 200]]); }
+  function yay(z, x, y, r, a1, a2) { var n = 10, p = [], i; for (i = 0; i <= n; i++) { var a = (a1 + (a2 - a1) * i / n) * Math.PI / 180; p.push([x + r * Math.cos(a), y + r * Math.sin(a)]); } z.P(SY, p); }
+  function egri(z, k, p0, p1, p2) { var p = [], i, t; for (i = 0; i <= 12; i++) { t = i / 12; p.push([(1 - t) * (1 - t) * p0[0] + 2 * t * (1 - t) * p1[0] + t * t * p2[0], (1 - t) * (1 - t) * p0[1] + 2 * t * (1 - t) * p1[1] + t * t * p2[1]]); } z.P(k, p); }
+  function izol(z, x, y, h, yat) { for (var i = 0; i < 3; i++) { if (yat) z.R(SY, yat > 0 ? x + h * i / 3 : x - h * (i + 1) / 3, y - 70 + i * 8, h / 3, 140 - 16 * i); else z.R(SY, x - 70 + i * 8, y + h * i / 3, 140 - 16 * i, h / 3); } }
+  // direk gövdesi: gömme gm, zemin üstü hu; taban genişliği wa, tepe wt; merkez x=0
+  function govde(z, hu, gm, wa, wt, demir) {
+    var ge = function (y) { return wa + (wt - wa) * (y + gm) / (hu + gm); }; z.L(HT, -ge(-gm) / 2, -gm, -ge(hu) / 2, hu).L(HT, ge(-gm) / 2, -gm, ge(hu) / 2, hu).L(HT, -ge(hu) / 2, hu, ge(hu) / 2, hu).L(HT, -ge(-gm) / 2, -gm, ge(-gm) / 2, -gm);
+    if (demir) { var y = -gm, sg = 1; while (y < hu - 250) { var y2 = Math.min(hu, y + ge(y) * 0.8); z.L(CR, sg * ge(y) / 2, y, -sg * ge(y2) / 2, y2); sg = -sg; y = y2; } } return ge;
+  }
+  function direk(R, P) {
+    var E = [], g = R.g, q = Cz(E, 0, 0, 1), gm = 2000, hu = Math.max(9, g.direkBoy) * 1000 - gm, dem = g.direkTip !== 'beton', ol = hu + gm > 14500 ? 100 : 75, s = 1 / ol, tr = TRO[R.S], kv = fy(R.Um) + ' kV', wt = dem ? 550 : 350, wa = dem ? 900 : 650;
+    q.T(ICX + 4, H - 17, 3, 'DİREK TİPİ TRAFO MONTAJ PLANI', { b: 1 }).T(ICX + 4, H - 21.5, 2, 'Ölçek 1/' + ol + '. Teçhizat ölçüleri temsilîdir, imalatçı ölçüsüyle kesinleşir.');
+    var zy = ICY + 44, z = Cz(E, ICX + 92, zy, s), ph = Math.round(hu * 0.56 / 100) * 100, ge = govde(z, hu, gm, wa, wt, dem);
+    q.T(ICX + 92, zy - 38, 2.4, 'YAN GÖRÜNÜŞ', { al: 'c', b: 1 }); z.L(HT, -6300, 0, 4600, 0, { lw: 0.4 }).R(CR, -800, -gm - 100, 1600, gm + 250);
+    // tepe: izolatörler ve hat
+    z.R(SY, -650, hu - 90, 1300, 90); izol(z, 0, hu, 330); izol(z, -650, hu - 45, 330, -1); izol(z, 650, hu - 45, 330, 1); z.L(HT, -980, hu - 45, -3600, hu + 20).K(-3000, hu + 5, -3600, hu + 420, [P.bagAd || 'YG hattı']); egri(z, HT, [-980, hu - 45], [0, hu + 760], [980, hu - 45]);
+    // parafudr solda
+    var py = hu - 900; z.R(SY, -1000, py - 700, 1000 - ge(py) / 2, 80).R(KO, -960, py - 620, 130, 560); for (var i = 1; i < 6; i++) z.L(KO, -990, py - 620 + i * 95, -800, py - 620 + i * 95); egri(z, HT, [-895, py - 60], [-820, hu - 400], [-980, hu - 45]); egri(z, TP, [-895, py - 620], [-880, py - 1150], [-ge(py - 1200) / 2, py - 1250]);
+    z.K(-960, py - 340, -2500, py - 340, ['OG parafudr, 3 adet', kv + ', 10 kA'], false);
+    // sigortalı ayırıcı sağda
+    var ax = ge(hu - 900) / 2 + 60, ay = hu - 1900; z.R(SY, ax, ay, 110, 1500);[0, 640, 1400].forEach(function (d) { izol(z, ax + 110, ay + 60 + d, 330, 1); }); z.L(SY, ax + 470, ay + 1460, ax + 470, ay + 700).L(SY, ax + 470, ay + 700, ax + 820, ay + 1240).R(KO, ax + 430, ay + 60, 80, 600); egri(z, HT, [980, hu - 45], [1150, hu - 300], [ax + 470, ay + 1460]); z.K(ax + 470, ay + 1000, 2300, ay + 1450, ['Sigortalı ayırıcı, toprak bıçaklı', kv + ', 630 A, ' + (R.ik1 > 16 ? 25 : 16) + ' kA', 'sigorta 3 x ' + fy(R.ogSig) + ' A']);
+    // platform ve trafo
+    var tb0 = ge(ph) / 2 + 350, pl = tb0 + tr[0] + 350; z.R(HT, -ge(ph) / 2, ph - 100, pl + ge(ph) / 2, 100).L(SY, ge(ph - 900) / 2, ph - 900, pl - 300, ph - 100).L(SY, pl - 40, ph, pl - 40, ph + 1000).L(SY, pl, ph, pl, ph + 1000).L(SY, pl - 40, ph + 1000, pl, ph + 1000); var tt = trOn(z, tb0, ph, tr[0], tr[2]); egri(z, HT, [ax + 470, ay + 60], [ax + 700, tt[1] + 500], [tt[0], tt[1]]); z.K(tb0 + tr[0] * 0.8, ph + 700, 3000, ph + 1250, ['Trafo ' + f(R.S) + ' kVA', fy(g.Un) + '/0,4 kV, ' + R.baglanti]);
+    // tırmanma engeli ve levha
+    z.R(KO, -ge(4000) / 2 - 150, 4000, ge(4000) + 300, 60);[-0.5, 0, 0.5].forEach(function (k) { z.L(KO, k * (ge(4000) + 300), 4060, k * (ge(4000) + 420), 4200); }); z.K(ge(4000) / 2 + 150, 4030, 1300, 4030, ['Tırmanma engeli, en az 4 m']); z.F(KO, [[-130, 2500], [130, 2500], [0, 2730]]).K(130, 2540, 1300, 2540, ['Ölüm tehlikesi levhası, en az 2,5 m']);
+    // pano
+    var dp = R.panoDirek, pw = 800, phh = dp ? 1100 : 1500, bx, by; if (dp) { bx = -ge(1700) / 2 - 60 - 420; by = 1200; z.R(SY, bx, by, 420, phh).R(SY, bx - 40, by + phh, 500, 50); z.K(bx, by + 700, -2300, by + 900, ['AG pano ' + f(R.S) + ' kVA', 'ana şalter 3x' + f(R.salter) + ' A'], false); z.P('AG_KABLO', [[tb0, ph + 350], [ge(ph) / 2, ph + 250], [-ge(ph) / 2 - 40, ph + 250], [-ge(3000) / 2 - 40, by + phh + 50]]); }
+    else { bx = -4200; by = 250; z.R(SY, bx - 60, 0, pw + 120, by).R(SY, bx, by, pw, phh).L(SY, bx + pw / 2, by, bx + pw / 2, by + phh).R(SY, bx - 80, by + phh, pw + 160, 60); z.K(bx + pw / 2, by + phh + 60, bx - 1300, by + phh + 700, ['AG pano ' + f(R.S) + ' kVA', 'ana şalter 3x' + f(R.salter) + ' A']); z.P('AG_KABLO', [[tb0, ph + 350], [ge(ph) / 2, ph + 250], [-ge(ph) / 2 - 40, ph + 250], [-ge(300) / 2 - 40, 300], [-ge(0) / 2 - 40, -700], [bx + 300, -700], [bx + 300, by]]); }
+    z.K(-ge(ph - 1200) / 2 - 40, ph - 1300, -1900, ph - 1000, [R.kabloYazi || '', f(g.agL) + ' m'], false);
+    // topraklama inişleri
+    z.P(TP, [[ge(200) / 2, 400], [ge(200) / 2 + 60, -500], [4000 + 450, -500]]).R(TP, 4410, -2500, 80, 2000); z.K(4450, -1500, 1500, -2350, ['Koruma top. kazığı', 'L 65x65x7, ' + fy(g.cubukL) + ' m'], true);
+    // ölçüler
+    z.O(-6000, 0, -6000, hu, f(hu / 1000, 1) + ' m').O(-6000, -gm, -6000, 0, f(gm / 1000, 1) + ' m').O(5450, 0, 5450, ph, f(ph / 1000, 1) + ' m').O(ge(0) / 2, -650, 4450, -650, '4 m');
+    // ön görünüş
+    var x2 = ICX + 210, z2 = Cz(E, x2, zy, s); ge = govde(z2, hu, gm, wa, wt, dem); q.T(x2, zy - 38, 2.4, 'ÖN GÖRÜNÜŞ', { al: 'c', b: 1 }); z2.L(HT, -3200, 0, 3600, 0, { lw: 0.4 }).R(CR, -800, -gm - 100, 1600, gm + 250).R(HT, -1500, hu - 180, 3000, 120);[-1350, 0, 1350].forEach(function (x) { izol(z2, x, hu - 60 + (x ? 0 : 60), 330); });
+    [-1100, 0, 1100].forEach(function (x) { z2.R(KO, x - 55, hu - 1700, 110, 520).L(SY, x, hu - 1180, x, hu - 620).L(HT, x, hu - 620, x * 1.227, hu + 200); }); z2.R(HT, -1300, hu - 1850, 2600, 90);
+    z2.R(HT, -1200, ph - 100, 2400, 100); var t2 = Math.max(tr[1], 800); trOn(z2, -t2 / 2, ph, t2, tr[2]);[-1200, 1160].forEach(function (x) { z2.R(SY, x, ph, 40, 1000); }); z2.L(SY, -1200, ph + 1000, 1200, ph + 1000); [-420, 0, 420].forEach(function (x, i) { egri(z2, HT, [(i - 1) * 1100, hu - 1700], [(i - 1) * 900, ph + tr[2] + 500], [(i - 1) * t2 * 0.186, ph + tr[2]]); });
+    z2.R(KO, -ge(4000) / 2 - 150, 4000, ge(4000) + 300, 60).F(KO, [[-130, 2500], [130, 2500], [0, 2730]]); if (dp) z2.R(SY, -300, 1200, 600, phh).L(SY, 0, 1200, 0, 1200 + phh);
+    z2.O(-1500, hu + 700, 1500, hu + 700, '3 m').O(-1200, ph - 500, 1200, ph - 500, '2,4 m').O(3000, ph, 3000, hu - 1700, f((hu - 1700 - ph) / 1000, 1) + ' m');
+    notlar(E, 'NOTLAR', ['Direk: ' + (dem ? 'galvanizli demir' : 'beton') + ' trafo direği, ' + f(g.direkBoy) + ' m, gömme en az 2 m. Tepe kuvveti hat, rüzgâr/buz ve trafo için ' + (R.direkEk || 500) + ' kg ek yükle statik hesaptan seçilir; bu hesap paftada yoktur.', 'Trafo platformu, korkuluk ve bütün metal kısımlar koruma topraklamasına bağlanır.', 'Parafudr trafoya olabildiğince yakın konur; toprak bağlantısı en az 25 mm² örgülü bakırdır.', 'Ayırıcı kumanda kolu kilitlenebilir olur; kol altında 3 m yarıçaplı alan 10 cm grobetonla kaplanır ve kol topraklanır.', 'Tırmanma engeli en az 4 m, tehlike levhası en az 2,5 m yüksekliğe konur.', 'Direkteki kablo zeminden 2,5 m yüksekliğe kadar galvanizli boru ile korunur.', 'YG hattı, yol ve yapılara yaklaşma mesafeleri Kuvvetli Akım Tesisleri Yönetmeliğine göre yerinde kontrol edilir.']);
+    return { ad: 'TRAFO MONTAJ PLANI', kisa: 'Direk montaj', olcek: '1/' + ol, E: E };
+  }
+
+  // ------------------------------------------------------------ 5. topraklama
+  function topraklama(R, P) {
+    var E = [], g = R.g, q = Cz(E, 0, 0, 1), dir = g.tip === 'direk', bir = g.topTip === 'birlesik', kz = (g.kazikL ? 'L 65x65x7 mm' : 'Ø' + fy(g.cubukCap) + ' mm') + ', ' + fy(g.cubukL) + ' m', s = 1 / 75, hesap = g.topCizim !== 'tip', nk = R.nk || (dir ? 3 : 6), ni = R.ni || 3, tab = dir ? 3 : 6;
+    q.T(ICX + 4, H - 17, 3, 'TOPRAKLAMA PLANI', { b: 1 }).T(ICX + 4, H - 21.5, 2, 'Ölçek 1/75; kırık çizgili bölümler ölçeksizdir.');
+    var kazik = function (z, x, y) { z.C(TP, x, y, 130).C(TP, x, y, 60, true); }, z, cx, cy, isX, isY;
+    if (dir) {
+      z = Cz(E, ICX + 92, H - 84, s); z.R(HT, -400, -400, 800, 800).L(HT, -400, -400, 400, 400).L(HT, -400, 400, 400, -400).T(0, 620, 2, 'Trafo direği', { al: 'c', b: 1 });
+      [[4400, 0], [-4400, 0], [0, -4400]].slice(0, Math.min(3, nk)).forEach(function (k) { z.L(TP, Math.sign(k[0]) * 400, Math.sign(k[1]) * 400, k[0], k[1], { lw: 0.4 }); kazik(z, k[0], k[1]); });
+      z.O(400, 350, 4400, 350, '4 m').T(1000, -330, 1.8, '30x3,5 mm galvanizli şerit').T(-4400, 350, 1.8, kz, { al: 'c' }).T(300, -4500, 1.8, kz); isX = 1500; isY = -1700; z.P(TP, [[400, -250], [900, -900]]);
+      cx = 0; cy = 0; z.C(CR, 0, 0, 3000).T(-1900, 1500, 1.7, 'R = 3 m grobeton', {}).T(-1900, 1250, 1.7, '10 cm', {});
+    } else {
+      var L = g.koskL, B = g.koskW, a = 1000, tr = TRO[R.S], dv = 120, agO = 900, trO = Math.max(1900, tr[1] + 900, tr[0] + 500), x1 = L - dv - agO - trO - 100 - dv, x2 = x1 + 100 + trO;
+      z = Cz(E, ICX + 30, H - 58 - (B + a) * s, s); z.R(HT, 0, 0, L, B).L(HT, x1, 0, x1, B).L(HT, x2, 0, x2, B);
+      var T0 = [[-a, B + a], [L / 2, B + a], [L + a, B + a], [L + a, -a], [L / 2, -a], [-a, -a]]; z.PK(TP, T0, { lw: 0.45 }); T0.slice(0, Math.min(6, nk)).forEach(function (k) { kazik(z, k[0], k[1]); });
+      z.T(-a, B + a + 300, 1.8, kz, { al: 'c' }).T(L / 2, B + a + 300, 1.8, kz, { al: 'c' }).T(L / 4, B + a + 120, 1.8, '30x3,5 mm galvanizli şerit', { al: 'c' });
+      [['H1', x1 - 1560], ['H2', x1 - 810]].forEach(function (h) { z.R(SY, h[1], B - 120 - 1400, 750, 1400).T(h[1] + 375, B - 900, 2.2, h[0], { al: 'c', b: 1 }).L(TP, h[1] + 375, B - 1520, h[1] + 375, 700).C(TP, h[1] + 375, B - 1520, 40, true); }); var tx = x1 + 100 + (trO - tr[1]) / 2, tl = Math.min(tr[0], B - 800), ty = (B - tl) / 2 + 150; z.R(SY, tx, ty, tr[1], tl).T(tx + tr[1] / 2, ty + tl / 2, 1.9, 'TR-1', { al: 'c', b: 1 }).R(SY, x2 + 130, 270, 520, B - 540).T(x2 + 390, B / 2, 1.7, 'AG', { al: 'c' });
+      // PDB
+      z.R(KO, x1 - 1400, 260, 1100, 130).T(x1 - 1600, 280, 1.8, 'PDB', { al: 'r', b: 1 }).P(TP, [[x1 - 1185, 700], [x1 - 1185, 390]]).P(TP, [[x1 - 435, 700], [x1 - 435, 390]]).P(TP, [[tx + 60, ty], [tx + 60, 325], [x1 - 300, 325]]).P(TP, [[x2 + 300, 270], [x2 + 300, 200], [x1 - 500, 200], [x1 - 500, 260]]).P(TP, [[x1 - 1300, 260], [x1 - 1300, -a]], { lw: 0.4 }); kazikBag(z, x1 - 1300, -a);
+      [[1500, 0], [x1 + 700, 0], [L, B / 2]].forEach(function (k) { z.C(TP, k[0], k[1], 50, true); }); isX = tx + tr[1] * 0.8; isY = -a - 700; if (!bir) z.L(TP, isX, ty, isX, isY);
+    }
+    // işletme topraklaması
+    if (!bir) {
+      var ix = isX, iy = isY; if (dir) { ix = 900; iy = -900; z.P(TP, [[900, -900], [5600, -900]]); } var kx = dir ? 5600 : ix, ky = dir ? -900 : isY;
+      if (dir) { z.L(TP, 5500, -1100, 5700, -700).L(TP, 5650, -1100, 5850, -700).L(TP, 5750, -900, 7600, -900).T(3000, -800, 1.8, 'işletme: 1x' + islK(R) + ' mm² NYY'); z.O(400, -1500, 7600, -1500, 'en az 20 m'); ucgen(z, 7600, -900, 0); }
+      else { z.L(TP, kx - 180, ky - 60, kx + 180, ky + 60).L(TP, kx - 180, ky - 180, kx + 180, ky - 60).L(TP, kx, ky - 120, kx, ky - 900); z.T(kx + 250, ky - 300, 1.8, '1x' + islK(R) + ' mm² NYY, en az 20 m'); ucgen(z, kx, ky - 900, 1); }
+    }
+    function ucgen(zz, x, y, alt) { var u = 2000, h = u * 0.866, p = alt ? [[x, y], [x - u / 2, y - h], [x + u / 2, y - h]] : [[x, y], [x + h, y + u / 2], [x + h, y - u / 2]]; zz.PK(TP, p, { lw: 0.4 }); p.slice(0, Math.min(3, ni)).forEach(function (k) { kazik(zz, k[0], k[1]); }); zz.T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h + 200 : y + 250, 2, 'İŞLETME TOPRAKLAMASI', { b: 1 }).T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h - 60 : y, 1.8, Math.min(3, ni) + ' x ' + kz).T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h - 300 : y - 250, 1.8, 'ara 2 m'); }
+    function kazikBag(zz, x, y) { zz.C(TP, x, y, 45, true); }
+    // ilave kazık hattı (hesaba göre)
+    var y0 = dir ? ICY + 116 : H - 62, qx = dir ? ICX + 6 : ICX + 150, ilk = nk - tab, ili = bir ? 0 : ni - 3; if (ilk > 0 || ili > 0) {
+      var hat = function (yy, ad, k, nere) { q.T(qx, yy + 5, 1.9, ad + ': ' + k + ' ilave kazık, ' + fy(g.aralik) + ' m arayla, ' + f(k * g.aralik) + ' m şerit (' + nere + ' uzatılır)', { b: 1 }); q.L(TP, qx, yy, qx + 64, yy, { lw: 0.4 }).L(TP, qx + 64, yy - 2, qx + 67, yy + 2).L(TP, qx + 67, yy - 2, qx + 70, yy + 2).L(TP, qx + 69, yy, qx + 104, yy, { lw: 0.4 });[12, 34, 56, 92].forEach(function (d, i) { q.C(TP, qx + d, yy, 1.7).C(TP, qx + d, yy, 0.8, true).T(qx + d, yy - 4.6, 1.7, ['1', '2', '3', String(k)][i], { al: 'c' }); }); };
+      if (ilk > 0) { hat(y0, 'Koruma', ilk, dir ? 'şeritten' : 'halkadan'); y0 -= 17; } if (ili > 0) hat(y0, 'İşletme', ili, 'üçgenden');
+    }
+    // alt sıra: kazık detayı, PDB detayı, tablo
+    var d = Cz(E, ICX + 26, ICY + 72, 1 / 75); q.T(ICX + 4, ICY + 80, 2.2, 'KAZIK DETAYI (1/75)', { b: 1 }); d.L(HT, -1300, 0, 3600, 0, { lw: 0.35 }).L(CR, -1300, -500, 300, -500).R(TP, 0, -500 - g.cubukL * 1000, 90, g.cubukL * 1000).L(TP, 45, -500, 3400, -500, { lw: 0.4 }).T(-1300, 60, 1.7, '').O(-900, -500 - g.cubukL * 1000, -900, -500, fy(g.cubukL) + ' m').T(700, -430, 1.7, '30x3,5 mm şerit').T(1400, -240, 1.7, 'en az 50 cm').T(250, -1500, 1.7, g.kazikL ? 'L 65x65x7 mm' : 'Ø' + fy(g.cubukCap) + ' mm').T(250, -1760, 1.7, 'galvanizli');
+    var bx = ICX + 86, by = ICY + 62; q.T(bx, ICY + 80, 2.2, 'POTANSİYEL DENGELEME BARASI', { b: 1 }).R(KO, bx, by, 62, 6);
+    var bl = dir ? ['trafo gövdesi 1x95', 'parafudr 1x50', 'ayırıcı ve kol 1x50', 'pano gövdesi 1x50', 'direk 95 mm² çelik'] : ['hücreler 1x' + (g.notr === 'direkt' ? 95 : 35), 'trafo gövdesi 1x' + (R.S > 1000 ? 185 : 120), 'AG pano PE 1x' + (R.S > 1000 ? 185 : 120), 'kapı, panjur 1x35', 'halka 95 mm² çelik']; bl.forEach(function (t, i) { var x = bx + 6 + 12.5 * i; q.C(TP, x, by + 3, 1).L(TP, x, by + 2, x, by - 6 - 4 * i).L(TP, x, by - 6 - 4 * i, bx + 66, by - 6 - 4 * i).T(bx + 67, by - 6.7 - 4 * i, 1.8, t + (/çelik/.test(t) ? '' : ' mm² Cu')); });
+    q.T(bx, by + 8, 1.8, dir ? 'direk dibinde, 30x5 mm bakır bara' : '30x5 mm kaplı bakır bara, duvarda izolatör üstünde');
+    var sn = bir ? [['Birleşik', fy(Math.floor(R.reMax * 100) / 100) + ' Ω', f(R.RE, 2) + ' Ω', String(nk), String(R.nkHesap || '> 80')]] : [['Koruma', fy(Math.floor(R.reMax * 100) / 100) + ' Ω', f(R.RE, 2) + ' Ω', g.reOlcum > 0 ? 'ölçüldü' : String(nk), String(R.nkHesap || '> 80')], ['İşletme', '2 Ω', f(R.RB, 2) + ' Ω', g.rbOlcum > 0 ? 'ölçüldü' : String(ni), String(R.niHesap || '> 80')]];
+    tablo(q, ICX + 4, ICY + 15, [40, 52, 52, 52, 68], ['Topraklama', 'Sınır direnç', 'Bu düzenin hesabı', 'Çizilen kazık', 'Hesaba göre kazık (ρ = ' + f(g.rho) + ' Ω·m)'], sn, { h: 1.8 });
+    notlar(E, 'NOTLAR', ['Topraklama direnci ölçülür; sınır değer sağlanana kadar kazık ve şerit eklenir. Ölçüm tutanağı olmadan tesis işletmeye alınmaz.', 'Koruma topraklaması sınırı: toprak hatası ' + (g.tHata === 'uzun' ? 'uzun süreli' : fy(+g.tHata) + ' s') + ' için izin verilen dokunma gerilimi ' + f(R.Utp) + ' V, OG nötr direnci ' + fy(g.rn) + ' Ω.', bir ? 'Koruma ve işletme topraklaması birleşiktir.' : 'Koruma ile işletme topraklayıcıları arası en az 20 m olur; işletme iletkeni yalıtkan kabloyla ve boru içinde götürülür.', 'Şerit en az 50 cm derinlikte döşenir; ekler çift cıvatalı klemens ya da termokaynakla yapılır, korozyona karşı korunur.', dir ? 'Direk, platform, ayırıcı kolu ve pano gövdesi koruma topraklamasına bağlanır.' : 'Kapı, panjur, hücre, trafo gövdesi, tavan ve taban donatısı potansiyel dengeleme barasına bağlanır.', 'Toprak özdirenci yerinde ölçülerek hesap yenilenir.']);
+    return { ad: 'TOPRAKLAMA PLANI', kisa: 'Topraklama', olcek: '1/75', E: E };
+  }
+
+  // ------------------------------------------------------------ 6. kablo kanalı
+  function capAg(S) { return S >= 240 ? 62 : S >= 185 ? 56 : S >= 150 ? 51 : S >= 120 ? 47 : S >= 95 ? 43 : S >= 70 ? 38 : S >= 50 ? 33 : S >= 35 ? 30 : S >= 25 ? 27 : 22; }   // yaklaşık dış çap, mm
+  function kanal(R, P, ck) {
+    var E = [], g = R.g, q = Cz(E, 0, 0, 1), s = 1 / 20, C = cikislar(R, ck).c.filter(function (c) { return c && c.kablo; }), og = !!R.ogKesit, dog = og ? Math.round((26 + Math.sqrt(R.ogKesit) * 1.13) * 2.15) : 0, dag = C.length ? C.map(function (c) { return capAg(parseInt(c.kablo.split('x')[1], 10)); }) : [capAg((R.kablo || {}).S || 120)];
+    q.T(ICX + 4, H - 17, 3, 'KABLO KANALI DETAYLARI', { b: 1 }).T(ICX + 4, H - 21.5, 2, 'Ölçek 1/20');
+    var gen2 = function (D) { var t = 140; D.forEach(function (d, i) { t += d + (i ? Math.max(70, d, D[i - 1]) : 0); }); return Math.max(400, Math.ceil(t / 100) * 100); };
+    var kes = function (ox, oy, ad, w, h, satir, yol) {   // satir: [{D:[çap], ad, uc}] alttan üste
+      var z = Cz(E, ox, oy, s), y = -h, i; q.T(ox + w * s / 2, oy + 9, 2.3, ad, { al: 'c', b: 1 }); z.L(HT, -260, 0, w + 260, 0, { lw: 0.35 }).R(HT, 0, -h, w, h); if (yol) { z.R(CR, -260, -150, w + 520, 150); for (i = 0; i < 8; i++) z.L(CR, -260 + i * (w + 520) / 8, -150, -260 + (i + 1) * (w + 520) / 8, 0); }
+      satir.forEach(function (st) { var D = st.D, t = D.reduce(function (a, d, j) { return a + d + (j ? Math.max(70, d, D[j - 1]) : 0); }, 0), x = (w - t) / 2, dm = Math.max.apply(null, D); z.L(CR, 0, y + 100, w, y + 100, { d: 1 }); D.forEach(function (d, j) { if (j) x += Math.max(70, d, D[j - 1]); var r = d / 2; if (yol) z.C(SY, x + r, y + 100 + 55, 55).C('AG_KABLO', x + r, y + 100 + 26, 25); if (st.uc) { var rr = d / 4.3; z.C('AG_KABLO', x + r - rr, y + 100 + rr, rr).C('AG_KABLO', x + r + rr, y + 100 + rr, rr).C('AG_KABLO', x + r, y + 100 + rr * 2.73, rr); } else if (!yol) z.C('AG_KABLO', x + r, y + 100 + r, r); x += d; }); var yk = y + 100 + (yol ? 110 : dm) + 100; z.L(CR, 0, yk, w, yk, { d: 1 }); z.K(w * 0.8, y + 100 + dm / 2, w + 330, y + 100 + dm / 2 + 20, [st.ad]); z.R(KO, 40, yk, w - 80, 50); z.K(w * 0.9, yk + 25, w + 330, yk + 130, ['tuğla / plaka']); y = yk + 50; });
+      z.K(w * 0.9, -h + 50, w + 330, -h - 20, ['elenmiş kum 10 + 10 cm']); if (y + 150 < -200) z.L(KO, 30, -300, w - 30, -300, { lw: 0.5, d: 1 }).K(w * 0.9, -300, w + 330, -270, ['ikaz bandı']); z.K(w * 0.9, -190, w + 330, -110, [yol ? 'yol kaplaması ve mekanik stabilize' : 'sıkıştırılmış dolgu']); z.O(0, -h - 160, w, -h - 160, 'G = ' + f(w / 10) + ' cm'); z.O(-330, -h, -330, 0, f(h / 10) + ' cm');
+    };
+    var ogT = og ? { D: [dog], ad: 'OG 3x(1x' + R.ogKesit + '/' + R.siper + ') üçgen demet', uc: 1 } : null, agT = { D: dag.slice(0, 6), ad: C.length ? 'AG kabloları (' + Math.min(6, C.length) + ' adet)' : 'AG kablosu' }, y1 = H - 46, y2 = H - 150, yer = [[ICX + 26, y1], [ICX + 158, y1], [ICX + 26, y2], [ICX + 158, y2]], n = 0, T = [], koy = function (ad, w, h, st, yol, ac) { var p = yer[n++]; kes(p[0], p[1], ad, w, h, st, yol); T.push([ad, f(w / 10), f(h / 10), ac]); };
+    if (og) koy('TİP-1  OG KABLO KANALI', gen2([dog]), 1000, [ogT], false, 'merkez besleme kablosu');
+    koy('TİP-2  AG KABLO KANALI', gen2(agT.D), 800, [agT], false, 'pano çıkış kabloları');
+    koy('TİP-3  AG YOL GEÇİŞİ', gen2(agT.D.map(function () { return 110; })), 1000, [{ D: agT.D.map(function () { return 110; }), ad: 'Ø110 mm boru içinde AG' }], true, 'araç geçen yol, boru içinde');
+    if (og) koy('TİP-4  OG VE AG BİRLİKTE', Math.max(gen2([dog]), gen2(agT.D)), 1200, [ogT, agT], false, 'OG altta, AG üstte');
+    tablo(q, ICX + 4, ICY + 42, [70, 34, 34, 126], ['Kanal tipi', 'Genişlik (cm)', 'Derinlik (cm)', 'Kullanıldığı yer'], T, { ad: 'KANAL ÖLÇÜLERİ', h: 1.9 });
+    notlar(E, 'NOTLAR', ['Kanal genişliği G = kablo çapları + aralıklar + 2 x 7 cm; 10 cm\'lik dilime yuvarlanır. Kablo dış çapı 7 cm\'yi geçerse aralık kablo çapı kadar alınır.', 'Araç geçen yolda derinlik en az 1 m, karayolu, demiryolu ve su kanalı altında koruyucunun üstü en az 1,5 m derinde olur.', 'Kablo, elenmiş kum yatağa serilir; üstü kum ve tuğla ya da plaka ile örtülür, ikaz bandı çekilir.', 'Boru içindeki geçişlerde boru çapı kablo dış çapının en az 1,5 katıdır; boş boru ağızları kapatılır.', 'Gaz, su, kanalizasyon ve haberleşme hatlarına yaklaşma ve kesişme mesafeleri ilgili yönetmeliğe göre uygulanır.', 'Kablo dış çapları yaklaşıktır; imalatçı değerleriyle kontrol edilir.']);
+    return { ad: 'KABLO KANALI DETAYLARI', kisa: 'Kablo kanalı', olcek: '1/20', E: E };
+  }
+
+  // ------------------------------------------------------------ takım
+  function takim(R, G) {
+    if (!R || R.eksik) return []; G = G || {}; var P = {}, k; for (k in ATR) P[k] = G[k] != null && G[k] !== '' ? String(G[k]) : ATR[k]; P.bagAd = G.bagAd || ''; P.yapiAd = G.yapiAd || ''; if (!P.isAdi) P.isAdi = [P.il, P.ilce, P.mahalle].filter(Boolean).join(' ') + (P.il ? ' ' : '') + (G.ad || '') + ' ' + f(R.S) + ' kVA trafo merkezi projesi'; P.isAdi = P.isAdi.trim();
+    var L = [vaziyet(R, P, G.vaz), ygTekHat(R, P), agTekHat(R, P, G.ck), R.g.tip === 'direk' ? direk(R, P) : kosk(R, P), topraklama(R, P), kanal(R, P, G.ck)];
+    L.forEach(function (q, i) { q.no = i + 1; var A = []; antet(A, P, q.ad, q.olcek, i + 1, L.length); q.E = A.concat(q.E); });
+    return L;
+  }
+  // bütün paftalar tek çizimde yan yana (DXF)
+  function yanYana(L) { var E = []; L.forEach(function (p, i) { var dx = i * (W + 30); p.E.forEach(function (e) { var c = Object.assign({}, e); ['x', 'x1', 'x2', 'cx'].forEach(function (k) { if (c[k] != null) c[k] += dx; }); if (c.p) c.p = c.p.map(function (q) { return [q[0] + dx, q[1]]; }); E.push(c); }); }); return E; }
+  var api = { takim: takim, yanYana: yanYana, cikislar: cikislar, ATR: ATR, W: W, H: H };
+  if (typeof module !== 'undefined') module.exports = api; else root.TuelsanOGPafta = api;
+})(typeof window !== 'undefined' ? window : this);
