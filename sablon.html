@@ -1006,6 +1006,7 @@ details.cikti-diger > summary .note { text-transform: none; letter-spacing: 0; f
 .ana[hidden] { display: none }
 body.ana-acik .bar, body.ana-acik .shell { visibility: hidden }
 body.ana-acik .ana, body.ana-acik .ana * { visibility: visible }
+body.ana-acik .toast { z-index: 2100 }
 .ana[hidden], .ana[hidden] * { visibility: hidden }
 .ana-kart { position: relative; background: var(--panel); border: 1px solid var(--kenar); border-radius: 22px; box-shadow: 0 18px 50px rgba(15,23,42,.10); width: min(920px, 100%); padding: 72px 44px 46px; text-align: center; margin: 20px 0 }
 .ana-rozet { position: absolute; top: -25px; left: 50%; transform: translateX(-50%); background: #0f1b3d; color: #fff; border: 1px solid var(--kenar); border-radius: 999px; padding: 13px 30px; font-weight: 700; font-size: 16px; letter-spacing: .3px; display: flex; gap: 10px; align-items: center; white-space: nowrap; box-shadow: 0 6px 18px rgba(15,23,42,.18) }
@@ -1014,13 +1015,36 @@ body.ana-acik .ana, body.ana-acik .ana * { visibility: visible }
 .ana-cizgi { width: 60px; height: 4px; border-radius: 4px; background: #E8A317; margin: 12px auto 0 }
 .ana-alt-yazi { color: var(--yazi-2); font-size: 15px; margin: 14px auto 0; max-width: 620px; line-height: 1.5 }
 .ana-secenekler { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap; margin-top: 34px }
-.ana-sec { flex: 1 1 290px; max-width: 370px; min-height: 260px; border: 2px solid var(--kenar); background: var(--panel); border-radius: 18px; padding: 34px 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: inherit; transition: border-color .15s, box-shadow .15s, transform .15s }
+.ana-sec { flex: 1 1 240px; max-width: 370px; min-height: 260px; border: 2px solid var(--kenar); background: var(--panel); border-radius: 18px; padding: 34px 24px; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; font: inherit; transition: border-color .15s, box-shadow .15s, transform .15s }
 .ana-sec:hover, .ana-sec:focus-visible { box-shadow: 0 10px 26px rgba(15,23,42,.14); transform: translateY(-2px) }
 .ana-sec svg { width: 70px; height: 70px }
 .ana-sec b { font-size: 21px; line-height: 1.3 }
 .ana-sec span { font-size: 14px; color: var(--yazi-2); line-height: 1.45; max-width: 280px }
 .ana-sec.a1 { color: var(--marka) } .ana-sec.a1:hover, .ana-sec.a1:focus-visible { border-color: var(--marka) }
 .ana-sec.a2 { color: #12A150 } .ana-sec.a2:hover, .ana-sec.a2:focus-visible { border-color: #12A150; box-shadow: 0 10px 26px rgba(18,161,80,.22) }
+.ana-sec.a3 { color: #C2410C } .ana-sec.a3:hover, .ana-sec.a3:focus-visible { border-color: #C2410C; box-shadow: 0 10px 26px rgba(194,65,12,.2) }
+.ana-secenekler { gap: 20px }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ana-sec.a3 { color: #FB923C } } :root[data-theme="dark"] .ana-sec.a3 { color: #FB923C }
+/* v206 Orta Gerilim sayfası */
+.og-kart { width: min(1240px, 100%); padding: 56px 26px 30px; text-align: left; align-self: flex-start }
+.og-ust { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 14px }
+.og-ust .og-f { flex: 1 1 220px }
+.og-izgara { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 20px; align-items: start }
+.og-form fieldset { border: 0; border-top: 1px solid var(--kenar); margin: 0; padding: 10px 0 14px; min-width: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px }
+.og-form legend { font-size: 13px; font-weight: 700; padding: 0 8px 0 0; color: var(--yazi) }
+.og-f { display: flex; flex-direction: column; gap: 3px; min-width: 0; font-size: 12px; color: var(--yazi-2) } .og-f.tam { grid-column: 1 / -1 }
+.og-f input, .og-f select { width: 100%; min-width: 0; box-sizing: border-box; min-height: 34px; font: inherit; font-size: 14px; color: var(--yazi); background-color: var(--panel); border: 1px solid var(--kenar); border-radius: 8px; padding: 5px 8px } .og-f select { padding-right: 28px }
+.og-f input[type=checkbox] { width: 18px; min-height: 18px; height: 18px } .og-f.sec { flex-direction: row; align-items: center; gap: 8px; font-size: 13px }
+.og-ozet { display: grid; grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); gap: 1px; background: var(--kenar); border: 1px solid var(--kenar); border-radius: 12px; overflow: hidden; margin-bottom: 14px }
+.og-ozet div { background: var(--panel-2); padding: 10px 12px; min-width: 0 } .og-ozet b { display: block; font-size: 17px; color: var(--yazi); overflow-wrap: anywhere } .og-ozet span { font-size: 12px; color: var(--yazi-2) }
+.og-sonuc h2 { font-size: 15px; margin: 18px 0 6px; color: var(--yazi) }
+.og-t { width: 100%; border-collapse: collapse; font-size: 13px; table-layout: fixed } .og-t td, .og-t th { border-bottom: 1px solid var(--kenar); padding: 6px 8px 6px 0; vertical-align: top; text-align: left; overflow-wrap: anywhere; color: var(--yazi) }
+.og-t th { font-size: 12px; color: var(--yazi-2); font-weight: 600 } .og-t td:first-child { color: var(--yazi-2) } .og-t td b { font-weight: 650 } .og-t small { display: block; color: var(--yazi-3); font-size: 11.5px; line-height: 1.4 }
+.og-vars { display: inline-block; font-size: 11px; font-weight: 600; color: var(--uyari); border: 1px solid currentColor; border-radius: 6px; padding: 0 5px; margin-left: 6px }
+.og-k { display: flex; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--kenar); font-size: 13px; line-height: 1.45; color: var(--yazi) } .og-k > b { flex: 0 0 62px; font-size: 11.5px; line-height: 1.6 } .og-k.k > b { color: var(--hata) } .og-k.y > b { color: var(--uyari) } .og-k.u > b { color: var(--uygun) } .og-k.i > b { color: var(--bilgi) } .og-k small { display: block; color: var(--yazi-3) }
+.og-sema { border: 1px solid var(--kenar); border-radius: 12px; padding: 10px; background: var(--panel) } .og-sema svg { display: block; width: 100% !important; max-width: 620px; height: auto; margin: 0 auto }
+.og-dugmeler { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 14px } .og-bos { padding: 26px 18px; border: 1px dashed var(--kenar); border-radius: 12px; color: var(--yazi-2); font-size: 14px }
+@media (max-width: 820px) { .og-izgara { grid-template-columns: minmax(0, 1fr) } .og-kart { padding: 58px 16px 24px } .og-f input, .og-f select { font-size: 16px; min-height: 40px } }
 .ana-geri { position: absolute; left: 18px; top: 18px; background: none; border: 1px solid var(--kenar); color: var(--yazi-2); border-radius: 10px; padding: 6px 12px; cursor: pointer; font: inherit; font-size: 13px }
 .ana-geri:hover { border-color: var(--marka); color: var(--marka) }
 .ana-bolum { text-align: left; margin: 26px 0 8px; font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--yazi-3) }
@@ -1102,10 +1126,11 @@ body.ana-acik .ana, body.ana-acik .ana * { visibility: visible }
   <div class="ana-kart" data-ana="giris">
     <div class="ana-rozet"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff"/><path transform="translate(5.93,39.53)" d="M11.13 0.23C14.64 0.23 17.47 -2.53 17.47 -7.9C17.47 -13.45 14.49 -16.03 11.16 -16.03C8.64 -16.03 7.28 -14.54 6.68 -13.11H6.57V-21.1H1.63V0H6.51V-2.56H6.68C7.31 -1.13 8.71 0.23 11.13 0.23ZM9.44 -3.62C7.56 -3.62 6.46 -5.31 6.46 -7.9C6.46 -10.52 7.56 -12.16 9.44 -12.16C11.36 -12.16 12.39 -10.48 12.39 -7.9C12.39 -5.32 11.34 -3.62 9.44 -3.62Z M25.99 0.3C29.83 0.3 32.42 -1.44 33.21 -4.19L28.81 -4.91C28.41 -3.85 27.41 -3.29 26.08 -3.29C24.21 -3.29 22.95 -4.42 22.86 -6.71H33.44V-7.96C33.44 -13.18 30.25 -16.03 25.81 -16.03C21.05 -16.03 18 -12.74 18 -7.86C18 -2.79 21.02 0.3 25.99 0.3ZM22.89 -9.59C23.07 -11.33 24.11 -12.45 25.85 -12.45C27.58 -12.45 28.55 -11.38 28.75 -9.59Z M34.48 5.55C35.22 5.83 36.41 6.03 37.62 6.03C41.18 6.03 42.91 4.23 43.87 1.67L50.51 -15.83H45.36L42.82 -8.09C42.4 -6.74 42.04 -5.4 41.72 -3.96C41.45 -5.4 41.19 -6.73 40.78 -8.09L38.42 -15.83H33.21L39.11 0.03L39.12 0.69C39.2 1.98 37.99 2.59 36.21 2.11L35.58 1.94Z" fill="#0f172a"/></svg>BEY PROJE</div>
     <h1 class="ana-bas">Ne yapmak istiyorsunuz?</h1><div class="ana-cizgi"></div>
-    <p class="ana-alt-yazi">Elektrik projelerinizi hazırlayın ya da hesap ve kılavuz araçlarına ulaşın.</p>
+    <p class="ana-alt-yazi">Elektrik projelerinizi hazırlayın, trafo merkezi hesabı yapın ya da araçlara ulaşın.</p>
     <div class="ana-secenekler">
       <button type="button" class="ana-sec a1" data-ana-git="proje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2M8 12h8M8 16h5"/></svg><b>Proje Hazırlama</b><span>Abone, icmal, hesap, şema, tesisat planı, pafta ve çıktılar</span></button>
       <button type="button" class="ana-sec a2" data-ana-git="araclar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg><b>Mühendislik Araçları</b><span>Hesap, çizim ve kılavuz araçları</span></button>
+      <button type="button" class="ana-sec a3" data-ana-git="og"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1.5v3"/><circle cx="12" cy="9" r="4.5"/><circle cx="12" cy="15" r="4.5"/><path d="M12 19.5v3M9 22.5h6"/></svg><b>Orta Gerilim</b><span>Trafo merkezi hesabı, topraklama, tek hat şeması ve malzeme listesi</span></button>
     </div>
   </div>
   <div class="ana-kart" data-ana="araclar" hidden>
@@ -1122,6 +1147,11 @@ body.ana-acik .ana, body.ana-acik .ana * { visibility: visible }
     </div>
     <p class="ana-not">Bu araçlar eğitim ve ön değerlendirme içindir; hesapların sorumluluğu proje müellifindedir.</p>
   </div>
+  <div class="ana-kart og-kart" data-ana="og" hidden>
+    <button type="button" class="ana-geri" data-ana-git="giris">← Geri</button>
+    <div class="ana-rozet">Orta Gerilim</div>
+    <div id="ogSayfa"></div>
+  </div>
 </div>
 <div id="ciktiCubuk" class="cikti-cubuk" role="toolbar" aria-label="Hızlı indirme" hidden></div>
 </div>
@@ -1133,15 +1163,15 @@ body.ana-acik .ana, body.ana-acik .ana * { visibility: visible }
 /* v185: ana giriş sayfası (uygulama kodundan bağımsız; yalnız görünürlük ve sekme geçişi) */
 (function () {
   var a = document.getElementById('anaGiris'); if (!a) return;
-  var v = { giris: a.querySelector('[data-ana=giris]'), araclar: a.querySelector('[data-ana=araclar]') };
-  function goster(g) { v.giris.hidden = g !== 'giris'; v.araclar.hidden = g !== 'araclar'; }
-  function odak() { var b = a.querySelector(v.giris.hidden ? '.ana-geri' : '[data-ana-git=proje]'); if (b) b.focus(); }
+  var v = { giris: a.querySelector('[data-ana=giris]'), araclar: a.querySelector('[data-ana=araclar]'), og: a.querySelector('[data-ana=og]') };
+  function goster(g) { v.giris.hidden = g !== 'giris'; v.araclar.hidden = g !== 'araclar'; v.og.hidden = g !== 'og'; a.scrollTop = 0; }
+  function odak() { var b = a.querySelector(v.giris.hidden ? '.ana-kart:not([hidden]) .ana-geri' : '[data-ana-git=proje]'); if (b) b.focus(); }
   function ac() { a.hidden = false; goster('giris'); document.documentElement.style.overflow = 'hidden'; document.body.classList.add('ana-acik'); setTimeout(odak, 0); }
   function kapat() { a.hidden = true; document.documentElement.style.overflow = ''; document.body.classList.remove('ana-acik'); }
   a.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ana-git],[data-ana-tab]'); if (!b) return;
     var g = b.getAttribute('data-ana-git'), t = b.getAttribute('data-ana-tab');
-    if (g === 'proje') kapat(); else if (g === 'araclar') { goster('araclar'); odak(); } else if (g === 'giris') { goster('giris'); odak(); }
+    if (g === 'proje') kapat(); else if (g === 'araclar') { goster('araclar'); odak(); } else if (g === 'og') { goster('og'); if (window.BeyOG) window.BeyOG.ac(); odak(); } else if (g === 'giris') { goster('giris'); odak(); }
     else if (t) { kapat(); var s = document.querySelector('#tabs [data-tab="' + t + '"]'); if (s) s.click(); }
   });
   var d = document.getElementById('anaSayfaDugme'); if (d) d.addEventListener('click', ac);

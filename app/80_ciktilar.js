@@ -120,7 +120,10 @@
   function dosyaKaydet(ad, veri) {
     if (PAKET) { PAKET.liste.push({ ad: PAKET.klasor + ad, veri: bayt(veri) }); return; }
     var c = window.claude;
-    if (!c || !c.use) { toast('Bu görünümde dosya indirilemiyor'); return; }
+    if (!c || !c.use) {   // v206: claude.ai dışında (GitHub sayfası, bilgisayara kaydedilmiş dosya) tarayıcının kendi indirmesi
+      try { var u = URL.createObjectURL(new Blob([veri])), k = document.createElement('a'); k.href = u; k.download = ad; document.body.appendChild(k); k.click(); setTimeout(function () { URL.revokeObjectURL(u); k.remove(); }, 1500); toast(ad + ' indirildi'); } catch (e) { toast('Bu görünümde dosya indirilemiyor'); }
+      return;
+    }
     c.use('downloads').then(function (dl) {
       if (!dl) { toast('Bu görünümde dosya indirilemiyor'); return; }
       return dl.save({ filename: ad, data: veri }).then(function () { toast(ad + ' hazır'); }, function (e) {
