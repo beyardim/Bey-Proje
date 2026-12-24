@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v211">
-<script>window.BEY_SURUM="v211";</script>
+<meta name="bey-surum" content="v212">
+<script>window.BEY_SURUM="v212";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -23666,7 +23666,22 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     if (!OGS.id) ogYeni();
   }
   function ogYeni() { OGS.id = 'og' + Date.now().toString(36); OGS.db.k[OGS.id] = { ad: '' }; OGS.db.son = OGS.id; }
-  function ogKaydet() { OGS.db.son = OGS.id; try { localStorage.setItem('bey_og_v1', JSON.stringify(OGS.db)); } catch (e) { } }
+  function ogKaydet() { OGS.db.son = OGS.id; OGS.db.z = Date.now(); try { localStorage.setItem('bey_og_v1', JSON.stringify(OGS.db)); OGS.hata = 0; } catch (e) { if (!OGS.hata) toast('Orta Gerilim kaydı yapılamadı (tarayıcı alanı dolu). Yedek alın.'); OGS.hata = 1; } yedekUyari(); }
+  // v212: yedek. Boş kayıtlar yedeğe girmez.
+  function ogDolu(g) { return !!g && Object.keys(g).some(function (k) { var v = g[k]; return v != null && v !== '' && v !== false && !(Array.isArray(v) && !v.length); }); }
+  function ogYedek() { ogYukle(); var K = OGS.db.k, o = {}; Object.keys(K).forEach(function (q) { if (ogDolu(K[q])) o[q] = K[q]; }); return o; }
+  function ogYedekZaman() { ogYukle(); return Object.keys(ogYedek()).length ? OGS.db.z || 1 : 0; }
+  // aynı kayıt atlanır; aynı kimlikte farklı içerik varsa ayrı kayıt olarak eklenir (var olanın üzerine yazılmaz)
+  function ogYedekten(k, ozet) {
+    var n = 0, bozuk = 0, ilk = ''; ogYukle(); var K = OGS.db.k, var0 = Object.keys(K).map(function (q) { return JSON.stringify(K[q]); });
+    Object.keys(k || {}).forEach(function (q, i) {
+      var g = k[q], v = JSON.stringify(g), id = q; if (!g || typeof g !== 'object' || Array.isArray(g) || !/^og[a-z0-9]+$/.test(q) || (ozet && ozet[q] && ozetAl(v) !== ozet[q])) { bozuk++; return; } if (!ogDolu(g)) return;
+      if (var0.indexOf(v) >= 0) return; g = JSON.parse(v); if (K[id]) { if (ogDolu(K[id])) g.ad = (g.ad || 'Adsız hesap') + ' (yedekten)'; if (var0.indexOf(JSON.stringify(g)) >= 0) return; if (ogDolu(K[id])) id = 'og' + Date.now().toString(36) + i.toString(36); }
+      K[id] = g; ilk = ilk || id; n++;
+    });
+    if (n) { Object.keys(K).forEach(function (q) { if (!ogDolu(K[q])) delete K[q]; }); if (!K[OGS.id]) OGS.id = ilk; ogKaydet(); if ($('#ogForm')) ogCiz(); }
+    return { n: n, bozuk: bozuk };
+  }
   function ogG() { return OGS.db.k[OGS.id]; }
   function ogR() { return window.TuelsanOG.hesapla(ogG()); }
   function ogAlan(k, et, o) {
@@ -23823,7 +23838,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var K = OGS.db.k, id = Object.keys(K);
     return '<label class="og-f">Proje adı<input data-og="ad" value="' + esc(ogG().ad || '') + '" placeholder="ör. Yılmaz Gıda trafo merkezi"></label>' +
       (id.length > 1 ? '<label class="og-f">Kayıtlı hesaplar<select data-og-sec="1">' + id.map(function (q) { return '<option value="' + q + '"' + (q === OGS.id ? ' selected' : '') + '>' + esc(K[q].ad || 'Adsız hesap') + '</option>'; }).join('') + '</select></label>' : '') +
-      '<button type="button" class="btn" data-og-is="yeni">Yeni hesap</button>' + (id.length > 1 ? '<button type="button" class="btn" data-og-is="sil">Bu hesabı sil</button>' : '');
+      '<button type="button" class="btn" data-og-is="yeni">Yeni hesap</button><button type="button" class="btn" data-og-is="yedek">Yedekle</button><button type="button" class="btn" data-act="jsonYukle">Yedekten yükle</button>' + (id.length > 1 ? '<button type="button" class="btn" data-og-is="sil">Bu hesabı sil</button>' : '');
   }
   function ogCiz() { var e = $('#ogSayfa'); if (!e) return; OGS.dolu = ogR().eksik ? 0 : 1; var s = ogSonuc(); e.innerHTML = '<div class="og-ust" id="ogUst">' + ogUst() + '</div><div id="ogSekme"></div><div class="og-izgara"><div class="og-form"><div id="ogForm">' + ogForm() + '</div></div><div class="og-sonuc" id="ogSonuc">' + s + '</div></div>'; ogYan(); }
   function ogDosya(u) { return (ogG().ad || 'Trafo merkezi').replace(/[\\/:*?"<>|]+/g, ' ').trim() + u; }
@@ -23893,6 +23908,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       else if (i === 'koskboy') { var kB = +b.dataset.boy, kO = window.TuelsanOG.KOSK, kS = Object.keys(kO).filter(function (q) { return kO[q][1] >= kB; })[0]; if (ogG().koskTip) { ogG().koskTip = kS || ''; if (kS) kB = kO[kS][1]; } ogG().koskL = String(kB); ogKaydet(); ogFormCiz(); yenile(0); }
       else if (i === 'vazsil') { var v = ogG().vaz || {}; ogG().vaz = v.parsel ? { parsel: v.parsel, x0: v.x0, y0: v.y0, sis: v.sis } : null; OGS.yer = ''; ogKaydet(); ogPaftaCiz(); }
       else if (i === 'boyal') { ogG().ogL = b.dataset.boy; ogKaydet(); ogFormCiz(); yenile(0); }
+      else if (i === 'yedek') tumYedek();
       else if (i === 'yeni') { ogYeni(); ogKaydet(); ogCiz(); }
       else if (i === 'sil') { if (b.dataset.onay) { delete OGS.db.k[OGS.id]; OGS.id = Object.keys(OGS.db.k)[0]; ogKaydet(); ogCiz(); } else { b.dataset.onay = 1; b.textContent = 'Silinsin mi? Yeniden basın'; b.classList.add('dan'); } }
     });
@@ -24139,14 +24155,15 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   function tumYedek() {
     if (S.kirli) { clearTimeout(kayitZamanlayici); kaydet(); }
     var l = Object.keys(S.projeler).map(function (id) { try { return JSON.parse(S.projeler[id].veri); } catch (e) { return null; } }).filter(Boolean);
-    if (!l.length) { toast('Yedeklenecek proje yok'); return; }
+    var og = ogYedek(), ogs = Object.keys(og), ogOz = {}; ogs.forEach(function (q) { ogOz[q] = ozetAl(JSON.stringify(og[q])); });
+    if (!l.length && !ogs.length) { toast('Yedeklenecek proje yok'); return; }
     var t = new Date(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
     // sürüm 2: mimari çizimler de (plan kimliğine göre) yedeğe girer; her projenin özeti bütünlük denetimi için
     var mim = {}; l.forEach(function (p) { ((p.tplan || {}).planlar || []).forEach(function (pl) { if (S.mimari[pl.id]) mim[pl.id] = S.mimari[pl.id]; }); });
-    var govde = { format: 'bey-proje-yedek', surum: 2, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }) };
+    var govde = { format: 'bey-proje-yedek', surum: 3, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }), og: og, ogOzet: ogOz };
     dosyaKaydet('BeyProje_Yedek_' + t.getFullYear() + '-' + iki(t.getMonth() + 1) + '-' + iki(t.getDate()) + '.json', JSON.stringify(govde));
     try { localStorage.setItem('bey-yedek-zaman', String(Date.now())); } catch (e) { }
-    yedekUyari(); toast(l.length + ' proje tek dosyada yedeklendi');
+    yedekUyari(); toast(l.length + ' proje' + (ogs.length ? ' ve ' + ogs.length + ' Orta Gerilim kaydı' : '') + ' tek dosyada yedeklendi');
   }
   function topluYedekYukle(j) {
     var once = S.P, n = 0, bozuk = 0;
@@ -24162,16 +24179,18 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     });
     S.P = once;
     if (j.muellif && !S.M.muellifAd && j.muellif.muellifAd) { S.M = j.muellif; muellifKaydetPlanla(); }
-    projeListesi(); render(); toast((n ? n + ' proje yedekten yüklendi' : 'Yedekteki projeler zaten kayıtlı') + (bozuk ? ' · ' + bozuk + ' proje yedek dosyasında bozuk, atlandı' : ''));
+    var o = ogYedekten(j.og, j.ogOzet); bozuk += o.bozuk;
+    projeListesi(); render(); toast((n || o.n ? [n ? n + ' proje' : '', o.n ? o.n + ' Orta Gerilim kaydı' : ''].filter(Boolean).join(' ve ') + ' yedekten yüklendi' : 'Yedekteki kayıtlar zaten var') + (bozuk ? ' · ' + bozuk + ' kayıt yedek dosyasında bozuk, atlandı' : ''));
   }
   function yedekUyari() {
     var c = $('#yedekUyari'); if (!c) return;
     var simdi = Date.now(), son = 0, ilk = 0, GUN = 86400000;
     try { son = +localStorage.getItem('bey-yedek-zaman') || 0; ilk = +localStorage.getItem('bey-ilk') || 0; if (!ilk) { ilk = simdi; localStorage.setItem('bey-ilk', String(ilk)); } } catch (e) { }
     var enYeni = 0, say = 0; Object.keys(S.projeler || {}).forEach(function (id) { var k = S.projeler[id]; if (k && k.veri) { say++; enYeni = Math.max(enYeni, k.guncelleme || 0); } });
+    var oz = ogYedekZaman(); if (oz) { say++; enYeni = Math.max(enYeni, oz); }
     var goster = say > 0 && enYeni > son && (son ? simdi - son > 7 * GUN : simdi - ilk > 3 * GUN);
     c.hidden = !goster;
-    if (goster) c.title = son ? 'Son yedek ' + Math.round((simdi - son) / GUN) + ' gün önce alındı; o günden beri değişiklik var. Tıklayın: tüm projeler tek dosyaya iner.' : 'Henüz yedek alınmadı. Tıklayın: tüm projeler tek dosyaya iner.';
+    if (goster) c.title = son ? 'Son yedek ' + Math.round((simdi - son) / GUN) + ' gün önce alındı; o günden beri değişiklik var. Tıklayın: AG ve Orta Gerilim, tümü tek dosyaya iner.' : 'Henüz yedek alınmadı. Tıklayın: tüm projeler tek dosyaya iner.';
   }
   // ------------------------------------------------------------ geri al (tüm uygulama)
   var GERI = { yigin: [], ileri: [], son: null, id: null, t: 0, atla: false };

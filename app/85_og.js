@@ -6,7 +6,22 @@
     if (!OGS.id) ogYeni();
   }
   function ogYeni() { OGS.id = 'og' + Date.now().toString(36); OGS.db.k[OGS.id] = { ad: '' }; OGS.db.son = OGS.id; }
-  function ogKaydet() { OGS.db.son = OGS.id; try { localStorage.setItem('bey_og_v1', JSON.stringify(OGS.db)); } catch (e) { } }
+  function ogKaydet() { OGS.db.son = OGS.id; OGS.db.z = Date.now(); try { localStorage.setItem('bey_og_v1', JSON.stringify(OGS.db)); OGS.hata = 0; } catch (e) { if (!OGS.hata) toast('Orta Gerilim kaydı yapılamadı (tarayıcı alanı dolu). Yedek alın.'); OGS.hata = 1; } yedekUyari(); }
+  // v212: yedek. Boş kayıtlar yedeğe girmez.
+  function ogDolu(g) { return !!g && Object.keys(g).some(function (k) { var v = g[k]; return v != null && v !== '' && v !== false && !(Array.isArray(v) && !v.length); }); }
+  function ogYedek() { ogYukle(); var K = OGS.db.k, o = {}; Object.keys(K).forEach(function (q) { if (ogDolu(K[q])) o[q] = K[q]; }); return o; }
+  function ogYedekZaman() { ogYukle(); return Object.keys(ogYedek()).length ? OGS.db.z || 1 : 0; }
+  // aynı kayıt atlanır; aynı kimlikte farklı içerik varsa ayrı kayıt olarak eklenir (var olanın üzerine yazılmaz)
+  function ogYedekten(k, ozet) {
+    var n = 0, bozuk = 0, ilk = ''; ogYukle(); var K = OGS.db.k, var0 = Object.keys(K).map(function (q) { return JSON.stringify(K[q]); });
+    Object.keys(k || {}).forEach(function (q, i) {
+      var g = k[q], v = JSON.stringify(g), id = q; if (!g || typeof g !== 'object' || Array.isArray(g) || !/^og[a-z0-9]+$/.test(q) || (ozet && ozet[q] && ozetAl(v) !== ozet[q])) { bozuk++; return; } if (!ogDolu(g)) return;
+      if (var0.indexOf(v) >= 0) return; g = JSON.parse(v); if (K[id]) { if (ogDolu(K[id])) g.ad = (g.ad || 'Adsız hesap') + ' (yedekten)'; if (var0.indexOf(JSON.stringify(g)) >= 0) return; if (ogDolu(K[id])) id = 'og' + Date.now().toString(36) + i.toString(36); }
+      K[id] = g; ilk = ilk || id; n++;
+    });
+    if (n) { Object.keys(K).forEach(function (q) { if (!ogDolu(K[q])) delete K[q]; }); if (!K[OGS.id]) OGS.id = ilk; ogKaydet(); if ($('#ogForm')) ogCiz(); }
+    return { n: n, bozuk: bozuk };
+  }
   function ogG() { return OGS.db.k[OGS.id]; }
   function ogR() { return window.TuelsanOG.hesapla(ogG()); }
   function ogAlan(k, et, o) {
@@ -163,7 +178,7 @@
     var K = OGS.db.k, id = Object.keys(K);
     return '<label class="og-f">Proje adı<input data-og="ad" value="' + esc(ogG().ad || '') + '" placeholder="ör. Yılmaz Gıda trafo merkezi"></label>' +
       (id.length > 1 ? '<label class="og-f">Kayıtlı hesaplar<select data-og-sec="1">' + id.map(function (q) { return '<option value="' + q + '"' + (q === OGS.id ? ' selected' : '') + '>' + esc(K[q].ad || 'Adsız hesap') + '</option>'; }).join('') + '</select></label>' : '') +
-      '<button type="button" class="btn" data-og-is="yeni">Yeni hesap</button>' + (id.length > 1 ? '<button type="button" class="btn" data-og-is="sil">Bu hesabı sil</button>' : '');
+      '<button type="button" class="btn" data-og-is="yeni">Yeni hesap</button><button type="button" class="btn" data-og-is="yedek">Yedekle</button><button type="button" class="btn" data-act="jsonYukle">Yedekten yükle</button>' + (id.length > 1 ? '<button type="button" class="btn" data-og-is="sil">Bu hesabı sil</button>' : '');
   }
   function ogCiz() { var e = $('#ogSayfa'); if (!e) return; OGS.dolu = ogR().eksik ? 0 : 1; var s = ogSonuc(); e.innerHTML = '<div class="og-ust" id="ogUst">' + ogUst() + '</div><div id="ogSekme"></div><div class="og-izgara"><div class="og-form"><div id="ogForm">' + ogForm() + '</div></div><div class="og-sonuc" id="ogSonuc">' + s + '</div></div>'; ogYan(); }
   function ogDosya(u) { return (ogG().ad || 'Trafo merkezi').replace(/[\\/:*?"<>|]+/g, ' ').trim() + u; }
@@ -233,6 +248,7 @@
       else if (i === 'koskboy') { var kB = +b.dataset.boy, kO = window.TuelsanOG.KOSK, kS = Object.keys(kO).filter(function (q) { return kO[q][1] >= kB; })[0]; if (ogG().koskTip) { ogG().koskTip = kS || ''; if (kS) kB = kO[kS][1]; } ogG().koskL = String(kB); ogKaydet(); ogFormCiz(); yenile(0); }
       else if (i === 'vazsil') { var v = ogG().vaz || {}; ogG().vaz = v.parsel ? { parsel: v.parsel, x0: v.x0, y0: v.y0, sis: v.sis } : null; OGS.yer = ''; ogKaydet(); ogPaftaCiz(); }
       else if (i === 'boyal') { ogG().ogL = b.dataset.boy; ogKaydet(); ogFormCiz(); yenile(0); }
+      else if (i === 'yedek') tumYedek();
       else if (i === 'yeni') { ogYeni(); ogKaydet(); ogCiz(); }
       else if (i === 'sil') { if (b.dataset.onay) { delete OGS.db.k[OGS.id]; OGS.id = Object.keys(OGS.db.k)[0]; ogKaydet(); ogCiz(); } else { b.dataset.onay = 1; b.textContent = 'Silinsin mi? Yeniden basın'; b.classList.add('dan'); } }
     });
