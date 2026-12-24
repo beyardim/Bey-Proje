@@ -19,3 +19,6 @@ Kaynak: tedas.gov.tr Şartnameler sayfası (88 malzeme şartnamesi + proje kıla
 - OG sigorta tablosu hiçbir TEDAŞ şartnamesinde yok; 99-024.B, 2006-002.D ve 95-007.E bunu imalatçının cetveline bırakıyor.
 AG tarafı: sayaç şartnamesinin 2026 sürümünde (062.04.17-26) azami üç faz ölçü 200x280 mm, pano çizimi değişmedi. calc.js uk = %4 bırakıldı (en büyük kısa devre için güvenli taraf).
 Okunamayan: proje hazırlama teknik kılavuzları ve şartnameleri (rar, 2014), tip projeler.
+
+İkinci tarama: kuru tip ve genleşme depolu trafo seçeneği (99-031.B, 95-012.F), köşkte kesici + röle koruması (95-008.B, 96-027.D, 96-010.B), DSYA kablo aralıkları (2002-042.B), 2006-052.B ile köşk kablo tablosu doğrulaması.
+Okunan madde no: 1.2, 1.3, 1.5, 1.7, 1.8, 1.9, 1.11, 1.12, 1.13, 1.15, 1.16, 1.19, 1.20, 1.21, 1.26, 1.30, 1.32, 1.33, 1.34, 1.35, 1.38, 1.39, 1.41, 1.42, 1.44, 1.47, 1.48, 1.49, 1.50, 1.51, 1.58, 1.61.1 (ilk bölüm), 1.70, 1.77, 1.80 (ilk bölüm). Kalanlar sırada.

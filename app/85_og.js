@@ -19,6 +19,7 @@
     var g = ogG(), O = window.TuelsanOG;
     return '<fieldset><legend>Trafo merkezi</legend>' +
       ogAlan('tip', 'Tip', { tam: 1, sec: [['direk', 'Direk tipi (400 kVA\'ya kadar)'], ['kosk', 'Beton köşk']] }) +
+      ogAlan('tTip', 'Trafo tipi', { sec: [['hermetik', 'Hermetik'], ['genlesme', 'Genleşme depolu'], ['kuru', 'Kuru tip']] }) + (g.tip === 'kosk' ? ogAlan('koruma', 'OG koruması', { sec: [['sigorta', 'Sigorta'], ['kesici', 'Kesici + röle']] }) : '') +
       ogAlan('talepKW', 'Talep gücü (kW)', { yer: 'ör. 310' }) + ogAlan('cos', 'cos φ') +
       ogAlan('trafo', 'Trafo gücü', { sec: [['', 'Hesaptan seç']].concat(O.GUC.map(function (q) { return [q, sayi(q) + ' kVA']; })) }) + ogAlan('Un', 'OG gerilimi', { sec: O.UN.map(function (q) { return [q, O.fy(q) + ' kV']; }) }) +
       ogAlan('skq', 'Şebeke kısa devre gücü (MVA)') + ogAlan('uk', 'Trafo uk (%)', { yer: 'otomatik' }) +
@@ -75,7 +76,7 @@
     var degis = function (e) {
       var a = e.target.closest('[data-og]'); if (!a) return; var ad = a.getAttribute('data-og'), v = a.type === 'checkbox' ? a.checked : a.value;
       if (ogG()[ad] === v) return; ogG()[ad] = v; ogKaydet();
-      if (ad === 'topTip' || ad === 'ogKablo' || ad === 'cubukTip') { $('#ogForm').innerHTML = ogForm(); var o = $('#ogForm [data-og="' + ad + '"]'); if (o) o.focus(); }
+      if (ad === 'tip' || ad === 'topTip' || ad === 'ogKablo' || ad === 'cubukTip') { $('#ogForm').innerHTML = ogForm(); var o = $('#ogForm [data-og="' + ad + '"]'); if (o) o.focus(); }
       clearTimeout(OGS.t); OGS.t = setTimeout(function () { $('#ogSonuc').innerHTML = ogSonuc(); }, a.tagName === 'INPUT' && a.type !== 'checkbox' ? 250 : 0);
     };
     k.addEventListener('input', degis); k.addEventListener('change', function (e) {
