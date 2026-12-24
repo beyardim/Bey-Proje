@@ -4,3 +4,4 @@ SEDAŞ ret yazısı: şarj istasyonu talepleri sayaç çıkışına tesis edilec
 - Sayaç, sayaç önü sigortası ve akım toplam güçle; kolon ΔU daire yüküyle (`o.kolonTalep`); şarj hattı ΔU ayrı (`o.sarjYol`, `o.sarjDu`). Kolon kesiti sayaç önü sigortasına göre kalır; bu yüzden baradan çıkan daire kolonuna ayrıca sigorta konmaz.
 - Karışık alt pano (şarj + başka yük) KRİTİK uyarı. Seçicilikte şarj çıkışı sayaç önü sigortasından küçük olmalı.
 - sema.js: kolon şemasında sayaç üstünde BARALI PANO, `baraliPano()` yükleme tablosu, tek hat, pano ön görünüşü; PDF/Excel yükleme tabloları.
+- Bara bölmesi mühürlü alanda, şarj çıkış sigortası mühürlü alanın dışında (müellif isteği, 24.12.2026).

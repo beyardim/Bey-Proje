@@ -9,6 +9,7 @@ t('daire yükü şarjsız',a.daire.kurulu===a.kurulu-22000&&Math.abs(a.daire.tal
 t('sayaç toplam yükle seçilir',o.talep===a.talep&&o.I>30,o.I);
 t('kolon ΔU yalnız daire yükü',Math.abs(o.kolonTalep-a.daire.talep)<1e-6&&o.sarjYol.ad==='Şarj İst.'&&Math.abs(o.sarjDu-(a.hatlar[3].du+a.altlar[0].hatlar[0].du))<1e-9,[o.kolonTalep,o.sarjDu]);
 let E=S.semaCiz(P1,R),tx=yz(E);t('şemada baralı pano ve daire gücü',tx.includes('BARALI PANO')&&tx.includes('Baralı panodan')&&tx.includes('Şarj İst.')&&!tx.some(x=>/^ALT PANO/.test(x)),tx);
+{const cer=Math.max(...E.filter(e=>e.t==='L'&&e.k==='SEMA_CERCEVE'&&e.d).map(e=>e.y1)),bara=E.filter(e=>e.t==='F'&&e.k==='SEMA_HAT'&&e.p[0][1]>30&&e.p[0][1]<45)[0],sg=E.filter(e=>e.t==='R'&&Math.abs(e.w-2.43)<1e-6&&e.y>30)[0];t('bara mühürlü alanda, şarj sigortası dışında',bara&&sg&&bara.p[2][1]<cer&&sg.y>cer,[cer,bara&&bara.p[2][1],sg&&sg.y]);}
 const Eh=S.tekHatlar(P1,R),bas=Eh.map(q=>yz(q.E)[0]);t('tek hat: baralı + daire + şarj panosu',bas.join('|')==='BARALI PANO TEK HAT ŞEMASI|DAİRE PANOSU TEK HAT ŞEMASI|ŞARJ PANOSU TEK HAT ŞEMASI',bas);
 t('daire tek hattında şarj yok',!yz(Eh[1].E).some(x=>/şarj/i.test(x)),0);
 const pf=JSON.stringify(S.paftaCiz(P1,R,{}));t('paftada baralı pano tablosu',/BARALI PANO \(SAYAÇ ÇIKIŞI\)/.test(pf)&&!/ALT PANO Şarj/.test(pf),0);
