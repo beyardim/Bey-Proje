@@ -24,6 +24,7 @@
       ogAlan('trafo', 'Trafo gücü', { sec: [['', 'Hesaptan seç']].concat(O.GUC.map(function (q) { return [q, sayi(q) + ' kVA']; })) }) + ogAlan('Un', 'OG gerilimi', { sec: O.UN.map(function (q) { return [q, O.fy(q) + ' kV']; }) }) +
       ogAlan('skq', 'Şebeke kısa devre gücü (MVA)') + ogAlan('uk', 'Trafo uk (%)', { yer: 'otomatik' }) +
       ogAlan('agL', 'Trafo – pano mesafesi (m)') + ogAlan('cikis', 'AG çıkış sayısı', { sec: [['', 'Şartnameye göre']].concat([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(function (q) { return [q, q]; })) }) + '</fieldset>' +
+      '<fieldset><legend>Kompanzasyon</legend>' + ogAlan('cos1', 'Kompanzasyondan önce cos φ') + ogAlan('cos2', 'Hedef cos φ') + '</fieldset>' +
       '<fieldset><legend>Topraklama</legend>' +
       ogAlan('topTip', 'Koruma ve işletme topraklaması', { tam: 1, sec: [['ayri', 'Ayrı (en az 20 m ara)'], ['birlesik', 'Birleşik']] }) +
       ogAlan('rho', 'Toprak özdirenci (Ω·m)') + ogAlan('tHata', 'Toprak hatası açma süresi', { sec: [['0.15', '0,15 s'], ['0.2', '0,2 s'], ['0.5', '0,5 s'], ['uzun', 'daha uzun']] }) +
@@ -34,6 +35,7 @@
       (g.ogKablo ? ogAlan('ogL', 'Uzunluk (m)') + ogAlan('ogMalz', 'İletken', { sec: [['Al', 'Alüminyum'], ['Cu', 'Bakır']] }) + ogAlan('ogSure', 'Kısa devre açma süresi (s)') : '') + '</fieldset>';
   }
   var OG_SEV = { 'KRİTİK': ['k', 'Kritik'], 'UYARI': ['y', 'Uyarı'], 'UYGUN': ['u', 'Uygun'], 'BİLGİ': ['i', 'Bilgi'] };
+  var OG_DOS = { hazir: ['u', 'Hazır'], kismi: ['y', 'Kısmen'], siz: ['k', 'Siz'], yok: ['i', 'İstenmez'] };
   function ogKontSirali(R) { var s = ['KRİTİK', 'UYARI', 'UYGUN', 'BİLGİ']; return R.kont.slice().sort(function (a, b) { return s.indexOf(a.sev) - s.indexOf(b.sev); }); }
   function ogSonuc() {
     var R = ogR(); if (R.eksik) return '<div class="og-bos" role="status">' + esc(R.eksik) + '</div>';
@@ -43,6 +45,8 @@
       '<h2 style="margin-top:0">Kontroller</h2>' + ogKontSirali(R).map(function (q) { var z = OG_SEV[q.sev]; return '<div class="og-k ' + z[0] + '"><b>' + z[1] + '</b><div><strong>' + esc(q.ad) + ':</strong> ' + esc(q.acik) + (q.kaynak ? '<small>' + esc(q.kaynak) + '</small>' : '') + '</div></div>'; }).join('') +
       '<h2>Tek hat şeması</h2><div class="og-sema">' + window.TuelsanSema.svg(window.TuelsanOG.sema(R, ogG().ad)).replace('aria-label="Kolon şeması"', 'aria-label="Trafo merkezi tek hat şeması"') + '</div>' +
       R.bolum.map(function (b) { return '<h2>' + esc(b.ad) + '</h2><table class="og-t"><tbody>' + b.s.map(function (q) { return '<tr><td>' + esc(q.ad) + '</td><td><b>' + esc(q.deger) + '</b>' + (q.durum === 'varsayım' ? '<span class="og-vars">varsayım</span>' : '') + '<small>' + esc([q.islem, q.kaynak].filter(Boolean).join(' · ')) + '</small></td></tr>'; }).join('') + '</tbody></table>'; }).join('') +
+      '<h2>Primer malzeme listesi (TEDAŞ Form-13 kodları)</h2><table class="og-t"><colgroup><col style="width:52px"><col style="width:40%"><col><col style="width:52px"></colgroup><thead><tr><th>Kod</th><th>Malzeme</th><th>Karakteristik</th><th>Adet</th></tr></thead><tbody>' + R.primer.map(function (m) { return '<tr><td><b>' + esc(m[0]) + '</b></td><td>' + esc(m[1]) + '</td><td>' + esc(m[2]) + '</td><td>' + m[3] + '</td></tr>'; }).join('') + '</tbody></table>' +
+      '<h2>Proje dosyasında istenenler</h2><p class="note" style="margin:0 0 4px">3. şahıs tüketim tesisi, TEDAŞ onay usulü 2016/1 madde 5.4. “Siz” yazanları program üretmez.</p>' + R.dosya.map(function (q) { var z = OG_DOS[q.durum]; return '<div class="og-k ' + z[0] + '"><b>' + z[1] + '</b><div>' + q.no + '. ' + esc(q.ad) + (q.not ? '<small>' + esc(q.not) + '</small>' : '') + '</div></div>'; }).join('') +
       '<h2>Malzeme listesi</h2><table class="og-t"><colgroup><col style="width:42%"><col><col style="width:78px"></colgroup><thead><tr><th>Malzeme</th><th>Özellik</th><th>Miktar</th></tr></thead><tbody>' + R.malzeme.map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td>' + esc(m[1]) + '</td><td>' + (m[2] ? sayi(m[2]) + ' ' : '') + m[3] + '</td></tr>'; }).join('') + '</tbody></table>' +
       '<p class="ana-not" style="text-align:left">Ön projedir. “Varsayım” yazan değerler kaynağıyla doğrulanmadı; son kontrol ve sorumluluk proje müellifindedir.</p>';
   }
@@ -65,6 +69,8 @@
     doc.setFont('TS', 'normal'); doc.setFontSize(9.5); doc.text((R.g.tip === 'direk' ? 'Direk tipi' : 'Beton köşk') + ' trafo merkezi hesap raporu, ' + sayi(R.S) + ' kVA, ' + window.TuelsanOG.fy(R.g.Un) + '/0,4 kV · ' + new Date().toLocaleDateString('tr-TR'), 15, y); y += 9;
     R.bolum.forEach(function (b) { bas(b.ad); tab(['', 'Değer', 'Hesap', 'Kaynak'], b.s.map(function (q) { return [q.ad, q.deger + (q.durum === 'varsayım' ? ' (varsayım)' : ''), q.islem, q.kaynak]; }), { 0: { cellWidth: 44 }, 1: { cellWidth: 42, fontStyle: 'bold' }, 2: { cellWidth: 48 } }); });
     bas('Kontroller'); tab(['Durum', 'Konu', 'Açıklama'], ogKontSirali(R).map(function (q) { return [OG_SEV[q.sev][1], q.ad, q.acik]; }), { 0: { cellWidth: 16, fontStyle: 'bold' }, 1: { cellWidth: 38 } });
+    bas('Primer malzeme listesi (Form-13 kodları)'); tab(['Kod', 'Malzeme', 'Karakteristik', 'Adet'], R.primer.map(function (m) { return m.map(String); }), { 0: { cellWidth: 14, fontStyle: 'bold' }, 1: { cellWidth: 66 }, 3: { cellWidth: 14 } });
+    bas('Proje dosyasında istenenler (onay usulü 2016/1, md. 5.4)'); tab(['No', 'Belge', 'Durum', 'Not'], R.dosya.map(function (q) { return [String(q.no), q.ad, { hazir: 'Hazır', kismi: 'Kısmen', siz: 'Projeci ekler', yok: 'İstenmez' }[q.durum], q.not]; }), { 0: { cellWidth: 10 }, 1: { cellWidth: 66 }, 2: { cellWidth: 24, fontStyle: 'bold' } });
     bas('Malzeme listesi'); tab(['Malzeme', 'Özellik', 'Miktar'], R.malzeme.map(function (m) { return [m[0], m[1], (m[2] ? sayi(m[2]) + ' ' : '') + m[3]]; }), { 0: { cellWidth: 66 }, 2: { cellWidth: 24 } });
     doc.addPage(); cizPdf(doc, window.TuelsanOG.sema(R, ogG().ad), 210, 297, 15, 15);
     var n = doc.getNumberOfPages(); for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('TS', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110); doc.text('Ön projedir; “varsayım” yazan değerler doğrulanmalıdır. Sorumluluk proje müellifindedir.', 15, 290); doc.text(i + ' / ' + n, 195, 290, { align: 'right' }); }

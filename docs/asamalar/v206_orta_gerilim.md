@@ -22,3 +22,5 @@ Okunamayan: proje hazırlama teknik kılavuzları ve şartnameleri (rar, 2014), 
 
 İkinci tarama: kuru tip ve genleşme depolu trafo seçeneği (99-031.B, 95-012.F), köşkte kesici + röle koruması (95-008.B, 96-027.D, 96-010.B), DSYA kablo aralıkları (2002-042.B), 2006-052.B ile köşk kablo tablosu doğrulaması.
 Okunan madde no: 1.2, 1.3, 1.5, 1.7, 1.8, 1.9, 1.11, 1.12, 1.13, 1.15, 1.16, 1.19, 1.20, 1.21, 1.26, 1.30, 1.32, 1.33, 1.34, 1.35, 1.38, 1.39, 1.41, 1.42, 1.44, 1.47, 1.48, 1.49, 1.50, 1.51, 1.58, 1.61.1 (ilk bölüm), 1.70, 1.77, 1.80 (ilk bölüm). Kalanlar sırada.
+
+Proje onay usulü (TEDAŞ 2016/1, 62 sayfa) okundu ve işlendi: md. 5.4 dosya listesi, md. 7.2/7 trafo koruma hücresi kuralı, Form-13 malzeme kodları, Form-16 sembolleri (yük ayırıcı, sigorta, trafo), etiket gücü üzerinden kompanzasyon, faz-toprak kısa devresi, kablo güç kaybı. Kazık boyu 2 m, 4 m ara, en az 50 cm derinlik: T-15 trafo direği çizimi.
