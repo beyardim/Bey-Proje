@@ -240,11 +240,11 @@
     if (S.kirli) { clearTimeout(kayitZamanlayici); kaydet(); }
     var l = Object.keys(S.projeler).map(function (id) { try { return JSON.parse(S.projeler[id].veri); } catch (e) { return null; } }).filter(Boolean);
     var og = ogYedek(), ogs = Object.keys(og), ogOz = {}; ogs.forEach(function (q) { ogOz[q] = ozetAl(JSON.stringify(og[q])); });
-    if (!l.length && !ogs.length) { toast('Yedeklenecek proje yok'); return; }
+    if (!l.length && !ogs.length && !ogFiyat().L.length) { toast('Yedeklenecek proje yok'); return; }
     var t = new Date(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
     // sürüm 2: mimari çizimler de (plan kimliğine göre) yedeğe girer; her projenin özeti bütünlük denetimi için
     var mim = {}; l.forEach(function (p) { ((p.tplan || {}).planlar || []).forEach(function (pl) { if (S.mimari[pl.id]) mim[pl.id] = S.mimari[pl.id]; }); });
-    var govde = { format: 'bey-proje-yedek', surum: 3, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }), og: og, ogOzet: ogOz };
+    var govde = { format: 'bey-proje-yedek', surum: 3, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }), og: og, ogOzet: ogOz, ogFiyat: ogFiyat().L.length ? ogFiyat() : undefined };
     dosyaKaydet('BeyProje_Yedek_' + t.getFullYear() + '-' + iki(t.getMonth() + 1) + '-' + iki(t.getDate()) + '.json', JSON.stringify(govde));
     try { localStorage.setItem('bey-yedek-zaman', String(Date.now())); } catch (e) { }
     yedekUyari(); toast(l.length + ' proje' + (ogs.length ? ' ve ' + ogs.length + ' Orta Gerilim kaydı' : '') + ' tek dosyada yedeklendi');
@@ -263,7 +263,7 @@
     });
     S.P = once;
     if (j.muellif && !S.M.muellifAd && j.muellif.muellifAd) { S.M = j.muellif; muellifKaydetPlanla(); }
-    var o = ogYedekten(j.og, j.ogOzet); bozuk += o.bozuk;
+    var o = ogYedekten(j.og, j.ogOzet); bozuk += o.bozuk; if (j.ogFiyat && Array.isArray(j.ogFiyat.L)) { var fE = ogFiyat(); ogFiyatYaz({ ad: fE.ad || j.ogFiyat.ad || '', z: fE.z || j.ogFiyat.z || 0, L: window.TuelsanOGKesif.birlestir(j.ogFiyat.L, fE.L) }); if ($('#ogForm')) ogCiz(); }
     projeListesi(); render(); toast((n || o.n ? [n ? n + ' proje' : '', o.n ? o.n + ' Orta Gerilim kaydı' : ''].filter(Boolean).join(' ve ') + ' yedekten yüklendi' : 'Yedekteki kayıtlar zaten var') + (bozuk ? ' · ' + bozuk + ' kayıt yedek dosyasında bozuk, atlandı' : ''));
   }
   function yedekUyari() {
