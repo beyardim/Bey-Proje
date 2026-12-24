@@ -1,4 +1,4 @@
-BEY PROJE v209 - kaynak paketi
+BEY PROJE v210 - kaynak paketi
 Surum kaynagi: SURUM dosyasi (tek yer). build.py bunu HTML'ye yazar (meta bey-surum, window.BEY_SURUM); klasor adi, bu baslik ve docs/asamalar son notu ayni olmali: node test_surum.js denetler.
 Derleme:      python3 build.py   (cikti: tuelsan_proje.html)
 Hizli test:   node test_cad.js ; node test_serbest.js
