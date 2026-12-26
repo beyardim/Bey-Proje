@@ -862,6 +862,21 @@
       });
     });
   }
+  // v216 (kullanıcı kuralı): demet panonun ön yüzünden çıkar, pano gövdesini geçer geçmez panonun duvarına basamakla iner ve duvar dibinden gider.
+  // Önceden pano önündeki sıra (duvardan 0,3 m) ilk dönüşe kadar sürüyordu. Kapı açıklığının önünden de duvar hizasında geçer.
+  function duvaraIn(om, iz, M, pano, c0, pDer, ofs, gen, nL, demet, kolSg) {   // kolSg: kolon hattının geldiği yan (duvar dibi onundur, linyeler orada inmez)
+    var a = pano.r * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], ek = Math.abs(n[0]) > 0.7 ? 0 : 1, tk = 1 - ek, kok = om.dug[c0]; if (!kok || Math.abs(Math.abs(n[ek]) - 1) > 1e-3) return;
+    var isa = n[ek] > 0 ? 1 : -1, vD = pano[ek ? 'y' : 'x'] + isa * ofs, ayni = function (x, y) { return Math.abs(x.p0[ek] - y.p0[ek]) < 1e-6; };
+    kok.cocuk.slice().forEach(function (x, xi) { if (!ayni(x, kok)) return; var sg = x.p0[tk] > kok.p0[tk] ? 1 : -1; if (sg === kolSg) return; var uz = function (d) { return (d.p0[tk] - kok.p0[tk]) * sg; }, zin = [kok, x], d = x, y;
+      while ((y = d.cocuk.filter(function (z) { return ayni(z, d); })[0])) { zin.push(y); d = y; }
+      var son = uz(d), uj = gen / 2 + 0.08 + nL * demet, ix = -1; for (var i = 1; i < zin.length; i++) if (uz(zin[i]) >= uj + 0.2) { ix = i; break; } if (ix < 0) return; uj = Math.max(uj, uz(zin[ix - 1]) + (ix > 1 ? 0.15 : 0)); if (son - uj < 0.6) return;
+      // duvardan ayrılıp odaya dönecek kısa yolda inip çıkmak yalnız fazladan köşe olur
+      var say9 = function (z) { return 1 + z.cocuk.reduce(function (t9, w) { return t9 + say9(w); }, 0); }, yon9 = 0; zin.forEach(function (z9, k9) { if (k9 < ix) return; z9.cocuk.forEach(function (w) { var f9 = (w.p0[ek] - z9.p0[ek]) * isa; if (Math.abs(f9) > 0.05) yon9 += (f9 > 0 ? 1 : -1) * say9(w); }); }); if (yon9 > 0 && son - uj < 1.4) return;
+      // duvar gerçekten sürüyor mu, önünde engel var mı
+      var say = 0, iyi = 0; for (var t = uj; t <= son; t += iz.res) { var q = [0, 0]; q[tk] = kok.p0[tk] + sg * t; q[ek] = vD + isa * ofs * 0.4; var c = iz.hc(q[0], q[1]); say++; if (c < 0 || M.m[c] >= KISA.kapali) return; if (!M.sinif[c] && M.m[c] <= KISA.kapi) iyi++; } if (iyi < say * 0.6) return;
+      var u = zin[ix - 1], z = zin[ix], J = function (ad, v) { var p = [0, 0]; p[tk] = kok.p0[tk] + sg * uj; p[ek] = v; return om.dug[ad] = { c: ad, p0: p, p: p.slice(), ust: null, cocuk: [], kenar: null }; }, j1 = J('j' + xi, u.p0[ek]), j2 = J('i' + xi, vD);
+      u.cocuk[u.cocuk.indexOf(z)] = j1; j1.ust = u; j1.cocuk = [j2]; j2.ust = j1; j2.cocuk = [z]; z.ust = j2; for (var k = ix; k < zin.length; k++) { zin[k].p0 = zin[k].p0.slice(); zin[k].p0[ek] = vD; zin[k].p = zin[k].p0.slice(); } });
+  }
   // duvar sembolünün önü oda değil, arkası odaysa yönü çevir (sembol tam duvar çizgisindeyken yaslama öbür yüzü seçebilir)
   function yonDuzelt(Mi, q) {
     if (!q || q.r == null) return; Kt().odalar(Mi); var a = q.r * Math.PI / 180, n = [Math.cos(a), Math.sin(a)], bak = function (sg) { for (var t = 0.1; t <= 0.45; t += 0.05) if (odaNo(Mi, q.x + n[0] * t * sg, q.y + n[1] * t * sg, 0) >= 0) return t; return 9; };
@@ -1123,12 +1138,15 @@
     return en;
   }
   function dogruKes(a, b, c, d) { var x = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }; return x(a, b, c) * x(a, b, d) < -1e-9 && x(c, d, a) * x(c, d, b) < -1e-9; }
+  // kolon hattı panonun hangi yanından geliyor (dünya ekseninde +1 / -1; giriş bölümü yoksa 0)
+  function kolonYani(pl, Mi) { if (!pl.giris || !pl.pano || pl.pano.r == null || pl.zayif) return 0; var k = JSON.stringify([pl.pano, pl.giris]), o = Mi._dzKolY; if (o && o.k === k) return o.v; var v = 0, G = null; try { G = girisYeri(pl, Mi); } catch (e) { G = null; }
+    if (G && G.yan) { var a = pl.pano.r * Math.PI / 180, t = Math.abs(Math.cos(a)) > 0.7 ? -Math.cos(a) : Math.sin(a); v = t * G.yan > 0 ? 1 : -1; } gizliYaz(Mi, '_dzKolY', { k: k, v: v }); return v; }
   function topolojiKisa(pl, Mi, pr) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [];
-    var anah = 'k' + (pl._sig ? 's' : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null]);
+    var anah = 'k' + (pl._sig ? 's' : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null, pl.giris || null]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;
     var iz = K.izgara(Mi), bl = K.bolgeler(Mi); K.odalar(Mi);
-    var nLin = {}; S.forEach(function (q) { if (typeof q.l === 'number') nLin[q.l] = 1; }); var pDer = pl.zayif ? 0 : pr.panoDer;
+    var nLin = {}; S.forEach(function (q) { if (typeof q.l === 'number') nLin[q.l] = 1; }); var pDer = pl.zayif ? 0 : pr.panoDer, kolSg = kolonYani(pl, Mi);
     var M = panoMaliyet(Mi, iz, pl.pano, pDer, panoGenislik(Object.keys(nLin).length) + Object.keys(nLin).length * pr.demet), out = { linye: {}, omurga: [], uyari: [], kesisme: 0, kacinilmaz: 0, ofs: {}, dot: [] }, uclar = [], yaySay = 0; 
     // v214: hat tavan armatürünün üstünden geçmez; zayıf akım hattı elektrik panosunun ve linye çıkışlarının üstünden geçmez (pl.anaPano)
     var lmb = pl.zayif ? [] : S.filter(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && q.t !== 'aplik'; }), aP = pl.zayif && pl.anaPano && pl.anaPano.r != null ? pl.anaPano : null;
@@ -1169,6 +1187,7 @@
           A.uc.forEach(function (c, j) { if (c === d.c) A.uc[j] = u.c; }); u.cocuk.splice(u.cocuk.indexOf(d), 1); delete om.dug[d.c]; });
         T.forEach(function (h, i) { var c = A.uc[i]; if (c < 0) return; if (!hiza[c]) hiza[c] = [h.x, h.y]; (lc[h.no] = lc[h.no] || []).push(c); if (h.nb) cy[c] = h.nb; });   // v201 (kullanıcı kuralı): önce biten linye demette duvardan en uzakta, en uzağa giden duvarın dibinde
         var sbK = null; if (pDer && !gec && pl.pano.r != null && c0 >= 0) { var ekN = Math.abs(Math.cos(pl.pano.r * Math.PI / 180)) > 0.7 ? 0 : 1; if (Math.abs(Math.abs(ekN ? Math.sin(pl.pano.r * Math.PI / 180) : Math.cos(pl.pano.r * Math.PI / 180)) - 1) < 1e-3) sbK = { c: c0, ek: ekN, v: kok[ekN] }; }
+        if (sbK && !pl.zayif) duvaraIn(om, iz, M, pl.pano, c0, pDer, pr.holBant, panoGenislik(Object.keys(nLin).length), Object.keys(lc).length, pr.demet, kolSg);
         dugumOtur(Mi, om, pr.holBant, hiza, sbK);
         if (om.dug.k0) { var kc = om.dug[c0]; if (Math.abs(om.dug.k0.p0[0] - kc.p0[0]) < 1e-6) om.dug.k0.p[0] = kc.p[0]; else om.dug.k0.p[1] = kc.p[1]; }
         // oturtmada boyu sıfıra inen parça ağaçtan çıkarılır (yönü belirsiz kaldığı için demette boşluk oluşuyordu)

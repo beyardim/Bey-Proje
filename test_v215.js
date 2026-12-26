@@ -17,6 +17,8 @@ const kur=(f)=>{const g=P.oku(fs.readFileSync('altin/dxf/'+f+'.dxf'),{geometri:t
   if(f==='v199_iki_daire'){const D=Dz.kapilar(x.Mi).find(d=>Math.abs(d.uy)<0.01),S=[].concat(...x.L.map(l=>l.rota.parca.filter(q=>q.t==='L').map(q=>({no:l.no,p:q.p,ac:l.ac})))),y0=Math.min(D.o-D.t/2,D.o+D.t/2),y1=Math.max(D.o-D.t/2,D.o+D.t/2),yo=D.ny>0?[D.o-D.t/2,D.o+D.t/2]:[-(D.o+D.t/2),-(D.o-D.t/2)];
     const gec=S.filter(q=>Math.abs(q.p[0][0]-q.p[1][0])<1e-6&&Math.min(q.p[0][1],q.p[1][1])<yo[0]&&Math.max(q.p[0][1],q.p[1][1])>yo[1]).map(q=>q.p[0][0]);
     t(x.ad+' hatlar duvarı köşeden geçer (kapıdan en az 1 m uzakta)',gec.length>=4&&gec.every(X=>Math.abs(X-D.x)>D.w/2+1),[gec,D.x,D.w]);
+    {const a=x.pl.pano.r*Math.PI/180,n=[Math.cos(a),Math.sin(a)],tk=Math.abs(n[0])>0.7?1:0,uz=S.map(q=>q.p.map(z=>(z[0]-x.pl.pano.x)*n[0]+(z[1]-x.pl.pano.y)*n[1])),ust=x.pl.pano.y+1.3;const g=S.filter((q,i)=>Math.abs(q.p[0][tk]-q.p[1][tk])>1e-6&&Math.abs(uz[i][0]-uz[i][1])<1e-6&&Math.min(q.p[0][tk],q.p[1][tk])<ust&&Math.max(q.p[0][tk],q.p[1][tk])>ust&&Math.abs(uz[i][0])<1.2).map(q=>(q.p[0][0]-x.pl.pano.x)*n[0]+(q.p[0][1]-x.pl.pano.y)*n[1]);
+     t(x.ad+' v216: demet pano çıkışından sonra duvar dibinde (ilk hat 0,1 m)',g.length>=4&&Math.abs(Math.min(...g)-0.1)<0.02&&Math.max(...g)<0.1+0.05*g.length,g);}
     const F=x.L.find(l=>/Bula/.test(l.ac||'')),fy=F.rota.parca.filter(q=>q.t==='L'&&Math.abs(q.p[0][1]-q.p[1][1])<1e-6); const byY={};fy.forEach(q=>{const k=q.p[0][1].toFixed(2);byY[k]=(byY[k]||0)+Math.abs(q.p[0][0]-q.p[1][0]);});
     t(x.ad+' bulaşık hattı duvar boyunca tek düz parça',Math.max(...Object.values(byY))>4,byY);}
 }));
