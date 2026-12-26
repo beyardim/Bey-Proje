@@ -4,9 +4,10 @@
 (function (root) {
   'use strict';
   var OG = typeof require === 'function' && typeof module !== 'undefined' ? require('./og.js') : root.TuelsanOG;
+  var EK = typeof require === 'function' && typeof module !== 'undefined' ? require('./tesisek.js') : root.TuelsanTesisEk;
   var EITY = 'Elektrik İç Tesisleri Yönetmeliği', K = {
     iz: 'TS HD 60364-5-52 Çizelge B.52.2–B.52.5, B.52.10–B.52.13', kat: 'TS HD 60364-5-52 Çizelge B.52.14, B.52.15, B.52.17–B.52.19', du: EITY + ' md. 57', duHd: 'TS HD 60364-5-52 Çizelge G.52.1',
-    kd: 'TS EN 60909-0', kor: 'TS HD 60364-4-43 md. 433.1', acma: 'TS HD 60364-4-41 md. 411.3.2, 411.4.4', tt: 'TS HD 60364-4-41 md. 411.5', kak: 'TS HD 60364-4-41 md. 411.3.3', sarj: 'TS HD 60364-7-722', pe: 'TS HD 60364-5-54 Çizelge 54.2', md52: EITY + ' md. 52', md27: EITY + ' md. 27', icu: 'TS HD 60364-4-43 md. 434.5.1', sec: 'TS HD 60364-5-53 md. 536'
+    kd: 'TS EN 60909-0', kor: 'TS HD 60364-4-43 md. 433.1', acma: 'TS HD 60364-4-41 md. 411.3.2, 411.4.4', tt: 'TS HD 60364-4-41 md. 411.5', kak: 'TS HD 60364-4-41 md. 411.3.3', sarj: 'TS HD 60364-7-722', pe: 'TS HD 60364-5-54 Çizelge 54.2', md52: EITY + ' md. 52', md27: EITY + ' md. 27', icu: 'TS HD 60364-4-43 md. 434.5.1', sec: 'TS HD 60364-5-53 md. 536', isil: 'TS HD 60364-4-43 md. 434.5.2, Çizelge 43A', har: 'TS HD 60364-5-52 Ek E', thd: 'TS EN 50160', jen: 'TS HD 60364-5-55 md. 551', spd: 'TS HD 60364-4-443, TS HD 60364-5-534', egri: 'TS EN 60898-1, TS EN 60947-2'
   };
   var UN = 400, U0 = 230, UF = 400 / Math.sqrt(3), K3 = Math.sqrt(3), CMAX = 1.1, CMIN = 0.9, XK = 0.08;
   var S16 = [1.5, 2.5, 4, 6, 10, 16, 25, 35, 50, 70, 95, 120, 150, 185, 240, 300], SAL = S16.slice(5);
@@ -47,7 +48,7 @@
   // motor için tipik cos φ ve verim (IE3, 4 kutup): [kW, cosφ, η]
   var MOT = [[0.37, 0.72, 0.77], [0.75, 0.77, 0.825], [1.5, 0.8, 0.853], [2.2, 0.81, 0.867], [3, 0.82, 0.877], [4, 0.82, 0.886], [5.5, 0.83, 0.896], [7.5, 0.84, 0.904], [11, 0.85, 0.914], [15, 0.85, 0.921], [18.5, 0.86, 0.926], [22, 0.86, 0.93], [30, 0.86, 0.936], [37, 0.87, 0.939], [45, 0.87, 0.942], [55, 0.87, 0.946], [75, 0.87, 0.95], [90, 0.88, 0.952], [110, 0.88, 0.954], [132, 0.88, 0.956], [160, 0.88, 0.958], [200, 0.88, 0.96]];
   var VAR = { motor: { P: '', faz: 3, ku: 0.8, L: 30 }, ayd: { P: '1', faz: 1, cos: 0.95, ku: 1, L: 30 }, priz: { P: '2', faz: 1, cos: 0.9, ku: 0.5, L: 25 }, genel: { P: '5', faz: 3, cos: 0.85, ku: 0.8, L: 30 }, sarj: { P: '11', faz: 3, cos: 0.99, ku: 1, L: 30 }, yedek: { faz: 3, L: 0 }, pano: { ks: 0.8, L: 40 } };
-  var AYAR = { du: 'eity', th: 30, tt: 20, pay: 1.1, cos2: 0.98, kablo: 'N2XH', dos: 'E', dagitim: 'TN-S', kPay: 5, komp: true, yedek: 25 };
+  var AYAR = { du: 'eity', th: 30, tt: 20, pay: 1.1, cos2: 0.98, kablo: 'N2XH', dos: 'E', dagitim: 'TN-S', kPay: 5, komp: true, yedek: 25, kIk: 1.5, harm: 'gir', spd: 'oto', lps: '', pafta: 'a3', pfKor: true, pfEgri: true, pfPano: true };
 
   function num(v) { return OG.num(v); }
   function f(n, d) { return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
@@ -90,9 +91,10 @@
   function kbYazi(q, b, S, n) {
     var s = ciz2(S), t = b.tip + ' ', o, a = pe(S), mot = q.tip === 'motor';
     if (q.fz === 1) o = S <= 35 ? '3x' + s : '2x' + s + '+' + ciz2(a);
-    else if (b.tek && S >= 25) o = '3x(1x' + s + ')' + (mot ? '' : '+1x' + ciz2(NOTR[S] || S)) + (a ? '+1x' + ciz2(a) + ' PE' : '');
+    else if (b.tek && S >= 25) o = '3x(1x' + s + ')' + (mot ? '' : '+1x' + ciz2(q.tamN ? S : NOTR[S] || S)) + (a ? '+1x' + ciz2(a) + ' PE' : '');
     else if (S <= 16) o = (mot ? '4x' : '5x') + s;
     else if (mot) o = '3x' + s + (S <= 120 || S >= 185 ? '+' + ciz2(a) : '+1x' + ciz2(a) + ' PE');
+    else if (q.tamN) o = '4x' + s + '+1x' + ciz2(a) + ' PE';
     else o = '3x' + s + '+' + ciz2(NOTR[S]) + '+1x' + ciz2(a) + ' PE';
     return t + (n > 1 ? n + 'x(' + o + ')' : o) + ' mm²';
   }
@@ -103,18 +105,20 @@
   function mksSec(I) { for (var i = 0; i < MKS.length; i++) if (I >= MKS[i][0] * 0.999 && I <= MKS[i][1]) return MKS[i]; return I < MKS[0][0] ? MKS[0] : null; }
   function kademeUst(In) { return ust(IN.TMS.concat([2000, 2500, 3200, 4000]), In + 0.5) || In; }
 
+  function LPSV(v) { return !!EK.LPS[v]; }
   function hesapla(P0) {
-    var p = P0, A = {}, k; for (k in AYAR) A[k] = p.ayar && p.ayar[k] != null && p.ayar[k] !== '' ? p.ayar[k] : AYAR[k]; for (k in p.ayar || {}) if (!(k in A)) A[k] = p.ayar[k]; A.pay = num(A.pay) || 1.1; A.cos2 = Math.min(1, num(A.cos2) || 0.98);
-    var R = { ayar: A, d: {}, sira: [], sorun: [], K: K }, kay = p.kay || {}, D = R.d, tt = A.dagitim === 'TT';
+    var p = P0, A = {}, k; for (k in AYAR) A[k] = p.ayar && p.ayar[k] != null && p.ayar[k] !== '' ? p.ayar[k] : AYAR[k]; for (k in p.ayar || {}) if (!(k in A)) A[k] = p.ayar[k]; A.pay = num(A.pay) || 1.1; A.kIk = Math.max(1, num(A.kIk) || 1.5); A.cos2 = Math.min(1, num(A.cos2) || 0.98);
+    var R = { ayar: A, d: {}, sira: [], sorun: [], K: K, kayG: p.kay || {} }, kay = p.kay || {}, D = R.d, tt = A.dagitim === 'TT';
     var sorun = function (id, sev, ad, acik, kaynak, duz) { R.sorun.push({ id: id, sev: sev, ad: ad, acik: acik, kaynak: kaynak || '', duz: duz || '' }); };
-    var P9 = panolar(p), trf = kay.tip !== 'sebeke'; P9.forEach(function (q) { D[q.id] = { q: q, id: q.id, tip: 'pano', fz: 3, bina: !!q.bina && trf && q.id !== 'adp' }; });
+    var P9 = panolar(p), trf = kay.tip !== 'sebeke'; P9.forEach(function (q) { D[q.id] = { q: q, id: q.id, tip: 'pano', fz: 3, bina: !!q.bina && trf && q.id !== 'adp', ups: !!q.ups && q.id !== 'adp' }; });
     p.n.forEach(function (q) { if (q.tip !== 'pano' && D[q.ust]) D[q.id] = { q: q, id: q.id, tip: q.tip, fz: +q.faz === 1 ? 1 : 3 }; });
     // ---- yükler
     Object.keys(D).forEach(function (id) {
       var d = D[id], q = d.q; if (d.tip === 'pano') return; d.Pg = Math.max(0, num(q.P));
-      if (d.tip === 'yedek') { d.P = 0; d.cos = 0.9; d.ku = 0; d.Ib = 0; d.Q = 0; return; }
+      if (d.tip === 'yedek') { d.P = 0; d.cos = 0.9; d.ku = 0; d.Ib = 0; d.Q = 0; d.h3 = 0; d.thd = 0; return; }
       var m = d.tip === 'motor' ? motTip(d.Pg) : null; d.cos = Math.min(1, Math.max(0.1, num(q.cos) || (m ? m[1] : VAR[d.tip].cos))); d.eta = m ? Math.min(1, Math.max(0.1, num(q.eta) || m[2])) : 1; d.P = d.Pg / d.eta; d.Q = d.P * Math.tan(Math.acos(d.cos)); d.ku = q.ku == null || q.ku === '' ? VAR[d.tip].ku : Math.max(0, Math.min(1, num(q.ku)));
       d.Ib = d.fz === 1 ? d.P * 1000 / (U0 * d.cos) : d.P * 1000 / (K3 * UN * d.cos);
+      var tp = A.harm === 'tipik' ? EK.HTIP[d.tip] || [0, 0] : [0, 0], bos = function (v) { return v == null || v === ''; }; d.h3 = d.tip === 'motor' ? 0 : bos(q.h3) ? tp[0] : Math.max(0, Math.min(100, num(q.h3))); d.thd = bos(q.thd) ? Math.max(d.h3, d.tip === 'motor' && q.yol === 'sur' ? EK.HSUR : tp[1]) : Math.max(d.h3, Math.min(150, num(q.thd)));
     });
     // ---- tek fazlı yüklerin fazları: elle seçilen korunur, kalanlar büyükten küçüğe, önce kendi panosunda en boş faza
     var top = [0, 0, 0], pf = {}; P9.forEach(function (q) { pf[q.id] = [0, 0, 0]; });
@@ -123,16 +127,17 @@
     tek.filter(function (d) { return d.fazI == null; }).sort(function (a, b) { return b.P * b.ku - a.P * a.ku; }).forEach(function (d) { var e = 0; [1, 2].forEach(function (i) { var s = function (j) { return pf[d.q.ust][j] + top[j] * 0.3; }; if (s(i) < s(e) - 1e-9) e = i; }); koy(d, e); });
     // ---- aşağıdan yukarı talep
     var topla = function (id) {
-      var d = D[id], L = cocuk(p, id).filter(function (c) { return D[c.id]; }); d.c = L.map(function (c) { return c.id; }); d.kurulu = 0; d.Pf = [0, 0, 0]; d.Qf = [0, 0, 0];
-      L.forEach(function (c) { var e = D[c.id]; if (e.tip === 'pano') { topla(c.id); d.kurulu += e.kurulu; [0, 1, 2].forEach(function (i) { d.Pf[i] += e.Pf[i]; d.Qf[i] += e.Qf[i]; }); } else { d.kurulu += e.P; if (e.fz === 1) { d.Pf[e.fazI || 0] += e.P * e.ku; d.Qf[e.fazI || 0] += e.Q * e.ku; } else [0, 1, 2].forEach(function (i) { d.Pf[i] += e.P * e.ku / 3; d.Qf[i] += e.Q * e.ku / 3; }); } });
-      d.ks = d.q.ks == null || d.q.ks === '' ? VAR.pano.ks : Math.max(0.05, Math.min(1, num(d.q.ks))); [0, 1, 2].forEach(function (i) { d.Pf[i] *= d.ks; d.Qf[i] *= d.ks; });
-      d.P = d.Pf[0] + d.Pf[1] + d.Pf[2]; d.Q = d.Qf[0] + d.Qf[1] + d.Qf[2]; d.S = Math.sqrt(d.P * d.P + d.Q * d.Q); d.cos = d.S ? d.P / d.S : 1; d.If = [0, 1, 2].map(function (i) { return Math.sqrt(d.Pf[i] * d.Pf[i] + d.Qf[i] * d.Qf[i]) * 1000 / UF; }); d.Ib = Math.max.apply(null, d.If); var or = (d.If[0] + d.If[1] + d.If[2]) / 3; d.denge = or > 0 ? (d.Ib - Math.min.apply(null, d.If)) / d.Ib * 100 : 0;
+      var d = D[id], L = cocuk(p, id).filter(function (c) { return D[c.id]; }); d.c = L.map(function (c) { return c.id; }); d.kurulu = 0; d.Pf = [0, 0, 0]; d.Qf = [0, 0, 0]; d.H3 = [0, 0, 0]; d.TH = [0, 0, 0]; d.Snl = 0;
+      L.forEach(function (c) { var e = D[c.id]; if (e.tip === 'pano') { topla(c.id); d.kurulu += e.kurulu; [0, 1, 2].forEach(function (i) { d.Pf[i] += e.Pf[i]; d.Qf[i] += e.Qf[i]; d.H3[i] += e.H3[i]; d.TH[i] += e.TH[i]; }); d.Snl += e.Snl; } else { (e.fz === 1 ? [e.fazI || 0] : [0, 1, 2]).forEach(function (i) { d.H3[i] += e.Ib * e.ku * e.h3 / 100; d.TH[i] += e.Ib * e.ku * e.thd / 100; }); if (e.thd >= 15) d.Snl += e.P / e.cos * e.ku; d.kurulu += e.P; if (e.fz === 1) { d.Pf[e.fazI || 0] += e.P * e.ku; d.Qf[e.fazI || 0] += e.Q * e.ku; } else [0, 1, 2].forEach(function (i) { d.Pf[i] += e.P * e.ku / 3; d.Qf[i] += e.Q * e.ku / 3; }); } });
+      d.ks = d.q.ks == null || d.q.ks === '' ? VAR.pano.ks : Math.max(0.05, Math.min(1, num(d.q.ks))); [0, 1, 2].forEach(function (i) { d.Pf[i] *= d.ks; d.Qf[i] *= d.ks; d.H3[i] *= d.ks; d.TH[i] *= d.ks; }); d.Snl *= d.ks;
+      if (d.ups) { var pc = d.Pf[0] + d.Pf[1] + d.Pf[2], qc = d.Qf[0] + d.Qf[1] + d.Qf[2], Fy = Math.max.apply(null, [0, 1, 2].map(function (i) { return Math.sqrt(d.Pf[i] * d.Pf[i] + d.Qf[i] * d.Qf[i]); })); d.cikI = Fy * 1000 / UF; d.cikP = pc; d.cikS = Math.sqrt(pc * pc + qc * qc); d.cikH3 = d.cikI ? Math.max.apply(null, d.H3) / d.cikI * 100 : 0; d.U = EK.upsSec(pc, Math.max(d.cikS, 3 * Fy), { S: num(d.q.upsS), eta: Math.min(1, num(d.q.upsEta) || 0.95), t: num(d.q.upsT) || 10, k: num(d.q.upsK) || 2.5 }); d.Pf = [0, 1, 2].map(function () { return d.U.Pg / 3; }); d.Qf = d.Pf.map(function (v) { return v * 0.142; }); d.H3 = [0, 0, 0]; d.TH = d.Pf.map(function (v) { return v * 1.01 * 1000 / UF * EK.HUPS / 100; }); d.Snl = 0; }
+      d.P = d.Pf[0] + d.Pf[1] + d.Pf[2]; d.Q = d.Qf[0] + d.Qf[1] + d.Qf[2]; d.S = Math.sqrt(d.P * d.P + d.Q * d.Q); d.cos = d.S ? d.P / d.S : 1; d.If = [0, 1, 2].map(function (i) { return Math.sqrt(d.Pf[i] * d.Pf[i] + d.Qf[i] * d.Qf[i]) * 1000 / UF; }); d.Ib = Math.max.apply(null, d.If); if (d.ups) d.Ib = Math.max(d.Ib, (0.9 * d.U.S / d.U.eta + d.U.sarj) * 1000 / (K3 * UN * 0.99)); d.h3 = d.Ib ? Math.max.apply(null, d.H3) / d.Ib * 100 : 0; d.thd = d.Ib ? Math.max.apply(null, d.TH) / d.Ib * 100 : 0; d.IN3 = d.H3[0] + d.H3[1] + d.H3[2]; var or = (d.If[0] + d.If[1] + d.If[2]) / 3; var eb = Math.max.apply(null, d.If); d.denge = or > 0 ? (eb - Math.min.apply(null, d.If)) / eb * 100 : 0;
     }; topla('adp');
     var ana = D.adp; R.P = ana.P; R.Q = ana.Q; R.S = ana.S; R.cos = ana.cos; R.Ib = ana.Ib; R.kurulu = ana.kurulu;
     // ---- kaynak
     var kz = R.kay = { tip: kay.tip === 'sebeke' ? 'sebeke' : 'trafo' }, Rz, Xz, R1, X1;
     if (kz.tip === 'trafo') {
-      kz.Sel = num(kay.S); kz.S = kz.Sel || ust(OG.GUC.concat([2000, 2500]), R.P / A.cos2 * (1 + num(A.yedek) / 100)) || 2500; var T17 = { 25: 0.6, 50: 0.75, 100: 1.25, 160: 1.75, 250: 2.35, 400: 3.25, 630: 4.6, 800: 6, 1000: 7.6, 1250: 9.5, 1600: 12, 2000: 15, 2500: 18.5 };
+      kz.Sel = num(kay.S); kz.S = kz.Sel || ust(OG.GUC.concat([2000, 2500, 3150]), R.P / A.cos2 * (1 + num(A.yedek) / 100)) || 3150; var T17 = { 25: 0.6, 50: 0.75, 100: 1.25, 160: 1.75, 250: 2.35, 400: 3.25, 630: 4.6, 800: 6, 1000: 7.6, 1250: 9.5, 1600: 12, 2000: 15, 2500: 18.5 };
       kz.uk = num(kay.uk) || (kz.S <= 630 ? 4 : 6); kz.ukOto = !num(kay.uk); kz.pk = num(kay.Pk) ? num(kay.Pk) / 1000 : T17[kz.S] || kz.S * 0.009; kz.pkOto = !num(kay.Pk); kz.skq = num(kay.skq) || 500; kz.In = kz.S * 1000 / (K3 * UN);
       var ZQ = CMAX * UN * UN / (kz.skq * 1000), XQ = 0.995 * ZQ, RQ = 0.1 * XQ, ZT = kz.uk / 100 * UN * UN / kz.S, RT = kz.pk * UN * UN / (kz.S * kz.S), XT = Math.sqrt(Math.max(0, ZT * ZT - RT * RT)); Rz = RQ + RT; Xz = XQ + XT; R1 = 2 / 3 * RQ + RT; X1 = 2 / 3 * XQ + XT; kz.yuk = R.S / kz.S * 100; kz.yukK = R.P / A.cos2 / kz.S * 100;
     } else {
@@ -154,28 +159,32 @@
       if (r.cih === 'MCB') r.eg = el && /^[BCD]$/.test(el.eg) ? el.eg : d.tip === 'ayd' ? 'B' : d.tip === 'motor' ? 'D' : 'C';
       if (r.cih === 'TMS' || r.cih === 'ACB') r.ayar = r.In >= 160; r.mag = el && num(el.mag) ? num(el.mag) : 10; r.magOto = !(el && num(el.mag));
       r.kak = +q.kak || 0; r.kaEl = el ? num(el.ka) : 0;
+      r.tsd = r.cih === 'ACB' || r.cih === 'TMS' ? (q.tsd != null && q.tsd !== '' ? Math.max(0, Math.min(0.5, num(q.tsd))) : 0) : 0; r.ene = num(q.ene) > 0 ? num(q.ene) * 1000 : 0; r.icw = num(q.icw) > 0 ? num(q.icw) * 1000 : 0;
       // ısıl ayar: ana şalter trafo anma akımına ayarlanır
       r.Ir = id === 'adp' && kz.tip === 'trafo' && r.In > kz.In && kz.In >= 0.4 * r.In && ist <= r.In ? Math.max(kz.In, A.pay * d.Ib) : r.In;
     }; krSec('adp');
     var ia = function (r) { return r.cih === 'MKS' ? 13 * r.b * 1.2 : r.cih === 'MCB' ? { B: 5, C: 10, D: 20 }[r.eg] * r.In : r.mag * r.In * 1.2; };
     // ---- yukarıdan aşağı: kablo, düşüm, kısa devre
     var iste = function (id) { var e = 3, gez = function (i) { D[i].c.forEach(function (c) { var d = D[c]; if (d.tip === 'pano') { if (!d.bina) gez(c); } else if (d.tip !== 'yedek') e = Math.min(e, sinir(d)); }); }; gez(id); return e; };
+    var dagit0 = function (d) { return d.tip === 'pano'; };
     var in3 = function (id, ustD) {
       var d = D[id], q = d.q, r = d.kr, b = d.kb = kbOku(q, A, id === 'adp' ? 1 : Math.min(9, D[q.ust].c.filter(function (c) { return D[c].tip !== 'yedek'; }).length)), fz = d.fz, u = ustD || { r3: Rz, x3: Xz, r1: R1, x1: X1, ik: kz.ik3, du: 0, dt: 0 };
       if (id === 'adp') b.L = Math.max(0, num(kay.L)); d.bara = u.ik; d.du0 = u.du;
       if (d.tip === 'yedek') { d.S0 = 0; }
-      var Ireq = r.Ir, bas = { tip: d.tip, fz: fz }, lim, sinT = sinir(d), dagit = d.tip === 'pano';
+      if (id !== 'adp' && r.cih === 'MCB' && !r.el && u.ik > 15) { r.cih = 'TMS'; r.ayar = false; r.In = r.Ir = ust(IN.TMS, r.In); if (r.magOto) r.mag = 10; }
+      r.ka = r.kaEl || ust(KA[r.cih], u.ik) || KA[r.cih][KA[r.cih].length - 1]; var hk = fz === 3 && d.tip !== 'motor' && d.tip !== 'yedek' ? EK.harKat(d.h3) : EK.harKat(0); d.hk = hk; d.Inotr = fz === 3 && d.tip !== 'motor' ? (dagit0(d) ? d.IN3 : 3 * d.Ib * d.h3 / 100) : 0;
+      var Ireq = r.Ir, bas = { tip: d.tip, fz: fz, tamN: hk.tam }, lim, sinT = sinir(d), dagit = d.tip === 'pano';
       if (dagit) { var bina = id === 'adp' || d.bina; lim = id === 'adp' ? (kz.tip === 'trafo' ? 1 : 0.5 * iste(id)) : d.bina ? 5 : u.du + 0.5 * (iste(id) - u.du); d.sin = bina ? (kz.tip === 'trafo' ? 5 : A.du === 'hd' ? 3 : 1.5) : null; if (A.du === 'hd' && d.bina) d.sin = null; }
       else { lim = sinT; d.sin = sinT; }
       // panodaki devrelerin ani açma şartı besleme hattının empedansına da bağlıdır: hat, en zor çıkışın istediği akımın 1,2 katını taşıyacak kadar büyür
       var gerek = dagit && !tt ? 1.2 * d.c.reduce(function (m, c) { var e = D[c].kr; return e.kak || D[c].tip === 'yedek' ? m : Math.max(m, e.magOto && e.ayar ? 6 * e.In : ia(e)); }, 0) : 0;
       var dene = function (S, n) {
-        var z = izHesap(b, S, n, fz), o = { S: S, n: n, iz: z.iz, z0: z.z0, kg: z.kg, ref: z.ref }, rr = r20(b.ile, S) * b.L / n, xx = XK * b.L / n, rp = r20(b.ile, sirI(b.ile, pe(S)) >= 0 ? pe(S) : S) * b.L / n;
+        var z = izHesap(b, S, n, fz), o = { S: S, n: n, iz: z.iz * hk.k, z0: z.z0, kg: z.kg, ref: z.ref }, rr = r20(b.ile, S) * b.L / n, xx = XK * b.L / n, rp = r20(b.ile, sirI(b.ile, pe(S)) >= 0 ? pe(S) : S) * b.L / n;
         o.dh = dusum(d.Ib, b.L, S, n, fz, d.cos, b, A); o.dt = u.dt + o.dh;
         o.du = A.du === 'hd' ? o.dt : dagit && (id === 'adp' ? kz.tip === 'trafo' : d.bina) ? 0 : u.du + o.dh;
-        o.r3 = u.r3 + rr; o.x3 = u.x3 + xx; o.r1 = u.r1 + 1.5 * (rr + rp); o.x1 = u.x1 + 2 * xx; o.ik3 = ik3(o.r3, o.x3); if (fz === 1) o.ik3 = ik1(u.r1 / 1 + rr + rp, u.x1 + 2 * xx) / 1000 * CMAX / CMIN; o.ik1 = ik1(o.r1, o.x1); return o;
+        o.r3 = u.r3 + rr; o.x3 = u.x3 + xx; o.r1 = u.r1 + A.kIk * (rr + rp); o.x1 = u.x1 + 2 * xx; o.ik3 = ik3(o.r3, o.x3); if (fz === 1) o.ik3 = ik1(u.r1 / 1 + rr + rp, u.x1 + 2 * xx) / 1000 * CMAX / CMIN; o.ik1 = ik1(o.r1, o.x1); o.isil = EK.isil(b.ile, b.yal, S, n); return o;
       };
-      var enk = b.ile === 'Al' ? 16 : 2.5, uygun = function (o) { if (d.tip === 'yedek') return true; if (o.iz < Ireq - 1e-6) return false; var dd = dagit && (id === 'adp' || d.bina) ? o.dt : o.du; if (dd > lim + 1e-9) return false; if (!tt && !r.kak && o.ik1 < (r.magOto && r.ayar ? 5 * r.In * 1.2 : ia(r))) return false; if (gerek && o.ik1 < gerek) return false; return true; };
+      var gec = EK.gecen(r, id === 'adp' ? 0 : u.ik), enk = b.ile === 'Al' ? 16 : 2.5, uygun = function (o) { if (d.tip === 'yedek') return true; if (o.iz < Ireq - 1e-6 || (hk.n && o.iz < d.Inotr - 1e-6)) return false; if (id !== 'adp' && o.isil < gec.e) return false; var dd = dagit && (id === 'adp' || d.bina) ? o.dt : o.du; if (dd > lim + 1e-9) return false; if (!tt && !r.kak && o.ik1 < (r.magOto && r.ayar ? 5 * r.In * 1.2 : ia(r))) return false; if (gerek && o.ik1 < gerek) return false; return true; };
       var LS = (b.ile === 'Al' ? SAL : S16).filter(function (S) { return S >= enk && S <= b.enS && (!b.tek || S >= 25); }), sec = null, en = null, n, i, o;
       if (q.kbEl) { var Se = num(q.S) || 2.5; if (sirI(b.ile, Se) < 0) Se = b.ile === 'Al' ? 16 : 2.5; sec = dene(Se, Math.max(1, Math.round(num(q.n) || 1))); sec.el = true; }
       else if (b.L > 0 || d.Ib > 0 || dagit) {
@@ -188,10 +197,11 @@
       if (r.magOto && r.ayar) { r.mag = 10; while (r.mag > 5 && ia(r) > d.ik1) r.mag--; }
       r.Ia = ia(r);
       // kesme kapasitesi: ana pano şalteri kendi barasındaki, ötekiler bağlı oldukları baradaki akıma göre
-      var ikB = id === 'adp' ? d.ik3 : u.ik; if (fz === 1 && id !== 'adp') ikB = u.ik; r.ikB = ikB; if (r.cih === 'MCB' && !r.el && ikB > 15) { r.cih = 'TMS'; r.ayar = false; r.In = ust(IN.TMS, r.In); r.Ia = ia(r); } r.ka = r.kaEl || ust(KA[r.cih], ikB) || KA[r.cih][KA[r.cih].length - 1];
+      var ikB = id === 'adp' ? d.ik3 : u.ik; if (fz === 1 && id !== 'adp') ikB = u.ik; r.ikB = ikB; r.ka = r.kaEl || ust(KA[r.cih], ikB) || KA[r.cih][KA[r.cih].length - 1];
+      gec = EK.gecen(r, id === 'adp' ? d.ik3 : u.ik); r.gec = gec.e; r.gecK = gec.kay;
       if (d.tip === 'motor') { r.yol = YOL[q.yol] ? q.yol : 'dog'; var kI = YOL[r.yol][1], cs = 0.35, sn = Math.sqrt(1 - cs * cs), Ist = kI * d.Ib; d.Ist = Ist; var Rk = 1.25 * (d.r3 - Rz) + Rz; d.duSt = (fz === 1 ? 2 : 1) * Ist * (Rk * cs + d.x3 * sn) / 1000 / UF * 100; d.r3b = ustD; }
-      if (dagit) d.c.forEach(function (c) { in3(c, { r3: d.r3, x3: d.x3, r1: d.r1, x1: d.x1, ik: d.ik3, du: d.du, dt: d.dt, kak: r.kak || u.kak }); });
-      d.ustKak = u.kak || 0;
+      if (dagit) d.c.forEach(function (c) { in3(c, { r3: d.r3, x3: d.x3, r1: d.r1, x1: d.x1, ik: d.ik3, du: d.du, dt: d.dt, kak: r.kak || u.kak, jen: q.jen ? id : u.jen || null, upsU: d.ups ? id : u.upsU || null }); });
+      d.ustKak = u.kak || 0; d.jenU = d.q.jen && dagit ? id : u.jen || null; d.upsU = d.ups ? id : u.upsU || null;
       // ---- denetim
       var ad = q.kod || TUR[d.tip];
       if (d.tip === 'yedek') return;
@@ -200,6 +210,8 @@
       if (b.L <= 0 && !(id === 'adp' && kz.tip === 'sebeke')) sorun(id, 'uyari', 'Kablo boyu girilmedi', 'Boy yazılmadan gerilim düşümü ve kısa devre hesabı doğru çıkmaz.');
       if (r.Ir < d.Ib - 0.05 || (r.cih === 'MKS' && d.Ib > r.b)) sorun(id, 'hata', 'Şalter küçük', 'Akım ' + f(d.Ib, 1) + ' A, şalter ' + (r.cih === 'MKS' ? fy(r.a) + '–' + fy(r.b) : f(r.In)) + ' A.', K.kor, 'kr'); else if (r.cih === 'MKS' && d.Ib < r.a * 0.98) sorun(id, 'hata', 'Motor koruma aralığı', 'Motor akımı ' + f(d.Ib, 1) + ' A, ayar aralığının (' + fy(r.a) + '–' + fy(r.b) + ' A) altında.', K.kor, 'kr');
       if (Ireq > d.iz + 0.05) sorun(id, 'hata', 'Kablo şalterle korunmuyor', (r.Ir < r.In ? 'Ayar ' + f(r.Ir) : 'In ' + fy(r.In)) + ' A > Iz ' + f(d.iz, 1) + ' A.', K.kor, 'kb');
+      if (hk.n && d.iz < d.Inotr - 0.05) sorun(id, 'hata', 'Nötr akımı', 'Üçüncü harmonik nedeniyle nötrden ' + f(d.Inotr) + ' A geçer, kablo ' + f(d.iz) + ' A taşır.', K.har, 'kb');
+      if (id !== 'adp' && d.isil < r.gec) sorun(id, r.gecK === 'tipik' ? 'uyari' : 'hata', 'Kablo ısıl dayanımı', 'Kısa devrede şalter ' + f(r.gec / 1000) + ' kA²s geçirir' + (r.gecK === 'tipik' ? ' (tipik değer)' : '') + ', kablo ' + f(d.isil / 1000) + ' kA²s dayanır.' + (r.gecK === 'tipik' ? ' Şalterin katalog değeri küçükse yazın ya da kesiti büyütün.' : ''), K.isil, 'kb');
       if (dagit && d.sin != null) { if (d.dt > d.sin + 0.005 && (kz.tip === 'trafo' || id === 'adp')) sorun(id, 'hata', 'Gerilim düşümü', (kz.tip === 'trafo' ? 'Trafodan buraya' : 'Bağlantı noktasından buraya') + ' %' + f(d.dt, 2) + ', sınır %' + fy(d.sin) + '.', A.du === 'hd' ? K.duHd : K.du, 'kb'); }
       if (!dagit && d.du > d.sin + 0.005) sorun(id, 'hata', 'Gerilim düşümü', 'Toplam %' + f(d.du, 2) + ', sınır %' + fy(d.sin) + (d.du0 >= d.sin ? '. Düşümün %' + f(d.du0, 2) + ' kadarı pano besleme hattında; önce onu büyütün.' : '.'), A.du === 'hd' ? K.duHd : K.du, d.du0 >= d.sin * 0.75 ? 'ust' : 'kb');
       if (r.ka < r.ikB - 0.005) sorun(id, 'hata', 'Kesme kapasitesi', 'Barada ' + f(r.ikB, 1) + ' kA, şalter ' + f(r.ka) + ' kA.', K.icu, 'kr');
@@ -222,13 +234,43 @@
         if (tek.some(function (e) { return e.q.ust === id; }) && d.denge > 25 && d.Ib > 16) sorun(id, 'bilgi', 'Faz dengesi', 'R ' + f(d.If[0]) + ' A, S ' + f(d.If[1]) + ' A, T ' + f(d.If[2]) + ' A. Tek fazlı yükleri dağıtın.');
       }
     }; in3('adp', null);
+    ana.ip = (1.02 + 0.98 * Math.exp(-3 * ana.r3 / ana.x3)) * Math.SQRT2 * ana.ik3;
     // ---- genel
     if (tt && !ana.kr.kak && ana.c.length) sorun('adp', 'uyari', 'TT düzeninde ana koruma', 'Pano gövdeleri ve dağıtım hatları için ana şaltere 300 mA, gecikmeli (S tipi) kaçak akım koruması ekleyin; çıkışlardaki korumalar bunun altında seçici kalır.', K.tt, 'kak');
     if (kz.tip === 'trafo') { if (kz.yuk > 100) sorun('adp', 'hata', 'Trafo gücü', 'Talep ' + f(R.S, 1) + ' kVA, trafo ' + f(kz.S) + ' kVA.', '', 'trafo'); else if (kz.yuk > 90) sorun('adp', 'uyari', 'Trafo yükü', 'Trafo %' + f(kz.yuk) + ' yükleniyor; büyümeye yer kalmıyor.', ''); }
     var kodlar = {}; Object.keys(D).forEach(function (id) { var c = String(D[id].q.kod || '').trim(); if (!c) return; if (kodlar[c]) sorun(id, 'uyari', 'Aynı kod', c + ' kodu iki yerde kullanılmış.', '', 'kod'); kodlar[c] = 1; });
+    // ---- jeneratör ve transfer
+    var JP = P9.filter(function (q) { if (!q.jen) return false; var u = q.ust, n = 0; while (u && n++ < 20) { var v = bul(p, u); if (!v) break; if (v.jen) return false; u = v.ust; } return true; });
+    if (JP.length) {
+      var gj = kay.jen || {}, tP = 0, tQ = 0, mot = [], jd = function (id) { var a = D[id]; if (a.tip === 'motor' && a.Ist) mot.push({ id: id, ad: a.q.kod || a.q.ad, Sst: (a.fz === 1 ? U0 : K3 * UN) * a.Ist / 1000 }); (a.c || []).forEach(jd); }; JP.forEach(function (q) { tP += D[q.id].P; tQ += D[q.id].Q; jd(q.id); });
+      var J = R.jen = EK.jenSec(tP, tQ, mot, { S: num(gj.S), xd: num(gj.xd) || 12, xt: num(gj.xt) || 25, x0: num(gj.x0) || 6, sinir: num(gj.dus) || 20 }); J.pano = JP.map(function (q) { return q.id; });
+      var jb = kbOku({ kTip: gj.kTip, L: gj.L == null || gj.L === '' ? 20 : gj.L }, A); J.L = jb.L; J.kIn = ust(IN.TMS.concat([2000, 2500, 3200, 4000]), J.In) || 4000; J.cih = J.kIn > 1600 ? 'ACB' : 'TMS'; for (var jn = 1; jn <= 8 && !J.kes; jn++) (jb.ile === 'Al' ? SAL : S16).forEach(function (S) { if (!J.kes && S >= 10 && S <= jb.enS && !(jn > 1 && S < 95) && izHesap(jb, S, jn, 3).iz >= J.kIn) { J.kes = S; J.adet = jn; } });
+      J.kes = J.kes || 300; J.adet = J.adet || 8; J.kablo = kbYazi({ tip: 'pano', fz: 3 }, jb, J.kes, J.adet); J.kb = jb; J.yakit = 0.25 * J.P; J.tr = {}; var jr = r20(jb.ile, J.kes) * jb.L / J.adet, jp = r20(jb.ile, sirI(jb.ile, pe(J.kes)) >= 0 ? pe(J.kes) : J.kes) * jb.L / J.adet, jx = XK * jb.L / J.adet, acmaz = [];
+      J.ikB = CMAX * UN / (K3 * Math.sqrt(jr * jr + Math.pow(J.xd * 1.1 / (1 + 0.6 * (num(gj.xd) || 12) / 100) + jx, 2)));
+      JP.forEach(function (q) {
+        var a = D[q.id]; J.tr[q.id] = EK.ust(EK.TRA, Math.max(a.kr.In, 0)) || 4000; var gz = function (id) { D[id].c.forEach(function (c) { var e = D[c], r = e.kr; if (e.tip === 'yedek' || (e.tip === 'pano' && !e.c.length)) return; e.ik1j = ik1(A.kIk * (jr + jp) + e.r1 - a.r1, J.X1 + 2 * jx + e.x1 - a.x1); if (!tt && !r.kak && !(e.upsU && e.upsU !== c)) { if (r.magOto && r.ayar) while (r.mag > 5 && ia(r) > e.ik1j) r.mag--; r.Ia = ia(r); if (e.ik1j < r.Ia - 0.5) { acmaz.push(e.q.kod || ''); sorun(c, e.tip === 'pano' ? 'bilgi' : 'uyari', 'Jeneratörde açma', 'Jeneratör çalışırken hata akımı ' + f(e.ik1j) + ' A, ani açma için ' + f(r.Ia) + ' A gerekir. Kaçak akım koruması ekleyin ya da ani açma ayarını küçültün.', K.jen, 'kakJ'); } } if (e.tip === 'pano') gz(c); }); }; gz(q.id);
+      }); J.acmaz = acmaz;
+      if (J.elle && J.S < J.ist - 0.5) sorun('adp', 'hata', 'Jeneratör gücü', 'Seçilen ' + f(J.S) + ' kVA; ' + (J.neden === 'motor' ? J.enb.ad + ' yol alırken gerilim düşümü %' + f(J.dus, 1) : 'talep ' + f(J.S0, 1) + ' kVA') + '. En az ' + f(J.ist) + ' kVA gerekir.', K.jen, 'jen');
+      if (J.yukP < 30) sorun('adp', 'bilgi', 'Jeneratör az yüklü', 'Jeneratör %' + f(J.yukP) + ' yükle çalışır; %30 altında uzun süre çalıştırmak dizel motorda is ve yağ birikmesine yol açar.', '');
+    }
+    // ---- UPS
+    R.ups = P9.filter(function (q) { return D[q.id].ups; }).map(function (q) {
+      var d = D[q.id], U = d.U, z = []; U.id = q.id; if (U.elle && U.yuk > 100) sorun(q.id, 'hata', 'UPS gücü', 'Yük ' + f(d.cikS, 1) + ' kVA, UPS ' + fy(U.S) + ' kVA.', '', 'ups'); else if (U.elle && U.yuk > 80.5) sorun(q.id, 'uyari', 'UPS gücü', 'UPS %' + f(U.yuk) + ' yüklü; %80 üstünde büyümeye yer kalmaz.', '', 'ups');
+      d.c.forEach(function (c) { var e = D[c]; if (e.tip !== 'yedek' && e.kr && !e.kr.kak && e.kr.Ia > U.ik) z.push(e.q.kod || ''); }); U.zayif = z; if (z.length) sorun(q.id, 'bilgi', 'UPS akü çalışması', 'Evirici kısa devrede en çok ' + f(U.ik) + ' A verir; ' + z.slice(0, 5).join(', ') + (z.length > 5 ? ' …' : '') + ' şalterini akü çalışmasında ani açtıramaz. Bypass varken açma sağlanır.', ''); return U;
+    });
+    // ---- parafudr: ana panoda, sonra besleme hattı 10 m'yi geçen her panoda
+    var hava = kz.tip === 'sebeke' && (kay.seb !== 'yer'); P9.forEach(function (q) { var d = D[q.id], ana1 = q.id === 'adp', v = q.spd === 'yok' ? false : q.spd === 'var' ? true : A.spd !== 'yok' && (ana1 ? d.c.length > 0 : d.c.length > 0 && d.kb.L > 10); if (v) { d.spd = EK.spdSec(ana1 || (d.bina && LPSV(A.lps)), A.lps, hava, tt); d.spd.ayri = d.kr.In > d.spd.sig; } else d.spd = null; });
+    if (LPSV(A.lps) && !ana.spd && ana.c.length) sorun('adp', 'hata', 'Parafudr', 'Yıldırımlık bulunan yapıda ana panoda Tip 1 parafudr gerekir.', K.spd, 'spd');
+    // ---- seçicilik: her şalter, bağlı olduğu panonun besleme şalteriyle
+    R.sec = []; Object.keys(D).forEach(function (id) { var d = D[id]; if (d.tip === 'yedek' || id === 'adp') return; var u = D[d.q.ust]; d.sec = EK.secici(u.kr, d.kr, u.ik3); R.sec.push({ ust: u.id, alt: id, s: d.sec }); });
+    // ---- harmonik: trafo, gerilim bozulması
+    R.har = { h3: ana.h3, thd: ana.thd, In: ana.IN3, Snl: ana.Snl, gh: 0, thdu: ana.Ib ? EK.thdu(ana.Ib, ana.thd / 100, ana.h3 / 100, ana.x3) : 0, K: EK.trafoK(ana.thd / 100, ana.h3 / 100) }; R.har.gh = ana.Snl / (kz.tip === 'trafo' ? kz.S : Math.max(R.S, 1)) * 100;
+    if (kz.tip === 'trafo') { kz.yukH = kz.yuk * R.har.K; if (kz.yukH > 100 && kz.yuk <= 100) sorun('adp', 'uyari', 'Trafo harmonik yükü', 'Harmonik kayıplarla trafo %' + f(kz.yukH) + ' yüklenmiş gibi ısınır (K = ' + f(R.har.K, 2) + ').', 'TS EN 50464-3'); }
+    if (R.har.thdu > 8) sorun('adp', 'uyari', 'Gerilim harmonik bozulması', 'Ana barada yaklaşık %' + f(R.har.thdu, 1) + '; sınır %8. Sürücülere şok bobini ya da filtre koyun.', K.thd); else if (R.har.thdu > 5) sorun('adp', 'bilgi', 'Gerilim harmonik bozulması', 'Ana barada yaklaşık %' + f(R.har.thdu, 1) + '. Hassas cihazlar için %5 altı istenir.', K.thd);
     // ---- kompanzasyon
     var tan = function (c) { return Math.tan(Math.acos(Math.min(1, c))); }; R.qc = R.P > 0 && R.cos < A.cos2 ? R.P * (tan(R.cos) - tan(A.cos2)) : 0;
-    if (R.qc > 0) { R.sabit = kz.tip === 'trafo' ? OG.sabitKvar(kz.S) : 0; R.kademe = OG.kademe(Math.max(0, R.qc)); R.kvar = R.kademe ? R.kademe.top : R.qc; R.kompI = 1.43 * R.kvar * 1000 / (K3 * UN); R.kompIn = ust(IN.TMS, R.kompI) || 1600; var kq = kbOku({ L: 5 }, A); for (var ci = 0; ci < S16.length; ci++) { if (S16[ci] < 2.5 || S16[ci] > kq.enS) continue; if (izHesap(kq, S16[ci] , 1, 3).iz >= R.kompIn && (kq.ile === 'Cu' || S16[ci] >= 16)) { R.kompS = S16[ci]; break; } } R.kompCiz = A.komp !== false && A.komp !== 'false'; }
+    if (R.qc > 0) { R.sabit = kz.tip === 'trafo' ? OG.sabitKvar(kz.S) : 0; R.kademe = OG.kademe(Math.max(0, R.qc)); R.kvar = R.kademe ? R.kademe.top : R.qc; R.kompI = 1.43 * R.kvar * 1000 / (K3 * UN); R.kompIn = ust(IN.TMS, R.kompI) || 1600; var kq = kbOku({ L: 5 }, A); for (var ci = 0; ci < S16.length; ci++) { if (S16[ci] < 2.5 || S16[ci] > kq.enS) continue; if (izHesap(kq, S16[ci] , 1, 3).iz >= R.kompIn && (kq.ile === 'Cu' || S16[ci] >= 16)) { R.kompS = S16[ci]; break; } } R.kompCiz = A.komp !== false && A.komp !== 'false';
+      var kt = R.kompTip = EK.kompTip(R.har.gh, R.har.h3), Sk = K3 * UN * ana.ik3 / 1000; R.rez = Math.sqrt(Sk * 1000 / R.kvar); if (!kt.p && R.har.thd > 5 && R.rez < 13.5) { kt = R.kompTip = { ad: 'Güçlendirilmiş kondansatör (480 V) ve seri reaktör', U: 480, p: R.har.h3 > 10 ? 14 : 7, rez: 1 }; } if (kt.p) kt.f = 50 / Math.sqrt(kt.p / 100); if (kt.filtre) sorun('adp', 'uyari', 'Kompanzasyon ve harmonik', 'Doğrusal olmayan yük kaynak gücünün %' + f(R.har.gh) + '\'i. Hazır kondansatör yerine ölçümle seçilen harmonik filtre gerekir.', ''); }
     // ---- sıra (pano, yükleri, alt panolar) ve durum
     var gez = function (id) { R.sira.push(id); D[id].c.filter(function (c) { return D[c].tip !== 'pano'; }).forEach(function (c) { R.sira.push(c); }); D[id].c.filter(function (c) { return D[c].tip === 'pano'; }).forEach(gez); }; gez('adp');
     var s9 = { hata: 0, uyari: 1, bilgi: 2 }; R.sorun.sort(function (a, b) { return s9[a.sev] - s9[b.sev] || R.sira.indexOf(a.id) - R.sira.indexOf(b.id); }); R.hata = R.sorun.filter(function (q) { return q.sev === 'hata'; }).length; R.uyari = R.sorun.filter(function (q) { return q.sev === 'uyari'; }).length;
@@ -247,6 +289,7 @@
         else if (s.duz === 'kr' && q.krEl) { q.krEl = false; kaydet('şalter hesaba bırakıldı'); }
         else if (s.duz === 'kak' && !(s.ad.slice(0, 2) === 'TT' ? +q.kak : +q.kak === 30)) { q.kak = s.ad.slice(0, 2) === 'TT' && (q.tip === 'motor' || q.tip === 'genel' || q.tip === 'pano') ? 300 : 30; kaydet(q.kak + ' mA kaçak akım koruması eklendi'); }
         else if (s.duz === 'yol' && (q.yol || 'dog') === 'dog') { q.yol = 'yd'; kaydet('yıldız-üçgen yol verme seçildi'); } else if (s.duz === 'yol' && q.yol === 'yd') { q.yol = 'sur'; kaydet('frekans sürücüsü seçildi'); }
+        else if (s.duz === 'kakJ' && !+q.kak) { q.kak = q.tip === 'priz' || q.tip === 'sarj' ? 30 : 300; kaydet(q.kak + ' mA kaçak akım koruması eklendi'); } else if (s.duz === 'jen' && p.kay.jen && p.kay.jen.S) { p.kay.jen.S = ''; kaydet('jeneratör gücü hesaba bırakıldı'); } else if (s.duz === 'ups' && q.upsS) { q.upsS = ''; kaydet('UPS gücü hesaba bırakıldı'); } else if (s.duz === 'spd') { p.ayar.spd = 'oto'; q.spd = ''; kaydet('parafudr eklendi'); }
         else if (s.duz === 'nym') { q.kTip = 'NYY'; kaydet('kablo NYY yapıldı'); }
         else if (s.duz === 'trafo' && p.kay.S) { p.kay.S = ''; kaydet('trafo gücü hesaba bırakıldı'); }
         else if (s.duz === 'kod') { q.kod = kodUret(p, q.ust, q.tip); kaydet('yeni kod verildi'); }
@@ -258,34 +301,60 @@
 
   // ------------------------------------------------------------ gösterim yazıları
   function krYazi(r) { return r.cih === 'MKS' ? 'MKŞ ' + fy(r.a) + '–' + fy(r.b) + ' A' : r.cih === 'MCB' ? r.eg + f(r.In) : (r.cih === 'ACB' ? 'ATŞ ' : 'TMŞ ') + f(r.In) + ' A'; }
+  var KIR = { 'Kablo şalterle korunmuyor': [7, 11], 'Şalter küçük': [5, 7], 'Motor koruma aralığı': [5, 7], 'Gerilim düşümü': [13], 'Hata akımında açma': [16, 17], 'Kesme kapasitesi': [8], 'En küçük kesit': [9], 'NYM toprakta': [9], 'Kablo ısıl dayanımı': [9], 'Nötr akımı': [9, 11], 'Güç girilmedi': [3], 'Kablo boyu girilmedi': [10], 'Prizde 30 mA': [7], 'Araç şarjda 30 mA': [7], 'TT şebekede kaçak akım koruması': [7], 'TT düzeninde ana koruma': [7], 'Seçicilik': [7], 'Yol almada açma': [7], 'Tek fazlı motor': [3, 6], 'Doğrudan yol verme sınırı': [3], 'Aynı kod': [0], 'Boru grubu': [11], 'Jeneratörde açma': [17] };
   function cetvel(R) {   // [Kod, Açıklama, Bağlı, P, cosφ, Ib, Faz, Koruma, Icu, Kablo, L, Iz, ΔU hat, ΔU toplam, Sınır, Ik3, Ik1, Ia, Durum]
-    return R.sira.map(function (id) { var d = R.d[id], q = d.q, u = q.ust ? R.d[q.ust].q.kod : R.kay.tip === 'trafo' ? 'TR' : 'Şebeke', y = d.tip === 'yedek'; return { id: id, pano: d.tip === 'pano', durum: d.durum, h: [q.kod || '', q.ad || '', u, y ? null : d.P, y ? null : d.cos, y ? null : d.Ib, d.fz === 1 ? 'RST'[d.fazI || 0] : 'RST', krYazi(d.kr) + (d.kr.kak ? ' + ' + d.kr.kak + ' mA' : ''), d.kr.ka, y ? '' : d.kablo, y ? null : d.kb.L, y ? null : d.iz, y ? null : d.dh, y ? null : d.tip === 'pano' && !d.du && d.dt ? d.dt : d.du, y ? null : d.sin, y ? null : d.ik3, y ? null : d.ik1, y ? null : d.kr.Ia] }; });
+    return R.sira.map(function (id) { var d = R.d[id], q = d.q, u = q.ust ? R.d[q.ust].q.kod : R.kay.tip === 'trafo' ? 'TR' : 'Şebeke', y = d.tip === 'yedek'; var kir = {}; R.sorun.forEach(function (s) { if (s.id === id && s.sev !== 'bilgi') (KIR[s.ad] || []).forEach(function (j) { if (kir[j] !== 'hata') kir[j] = s.sev; }); }); return { id: id, pano: d.tip === 'pano', durum: d.durum, kir: kir, h: [q.kod || '', q.ad || '', u, y ? null : d.P, y ? null : d.cos, y ? null : d.Ib, d.fz === 1 ? 'RST'[d.fazI || 0] : 'RST', krYazi(d.kr) + (d.kr.kak ? ' + ' + d.kr.kak + ' mA' : ''), d.kr.ka, y ? '' : d.kablo, y ? null : d.kb.L, y ? null : d.iz, y ? null : d.dh, y ? null : d.tip === 'pano' && !d.du && d.dt ? d.dt : d.du, y ? null : d.sin, y ? null : d.ik3, y ? null : d.ik1, y ? null : d.kr.Ia] }; });
   }
   var BAS = ['Kod', 'Açıklama', 'Bağlı', 'P (kW)', 'cos φ', 'Ib (A)', 'Faz', 'Koruma', 'Icu (kA)', 'Kablo', 'Boy (m)', 'Iz (A)', 'ΔU hat (%)', 'ΔU top. (%)', 'Sınır (%)', 'Ik3 (kA)', 'Ik1 (A)', 'Ia (A)'], OND = [0, 0, 0, 2, 2, 1, 0, 0, 0, 0, 0, 1, 2, 2, 1, 2, 0, 0];
 
+  // I²t ve seçicilik cetveli
+  var KBAS = ['Devre', 'Şalter', 'Ik3 (kA)', 'Geçen I²t (kA²s)', 'Kablo k²S² (kA²s)', 'Isıl', 'Üst şalter', 'Ir oranı (en az 1,6)', 'Seçicilik sınırı', 'Seçicilik', 'Jeneratörde Ik1 / Ia (A)'];
+  function korumaC(R) {
+    var e = function (v) { return v / 1000 >= 1000 ? f(v / 1000) : f(v / 1000, 1); }; return R.sira.map(function (id) {
+      var d = R.d[id], r = d.kr, s = d.sec, u = d.q.ust ? R.d[d.q.ust] : null, y = d.tip === 'yedek', ana = id === 'adp', ok = ana || y ? null : d.isil >= r.gec, kir = {}; if (ok === false) kir[5] = r.gecK === 'tipik' ? 'uyari' : 'hata'; if (s && s.son !== 'tam') kir[9] = s.son === 'yok' ? 'uyari' : ''; if (d.ik1j != null && !r.kak && d.ik1j < r.Ia - 0.5) kir[10] = 'uyari';
+      return { id: id, pano: d.tip === 'pano', durum: d.durum, kir: kir, h: [d.q.kod || '', krYazi(r) + (r.tsd ? ', ' + fy(r.tsd) + ' s' : ''), f(r.ikB, 1), ana || y ? '-' : e(r.gec) + { std: '', tipik: ' (tipik)', elle: ' (katalog)', sure: ' (süreden)' }[r.gecK], ana ? 'OG tarafı korur' : y ? '-' : e(d.isil), ok == null ? '-' : ok ? 'uygun' : 'yetersiz', u ? u.q.kod || '' : '-', s ? fy(s.oran) : '-', s ? (s.son === 'tam' ? 'bütün akımlarda' : f(s.Is) + ' A') : '-', s ? s.son : '-', d.ik1j != null ? f(d.ik1j) + ' / ' + (r.kak ? 'kaçak akım' : f(r.Ia)) : '-'] };
+    });
+  }
+  function korumaNot(R) {
+    return ['Isıl dayanım: şalterin geçirdiği I²t, kablonun k²S² değerinden küçük olmalı (TS HD 60364-4-43 md. 434.5.2). k: bakır XLPE 143, PVC 115; alüminyum XLPE 94, PVC 76.', 'Geçen enerji: otomatik sigortada TS EN 60898-1 Ek ZA sınıf 3 sınırı. Kompakt ve motor koruma şalterinde tipik değerdir, seçilen ürünün kataloğundan doğrulanır.', 'Seçicilik: aşırı yükte ayar oranı en az 1,6; kısa devrede üst şalterin ani açma alt eşiği (ayar x 0,8) alttaki panonun kısa devre akımından büyükse tamdır. "Kısmi" devrede yazılı akıma kadar yalnız alttaki açar.', 'Sınırın üstündeki akımlar için imalatçının seçicilik tablosu kullanılır ya da üst şalterde kısa gecikme (0,1–0,3 s) seçilir.'].concat(R.jen ? ['Jeneratör sütunu: jeneratör çalışırken en küçük faz-koruma akımı (geçici reaktansla) ve ani açma için gereken akım.'] : []);
+  }
+  function kaynakC(p, R) {   // [{ad, g: sütun genişlikleri, b: başlık, s: satırlar}]
+    var o = [], D = R.d, J = R.jen, h = R.har, k = R.kay;
+    if (J) o.push({ ad: 'JENERATÖR', g: [62, 70], b: null, s: [['Beslenen panolar', J.pano.map(function (id) { return D[id].q.kod || ''; }).join(', ')], ['Talep', f(J.P, 1) + ' kW, ' + f(J.S0, 1) + ' kVA'], ['En zor yol alma', J.enb ? J.enb.ad + ', ' + f(J.enb.Sst) + ' kVA' : '-'], ['Gereken güç', f(J.ist) + ' kVA (' + (J.neden === 'motor' ? 'motor yol alması' : 'talep, %80 yükleme') + ')'], ['Seçilen', f(J.S) + ' kVA, ' + f(0.8 * J.S) + ' kW, ' + f(J.In) + ' A'], ['Yol almada gerilim düşümü', '%' + f(J.dus, 1)], ['Yüklenme', '%' + f(J.yukP) + ' (kW)'], ['Kısa devre Ik3', f(J.ik3, 2) + ' kA'], ['Şalter', (J.cih === 'ACB' ? 'ATŞ ' : 'TMŞ ') + f(J.kIn) + ' A'], ['Kablo', J.kablo + ', ' + f(J.L) + ' m'], ['Transfer şalteri', J.pano.map(function (id) { return (D[id].q.kod || '') + ' 4x' + f(J.tr[id]) + ' A'; }).join(', ')], ['Yakıt, talep yükünde', 'yaklaşık ' + f(J.yakit) + ' L/saat']] });
+    R.ups.forEach(function (U) { var d = D[U.id]; o.push({ ad: 'UPS, ' + (d.q.kod || ''), g: [62, 70], b: null, s: [['Çıkış talebi', f(d.cikP, 1) + ' kW, ' + f(d.cikS, 1) + ' kVA'], ['Seçilen', fy(U.S) + ' kVA, %' + f(U.yuk) + ' yük'], ['Şebekeden çekilen (akü şarjı dahil)', f(U.Pg, 1) + ' kW'], ['Giriş akımı, tam yükte', f(d.Ib) + ' A'], ['Akü süresi', fy(U.t) + ' dk'], ['Akü enerjisi', f(U.E, 1) + ' kWh'], ['Akü grubu', U.blok + ' x 12 V' + (U.kol > 1 ? ', ' + U.kol + ' kol' : '') + ', ' + U.Ah + ' Ah (' + U.Udc + ' V)'], ['Evirici kısa devre akımı', f(U.ik) + ' A']] }); });
+    var sp = panolar(p).filter(function (q) { return D[q.id].spd; }); if (sp.length) o.push({ ad: 'PARAFUDRLAR', g: [18, 20, 26, 24, 24, 20], b: ['Pano', 'Tip', 'Iimp / In', 'Uc, Up', 'Ön sigorta', 'PE'], s: sp.map(function (q) { var s = D[q.id].spd; return [q.kod || '', s.tip + ', ' + s.sema, s.iimp ? fy(s.iimp) + ' kA (10/350)' : s.In + ' kA (8/20)', s.Uc + ' V, ' + fy(s.Up) + ' kV', s.ayri ? s.sig + ' A gG' : 'pano şalteri', s.S + ' mm²']; }) });
+    o.push({ ad: 'HARMONİK VE KOMPANZASYON', g: [62, 70], b: null, s: [['Ana panoda THDi / 3. harmonik', '%' + f(h.thd, 1) + ' / %' + f(h.h3, 1)], ['Nötr akımı (3. harmonikten)', f(h.In, 1) + ' A'], ['Ana barada gerilim bozulması THDu', 'yaklaşık %' + f(h.thdu, 1) + ' (sınır %8)'], ['Doğrusal olmayan yük / kaynak', '%' + f(h.gh, 1)]].concat(k.tip === 'trafo' ? [['Trafo harmonik katsayısı K', f(h.K, 3) + ', etkin yük %' + f(k.yukH)]] : [], R.qc > 0 ? [['Kompanzasyon', f(R.qc, 1) + ' kVAr gerekli, ' + fy(R.kvar) + ' kVAr'], ['Kondansatör tipi', R.kompTip.ad + (R.kompTip.p ? ', p = %' + R.kompTip.p + ' (' + f(R.kompTip.f) + ' Hz)' : '')], ['Rezonans derecesi', f(R.rez, 1) + ' (' + f(R.rez * 50) + ' Hz)' + (R.kompTip.p ? ', reaktörle önlenir' : '')]] : [['Kompanzasyon', 'gerekmiyor']]) }); return o;
+  }
   function yontem(R) {
     var A = R.ayar, k = R.kay, D = duKat(A);
     return [['Güç ve akım', 'Motorda şebekeden çekilen güç P = Pmil / η. Pano talebi: Σ(P · ku) · ks; aktif ve reaktif güçler faz faz toplanır, pano akımı en yüklü fazınkidir. Tek fazlı yükler, fazı elle seçilmemişse, büyükten küçüğe en boş faza dağıtılır. Üç fazda Ib = P / (√3 · 400 · cos φ), tek fazda Ib = P / (230 · cos φ). Motorun cos φ ve verimi yazılmazsa IE3, 4 kutuplu motorların tipik değerleri alınır.', ''],
       ['Akım taşıma', 'Iz = Iz0 · kθ · kg · n; Ib ≤ In ≤ Iz. Hava ' + fy(num(A.th)) + ' °C, toprak ' + fy(num(A.tt)) + ' °C, toprak ısıl direnci 2,5 K·m/W. Devre sayısı yazılmazsa aynı panodan çıkan devrelerin (en çok 9) birlikte gittiği kabul edilir.', K.iz + '; ' + K.kat],
       ['Gerilim düşümü', 'Üç faz ΔU = √3 · Ib · L · (cos φ / (k · S) + x · sin φ) / 400, tek faz ΔU = 2 · Ib · L · (…) / 230; k = ' + fy(D.Cu) + ' (bakır, yönetmelik değeri), ' + fy(D.Al) + ' (alüminyum; yönetmelikte değer yok, varsayım), x = 0,08 Ω/km. Pano hatlarında talep akımı, yüklerde tam yük akımı kullanılır. ' + (A.du === 'hd' ? 'Sınırlar kaynaktan ölçülür: ' + (k.tip === 'trafo' ? 'aydınlatma ve priz %6, diğer %8.' : 'aydınlatma ve priz %3, diğer %5.') : 'Aydınlatma ve priz %1,5, diğer yükler %3; ' + (k.tip === 'trafo' ? 'ana panodan ya da ayrı bina panosundan ölçülür. Trafodan bu panolara en çok %5.' : 'bağlantı noktasından ölçülür.') + ' Ana pano yapı bağlantı kutusu yerine geçer.'), A.du === 'hd' ? K.duHd : K.du],
-      ['Kısa devre', 'En büyük akım: c = 1,1, iletkenler 20 °C. En küçük faz-koruma akımı: c = 0,9, iletken direnci 1,5 · R20, trafonun sıfır bileşen empedansı doğru bileşene eşit. Koruma iletkeni çizelge 54.2 kesitinde. Motorların kısa devreye katkısı eklenmedi.', K.kd + '; TS EN 60228; ' + K.pe],
+      ['Kısa devre', 'En büyük akım: c = 1,1, iletkenler 20 °C. En küçük faz-koruma akımı: c = 0,9, iletken direnci ' + fy(A.kIk) + ' · R20, trafonun sıfır bileşen empedansı doğru bileşene eşit. Koruma iletkeni çizelge 54.2 kesitinde. Motorların kısa devreye katkısı eklenmedi.', K.kd + '; TS EN 60228; ' + K.pe],
       ['Koruma', 'In ≥ ' + fy(A.pay) + ' · Ib. Pano besleme şalteri panodaki en büyük çıkıştan en az bir kademe büyük. ' + (A.dagitim === 'TT' ? 'TT düzeninde dolaylı dokunma koruması kaçak akım şalteriyledir.' : 'TN düzeninde Ik1 ≥ Ia: B 5·In, C 10·In, D 20·In; kompakt şalterde ayar · In · 1,2; motor koruma şalterinde 13 · Ir · 1,2.') + ' Kesme kapasitesi bağlı olunan baradaki Ik3 değerinden küçük olamaz.', K.kor + '; ' + (A.dagitim === 'TT' ? K.tt : K.acma) + '; ' + K.icu],
       ['Motor yol verme', k.tip === 'trafo' ? 'Kendi trafosu olan tesiste yol alma anında gerilim düşümü %15 sınırını aşmamalı. Yol alma akımı: doğrudan 6,5, yıldız-üçgen 2,2, yumuşak yol verici 3,5, sürücü 1,2 · Ib; cos φ 0,35 (tipik değerler).' : 'Kendi trafosu olmayan tesiste doğrudan yol verme sınırı: köyde 7,5 kW, havai şebekede 15 kW, yeraltı kablolu şebekede 30 kW.', K.md52],
-      ['Bu sürümde olmayanlar', 'Kablonun kısa devre ısıl dayanımı (I²t) ve seçiciliğin eğriyle gösterilmesi üretici verisi ister. Jeneratör ve transfer, UPS, harmonik, parafudr seçimi sonraki sürümdedir. Sonuçlar proje müellifinin kontrolüne yardımcıdır, onun yerine geçmez.', '']];
+      ['Isıl dayanım (I²t)', 'Şalterin geçirdiği I²t ≤ k² · S². k: bakır XLPE 143, PVC 115; alüminyum XLPE 94, PVC 76. Otomatik sigortada geçen enerji enerji sınırlama sınıfı 3 için izin verilen en büyük değerdir. Kompakt ve motor koruma şalterinde standart sınır olmadığından gövdeye göre tipik değer alınır; şalterin katalog değeri yazılabilir. Kısa gecikme seçilirse I²t = Ik3² · (gecikme + 0,06 s).', K.isil + '; TS EN 60898-1 Ek ZA'],
+      ['Seçicilik', 'Aşırı yükte üst şalter ayarı alttakinin en az 1,6 katı. Kısa devrede sınır, üst şalterin ani açma alt eşiğidir (ayar x 0,8); kısa gecikme varsa şalterin Icw değeri (yazılmazsa 12 · In). Sınırın üstü imalatçı tablosundan doğrulanır. Eğrilerin standart noktaları arası tipiktir.', K.sec + '; ' + K.egri],
+      ['Harmonik', 'Üçüncü harmonik payına göre kablo katsayısı: %15\'e kadar 1; %33\'e kadar 0,86 (faz akımıyla); %45\'e kadar 0,86 ve üstünde 1 (nötr akımıyla, IN = 3 · h3 · Ib). %15 üstünde nötr faz kesitindedir. Panolarda yüklerin harmonikleri aritmetik toplanır (güvenli taraf). Gerilim bozulması ve trafo katsayısı 6 darbeli doğrultucu dağılımı kabulüyle yaklaşıktır. Kondansatör tipi doğrusal olmayan yükün kaynak gücüne oranından (%10, %20, %50 sınırları) seçilir.', K.har + '; ' + K.thd + '; TS EN 50464-3']].concat(R.jen ? [['Jeneratör', 'Güç, talebin %80 yüklemeyle karşılığı ile en zor motorun yol almasında gerilim düşümü %' + fy(num(((R.kayG || {}).jen || {}).dus) || 20) + ' sınırından büyük olanıdır: ΔU = x\'d · Sst / (S + x\'d · Sst). Ik3 x"d ile, en küçük hata akımı (2 · x\'d + x0) / 3 ile hesaplanır. Reaktanslar yazılmazsa tipik değerler (x"d %12, x\'d %25, x0 %6) alınır.', K.jen]] : [], R.ups.length ? [['UPS', 'Güç, çıkış talebinin %80 yüklemeyle karşılığıdır. Besleme kablosu ve şalteri UPS tam yükü, verim ve %10 akü şarjına göre seçilir. Akü: E = P · t / 0,95; kısa süreli boşalmada kapasite katsayısı tipiktir, imalatçının boşalma tablosundan doğrulanır.', '']] : [], [
+      ['Parafudr', 'Ana panoda ve besleme hattı 10 m\'yi geçen panolarda. Yıldırımlık varsa ya da besleme havai hatlıysa ana panoda Tip 1+2, diğerlerinde Tip 2. Uc 275 V, Up en çok 1,5 kV; bağlantı iletkenleri toplam 0,5 m\'yi geçmez.', K.spd],
+      ['Kapsam', 'Kompakt şalterin gerçek I²t ve seçicilik değerleri, UPS ve jeneratörün kesin verileri ile pano ısı hesabı imalatçıdan alınır. Sonuçlar proje müellifinin kontrolüne yardımcıdır, onun yerine geçmez.', '']]);
   }
   function malzeme(p, R) {   // [[grup, [[malzeme, özellik, net, miktar, birim, yer]]]]
     var G = [], g = function (ad) { var L = []; G.push([ad, L]); return L; }, D = R.d, pay = 1 + num(R.ayar.kPay) / 100, M = {}, ek = function (ad, k, kod, m) { var a = M[ad] = M[ad] || {}, e = a[k] = a[k] || { m: 0, y: [] }; e.m += m; if (e.y.indexOf(kod) < 0) e.y.push(kod); };
     var bes = g('Besleme'); if (R.kay.tip === 'trafo') bes.push(['Dağıtım trafosu', f(R.kay.S) + ' kVA, uk %' + fy(R.kay.uk) + ', Dyn11, 400/231 V', '', 1, 'adet', 'TR']); else bes.push(['AG şebeke bağlantısı', 'bağlantı noktasında Ik ' + fy(R.kay.ik) + ' kA', '', 1, 'adet', '-']);
+    if (R.jen) { var J = R.jen; bes.push(['Dizel jeneratör grubu', f(J.S) + ' kVA, 400/231 V, cos φ 0,8, otomatik devreye girmeli', '', 1, 'adet', 'JEN']); ek('salter', (J.cih === 'ACB' ? CIH.ACB : CIH.TMS) + '|' + f(J.kIn) + ' A, ' + f(ust(KA[J.cih], J.ik3)) + ' kA, 3P', 'JEN', 1); J.pano.forEach(function (id) { ek('ats', 'Otomatik transfer şalteri|4P, ' + f(J.tr[id]) + ' A, mekanik ve elektrik kilitli', D[id].q.kod || '', 1); }); if (J.L > 0) ek('kablo', J.kablo.replace(/^(\S+) \d+x\(((?:[^()]|\([^()]*\))*)\) mm²$/, '$1 $2 mm²') + '|0,6/1 kV' + (J.kb.ile === 'Al' ? ', alüminyum' : ', bakır'), 'JEN', J.L * J.adet); }
+    R.ups.forEach(function (U) { bes.push(['Kesintisiz güç kaynağı (UPS)', fy(U.S) + ' kVA, 3/3 faz, çift çevrim, statik bypass; akü ' + U.kol * U.blok + ' x 12 V ' + U.Ah + ' Ah, ' + fy(U.t) + ' dk', '', 1, 'adet', D[U.id].q.kod || '']); });
     var pn = g('Panolar'); R.sira.forEach(function (id) { var d = D[id]; if (d.tip === 'pano') pn.push([d.q.ad || 'Pano', (d.q.kod || '') + ', ' + d.c.length + ' çıkış, giriş ' + f(d.kr.In) + ' A, bara kısa devresi ' + f(d.ik3, 1) + ' kA', '', 1, 'adet', d.q.kod || '']); });
     R.sira.forEach(function (id) {
       var d = D[id], r = d.kr, k = d.q.kod || '', kut = d.fz === 1 ? '1P+N' : d.tip === 'motor' ? '3P' : r.cih === 'MCB' ? '3P+N' : '3P'; ek('salter', CIH[r.cih] + '|' + (r.cih === 'MKS' ? fy(r.a) + '–' + fy(r.b) + ' A, ' : r.cih === 'MCB' ? r.eg + f(r.In) + ', ' : f(r.In) + ' A, ') + f(r.ka) + ' kA, ' + kut, k, 1);
+      if (d.spd) { ek('spd', 'Parafudr|' + d.spd.tip + ', ' + d.spd.sema + ', ' + (d.spd.iimp ? 'Iimp ' + fy(d.spd.iimp) + ' kA' : 'In ' + d.spd.In + ' kA') + ', Uc ' + d.spd.Uc + ' V, Up ≤ ' + fy(d.spd.Up) + ' kV', k, 1); if (d.spd.ayri) ek('spd', 'Parafudr ön sigortası|3 x ' + d.spd.sig + ' A gG, sigortalı ayırıcı', k, 1); }
       if (r.kak) ek('kak', 'Kaçak akım koruma şalteri|' + f(ust([25, 40, 63, 80, 100, 125, 160, 250, 400, 630, 1000, 1600], r.In)) + ' A, ' + r.kak + ' mA' + (d.tip === 'pano' ? ' gecikmeli (S)' : '') + ', ' + (d.fz === 1 ? '2P' : '4P') + (d.tip === 'sarj' ? ', B tipi ya da A tipi + 6 mA DC algılama' : ', A tipi'), k, 1);
       if (d.tip === 'motor') { if (r.yol === 'dog') ek('motor', 'Kontaktör|AC-3, en az ' + f(Math.ceil(d.Ib)) + ' A', k, 1); else if (r.yol === 'yd') { ek('motor', 'Yıldız-üçgen kontaktör takımı|' + fy(d.Pg) + ' kW, ana ve üçgen kontaktörü en az ' + f(Math.ceil(d.Ib * 0.58)) + ' A (AC-3), zaman röleli', k, 1); } else ek('motor', YOL[r.yol][0] + '|' + fy(d.Pg) + ' kW, en az ' + f(Math.ceil(d.Ib)) + ' A', k, 1); if (r.cih !== 'MKS' && r.yol !== 'sur' && r.yol !== 'yum') ek('motor', 'Aşırı akım rölesi|motor akımı ' + f(d.Ib, 1) + ' A' + (r.yol === 'yd' ? ', üçgen kolda ' + f(d.Ib * 0.58, 1) + ' A' : ''), k, 1); }
       if (d.tip !== 'yedek' && d.kb.L > 0) ek('kablo', d.kablo.replace(/^(\S+) \d+x\(((?:[^()]|\([^()]*\))*)\) mm²$/, '$1 $2 mm²') + '|' + (d.kb.tip === 'NYM' ? '300/500 V' : '0,6/1 kV') + (d.kb.ile === 'Al' ? ', alüminyum' : ', bakır'), k, d.kb.L * d.adet);
     });
     var yaz = function (ad, k, br) { var a = M[k]; if (!a) return; var L = g(ad); Object.keys(a).forEach(function (q) { var s = q.split('|'), e = a[q], kb = k === 'kablo'; L.push([s[0], s[1], kb ? e.m : '', kb ? Math.ceil(e.m * pay) : e.m, br, e.y.join(', ')]); }); };
-    yaz('Şalterler', 'salter', 'adet'); yaz('Motor yol verme', 'motor', 'adet'); yaz('Kaçak akım koruma', 'kak', 'adet'); yaz('Kablolar', 'kablo', 'm');
-    if (R.qc > 0) g('Kompanzasyon').push(['Kompanzasyon panosu', 'gereken ' + f(R.qc, 1) + ' kVAr; ' + (R.kademe ? R.kademe.n + ' kademe (2 x ' + fy(R.kademe.a) + ' + ' + (R.kademe.n - 2) + ' x ' + fy(R.kademe.b) + ' kVAr)' : '') + ', giriş ' + f(R.kompIn) + ' A', '', 1, 'adet', 'ADP']);
+    yaz('Şalterler', 'salter', 'adet'); yaz('Motor yol verme', 'motor', 'adet'); yaz('Kaçak akım koruma', 'kak', 'adet'); yaz('Transfer', 'ats', 'adet'); yaz('Parafudr', 'spd', 'adet'); yaz('Kablolar', 'kablo', 'm');
+    if (R.qc > 0) g('Kompanzasyon').push(['Kompanzasyon panosu', 'gereken ' + f(R.qc, 1) + ' kVAr; ' + (R.kademe ? R.kademe.n + ' kademe (2 x ' + fy(R.kademe.a) + ' + ' + (R.kademe.n - 2) + ' x ' + fy(R.kademe.b) + ' kVAr)' : '') + (R.kompTip.p ? ', %' + R.kompTip.p + ' seri reaktörlü' : '') + ', giriş ' + f(R.kompIn) + ' A', '', 1, 'adet', 'ADP']);
     return G;
   }
 
@@ -322,7 +391,7 @@
     ekle(p, 'adp', 'genel', { ad: 'Köprülü vinç 5 t', P: '12', cos: '0,8', ku: '0,3', L: 70 }); ekle(p, 'adp', 'yedek', { In: '32' }); return p;
   }
 
-  var api = { yeni: yeni, ornek: ornek, hesapla: hesapla, duzelt: duzelt, cetvel: cetvel, BAS: BAS, OND: OND, malzeme: malzeme, yontem: yontem, oku: oku, yukle: yukle, bul: bul, cocuk: cocuk, panolar: panolar, altMi: altMi, ekle: ekle, sil: sil, kopya: kopya, tasi: tasi, kodUret: kodUret, krYazi: krYazi, motTip: motTip, kademeUst: kademeUst, pe: pe,
-    izHesap: izHesap, kbOku: kbOku, IZ: IZ, R20: R20, S16: S16, SAL: SAL, KTIP: KTIP, DOS: DOS, GRAD: GRAD, CIH: CIH, IN: IN, MKS: MKS, KA: KA, TUR: TUR, YOL: YOL, SEBEKE: SEBEKE, AYAR: AYAR, VAR: VAR, K: K, num: num, f: f, fy: fy };
+  var api = { yeni: yeni, ornek: ornek, hesapla: hesapla, duzelt: duzelt, cetvel: cetvel, BAS: BAS, OND: OND, KBAS: KBAS, korumaC: korumaC, korumaNot: korumaNot, kaynakC: kaynakC, malzeme: malzeme, yontem: yontem, oku: oku, yukle: yukle, bul: bul, cocuk: cocuk, panolar: panolar, altMi: altMi, ekle: ekle, sil: sil, kopya: kopya, tasi: tasi, kodUret: kodUret, krYazi: krYazi, motTip: motTip, kademeUst: kademeUst, pe: pe,
+    izHesap: izHesap, kbOku: kbOku, IZ: IZ, R20: R20, S16: S16, SAL: SAL, KTIP: KTIP, DOS: DOS, GRAD: GRAD, CIH: CIH, IN: IN, MKS: MKS, KA: KA, TUR: TUR, YOL: YOL, SEBEKE: SEBEKE, AYAR: AYAR, VAR: VAR, K: K, EK: EK, KIR: KIR, r20: r20, U0: U0, num: num, f: f, fy: fy };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanTesis = api;
 })(typeof window !== 'undefined' ? window : this);

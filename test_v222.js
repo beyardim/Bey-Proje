@@ -1,0 +1,24 @@
+// v222: Tesis Tek Hat çalışma alanı (yerleşim, yakınlaştırma, sürükleme, alt bölme)
+let pw; try { pw = require('playwright'); } catch (e) { console.log('playwright yok, atlandı'); process.exit(0); }
+(async () => {
+  let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x)); } };
+  const b = await pw.chromium.launch(), p = await b.newPage({ viewport: { width: 1536, height: 760 } }), er = []; p.on('pageerror', e => er.push(e.message));
+  await p.goto('file://' + require('path').resolve('tuelsan_proje.html') + '?ana=1'); await p.waitForTimeout(1200); await p.click('[data-ana-git=tesis]'); await p.click('[data-ts-bas=ornek]'); await p.waitForTimeout(500);
+  const bek = () => p.waitForTimeout(250), K = s => p.$eval(s, e => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, s: r.right, a: r.bottom }; }), yz = async () => +(await p.$eval('#tsYuzde', e => e.textContent)).slice(1);
+  for (const [w, h] of [[1920, 950], [1536, 760], [1366, 650], [1120, 700]]) {
+    await p.setViewportSize({ width: w, height: h }); await bek(); const y = await K('.ts-yan'), o = await K('.ts-orta'), f = await K('#tsForm'), a = await K('.ts-alt'), c = await K('#tsCizim'), t = await K('#tsTuval');
+    T(w + ' tam ekran', y.x < 1 && Math.abs(f.s - w) < 1.5 && Math.abs(a.a - h) < 1.5, [y.x, f.s, a.a]); T(w + ' sütunlar üst üste binmez', y.s <= o.x + 1 && o.s <= f.x + 1); T(w + ' pafta sığar', c.x >= t.x && c.s <= t.s && c.y >= t.y && c.a <= t.a, [c, t]);
+    T(w + ' üst çubuk ve şerit taşmaz', await p.evaluate(() => ['.ts-bar', '.ts-serit', '.ts-arac'].every(s => { const e = document.querySelector(s); return e.scrollWidth <= e.clientWidth + 1; }))); T(w + ' Geri düğmesi boşta', (await K('.ts-genis > .ana-geri')).s <= (await K('.ts-ad')).x);
+  }
+  await p.setViewportSize({ width: 1536, height: 760 }); await bek(); const z0 = await yz(); await p.click('[data-ts-is=yakin]'); await p.click('[data-ts-is=yakin]'); await p.click('[data-ts-is=yakin]'); await p.click('[data-ts-is=yakin]'); T('yakınlaştırma', await yz() > z0 * 2.2, [z0, await yz()]);
+  const s0 = await p.$eval('#tsTuval', e => [e.scrollLeft, e.scrollTop]), t = await K('#tsTuval'), sec0 = await p.$eval('#tsAgac [aria-pressed=true]', e => e.dataset.tsSec); await p.mouse.move(t.x + 300, t.y + 200); await p.mouse.down(); await p.mouse.move(t.x + 200, t.y + 150, { steps: 4 }); await p.mouse.up(); await bek();
+  const s1 = await p.$eval('#tsTuval', e => [e.scrollLeft, e.scrollTop]); T('sürükleme kaydırır', Math.abs(s1[0] - s0[0] - 100) < 3 && Math.abs(s1[1] - s0[1] - 50) < 3, [s0, s1]); T('sürükleme seçimi değiştirmez', await p.$eval('#tsAgac [aria-pressed=true]', e => e.dataset.tsSec) === sec0);
+  await p.keyboard.down('Control'); await p.mouse.wheel(0, 200); await p.keyboard.up('Control'); await bek(); T('Ctrl + tekerlek uzaklaştırır', await yz() < z0 * 2.4);
+  const son = await p.evaluateHandle(() => [...document.querySelectorAll('#tsAgac .ts-s')].pop()); await son.asElement().click(); await bek(); T('listeden seçilen görünür alanda', await p.evaluate(() => { const v = document.querySelector('#tsCizim .ts-vur.sec').getBoundingClientRect(), r = document.querySelector('#tsTuval').getBoundingClientRect(); return v.left >= r.left - 1 && v.right <= r.right + 1; }));
+  T('başlık kartı', (await p.$eval('#tsBas', e => e.textContent)) === await p.$eval('#tsAgac [aria-pressed=true] b', e => e.textContent)); await p.click('[data-ts-is=sigdir]'); await bek(); T('sığdır', Math.abs(await yz() - z0) <= 1, await yz());
+  for (const k of ['cetvel', 'malzeme', 'sorun', 'yontem']) { await p.click('[data-ts-sek=' + k + ']'); await bek(); const c = await K('#tsCizim'), v = await K('#tsTuval'); T(k + ' açılır, şema görünür kalır', (await K('#tsSag')).h > 200 && c.a <= v.a + 1 && c.w > 150); }
+  await p.click('.ts-altsek [data-ts-sek=yontem]'); await bek(); T('aynı sekme kapatır', !(await p.$('.ts-alt.acik'))); await p.click('.ts-altac'); await bek(); await p.click('.ts-altac'); await bek(); T('ok düğmesi açar kapatır', !(await p.$('.ts-alt.acik')));
+  await p.screenshot({ path: '/tmp/ts222.png' }); await p.click('.ts-genis > .ana-geri'); await bek(); T('ana sayfaya dönüş bozulmaz', await p.$eval('#anaGiris', e => getComputedStyle(e).paddingTop) === '28px');
+  await p.click('[data-ana-git=tesis]'); await p.setViewportSize({ width: 390, height: 844 }); await bek(); T('telefonda taşma yok', await p.evaluate(() => { const a = document.querySelector('[data-ana=tesis]'); return a.scrollWidth <= a.clientWidth && document.querySelector('#anaGiris').scrollWidth <= innerWidth; }));
+  T('JS hatası yok', !er.length, er); await b.close(); console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
+})();

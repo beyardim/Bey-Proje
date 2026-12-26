@@ -73,9 +73,11 @@
   }
   // köşk bedeline dahil olabilecek kalemler (SEDAŞ birim fiyat tarifi EK-18.1: akü-redresör, iç bağlantı kabloları ve başlıkları, halı, eldiven)
   var DAHIL = /^(aku|hali|sehpa|eldiven|htk|hb|pb)/;
-  function hazirla(R, cikis, D, F) {
-    D = D || {}; var U = D.k || {}, S = kalemler(R, cikis).map(function (k) {
-      var u = U[k.id] || {}, m = eslesen(F, k), s = { id: k.id, ad: u.ad || k.ad, br: k.br, mk: u.mk != null && u.mk !== '' ? nm(u.mk) : k.mk, poz: u.poz != null && u.poz !== '' ? u.poz : m && m.poz ? m.poz : (k.poz || '').split('|')[0], mal: u.mal != null && u.mal !== '' ? sayi(u.mal) : m ? m.mal : 0, mon: u.mon != null && u.mon !== '' ? sayi(u.mon) : m ? m.mon : 0, not: k.not, elle: !!(u.mal || u.mon || u.poz || u.mk), kay: m ? m.ad : '', dahil: R.g.tip === 'kosk' && !!D.koskDahil && DAHIL.test(k.id), sil: !!u.sil }; return s;
+  function hazirla(R, cikis, D, F) { return hazirlaL(kalemler(R, cikis), D, F, R.g.tip === 'kosk'); }
+  // L: keşif kalemleri; Tesis Tek Hat da kendi listesiyle kullanır
+  function hazirlaL(L0, D, F, kosk) {
+    D = D || {}; var U = D.k || {}, S = L0.map(function (k) {
+      var u = U[k.id] || {}, m = eslesen(F, k), s = { id: k.id, ad: u.ad || k.ad, br: k.br, mk: u.mk != null && u.mk !== '' ? nm(u.mk) : k.mk, poz: u.poz != null && u.poz !== '' ? u.poz : m && m.poz ? m.poz : (k.poz || '').split('|')[0], mal: u.mal != null && u.mal !== '' ? sayi(u.mal) : m ? m.mal : 0, mon: u.mon != null && u.mon !== '' ? sayi(u.mon) : m ? m.mon : 0, not: k.not, elle: !!(u.mal || u.mon || u.poz || u.mk), kay: m ? m.ad : '', dahil: kosk && !!D.koskDahil && DAHIL.test(k.id), sil: !!u.sil }; return s;
     }).filter(function (s) { return !s.sil; });
     (D.ek || []).forEach(function (q, i) { S.push({ id: 'ek' + i, ekle: i, dem: q.tur === 'dem', ad: q.ad || '', br: q.br || 'Ad.', mk: nm(q.mk), poz: q.poz || '', mal: sayi(q.mal), mon: sayi(q.mon), not: '', elle: true }); });
     S.forEach(function (s) { if (s.dahil) { s.mal = s.mon = 0; s.not = 'köşk bedeline dahil'; } s.tmal = s.mk * s.mal; s.tmon = s.mk * s.mon; s.top = s.tmal + s.tmon; s.bos = !s.dahil && !(s.mal || s.mon) && s.mk > 0; });
@@ -85,6 +87,6 @@
   }
   // teklif satırları: kâr birim fiyata dağıtılır, kuruşa yuvarlanır; toplam satırlardan yeniden toplanır
   function teklif(H) { var y = function (n) { return Math.round((n + 1e-9) * 100) / 100; }, L = H.yeni.concat(H.dem).filter(function (s) { return s.mk > 0 && !s.dahil; }).map(function (s) { var b = y((s.mal + s.mon) * (1 + H.kar / 100)); return { ad: (s.dem ? 'Demontaj: ' : '') + s.ad, br: s.br, mk: s.mk, bf: b, tut: y(b * s.mk), bos: s.bos }; }), a = y(L.reduce(function (t, q) { return t + q.tut; }, 0)), k = y(a * H.kdvO / 100); return { L: L, ara: a, kdv: k, genel: y(a + k) }; }
-  var api = { oku: oku, sayi: sayi, poz: poz, birlestir: birlestir, eslesen: eslesen, kalemler: kalemler, hazirla: hazirla, teklif: teklif };
+  var api = { oku: oku, sayi: sayi, poz: poz, birlestir: birlestir, eslesen: eslesen, kalemler: kalemler, hazirla: hazirla, hazirlaL: hazirlaL, teklif: teklif };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanOGKesif = api;
 })(typeof window !== 'undefined' ? window : this);

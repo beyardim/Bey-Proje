@@ -248,24 +248,24 @@
     else if (i === 'fiyatsil') { if (b.dataset.onay) { ogFiyatYaz({ ad: '', L: [] }); yen(); } else { b.dataset.onay = 1; b.textContent = 'Silinsin mi? Yeniden basın'; b.classList.add('dan'); } }
     else if (i === 'kesxlsx') ogKesXlsx(); else if (i === 'kespdf') ogKesPdf(false); else if (i === 'tekpdf') ogKesPdf(true); else return false; return true;
   }
-  function ogFiyatOku(D) {
+  function ogFiyatOku(D, son) {
     var X = window.XLSX, K = window.TuelsanOGKesif, n = 0, bos = []; if (!X) { toast('Excel kitaplığı yüklenemedi'); return; } if (!D.length) return; var F = ogFiyat(), L = F.L, ad = F.ad ? F.ad.split(', ') : [];
     Promise.all(D.map(function (d) { return d.arrayBuffer().then(function (b) { var wb = X.read(b, { cellDates: true }), m = 0; wb.SheetNames.forEach(function (s) { var q = K.oku(X.utils.sheet_to_json(wb.Sheets[s], { header: 1, raw: true, defval: '' })); m += q.length; L = K.birlestir(L, q); }); if (m) { n += m; ad = ad.filter(function (a) { return a !== d.name; }).concat([d.name]); } else bos.push(d.name); }).catch(function () { bos.push(d.name); }); })).then(function () {
-      if (n) ogFiyatYaz({ ad: ad.slice(-6).join(', '), L: L, z: Date.now() }); OGS.acik = OGS.acik || {}; OGS.acik.kesif = true; ogTazele(); toast((n ? n + ' fiyat satırı okundu' : 'Fiyat satırı bulunamadı') + (bos.length ? '. Okunamayan: ' + bos.join(', ') + ' (poz no, malzeme adı ve fiyat sütunları aranır)' : ''));
+      if (n) ogFiyatYaz({ ad: ad.slice(-6).join(', '), L: L, z: Date.now() }); if (son) son(); else { OGS.acik = OGS.acik || {}; OGS.acik.kesif = true; ogTazele(); } toast((n ? n + ' fiyat satırı okundu' : 'Fiyat satırı bulunamadı') + (bos.length ? '. Okunamayan: ' + bos.join(', ') + ' (poz no, malzeme adı ve fiyat sütunları aranır)' : ''));
     });
   }
   function ogKesBas(R) { var g = ogP(); return { is: g.isAdi || ogG().ad || 'Trafo merkezi', yil: ogKes().yil || g.kesifYil || '', firma: g.firma || '', g: g }; }
   // gerçek formüllü Excel: miktar ya da fiyat değişince tutarlar yenilenir
-  function ogKesXlsx() {
-    var X = window.XLSX, R = ogR(); if (!X) { toast('Excel kitaplığı yüklenemedi'); return; } if (R.eksik) { toast(R.eksik); return; } var H = ogKesH(R), B = ogKesBas(R), wb = X.utils.book_new(), A = [], f = function (s, v) { return { t: 'n', f: s, v: Math.round(v * 100) / 100, z: '#,##0.00' }; }, n = function (v) { return { t: 'n', v: v, z: '#,##0.00' }; };
+  function ogKesXlsx(Q) {
+    var X = window.XLSX; if (!X) { toast('Excel kitaplığı yüklenemedi'); return; } if (!Q) { var R = ogR(); if (R.eksik) { toast(R.eksik); return; } Q = { H: ogKesH(R), B: ogKesBas(R), ad: ogDosya('') }; } var H = Q.H, B = Q.B, wb = X.utils.book_new(), A = [], f = function (s, v) { return { t: 'n', f: s, v: Math.round(v * 100) / 100, z: '#,##0.00' }; }, n = function (v) { return { t: 'n', v: v, z: '#,##0.00' }; };
     A.push([B.is], ['KEŞİF ÖZETİ' + (B.yil ? ', TEDAŞ ' + B.yil + ' birim fiyatlarıyla' : '')], []); var bolum = function (ad, L, son) { A.push([ad], ['Sıra', 'Poz no', 'Malzemenin cinsi', 'Miktar', 'Birim', 'Malzeme fiyatı', 'Malzeme tutarı', 'Montaj fiyatı', 'Montaj tutarı', 'Toplam']); var i0 = A.length + 1; L.forEach(function (s, i) { var r = A.length + 1; A.push([i + 1, s.poz || '', s.ad + (s.dahil ? ' (köşk bedeline dahil)' : ''), n(s.mk), s.br, n(s.mal), f('D' + r + '*F' + r, s.tmal), n(s.mon), f('D' + r + '*H' + r, s.tmon), f('G' + r + '+I' + r, s.top)]); }); var i1 = A.length, t = function (k) { return L.reduce(function (a, q) { return a + q[k]; }, 0); }; A.push(['', '', son, '', '', '', f('SUM(G' + i0 + ':G' + i1 + ')', t('tmal')), '', f('SUM(I' + i0 + ':I' + i1 + ')', t('tmon')), f('SUM(J' + i0 + ':J' + i1 + ')', t('top'))], []); return A.length - 1; };
     var a = bolum('HEMEN KEŞİF', H.yeni, 'HEMEN KEŞİF TOPLAMI'), b = H.dem.length ? bolum('DEMONTAJ KEŞFİ', H.dem.map(function (s) { return s; }), 'DEMONTAJ TOPLAMI') : 0; A.push(['', '', 'GENEL TOPLAM (KDV hariç)', '', '', '', '', '', '', f('J' + a + (b ? '+J' + b : ''), H.ara)]); if (H.bos) A.push(['', '', 'Fiyatı yazılmamış ' + H.bos + ' kalem var; toplam eksiktir.']);
     var ws = X.utils.aoa_to_sheet(A); ws['!cols'] = [6, 13, 62, 10, 7, 15, 17, 15, 17, 18].map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, ws, 'Keşif');
     var T = window.TuelsanOGKesif.teklif(H), M = [[B.is], ['TEKLİF'], [], ['Sıra', 'Açıklama', 'Miktar', 'Birim', 'Birim fiyat (TL)', 'Tutar (TL)']]; T.L.forEach(function (q, i) { var r = M.length + 1; M.push([i + 1, q.ad, n(q.mk), q.br, n(q.bf), f('ROUND(C' + r + '*E' + r + ',2)', q.tut)]); }); var s = M.length; M.push(['', 'Ara toplam', '', '', '', f('SUM(F5:F' + s + ')', T.ara)], ['', 'KDV %' + sayi(H.kdvO), '', '', '', f('ROUND(F' + (s + 1) + '*' + H.kdvO / 100 + ',2)', T.kdv)], ['', 'Genel toplam', '', '', '', f('F' + (s + 1) + '+F' + (s + 2), T.genel)]); var w2 = X.utils.aoa_to_sheet(M); w2['!cols'] = [6, 66, 10, 7, 18, 18].map(function (w) { return { wch: w }; }); X.utils.book_append_sheet(wb, w2, 'Teklif');
-    dosyaKaydet(ogDosya(' keşif ve teklif.xlsx'), X.write(wb, { type: 'array', bookType: 'xlsx' }));
+    dosyaKaydet(Q.ad + ' keşif ve teklif.xlsx', X.write(wb, { type: 'array', bookType: 'xlsx' }));
   }
-  function ogKesPdf(tek) {
-    if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF kitaplığı yüklenemedi'); return; } var R = ogR(); if (R.eksik) { toast(R.eksik); return; } OGS.L = ogTakim(R); var H = ogKesH(R), D = ogKes(), B = ogKesBas(R), T = window.TuelsanOGKesif.teklif(H);
+  function ogKesPdf(tek, Q) {
+    if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF kitaplığı yüklenemedi'); return; } if (!Q) { var R = ogR(); if (R.eksik) { toast(R.eksik); return; } OGS.L = ogTakim(R); Q = { H: ogKesH(R), D: ogKes(), B: ogKesBas(R), ad: ogDosya('') }; } var H = Q.H, D = Q.D, B = Q.B, T = window.TuelsanOGKesif.teklif(H);
     if (tek && !T.L.length) { toast('Teklife girecek kalem yok'); return; } if (tek && H.bos) toast(H.bos + ' kalemin fiyatı yok; teklifte “fiyat verilmedi” yazıldı');
     var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4', orientation: tek ? 'portrait' : 'landscape' }), W = tek ? 210 : 297, Hp = tek ? 297 : 210, y = 18; doc.addFileToVFS('TS.ttf', FONT_REG); doc.addFont('TS.ttf', 'TS', 'normal'); doc.addFileToVFS('TSB.ttf', FONT_BOLD); doc.addFont('TSB.ttf', 'TS', 'bold');
     var yaz = function (t, h, b, al) { doc.setFont('TS', b ? 'bold' : 'normal'); doc.setFontSize(h); doc.setTextColor(25, 30, 40); var L = doc.splitTextToSize(String(t), W - 30); L.forEach(function (q) { if (y > Hp - 22) { doc.addPage(); y = 18; } doc.text(q, al ? W - 15 : 15, y, al ? { align: 'right' } : {}); y += h * 0.46; }); }, p2 = function (n) { return sayi(n, 2); };
@@ -282,7 +282,7 @@
       if (H.bos || H.pozsuz) yaz((H.bos ? H.bos + ' kalemin fiyatı yok; toplam eksiktir. ' : '') + (H.pozsuz ? H.pozsuz + ' kalemin poz numarası yazılmadı. TEDAŞ kitabında bulunmayan malzeme ÖZEL poz olarak yazılır ve fiyat dayanağı eklenir.' : ''), 8.5);
     }
     var n = doc.getNumberOfPages(); for (var i = 1; i <= n; i++) { doc.setPage(i); doc.setFont('TS', 'normal'); doc.setFontSize(7.5); doc.setTextColor(110); doc.text(i + ' / ' + n, W - 15, Hp - 8, { align: 'right' }); }
-    dosyaKaydet(ogDosya(tek ? ' teklif.pdf' : ' keşif özeti.pdf'), doc.output('arraybuffer'));
+    dosyaKaydet(Q.ad + (tek ? ' teklif.pdf' : ' keşif özeti.pdf'), doc.output('arraybuffer'));
   }
   // v210: tesis bilgi formu taslağı (Form-4.d, 3. şahıs tüketim tesisi); boş kalanı projeci doldurur
   function ogForm4d(R, bas, tab) {
