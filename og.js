@@ -480,6 +480,6 @@
     T(x0, cy - 32, 1.7, 'Ç: dikey sigortalı yük ayırıcılı çıkış' + (R.cikis ? '' : ' (akım yüke göre)') + '. Değerlerin kaynağı hesap raporundadır.');
     return E;
   }
-  var api = { hesapla: hesapla, sema: sema, toprak: toprak, VARS: VARS, GUC: PANO.map(function (q) { return q[0]; }), HAT: HAT, HUC: HUC, HUCN: HUCN, KOSK: KOSK, koskAd: koskAd, trafolar: trafolar, islK: islK, hucreler: hucreler, UN: UM.map(function (q) { return q[0]; }), KAYNAK: K, num: num, fy: fy };
+  var api = { hesapla: hesapla, sema: sema, toprak: toprak, VARS: VARS, GUC: PANO.map(function (q) { return q[0]; }), HAT: HAT, HUC: HUC, HUCN: HUCN, KOSK: KOSK, koskAd: koskAd, trafolar: trafolar, islK: islK, hucreler: hucreler, UN: UM.map(function (q) { return q[0]; }), KAYNAK: K, num: num, fy: fy, sabitKvar: sabitKvar, kademe: kademe };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanOG = api;
 })(typeof window !== 'undefined' ? window : this);

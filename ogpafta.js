@@ -53,7 +53,7 @@
     var z = Cz(E, 0, 0, 1), a = AX, w = AW, y0 = 10, ust = y0 + 142;
     z.R(AN, 10, 5, W - 15, H - 10); z.R(AN, 20, 10, W - 30, H - 20); z.L(AN, a, 10, a, H - 10);
     z.L(AN, a, ust, a + w, ust, { lw: 0.35 });
-    z.T(a + w / 2, ust - 5, 2.2, 'T.C. ENERJİ VE TABİİ KAYNAKLAR BAKANLIĞI', { al: 'c', b: 1 }).T(a + w / 2, ust - 9.4, 2.2, 'TÜRKİYE ELEKTRİK DAĞITIM A.Ş. GENEL MÜDÜRLÜĞÜ', { al: 'c', b: 1 });
+    z.T(a + w / 2, ust - 5, 2.2, P.bas1 || 'T.C. ENERJİ VE TABİİ KAYNAKLAR BAKANLIĞI', { al: 'c', b: 1 }).T(a + w / 2, ust - 9.4, 2.2, P.bas2 || 'TÜRKİYE ELEKTRİK DAĞITIM A.Ş. GENEL MÜDÜRLÜĞÜ', { al: 'c', b: 1 });
     if (P.bolge) z.T(a + w / 2, ust - 13.8, 2.2, P.bolge, { al: 'c', b: 1 });
     z.L(AN, a, ust - 17, a + w, ust - 17).T(a + 2, ust - 20.6, 1.8, 'ONAY');
     var y = ust - 62; z.L(AN, a, y, a + w, y).L(AN, a + w / 2, y, a + w / 2, y - 31).L(AN, a, y - 5.5, a + w, y - 5.5);
@@ -64,7 +64,7 @@
     [['ADA', P.ada], ['PARSEL', P.parsel], ['PAFTA NO', no + '/' + top]].forEach(function (q, i) { z.T(a + w - 31, y - 3 - 8 * i, 1.5, q[0]).T(a + w - 31, y - 6.8 - 8 * i, 2, q[1] || '', { b: 1 }); });
     [['ÖLÇEK', olcek], ['PROJE NO', P.projeNo], ['TARİH', P.tarih]].forEach(function (q, i) { z.T(a + w - 16, y - 3 - 8 * i, 1.5, q[0]).T(a + w - 16, y - 6.8 - 8 * i, 1.8, q[1] || '', { b: 1 }); });
     y -= 24; z.L(AN, a, y, a + w, y).T(a + w / 2, y - 3.6, 1.9, 'PROJE SORUMLUSU / SORUMLULARI', { al: 'c', b: 1 });
-    y -= 5; tablo(z, a, y, [17, 31, 27, 17, 18], ['', 'ADI SOYADI', 'ÜNVANI', 'ODA NO', 'SMM NO'], [['Elk. Müh.', P.muellif, P.unvan, P.odaNo, P.smmNo], ['Har. Müh.', P.harita, P.harita ? 'Harita Mühendisi' : '', P.haritaOda, '']], { h: 1.6 });
+    y -= 5; tablo(z, a, y, [17, 31, 27, 17, 18], ['', 'ADI SOYADI', 'ÜNVANI', 'ODA NO', 'SMM NO'], [['Elk. Müh.', P.muellif, P.unvan, P.odaNo, P.smmNo]].concat(P.harYok ? [] : [['Har. Müh.', P.harita, P.harita ? 'Harita Mühendisi' : '', P.haritaOda, '']]), { h: 1.6 });
   }
   function notlar(E, bas, L, y) { var z = Cz(E, 0, 0, 1); y = y || H - 15; z.T(AX + 3, y, 2.3, bas, { b: 1 }); y -= 5; L.forEach(function (q, i) { y -= z.M(AX + 3, y, 1.75, (i + 1) + '. ' + q, AW - 6) + 1; }); return y; }
 
@@ -630,6 +630,6 @@
   }
   // bütün paftalar tek çizimde yan yana (DXF)
   function yanYana(L) { var E = []; L.forEach(function (p, i) { var dx = i * (W + 30); p.E.forEach(function (e) { var c = Object.assign({}, e); ['x', 'x1', 'x2', 'cx'].forEach(function (k) { if (c[k] != null) c[k] += dx; }); if (c.p) c.p = c.p.map(function (q) { return [q[0] + dx, q[1]]; }); E.push(c); }); }); return E; }
-  var api = { takim: takim, yanYana: yanYana, cikislar: cikislar, merkezBoy: merkezBoy, ATR: ATR, W: W, H: H };
+  var api = { takim: takim, yanYana: yanYana, cikislar: cikislar, merkezBoy: merkezBoy, ATR: ATR, W: W, H: H, ic: { Cz: Cz, sar: sar, gen: gen, antet: antet, notlar: notlar, lejant: lejant, tablo: tablo, trafo: trafo, kesici: kesici, yukAy: yukAy, at: at, topr: topr, paraf: paraf, ok: ok, LJ: LJ, ICX: ICX, ICY: ICY, ICW: ICW, ICH: ICH, AX: AX } };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanOGPafta = api;
 })(typeof window !== 'undefined' ? window : this);
