@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v213">
-<script>window.BEY_SURUM="v213";</script>
+<meta name="bey-surum" content="v215">
+<script>window.BEY_SURUM="v215";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -10165,7 +10165,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     var bloklar = [], idler = [], ekle = function (id, bk) { bk.id = id; bloklar.push(bk); idler.push(id); };
     if (ozel) {
       bloklar = ozel.bloklar.map(blok);
-      if (ozel.baslik === 'ELEKTRİK TESİSAT PLANI') { var Eadr = adresBlok(P || {}, R || {}); if (Eadr.length) bloklar.unshift(blok(Eadr)); }
+      if (/TESİSAT PLANI$/.test(ozel.baslik || '')) { var Eadr = adresBlok(P || {}, R || {}); if (Eadr.length) bloklar.unshift(blok(Eadr)); }
     } else {
     // kolon şeması bloğunun üstüne adres / konu yazısı (pafta sol üstü): "<Yapı sahibi>'a ait ... Projesi", mahalle, sokak, kapı no, ada-parsel
     var Ekol = semaCiz(P, R), Eadr2 = adresBlok(P, R, 2.6);
@@ -14260,7 +14260,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     var Dz0 = !hizli && pl.stil === 'proje' ? duzenM() : null, zSp = null, zIx = 0;
     if (Dz0) { zSp = []; var on = zayifHatlar(pl, Mi, Object.assign({}, ayar, { hizli: true })), kokG = {};
       on.forEach(function (z, j) { var kk = z.kok, key = Math.round(kk.x * 100) + ',' + Math.round(kk.y * 100), G = kokG[key];
-        if (!G) G = kokG[key] = { stil: 'proje', zayif: true, id: (pl.id || 'p') + ':zp:' + key, pano: { x: kk.x, y: kk.y, r: kk.r }, semboller: [], buatlar: [], gecis: pl.gecis, katH: pl.katH, profil: Object.assign({}, pl.profil, { holBant: 0.05 }) };
+        if (!G) G = kokG[key] = { stil: 'proje', zayif: true, anaPano: pl.pano && kk !== pl.pano ? { x: pl.pano.x, y: pl.pano.y, r: pl.pano.r, gen: Dz0.panoGenislik(Object.keys(s.reduce(function (t, q) { if (typeof q.l === 'number') t[q.l] = 1; return t; }, {})).length) } : null, id: (pl.id || 'p') + ':zp:' + key, pano: { x: kk.x, y: kk.y, r: kk.r }, semboller: [], buatlar: [], gecis: pl.gecis, katH: pl.katH, profil: Object.assign({}, pl.profil, { holBant: 0.05 }) };
         var l = 1 + G.semboller.reduce(function (m, q) { return Math.max(m, q.l); }, 0);
         z.cihazlar.forEach(function (c) { var q0 = s.filter(function (q) { return q.t === c.t && Math.abs(q.x - c.x) < 1e-9 && Math.abs(q.y - c.y) < 1e-9; })[0]; G.semboller.push({ t: c.t, x: c.x, y: c.y, r: q0 ? q0.r : undefined, l: l }); });
         zSp[j] = { sp: G, l: l }; }); }
@@ -14557,7 +14557,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     var Ff = function (pts) { E.push({ t: 'F', k: kt, p: pts.map(function (p) { return P(p[0], p[1]); }), c: c[0], ci: c[1] }); };
     var yay = function (cu, cv, rr, a1, a2) { var k = 10, p = []; for (var i = 0; i <= k; i++) { var a = (a1 + (a2 - a1) * i / k) * Math.PI / 180; p.push([cu + rr * Math.cos(a), cv + rr * Math.sin(a)]); } for (var j = 1; j < p.length; j++) L(p[j - 1][0], p[j - 1][1], p[j][0], p[j][1]); };
     var yaz = function (u, v, s, h) { var a = P(u, v); E.push({ t: 'T', k: 'TP_YAZI', x: a[0], y: a[1] - h * 0.4, h: h, s: s, rot: 0, al: 'c', cx: a[0], c: c[0], ci: c[1] }); };
-    var tipYaz = function (u, v, yr) { if (!ek || !ek.tip) return; var tp = P(u, v), th = r * 0.62; E.push({ t: 'T', k: 'TP_YAZI', dk: ek.tip.k, x: tp[0], y: tp[1] - yr - th * 1.35, h: th, s: ek.tip.s, rot: 0, al: 'c', cx: tp[0], c: ek.tip.c[0], ci: ek.tip.c[1] }); };
+    var tipYaz = function (u, v, yr) { if (!ek || !ek.tip) return; var tp = P(u, v), th = r * 0.62; if (ek.tip.yer) { tp = [ek.tip.yer.x, ek.tip.yer.y + yr + th * 0.85]; } E.push({ t: 'T', k: 'TP_YAZI', dk: ek.tip.k, x: tp[0], y: tp[1] - yr - th * 1.35, h: th, s: ek.tip.s, rot: 0, al: 'c', cx: tp[0], c: ek.tip.c[0], ci: ek.tip.c[1] }); };
     var v0 = duv ? 0 : -r * 0.5;   // duvara yaslı semboller duvar yüzünden başlar
     if (st === 'proje' && duv && (T0.g === 'priz' || t === 'priz3')) {
       // v203 (MEGEP Tablo 1.4, Şekil 2.17): hattan kısa sap, toprak çizgisi, odaya açılan yarım daire; etanj: yarısı dolu; trifaze: 3
@@ -14599,7 +14599,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
         [[0, 90], [180, 270]].forEach(function (ar) { var pp = [[0, cv2]]; for (var i = 0; i <= 6; i++) { var aa = (ar[0] + (ar[1] - ar[0]) * i / 6) * Math.PI / 180; pp.push([cr2 * Math.cos(aa), cv2 + cr2 * Math.sin(aa)]); } for (var j = 1; j < pp.length - 1; j++) Ff([pp[0], pp[j], pp[j + 1]]); });
         if (duv) L(0, 0, 0, cv2 - cr2); }
       else { L(-d2, cv2 - d2, d2, cv2 + d2); L(-d2, cv2 + d2, d2, cv2 - d2); if (t === 'etanjL' || (ek && ek.avize)) Cc(0, cv2, r * 0.85); }   // avize (v145): daire içinde X
-      if (ek && ek.tip) { var tp = P(0, cv2 - r * (t === 'aplik' ? 1.25 : 1.15)); E.push({ t: 'T', k: 'TP_YAZI', dk: ek.tip.k, x: tp[0], y: tp[1] - r * 0.55 * 0.4, h: r * 0.55, s: ek.tip.s, rot: 0, al: 'c', cx: tp[0], c: ek.tip.c[0], ci: ek.tip.c[1] }); }
+      if (ek && ek.tip) { var tp = ek.tip.yer ? [ek.tip.yer.x, ek.tip.yer.y] : P(0, cv2 - r * (t === 'aplik' ? 1.25 : 1.15)); E.push({ t: 'T', k: 'TP_YAZI', dk: ek.tip.k, x: tp[0], y: tp[1] - r * 0.55 * 0.4, h: r * 0.55, s: ek.tip.s, rot: 0, al: 'c', cx: tp[0], c: ek.tip.c[0], ci: ek.tip.c[1] }); }
     } else if (T0.g === 'isik') {
       if (t === 'spot') { Cc(0, 0, r * 0.45); L(-r * 0.3, -r * 0.3, r * 0.3, r * 0.3); return; }
       var cv = t === 'aplik' && duv ? r * 1.0 : 0;
@@ -14650,13 +14650,40 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     [[a, b], [b, c], [c, d], [d, a]].forEach(function (k) { E.push({ t: 'L', k: 'TP_PANO', x1: k[0][0], y1: k[0][1], x2: k[1][0], y2: k[1][1] }); });
     E.push({ t: 'F', k: 'TP_PANO', p: [a, c, b] });
   }
+  // v214: mimari çizimde cihaz sembolünün yanına yazılmış kısaltma (F, BM, ÇM …): program sembolle birlikte aynı yazıyı çizdiği için mimaridekini göstermez
+  var CIHAZ_YAZI = { firin: /^(F|FR|FIRIN)$/, bulasik: /^(BM|B\.?M\.?|BULAŞIK( MAK(İNESİ|\.)?)?)$/, camasir: /^(ÇM|CM|Ç\.?M\.?|ÇAMAŞIR( MAK(İNESİ|\.)?)?)$/, kurutma: /^(KM|K\.?M\.?|KURUTMA( MAK(İNESİ|\.)?)?)$/, ocak: /^(O|OC|OCAK)$/, klima: /^(K|KL|KLİMA)$/, suisitici: /^(SI|Sİ|ŞB|SU ISITICISI|ŞOFBEN)$/ };
+  function yaziGizli(pl, y) {
+    if (!pl || pl.stil !== 'proje') return false; var m = String(y.s || '').trim(); try { m = m.toLocaleUpperCase('tr'); } catch (e) { m = m.toUpperCase(); } if (m.length > 18) return false;
+    return (pl.semboller || []).some(function (q) { return CIHAZ_YAZI[q.t] && CIHAZ_YAZI[q.t].test(m) && Math.hypot(q.x - y.x, q.y - y.y) < 0.9; });
+  }
+  // v214: plan yazıları için boş yer arama. Engeller: linye, zayıf akım ve kolon hatları, lamba hatları, semboller, pano, mimari yazılar ve daha önce konan yazılar
+  function yaziYeri(pl, Mi, L1, ZL, ofsM, sz, gosA, panoV) {
+    var D = [], T = [], r = sz / 2, GN = 0.74;   // GN: harf genişliği / yazı yüksekliği (büyük harf yüksekliğine göre)
+    var kose = function (x, y, w, h, rot) { var a = (rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(function (p) { return [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]; }); };
+    var cak = function (A, B) { for (var z = 0; z < 2; z++) { var P = z ? B : A; for (var i = 0; i < P.length; i++) { var p = P[i], q = P[(i + 1) % P.length], nx = p[1] - q[1], ny = q[0] - p[0], L = Math.hypot(nx, ny); if (L < 1e-9) continue; var a1 = Infinity, a2 = -Infinity, b1 = Infinity, b2 = -Infinity; A.forEach(function (v) { var k = (v[0] * nx + v[1] * ny) / L; a1 = Math.min(a1, k); a2 = Math.max(a2, k); }); B.forEach(function (v) { var k = (v[0] * nx + v[1] * ny) / L; b1 = Math.min(b1, k); b2 = Math.max(b2, k); }); if (Math.min(a2, b2) - Math.max(a1, b1) < 0.004) return false; } } return true; };
+    var ek = function (k, w, no) { var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity; k.forEach(function (p) { x1 = Math.min(x1, p[0]); x2 = Math.max(x2, p[0]); y1 = Math.min(y1, p[1]); y2 = Math.max(y2, p[1]); }); D.push({ k: k, w: w, no: no, b: [x1, y1, x2, y2] }); };
+    var dog = function (a, b, w, no, kal) { var u = Math.hypot(b[0] - a[0], b[1] - a[1]); if (u < 1e-6) return; ek(kose((a[0] + b[0]) / 2, (a[1] + b[1]) / 2, u + kal, kal, Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI), w, no); };
+    L1.forEach(function (l) { ((l.rota && l.rota.parca) || []).forEach(function (q) { if (q.p) dog(q.p[0], q.p[1], q.t === 'D' ? 1.5 : 3, l.no, q.t === 'D' ? 0.012 : 0.026); }); });
+    ZL.forEach(function (z) { ((z.rota && z.rota.parca) || []).forEach(function (q) { if (q.p) dog(q.p[0], q.p[1], 2, 'z' + z.sis, 0.015); }); });
+    (pl.semboller || []).forEach(function (q, i) { if (gosA && !gosA(q)) return; var g = (TUR[q.t] || {}).g, n = normal(q), o = ofsM[i] || 0; if (!n || (g === 'isik' && q.t !== 'aplik')) { ek(kose(q.x, q.y, r * 2.1, r * 2.1, 0), 3); return; }
+      var v = g === 'anahtar' ? r * 3.6 : g === 'cihaz' ? r * 3.4 : q.t === 'aplik' ? r * 2.3 : g === 'zayif' ? r * 2 : r * 1.6, w = g === 'anahtar' ? r * 2 : r * 1.8; ek(kose(q.x + n[0] * (o + v / 2), q.y + n[1] * (o + v / 2), w, v, Math.atan2(n[1], n[0]) * 180 / Math.PI - 90), 3); });
+    if (pl.pano && panoV !== false) { var pn = normal(pl.pano); if (pn) ek(kose(pl.pano.x + pn[0] * 0.1, pl.pano.y + pn[1] * 0.1, duzenM().panoGenislik(Math.max(1, L1.length)), 0.2, Math.atan2(pn[1], pn[0]) * 180 / Math.PI - 90), 4); }
+    (Mi && Mi.yazilar || []).forEach(function (y) { if (yaziGizli(pl, y)) return; var h = (y.h ? Math.max(sz * 0.35, Math.min(y.h, sz * 0.8)) : sz * 0.55), w = String(y.s).length * h * GN; ek(kose(y.x + w / 2, y.y + h / 2, w, h, 0), 4); });
+    var o = { ek: ek, dog: dog, kose: kose, metin: function (x, y, s, h, rot) { return kose(x, y, String(s).length * h * GN, h * 1.1, rot); },
+      puan: function (K, no) { var t = 0; K.forEach(function (k) { var x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity; k.forEach(function (p) { x1 = Math.min(x1, p[0]); x2 = Math.max(x2, p[0]); y1 = Math.min(y1, p[1]); y2 = Math.max(y2, p[1]); }); D.forEach(function (e) { if (e.b[0] > x2 || e.b[2] < x1 || e.b[1] > y2 || e.b[3] < y1 || (no != null && e.no === no && e.w === 1.5)) return; if (cak(k, e.k)) t += e.w; }); }); return t; },
+      sec: function (A, no) { var en = null; A.sort(function (a, b) { return a.bedel - b.bedel; }).some(function (a) { if (en && a.bedel >= en.p) return true; a.pu = o.puan(a.K, no); a.p = a.pu + a.bedel; if (!en || a.p < en.p - 1e-9) en = a; return false; }); return en; },
+      koy: function (a) { a.K.forEach(function (k) { ek(k, 5); }); return a; } };
+    return o;
+  }
   // plan çizim ilkelleri (metre); opt: { sz, mimari: true/false, etiket, hizli (sürüklerken: güzergâh yerine dik açılı ön izleme) }
   function planE(pl, Mi, opt) {
     opt = opt || {};
-    var E = [], sz = opt.sz || 0.35, L1 = linyeler(pl, { hizli: !!opt.hizli }, Mi);
+    // v215 (kullanıcı kararı): kuvvetli akım ve zayıf akım ayrı planlardadır. opt.akim: 'kuvvet' | 'zayif'; verilmezse ikisi birlikte. Güzergâhlar ortak hesaplanır, yalnız gösterim ayrılır
+    var kvA = opt.akim !== 'zayif', zyA = opt.akim !== 'kuvvet', gosA = function (q) { return (TUR[q.t] || {}).g === 'zayif' ? zyA : kvA; };
+    var E = [], sz = opt.sz || 0.35, L0 = linyeler(pl, { hizli: !!opt.hizli }, Mi), L1 = kvA ? L0 : [];
     if (Mi && opt.mimari !== false) {
       for (var i = 0; i < Mi.seg.length; i += 5) E.push({ t: 'L', k: 'TP_MIMARI', x1: Mi.seg[i], y1: Mi.seg[i + 1], x2: Mi.seg[i + 2], y2: Mi.seg[i + 3], c: '#9aa0a6', ci: 8 });
-      (Mi.yazilar || []).forEach(function (y) { if (opt.yazi !== false) E.push({ t: 'T', k: 'TP_MIMARI', x: y.x, y: y.y, h: y.h ? Math.max(sz * 0.35, Math.min(y.h, sz * 0.8)) : sz * 0.55, s: y.s, rot: 0, c: '#8a9096', ci: 8 }); });
+      (Mi.yazilar || []).forEach(function (y) { if (opt.yazi !== false && !yaziGizli(pl, y)) E.push({ t: 'T', k: 'TP_MIMARI', x: y.x, y: y.y, h: y.h ? Math.max(sz * 0.35, Math.min(y.h, sz * 0.8)) : sz * 0.55, s: y.s, rot: 0, c: '#8a9096', ci: 8 }); });
     }
     var pj = pl.stil === 'proje' && duzenM() ? duzenM().cizimProfil(pl) : null;   // v140: proje stili renk / katman / tip kodu
     var kitapK = { linye: 0.5, kolon: 0.6 };   // v203 (MEGEP 1.1): kuvvetli akım 0,4–0,5 mm, kolon 0,6 mm; lamba sortisi, sembol ve zayıf akım varsayılan ince çizgi (0,2 mm)
@@ -14689,42 +14716,59 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       }
       if (etk && opt.etiket !== false) E.push({ t: 'T', k: 'TP_YAZI', x: etk[0], y: etk[1] + (etk[2] ? sz * 0.2 : 0), h: sz * 0.5, s: 'L' + l.no, rot: 0, al: 'c', cx: etk[0] + (etk[2] ? 0 : sz * 0.45), c: c[0], ci: c[1], b: true });
     });
-    var ZL = opt.zayif !== false ? zayifHatlar(pl, Mi, { hizli: !!opt.hizli, kablo: opt.kablo }) : [];
+    var ZL = opt.zayif !== false && zyA ? zayifHatlar(pl, Mi, { hizli: !!opt.hizli, kablo: opt.kablo }) : [];
+    var panoV = kvA || ZL.length > 0;   // zayıf akım planında da pano gösterilir: hat onun etrafından dolanır, zil ondan beslenir
+    var YY = null, tipY = {}, hepL = []; L1.forEach(function (l) { ((l.rota && l.rota.parca) || []).forEach(function (q) { if (q.p && q.t === 'L') hepL.push([q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1], l.no]); }); });
     // v203 (MEGEP Tablo 1.4 ve s. 50–51): her linyede eğik kılavuz ucunda numara, iletken sayısı kadar eğik çizgi, üstte kesit ve cins, altta boru; lamba sortisinde de aynı yazı
     if (pj && opt.etiket !== false && !opt.hizli) {
-      var yh = Math.min(sz * 0.42, 0.1), hepS = [], kim = []; L1.forEach(function (l) { ((l.rota && l.rota.parca) || []).forEach(function (q) { if (q.p) { hepS.push([q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]]); kim.push(l.no); } }); }); ZL.forEach(function (z) { ((z.rota && z.rota.parca) || []).forEach(function (q) { if (q.p) { hepS.push([q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]]); kim.push(-1); } }); });
-      var symP = (pl.semboller || []).map(function (q, i) { var nn = normal(q), o = (ofsM[i] || 0) + (nn ? sz * 0.6 : 0); return [q.x + (nn ? nn[0] * o : 0), q.y + (nn ? nn[1] * o : 0), sz * 0.75]; }).concat(pl.pano ? [[pl.pano.x, pl.pano.y, 0.35]] : [], (Mi ? Mi.yazilar || [] : []).map(function (y) { return [y.x + 0.2, y.y, 0.25]; }));
-      var yazG = function (t) { return t.length * yh * 0.62; }, cizg = function (x, y, rot, n, c, dk) { var ca = Math.cos((rot + 60) * Math.PI / 180), sa = Math.sin((rot + 60) * Math.PI / 180), cu = Math.cos(rot * Math.PI / 180), su = Math.sin(rot * Math.PI / 180); for (var i = 0; i < n; i++) { var u = (i - (n - 1) / 2) * yh * 0.45, px = x + cu * u, py = y + su * u; E.push({ t: 'L', k: 'TP_YAZI', dk: dk, x1: px - ca * yh * 0.55, y1: py - sa * yh * 0.55, x2: px + ca * yh * 0.55, y2: py + sa * yh * 0.55, c: c[0], ci: c[1], yz: 1 }); } };
-      var yzT = function (x, y, rot, t, ust, c, dk, h) { h = h || yh; var nx = -Math.sin(rot * Math.PI / 180), ny = Math.cos(rot * Math.PI / 180), o = ust ? yh * 0.75 : -yh * 0.75 - h; var X = x + nx * o, Y = y + ny * o; E.push({ t: 'T', k: 'TP_YAZI', dk: dk, x: rot ? X - Math.cos(rot * Math.PI / 180) * t.length * h * 0.31 : X, y: rot ? Y - Math.sin(rot * Math.PI / 180) * t.length * h * 0.31 : Y, h: h, s: t, rot: rot, al: rot ? undefined : 'c', cx: X, c: c[0], ci: c[1], yz: 1 }); };
-      var noP = [], hk = opt.hatKesit || function () { return null; };
-      L1.forEach(function (l) { if (!l.rota || !l.rota.parca) return; var c = pj.renk[l.tur === 'isik' ? 'isik' : l.tur === 'cihaz' ? 'ozel' : 'priz'], dk = pj.katman.tip, dg = hepS.filter(function (q, i) { return kim[i] !== l.no; });
-        var k = hk(l) || {}, rst = l.tur === 'priz3' || l.faz === 'RST', ks = String(k.kesit || '2.5').replace('.', ','), n = rst ? 5 : 3, ust = n + 'x' + ks + ' ' + (k.cins || 'NYA'), alt = (k.boru || 18) + ' PVC', gen = Math.max(yazG(ust), yh * 3) + yh * 2.4, yer = duzenM().hatYeri(l.rota.parca, dg, symP, yh * 1.9), tam = yer && yer.L >= gen; if (!tam) yer = duzenM().hatYeri(l.rota.parca, dg, symP, yh * 0.9) || duzenM().hatYeri(l.rota.parca, [], noP, 0) || duzenM().hatYeri(l.rota.parca, [], [], 0); if (!yer) return;
-        var cu = yer.r ? 0 : 1, su = yer.r ? 1 : 0, kay = tam ? gen / 2 - yh * 0.7 : 0, nx = yer.p[0] - cu * kay, ny = yer.p[1] - su * kay, ucx = nx + yh * 0.9, ucy = ny + yh * 1.1; if (tam && yer.r) { ucx = nx - yh * 0.9; ucy = ny - yh * 1.5; } noP.push([nx, ny, yh * 2.2]); symP.push([yer.p[0], yer.p[1], tam ? gen / 2 : yh * 1.8]);
-        E.push({ t: 'L', k: 'TP_YAZI', dk: pj.katman.numara, x1: nx, y1: ny, x2: ucx, y2: ucy, c: pj.renk.numara[0], ci: pj.renk.numara[1], yz: 1 }); E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.numara, x: ucx, y: ucy + yh * 0.15, h: yh * 1.25, s: String(l.no), rot: 0, al: 'c', cx: ucx, b: true, c: pj.renk.numara[0], ci: pj.renk.numara[1], yz: 1, no: l.no });
-        if (tam && pl.hatYazi !== false) { var ox = yer.p[0] + cu * yh * 1.1, oy = yer.p[1] + su * yh * 1.1; cizg(ox, oy, yer.r, n, c, dk); yzT(ox, oy, yer.r, ust, true, c, dk); yzT(ox, oy, yer.r, alt, false, c, dk); }
-        // lamba sortileri: normal 2, komütatör (avize) ve vaviyen 3 iletken (Şekil 2.6–2.9)
-        if (pl.hatYazi !== false) l.rota.parca.forEach(function (q) { if (q.t !== 'D') return; var S1 = (pl.semboller || [])[q.sem] || {}, vv = q.tur === 'vaviyen' || l.rota.parca.some(function (w) { return w.tur === 'vaviyen' && w.sem === q.sem; }), ni = vv || S1.t === 'avize' || +S1.adet > 1 ? 3 : 2, dx = q.p[1][0] - q.p[0][0], dy = q.p[1][1] - q.p[0][1], u = Math.hypot(dx, dy); if (u < sz * 2.2) return; var rot = Math.atan2(dy, dx) * 180 / Math.PI; if (rot > 90.01) rot -= 180; if (rot <= -89.99) rot += 180; var mx = q.p[0][0] + dx * 0.5, my = q.p[0][1] + dy * 0.5; cizg(mx, my, rot, ni, c, dk); if (u >= yazG(ni + 'x1,5 NYA') + sz * 1.6) { yzT(mx, my, rot, ni + 'x1,5 NYA', true, c, dk, yh * 0.85); yzT(mx, my, rot, '14 PVC', false, c, dk, yh * 0.85); } }); });
+      var yh = Math.min(sz * 0.42, 0.1), hk = opt.hatKesit || function () { return null; }; YY = yaziYeri(pl, Mi, L1, ZL, ofsM, sz, gosA, panoV);
+      var cizg = function (x, y, rot, n, c, dk) { var ca = Math.cos((rot + 60) * Math.PI / 180), sa = Math.sin((rot + 60) * Math.PI / 180), cu = Math.cos(rot * Math.PI / 180), su = Math.sin(rot * Math.PI / 180); for (var i = 0; i < n; i++) { var u = (i - (n - 1) / 2) * yh * 0.45, px = x + cu * u, py = y + su * u; E.push({ t: 'L', k: 'TP_YAZI', dk: dk, x1: px - ca * yh * 0.55, y1: py - sa * yh * 0.55, x2: px + ca * yh * 0.55, y2: py + sa * yh * 0.55, c: c[0], ci: c[1], yz: 1 }); } };
+      var yzO = function (x, y, rot, ust, h) { var nx = -Math.sin(rot * Math.PI / 180), ny = Math.cos(rot * Math.PI / 180), o = ust ? yh * 0.75 : -yh * 0.75 - h; return [x + nx * o, y + ny * o, nx, ny]; };
+      var yzT = function (x, y, rot, t, ust, c, dk, h) { h = h || yh; var q = yzO(x, y, rot, ust, h), X = q[0], Y = q[1]; E.push({ t: 'T', k: 'TP_YAZI', dk: dk, x: rot ? X - Math.cos(rot * Math.PI / 180) * t.length * h * 0.31 : X, y: rot ? Y - Math.sin(rot * Math.PI / 180) * t.length * h * 0.31 : Y, h: h, s: t, rot: rot, al: rot ? undefined : 'c', cx: X, c: c[0], ci: c[1], yz: 1 }); };
+      var yzK = function (x, y, rot, t, ust, h) { var q = yzO(x, y, rot, ust, h); return YY.metin(q[0] + q[2] * h / 2, q[1] + q[3] * h / 2, t, h, rot); };
+      // v214: armatür tip yazıları önce yerleşir (lambanın altı, üstü, sağı, solu; boş olan)
+      (pl.semboller || []).forEach(function (q, qi) { var T0 = TUR[q.t]; if (!T0 || T0.g !== 'isik' || q.t === 'spot' || !kvA) return; var ad0 = +q.adet > 1 ? Math.round(+q.adet) : q.t === 'avize' ? 2 : 1, w0 = +q.W > 0 ? +q.W : sy(pl.isikW) || 100, t = ad0 > 1 ? (pj.tipKod.avize || 'N') + '-' + ad0 + 'x' + w0 + 'W' : (pj.tipKod[q.t] ? pj.tipKod[q.t] + '-' : '') + w0 + 'W', r = sz / 2, th = r * 0.62, w = t.length * th * 0.74, n = normal(q), v = q.t === 'aplik' && n ? r * 1.4 + (ofsM[qi] || 0) : 0, x = q.x + (n ? n[0] * v : 0), y = q.y + (n ? n[1] * v : 0), A = [];
+        [[0, -1, 0], [0, 1, 0.1], [1, 0, 0.2], [-1, 0, 0.25], [0.75, -1, 0.3], [-0.75, -1, 0.3], [0.75, 1, 0.35], [-0.75, 1, 0.35], [0, -1.6, 0.5], [0, 1.6, 0.55], [1.4, 0, 0.6], [-1.4, 0, 0.65]].forEach(function (k) { var X = x + (k[1] ? k[0] * w * 0.7 : k[0] * (r * 1.2 + w / 2)), Y = y + (k[1] ? k[1] * (r * 1.15 + th * 0.85) : 0); A.push({ x: X, y: Y, bedel: k[2], K: [YY.metin(X, Y, t, th, 0)] }); });
+        tipY[qi] = YY.koy(YY.sec(A)); });
+      L1.forEach(function (l) { if (!l.rota || !l.rota.parca) return; var c = pj.renk[l.tur === 'isik' ? 'isik' : l.tur === 'cihaz' ? 'ozel' : 'priz'], dk = pj.katman.tip, nr = pj.renk.numara, nk = pj.katman.numara;
+        var k = hk(l) || {}, rst = l.tur === 'priz3' || l.faz === 'RST', ks = String(k.kesit || '2.5').replace('.', ','), n = rst ? 5 : 3, ust = n + 'x' + ks + ' ' + (k.cins || 'NYA'), alt = (k.boru || 18) + ' PVC', yw = Math.max(ust.length * yh * 0.74, yh * 3), gen = yw + yh * 3, hn = yh * 1.25, A = [], B = [], no = String(l.no);
+        l.rota.parca.forEach(function (q) { if (q.t !== 'L' || q.tur === 'sorti') return; var a = q.p[0], b = q.p[1], u = Math.hypot(b[0] - a[0], b[1] - a[1]); if (u < 0.1) return; var dx = (b[0] - a[0]) / u, dy = (b[1] - a[1]) / u, dik = Math.abs(dy) > Math.abs(dx), cu = dik ? 0 : 1, su = dik ? 1 : 0, rot = dik ? 90 : 0;
+          // tam yazı: numara + kesit + boru, hattın iki yanında boş yer
+          if (pl.hatYazi !== false && u >= gen) for (var m = 0, nm = Math.max(1, Math.floor((u - gen) / 0.15)); m <= nm; m++) { var t = u > gen ? gen / 2 + (u - gen) * m / nm : u / 2, px = a[0] + dx * t, py = a[1] + dy * t, ox = px + cu * yh * 1.2, oy = py + su * yh * 1.2, nx = px - cu * (yw / 2 + yh * 0.2), ny = py - su * (yw / 2 + yh * 0.2); [1, -1].forEach(function (yn) { var ux = nx + (dik ? -yn * yh * 1.3 : 0), uy = ny + (dik ? 0 : yn * yh * 1.3); A.push({ ox: ox, oy: oy, rot: rot, nx: nx, ny: ny, ux: ux, uy: uy, bedel: Math.abs(t / u - 0.5) * 0.6 + (u < 2 ? 0.3 : 0) + (yn < 0 ? 0.1 : 0), K: [yzK(ox, oy, rot, ust, true, yh), yzK(ox, oy, rot, alt, false, yh), YY.metin(ux, uy, no + ' ', hn, 0)] }); }); }
+          // yalnız numara: kılavuz ucunda, demetin dışına çıkabilir
+          for (var t2 = Math.min(0.1, u / 2); t2 <= u - Math.min(0.1, u / 2) + 1e-9; t2 += 0.12) { var qx = a[0] + dx * t2, qy = a[1] + dy * t2; [1, -1].forEach(function (yn) { [0.13, 0.19, 0.26, 0.34, 0.43, 0.53].forEach(function (g) { var ex = qx + (dik ? yn * g : g * 0.35), ey = qy + (dik ? g * 0.35 : yn * g), kx = qx + (ex - qx) * (1 - hn * 0.6 / g), ky = qy + (ey - qy) * (1 - hn * 0.6 / g); B.push({ nx: qx, ny: qy, ux: ex, uy: ey, kx: kx, ky: ky, bedel: g * 1.6 + 0.15 * Math.abs(t2 / u - 0.5), g: g, K: [YY.metin(ex, ey, no + ' ', hn, 0)] }); }); }); } });
+        var kes = function (o) { var say = 0; hepL.forEach(function (h) { if (h[4] === l.no) return; var x = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }, P = [o.nx, o.ny], Q = [o.kx, o.ky], R = [h[0], h[1]], S1 = [h[2], h[3]]; if (x(P, Q, R) * x(P, Q, S1) < 0 && x(R, S1, P) * x(R, S1, Q) < 0) say++; }); return say; };
+        var y = A.length ? YY.sec(A, l.no) : null, tam = y && y.pu < 1.6;
+        if (!tam) { B.forEach(function (o) { o.bedel += kes(o) * 0.45; }); y = B.length ? YY.sec(B, l.no) : null; } if (!y) return; YY.koy(y);
+        E.push({ t: 'L', k: 'TP_YAZI', dk: nk, x1: y.nx, y1: y.ny, x2: tam ? y.nx + (y.ux - y.nx) * 0.5 + (y.rot ? 0 : yh * 0.2) : y.kx, y2: tam ? y.ny + (y.uy - y.ny) * 0.5 + (y.rot ? yh * 0.2 : 0) : y.ky, c: nr[0], ci: nr[1], yz: 1 }); E.push({ t: 'T', k: 'TP_YAZI', dk: nk, x: y.ux, y: y.uy - hn / 2, h: hn, s: no, rot: 0, al: 'c', cx: y.ux, b: true, c: nr[0], ci: nr[1], yz: 1, no: l.no });
+        if (tam) { cizg(y.ox, y.oy, y.rot, n, c, dk); yzT(y.ox, y.oy, y.rot, ust, true, c, dk); yzT(y.ox, y.oy, y.rot, alt, false, c, dk); } });
+      // lamba sortileri: normal 2, komütatör (avize) ve vaviyen 3 iletken (Şekil 2.6–2.9). v214: yazı hattın boş yerine konur; boş yer yoksa yalnız iletken çizgisi kalır, kesit lejantta yazar
+      if (pl.hatYazi !== false) L1.forEach(function (l) { if (!l.rota || !l.rota.parca) return; var c = pj.renk.isik, dk = pj.katman.tip, h = yh * 0.85; l.rota.parca.forEach(function (q) { if (q.t !== 'D') return; var S1 = (pl.semboller || [])[q.sem] || {}, vv = q.tur === 'vaviyen' || l.rota.parca.some(function (w) { return w.tur === 'vaviyen' && w.sem === q.sem; }), ni = vv || S1.t === 'avize' || +S1.adet > 1 ? 3 : 2, dx = q.p[1][0] - q.p[0][0], dy = q.p[1][1] - q.p[0][1], u = Math.hypot(dx, dy); if (u < sz * 2.2) return; var rot = Math.atan2(dy, dx) * 180 / Math.PI; if (rot > 90.01) rot -= 180; if (rot <= -89.99) rot += 180;
+        var t1 = ni + 'x1,5 NYA', w1 = t1.length * h * 0.74, A = []; if (u >= w1 + sz * 1.4) for (var f = w1 / 2 + sz * 0.6; f <= u - w1 / 2 - sz * 0.6 + 1e-9; f += 0.08) { var x = q.p[0][0] + dx * f / u, y = q.p[0][1] + dy * f / u; A.push({ x: x, y: y, bedel: Math.abs(f / u - 0.5) * 0.8, K: [yzK(x, y, rot, t1, true, h), yzK(x, y, rot, '14 PVC', false, h)] }); }
+        var en = A.length ? YY.sec(A, l.no) : null; if (en && en.pu < 1.4) { YY.koy(en); cizg(en.x, en.y, rot, ni, c, dk); yzT(en.x, en.y, rot, t1, true, c, dk, h); yzT(en.x, en.y, rot, '14 PVC', false, c, dk, h); } else { var Cz = []; for (var f2 = 0.2; f2 <= 0.801; f2 += 0.05) Cz.push({ x: q.p[0][0] + dx * f2, y: q.p[0][1] + dy * f2, bedel: Math.abs(f2 - 0.5), K: [YY.kose(q.p[0][0] + dx * f2, q.p[0][1] + dy * f2, yh * 1.6, yh * 1.1, rot)] }); en = YY.koy(YY.sec(Cz, l.no)); cizg(en.x, en.y, rot, ni, c, dk); } }); });
     }
     // v203 (MEGEP 2.2.1, s. 50–51): bina girişi: TEDAŞ beslemesi, ana pano (TA), topraklama elektrodu, KTK'ya gelen TELEKOM hattı ve kolon hattı
     var Gb = pj && Mi && pl.pano && pl.giris && !opt.hizli ? duzenM().girisYeri(pl, Mi) : null, dkP = pj && pj.katman.pano, gy = opt.girisYazi || {};
     if (Gb) {
       var kR = ['#1f2a6b', 5], tR = ['#c92a2a', 1], yG = Math.min(sz * 0.45, 0.11), GP = function (u, v) { return [Gb.x + Gb.t[0] * u + Gb.n[0] * v, Gb.y + Gb.t[1] * u + Gb.n[1] * v]; }, cok = function (P, c, dk, lw, d) { for (var i = 1; i < P.length; i++) { var e = { t: 'L', k: 'TP_LINYE', dk: dk, x1: P[i - 1][0], y1: P[i - 1][1], x2: P[i][0], y2: P[i][1], c: c[0], ci: c[1], d: !!d }; if (lw) e.lw = lw; E.push(e); } };
-      var yaG = function (p, t, c, ust) { if (!t || opt.etiket === false) return; var sol = Gb.n[0] < -0.3; E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.tip, x: sol ? p[0] - t.length * yG * 0.62 : p[0], y: p[1] + (ust || 0) * yG, h: yG, s: t, rot: 0, c: c[0], ci: c[1], yz: 1 }); };
-      var a0 = GP(-0.27, 0.09), a1 = GP(0.27, 0.09), a2 = GP(0.27, 0.27), a3 = GP(-0.27, 0.27), am = GP(0, 0.18); [[a0, a1], [a1, a2], [a2, a3], [a3, a0]].forEach(function (k) { E.push({ t: 'L', k: 'TP_PANO', dk: dkP, x1: k[0][0], y1: k[0][1], x2: k[1][0], y2: k[1][1] }); }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a0, am, a3] }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a1, am, a2] });
-      var ted = [GP(0.27, 0.18), GP(0.85, 0.18), GP(0.85, 1.35)]; cok(ted, kR, dkP, kitapK.kolon); yaG(GP(0.85, 0.35), 'TEDAŞ', kR, 0.5); yaG(GP(0.85, 0.35), gy.anaKolon, kR, -1.5);
+      var solT = Math.abs(Gb.n[1]) > 0.3 ? Gb.t[0] < 0 : null, yaG = function (p, t, c, ust, solM) { if (!t || opt.etiket === false) return; var sol = solM == null ? Gb.n[0] < -0.3 : solM; E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.tip, x: sol ? p[0] - t.length * yG * 0.8 : p[0], y: p[1] + (ust || 0) * yG, h: yG, s: t, rot: 0, c: c[0], ci: c[1], yz: 1 }); };
+      var a0 = GP(-0.27, 0.09), a1 = GP(0.27, 0.09), a2 = GP(0.27, 0.27), a3 = GP(-0.27, 0.27), am = GP(0, 0.18); if (kvA) { [[a0, a1], [a1, a2], [a2, a3], [a3, a0]].forEach(function (k) { E.push({ t: 'L', k: 'TP_PANO', dk: dkP, x1: k[0][0], y1: k[0][1], x2: k[1][0], y2: k[1][1] }); }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a0, am, a3] }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a1, am, a2] });
+      var ted = [GP(0.27, 0.18), GP(0.85, 0.18), GP(0.85, 1.35)]; cok(ted, kR, dkP, kitapK.kolon); var tdP = solT == null ? GP(0.85, 0.35) : [GP(0.85, 0)[0] + (solT ? -0.08 : 0.08), GP(0, 0.75)[1]]; yaG(tdP, 'TEDAŞ', kR, 0.5, solT); yaG(tdP, gy.anaKolon, kR, -1.5, solT);
       var tp0 = GP(0.12, 0.27), tp1 = GP(0.12, 0.85), tp2 = GP(0.42, 0.85); cok([GP(0.42 - 0.3, 0.27), tp1], tR, pj.katman.sembol, 0, true); [0.16, 0.1, 0.05].forEach(function (w, i) { var a = GP(0.12 - w, 0.85 + i * 0.05), b = GP(0.12 + w, 0.85 + i * 0.05); cok([a, b], tR, pj.katman.sembol, 0); }); yaG(GP(0.12, 1.05), gy.toprak, tR, Gb.n[1] < -0.3 ? -1.4 : Math.abs(Gb.n[1]) > 0.3 ? 0.4 : -0.4);
-      if (Gb.ktk) { var kq = Gb.ktk, kn = normal(kq) || Gb.n, dis = kn[0] * Gb.n[0] + kn[1] * Gb.n[1] > 0.5 ? 0.2 : (Gb.kal || 0.2) + 0.02, k1 = [kq.x + Gb.n[0] * dis, kq.y + Gb.n[1] * dis], k2 = [kq.x + Gb.n[0] * 1.25, kq.y + Gb.n[1] * 1.25]; cok([k1, k2], tR, pj.katman.zayif, 0, true); yaG([kq.x + Gb.n[0] * 0.4, kq.y + Gb.n[1] * 0.4], 'TELEKOM', tR, 0.4); yaG([kq.x + Gb.n[0] * 0.4, kq.y + Gb.n[1] * 0.4], gy.telefon, tR, -1.3); }
-      cok(Gb.kolon, kR, dkP, kitapK.kolon); if (Gb.kolon.length > 1 && gy.kolon) { var ku = null; Gb.kolon.forEach(function (p, i) { if (!i) return; var q = Gb.kolon[i - 1], u = Math.hypot(p[0] - q[0], p[1] - q[1]); if (!ku || u > ku.u) ku = { u: u, p: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dik: Math.abs(p[0] - q[0]) < 1e-6 }; }); var kt9 = gy.kolon; E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.tip, x: ku.dik ? ku.p[0] - yG * 0.5 : ku.p[0], y: ku.dik ? ku.p[1] - kt9.length * yG * 0.31 : ku.p[1] - yG * 1.5, h: yG, s: kt9, rot: ku.dik ? 90 : 0, al: ku.dik ? undefined : 'c', cx: ku.p[0], c: kR[0], ci: kR[1], yz: 1 }); }
+      } if (Gb.ktk && zyA) { var kq = Gb.ktk, kn = normal(kq) || Gb.n, dis = kn[0] * Gb.n[0] + kn[1] * Gb.n[1] > 0.5 ? 0.2 : (Gb.kal || 0.2) + 0.02, k1 = [kq.x + Gb.n[0] * dis, kq.y + Gb.n[1] * dis], k2 = [kq.x + Gb.n[0] * 1.25, kq.y + Gb.n[1] * 1.25]; cok([k1, k2], tR, pj.katman.zayif, 0, true); var tlS = solT == null ? null : !solT, tlP = [kq.x + Gb.n[0] * 0.4 + (tlS == null ? 0 : tlS ? -0.06 : 0.06), kq.y + Gb.n[1] * 0.4]; yaG(tlP, 'TELEKOM', tR, 0.4, tlS); yaG(tlP, gy.telefon, tR, -1.3, tlS); }
+      if (kvA) cok(Gb.kolon, kR, dkP, kitapK.kolon); if (kvA && Gb.kolon.length > 1 && gy.kolon) { var ku = null; Gb.kolon.forEach(function (p, i) { if (!i) return; var q = Gb.kolon[i - 1], u = Math.hypot(p[0] - q[0], p[1] - q[1]); if (!ku || u > ku.u) ku = { u: u, p: [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], dik: Math.abs(p[0] - q[0]) < 1e-6 }; }); var kt9 = gy.kolon; E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.tip, x: ku.dik ? ku.p[0] - yG * 0.5 : ku.p[0], y: ku.dik ? ku.p[1] - kt9.length * yG * 0.31 : ku.p[1] - yG * 1.5, h: yG, s: kt9, rot: ku.dik ? 90 : 0, al: ku.dik ? undefined : 'c', cx: ku.p[0], c: kR[0], ci: kR[1], yz: 1 }); }
     }
     // pano adları daire içinde (Tablo 1.4 "tablo numarası"): ana tablo TA, tali tablo T1
-    if (pj && pl.pano && opt.etiket !== false && !opt.hizli) { var pnA = normal(pl.pano) || [0, 1], gA = duzenM().panoGenislik(L1.length) / 2, yanA = Gb && Gb.yan ? -Gb.yan : -1, ad9 = function (x, y, t) { var rA = Math.max(0.085, Math.min(sz * 0.45, 0.13)); E.push({ t: 'C', k: 'TP_YAZI', dk: pj.katman.numara, x: x, y: y, r: rA, c: pj.renk.numara[0], ci: pj.renk.numara[1] }); E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.numara, x: x, y: y - rA * 0.4, h: rA * 0.8, s: t, rot: 0, al: 'c', cx: x, c: pj.renk.numara[0], ci: pj.renk.numara[1], yz: 1 }); };
-      ad9(pl.pano.x + pnA[1] * yanA * (gA + 0.14) + pnA[0] * 0.12, pl.pano.y - pnA[0] * yanA * (gA + 0.14) + pnA[1] * 0.12, opt.panoAd || pl.panoAd || 'T1'); if (Gb) { var ta = [Gb.x - Gb.t[0] * 0.4 + Gb.n[0] * 0.42, Gb.y - Gb.t[1] * 0.4 + Gb.n[1] * 0.42]; ad9(ta[0], ta[1], 'TA'); } }
+    if (pj && pl.pano && panoV && opt.etiket !== false && !opt.hizli) { var pnA = normal(pl.pano) || [0, 1], gA = duzenM().panoGenislik(L0.length) / 2, yanA = Gb && Gb.yan ? -Gb.yan : -1, ad9 = function (x, y, t) { var rA = Math.max(0.085, Math.min(sz * 0.45, 0.13)); E.push({ t: 'C', k: 'TP_YAZI', dk: pj.katman.numara, x: x, y: y, r: rA, c: pj.renk.numara[0], ci: pj.renk.numara[1] }); E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.numara, x: x, y: y - rA * 0.4, h: rA * 0.8, s: t, rot: 0, al: 'c', cx: x, c: pj.renk.numara[0], ci: pj.renk.numara[1], yz: 1 }); };
+      var pA = [pl.pano.x + pnA[1] * yanA * (gA + 0.14) + pnA[0] * 0.12, pl.pano.y - pnA[0] * yanA * (gA + 0.14) + pnA[1] * 0.12]; if (YY) { var aP = []; if (Gb && kvA) Gb.kolon.forEach(function (p, i) { if (i) YY.dog(Gb.kolon[i - 1], p, 3, 'kolon', 0.03); }); [yanA, -yanA].forEach(function (yn, i) { [[0.14, 0.12, 0], [0.14, -0.12, 0.3], [0.3, 0.12, 0.4], [0.3, -0.12, 0.5], [-0.12, -0.17, 0.6], [-0.3, -0.17, 0.7]].forEach(function (k) { var x = pl.pano.x + pnA[1] * yn * (gA + k[0]) + pnA[0] * k[1], y = pl.pano.y - pnA[0] * yn * (gA + k[0]) + pnA[1] * k[1]; aP.push({ x: x, y: y, bedel: k[2] + i * 0.2, K: [YY.kose(x, y, 0.19, 0.19, 0)] }); }); }); var eP = YY.koy(YY.sec(aP)); pA = [eP.x, eP.y]; }
+      ad9(pA[0], pA[1], opt.panoAd || pl.panoAd || 'T1'); if (Gb && kvA) { var ta = [Gb.x - Gb.t[0] * 0.4 + Gb.n[0] * 0.42, Gb.y - Gb.t[1] * 0.4 + Gb.n[1] * 0.42]; ad9(ta[0], ta[1], 'TA'); } }
     // zayıf akım hatları: sisteme göre renk, kesikli çizgi (TP_ZAYIF_HAT)
     if (opt.zayif !== false) ZL.forEach(function (z) {
       var c = z.renk, Lz = function (x1, y1, x2, y2) { if (Math.abs(x1 - x2) + Math.abs(y1 - y2) > 1e-6) E.push({ t: 'L', k: 'TP_ZAYIF_HAT', x1: x1, y1: y1, x2: x2, y2: y2, c: c[0], ci: c[1], d: true }); };
       if (z.rota && z.rota.parca) {   // v142: proje stili zayıf akım demeti: sürekli çizgi, sistem rengi, DXF'te zayıf akım katmanı
         z.rota.parca.forEach(function (q) { if (q.t === 'L') E.push({ t: 'L', k: 'TP_ZAYIF_HAT', dk: pj ? (pj.katman['zayif_' + z.sis] || pj.katman.zayif) : undefined, x1: q.p[0][0], y1: q.p[0][1], x2: q.p[1][0], y2: q.p[1][1], c: c[0], ci: c[1], d: z.sis === 'telefon' }); });
-        if (z.sis === 'telefon' && opt.etiket !== false && pl.hatYazi !== false && !opt.hizli) { var yz1 = duzenM().hatYeri(z.rota.parca, [], (pl.semboller || []).map(function (q) { return [q.x, q.y, sz * 1.2]; }), 0), yh1 = Math.min(sz * 0.36, 0.085); if (yz1 && yz1.L > 0.9) { var tx1 = z.kablo + ' · 14 PVC', dik1 = yz1.r === 90; E.push({ t: 'T', k: 'TP_YAZI', dk: pj && pj.katman.tip, x: dik1 ? yz1.p[0] - yh1 * 0.5 : yz1.p[0], y: dik1 ? yz1.p[1] - tx1.length * yh1 * 0.31 : yz1.p[1] + yh1 * 0.5, h: yh1, s: tx1, rot: yz1.r, al: dik1 ? undefined : 'c', cx: yz1.p[0], c: c[0], ci: c[1], yz: 1 }); } }
+        if (z.sis === 'telefon' && YY && pl.hatYazi !== false) { var yh1 = Math.min(sz * 0.36, 0.085), tx1 = z.kablo + ' · 14 PVC', gT = tx1.length * yh1 * 0.74, aT = []; z.rota.parca.forEach(function (q) { if (q.t !== 'L') return; var p = q.p[0], w = q.p[1], u = Math.hypot(w[0] - p[0], w[1] - p[1]), dik = Math.abs(w[1] - p[1]) > Math.abs(w[0] - p[0]); if (u < 0.9) return; for (var f = 0.15; f <= 0.851; f += 0.05) [1, -1].forEach(function (yn) { var x = p[0] + (w[0] - p[0]) * f + (dik ? -yn * yh1 : 0), y = p[1] + (w[1] - p[1]) * f + (dik ? 0 : yn * yh1); aT.push({ x: x, y: y, dik: dik, bedel: Math.abs(f - 0.5) * 0.5 + (yn < 0 ? 0.05 : 0) + (u < gT ? 1 : 0), K: [YY.metin(x, y, tx1, yh1, dik ? 90 : 0)] }); }); });
+          var eT = aT.length ? YY.sec(aT) : null; if (eT) { YY.koy(eT); E.push({ t: 'T', k: 'TP_YAZI', dk: pj && pj.katman.tip, x: eT.dik ? eT.x + yh1 * 0.5 : eT.x, y: eT.dik ? eT.y - tx1.length * yh1 * 0.31 : eT.y - yh1 * 0.5, h: yh1, s: tx1, rot: eT.dik ? 90 : 0, al: eT.dik ? undefined : 'c', cx: eT.x, c: c[0], ci: c[1], yz: 1 }); } }
       } else if (z.rota) {
         z.rota.yollar.forEach(function (p) { for (var k = 1; k < p.length; k++) Lz(p[k - 1][0], p[k - 1][1], p[k][0], p[k][1]); });
         z.rota.dug.forEach(function (k) { Lz(k[0][0], k[0][1], k[1][0], k[0][1]); Lz(k[1][0], k[0][1], k[1][0], k[1][1]); });
@@ -14734,18 +14778,18 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     });
     var st = pl.stil === 'proje' ? 'proje' : '';
     var isikW0 = sy(pl.isikW) || 100;
-    (pl.semboller || []).forEach(function (q, qi) { var T0 = TUR[q.t] || {}, n0 = E.length, ek = null; if (ofsM[qi] && q.r != null) { var nO = normal(q); q = Object.assign({}, q, { x: q.x + nO[0] * ofsM[qi], y: q.y + nO[1] * ofsM[qi] }); }
+    (pl.semboller || []).forEach(function (q, qi) { if (!gosA(q)) return; var T0 = TUR[q.t] || {}, n0 = E.length, ek = null; if (ofsM[qi] && q.r != null) { var nO = normal(q); q = Object.assign({}, q, { x: q.x + nO[0] * ofsM[qi], y: q.y + nO[1] * ofsM[qi] }); }
       // v145: çok lambalı armatür (avize): tip yazısı tipKod.avize + adet x güç (örn. N3x20W)
       var ad0 = +q.adet > 1 ? Math.round(+q.adet) : q.t === 'avize' ? 2 : 1, w0 = +q.W > 0 ? +q.W : isikW0;
-      if (pj && T0.g === 'isik') ek = { tip: { s: ad0 > 1 ? (pj.tipKod.avize || 'N') + '-' + ad0 + 'x' + w0 + 'W' : (pj.tipKod[q.t] ? pj.tipKod[q.t] + '-' : '') + w0 + 'W', c: pj.renk.tip, k: pj.katman.tip }, avize: ad0 > 1, islak: q.t === 'aplik' && Mi && duzenM().islakMi((duzenM().odaHarita(Mi)[duzenM().sortiOda(Mi, q)] || {}).isim) };
+      if (pj && T0.g === 'isik') ek = { tip: { s: ad0 > 1 ? (pj.tipKod.avize || 'N') + '-' + ad0 + 'x' + w0 + 'W' : (pj.tipKod[q.t] ? pj.tipKod[q.t] + '-' : '') + w0 + 'W', c: pj.renk.tip, k: pj.katman.tip, yer: tipY[qi] }, avize: ad0 > 1, islak: q.t === 'aplik' && Mi && duzenM().islakMi((duzenM().odaHarita(Mi)[duzenM().sortiOda(Mi, q)] || {}).isim) };
       sembolE(E, q, sz, pj && T0.g !== 'zayif' ? pj.renk.sembol : T0.g === 'zayif' ? (T0.sis === 'kutu' || T0.sis === 'acil' ? ['#333333', 7] : ZSIS[T0.sis].renk) : q.l ? renk(q.l) : ['#333333', 7], st, ek);
       if (pj && T0.g !== 'zayif') for (var i0 = n0; i0 < E.length; i0++) if (!E[i0].dk && E[i0].k === 'TP_SEMBOL') E[i0].dk = pj.katman.sembol; });
-    if (pl.cad && cadM()) cadM().planE(E, pl, sz, opt, panoE);   // v176: elle çizilen hatlar, düğümler, bağlantı noktaları, ek panolar (ELEKTRIK_* katmanları)
-    if (pl.cad && pl.cad.serbest && serbestM()) serbestM().planE(E, pl, sz, opt);   // v184: serbest çizim nesneleri (hesaba girmez; ekran, PDF ve DXF'te görünür)
+    if (pl.cad && cadM() && kvA) cadM().planE(E, pl, sz, opt, panoE);   // v176: elle çizilen hatlar, düğümler, bağlantı noktaları, ek panolar (ELEKTRIK_* katmanları)
+    if (pl.cad && pl.cad.serbest && serbestM() && opt.serbest !== false) serbestM().planE(E, pl, sz, opt);   // v184: serbest çizim nesneleri (hesaba girmez; ekran, PDF ve DXF'te görünür)
     // v137: buatlar (dolu küçük daire; 1/50'de ≈ 5,6 cm çap)
     var btl = (pl.buatlar || []).concat(pj ? (pl.semboller || []).filter(function (q) { return TUR[q.t] && TUR[q.t].g === 'anahtar' && !q.buat && q.r != null; }) : []); if (dotM.length) btl = dotM.map(function (p) { return { x: p[0], y: p[1] }; });   // v200: buatı olmayan (elle ya da DXF'ten gelen) anahtarın buatı da gösterilir
-    btl.forEach(function (b) { var n1 = E.length; buatE(E, b, sz); if (pj) for (var i1 = n1; i1 < E.length; i1++) E[i1].dk = pj.katman.buat; });
-    if (pl.pano) { var n2 = E.length; if (pj) panoE(E, pl.pano, sz, duzenM().panoGenislik(L1.length), duzenM().PROFIL.panoDer); else panoE(E, pl.pano, sz); if (pj) for (var i2 = n2; i2 < E.length; i2++) E[i2].dk = pj.katman.pano; }
+    if (kvA) btl.forEach(function (b) { var n1 = E.length; buatE(E, b, sz); if (pj) for (var i1 = n1; i1 < E.length; i1++) E[i1].dk = pj.katman.buat; });
+    if (pl.pano && panoV) { var n2 = E.length; if (pj) panoE(E, pl.pano, sz, duzenM().panoGenislik(L0.length), duzenM().PROFIL.panoDer); else panoE(E, pl.pano, sz); if (pj) for (var i2 = n2; i2 < E.length; i2++) E[i2].dk = pj.katman.pano; }
     // kat geçişleri: üst / alt kattaki linyelerin panodan geldiği düşey geçiş (her katta bir işaret)
     var gc = {}; L1.forEach(function (l) { ((l.rota && l.rota.gecisler) || []).forEach(function (g) { var k = g.bolge; (gc[k] = gc[k] || { g: g, no: [] }).no.push(l.no); }); });
     if (!opt.hizli) Object.keys(gc).forEach(function (k) { var g = gc[k].g; gecisE(E, g.x, g.y, sz, 'Kat geçişi · ' + g.ad + ' panosundan · L' + gc[k].no.join(', L')); gecisE(E, g.izx, g.izy, sz, 'Kat geçişi · L' + gc[k].no.join(', L')); });
@@ -14759,49 +14803,50 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     E.push({ t: 'T', k: 'TP_YAZI', x: x + r * 1.4, y: y - sz * 0.15, h: sz * 0.36, s: yazi, rot: 0, c: c, ci: 7 });
   }
   // pafta bloğu: ölçekli plan (mm) + başlık + lejant + linye tablosu
-  function paftaBloklar(pl, Mi, olcek) {
+  function paftaBloklar(pl, Mi, olcek, akim) {   // akim (v215): 'kuvvet' | 'zayif' ayrı pafta; verilmezse eskisi gibi birlikte
+    var kvP = akim !== 'zayif', zyP = akim !== 'kuvvet', gosP = function (q) { return (TUR[q.t] || {}).g === 'zayif' ? zyP : kvP; };
     var ol = +olcek || (Math.max(Mi ? Mi.W : 10, Mi ? Mi.H : 10) > 30 ? 100 : 50), s = 1000 / ol, sz = (pl.stil === 'proje' ? 4 : 3.2) / s;
-    var E = planE(pl, Mi, { sz: sz, kablo: pl._zkablo, hatKesit: pl._hatKesit, girisYazi: pl._girisYazi, panoAd: pl._panoAd }).map(function (e) { var o = Object.assign({}, e); ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'w', 'h', 'r', 'cx'].forEach(function (k) { if (typeof o[k] === 'number') o[k] *= s; }); if (o.p) o.p = o.p.map(function (q) { return [q[0] * s, q[1] * s]; }); return o; });
+    var E = planE(pl, Mi, { sz: sz, kablo: pl._zkablo, hatKesit: pl._hatKesit, girisYazi: pl._girisYazi, panoAd: pl._panoAd, akim: akim, serbest: kvP }).map(function (e) { var o = Object.assign({}, e); ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'w', 'h', 'r', 'cx'].forEach(function (k) { if (typeof o[k] === 'number') o[k] *= s; }); if (o.p) o.p = o.p.map(function (q) { return [q[0] * s, q[1] * s]; }); return o; });
     var W = (Mi ? Mi.W : 10) * s;
-    if (pl._ankraj && serbestM()) {   // v184: DXF geri okuma için iki görünmez (0,2 mm) ankraj yazısı: plan (0,0) ve (X,0); kâğıt konumu ve küçültme dönüşte ölçeği verir
+    if (pl._ankraj && kvP && serbestM()) {   // v184: DXF geri okuma için iki görünmez (0,2 mm) ankraj yazısı: plan (0,0) ve (X,0); kâğıt konumu ve küçültme dönüşte ölçeği verir
       var Sb = serbestM(), aW = Math.max(1, Math.min(10, Math.floor((Mi ? Mi.W : 10) * 10) / 10));
       [[0, 0], [aW, 0]].forEach(function (q) { E.push({ t: 'T', k: 'TP_YAZI', dk: Sb.ANKRAJ_KATMAN, x: q[0] * s, y: q[1] * s, h: 0.2, s: Sb.ankrajMetni(pl.id, q[0], q[1]), rot: 0, c: '#ffffff', ci: 7 }); });
     }
-    E.push({ t: 'T', k: 'SEMA_BASLIK', x: 0, y: (Mi ? Mi.H : 10) * s + 6, h: 3.2, s: (pl.ad || 'KAT PLANI').toLocaleUpperCase('tr') + ' ELEKTRİK TESİSAT PLANI', rot: 0, b: true });
+    E.push({ t: 'T', k: 'SEMA_BASLIK', x: 0, y: (Mi ? Mi.H : 10) * s + 6, h: 3.2, s: (pl.ad || 'KAT PLANI').toLocaleUpperCase('tr') + ' ' + (akim === 'kuvvet' ? 'KUVVETLİ AKIM' : akim === 'zayif' ? 'ZAYIF AKIM' : 'ELEKTRİK') + ' TESİSAT PLANI', rot: 0, b: true });
     E.push({ t: 'T', k: 'SEMA_YAZI', x: 0, y: (Mi ? Mi.H : 10) * s + 2, h: 1.8, s: 'Ölçek 1/' + ol + (pl.aboneAd ? ' · ' + pl.aboneAd + ' panosu' : ''), rot: 0 });
     // lejant
     var Lj = [], y = 0, T = function (x, yy, h, s2, b) { Lj.push({ t: 'T', k: 'SEMA_YAZI', x: x, y: yy, h: h, s: s2, rot: 0, b: !!b }); };
     T(0, 3, 2.2, 'LEJANT', true); y = -2;
-    var kul = {}; (pl.semboller || []).forEach(function (q) { kul[q.t] = 1; });
-    panoE(Lj, { x: 3, y: y }, 3.2); T(8, y - 0.7, 1.6, 'Daire / alt pano'); y -= 5.5;
+    var kul = {}; (pl.semboller || []).forEach(function (q) { if (gosP(q)) kul[q.t] = 1; });
+    var ZH = zyP ? zayifHatlar(pl, Mi, { kablo: (pl._zkablo || {}) }) : [];
+    if (kvP || ZH.length) { panoE(Lj, { x: 3, y: y }, 3.2); T(8, y - 0.7, 1.6, 'Daire / alt pano'); y -= 5.5; }
     var pjL = pl.stil === 'proje' && duzenM() ? duzenM().cizimProfil(pl) : null;   // v140: proje stilinde lejant da elle çizim düzeninde (renk türe göre, sürekli çizgi)
     Object.keys(TUR).filter(function (k) { return kul[k]; }).forEach(function (k) { var g0 = TUR[k].g;
       if (pjL) {   // v203: satır yüksekliği ve sembol tabanı türe göre; sembol yazıyla aynı hizada ortalanır, komşu satıra taşmaz. Armatürün tip harfi yanındaki yazıda
         var duv0 = g0 !== 'isik' || k === 'aplik', yks = k === 'aplik' ? 3.6 : g0 === 'anahtar' ? 4.9 : g0 === 'cihaz' ? 5 : g0 === 'isik' ? 3.4 : 3.1, sat = yks + 2.4, yo = y + 2.75 - sat / 2, zs0 = g0 === 'zayif' ? Object.keys(ZSIS).map(function (z) { return ZSIS[z]; }).filter(function (z) { return (z.tur || z.t || []).indexOf && (z.tur || z.t || []).indexOf(k) >= 0 && z.renk; })[0] : null;
         sembolE(Lj, { t: k, x: 3, y: duv0 ? yo - yks / 2 : yo, r: duv0 ? 90 : undefined }, 3.2, g0 !== 'zayif' ? pjL.renk.sembol : zs0 ? zs0.renk : ['#222222', 7], 'proje', k === 'aplik' && Mi && (pl.semboller || []).filter(function (q) { return q.t === 'aplik'; }).every(function (q) { return duzenM().islakMi((duzenM().odaHarita(Mi)[duzenM().sortiOda(Mi, q)] || {}).isim); }) ? { islak: true } : null); T(8, yo - 0.7, 1.6, TUR[k].ad + (g0 === 'isik' && pjL.tipKod[k] ? ' (tip ' + pjL.tipKod[k] + ')' : '')); y -= sat; return; }
       sembolE(Lj, { t: k, x: 3, y: y }, 3.2, ['#222222', 7], '', null); T(8, y - 0.7, 1.6, TUR[k].ad); y -= 5.5; });
-    if (pjL) {
+    if (pjL && kvP) {
       if ((pl.buatlar || []).length) { buatE(Lj, { x: 3, y: y }, 3.2); T(8, y - 0.7, 1.6, 'Buat (anahtar ve lamba bağlantısı)'); y -= 5; }
-      [['isik', 'Aydınlatma linyesi (buattan armatüre ince düz çizgi)'], ['priz', 'Priz linyesi'], ['ozel', 'Özel yük linyesi (ayrı linye)']].forEach(function (z) { Lj.push({ t: 'L', k: 'TP_LINYE', x1: 0.5, y1: y, x2: 5.5, y2: y, c: pjL.renk[z[0]][0], ci: pjL.renk[z[0]][1] }); T(8, y - 0.7, 1.6, z[1]); y -= 5; });
-    } else {
+      [['isik', 'Aydınlatma linyesi (buattan armatüre ince düz çizgi: 1,5 mm² NYA, 14 PVC)'], ['priz', 'Priz linyesi'], ['ozel', 'Özel yük linyesi (ayrı linye)']].forEach(function (z) { Lj.push({ t: 'L', k: 'TP_LINYE', x1: 0.5, y1: y, x2: 5.5, y2: y, c: pjL.renk[z[0]][0], ci: pjL.renk[z[0]][1] }); T(8, y - 0.7, 1.6, z[1]); y -= 5; });
+    } else if (kvP) {
     Lj.push({ t: 'L', k: 'TP_LINYE', x1: 0.5, y1: y, x2: 5.5, y2: y, c: '#222222', ci: 7 }); T(8, y - 0.7, 1.6, 'Priz / cihaz linyesi (tavan / duvar içi, PVC boru)'); y -= 5;
     Lj.push({ t: 'L', k: 'TP_LINYE', x1: 0.5, y1: y, x2: 5.5, y2: y, c: '#222222', ci: 7, d: true }); T(8, y - 0.7, 1.6, 'Aydınlatma linyesi'); y -= 5;
     }
-    var ZH = zayifHatlar(pl, Mi, { kablo: (pl._zkablo || {}) });
     ZH.forEach(function (z) { Lj.push({ t: 'L', k: 'TP_ZAYIF_HAT', x1: 0.5, y1: y, x2: 5.5, y2: y, c: z.renk[0], ci: z.renk[1], d: true }); T(8, y - 0.7, 1.6, z.ad + ' hattı (' + z.kablo + ')'); y -= 5; });
     // linye tablosu
-    var Tb = [], L1 = linyeler(pl, {}, Mi), X = [0, 12, 46, 58, 74, 94, 116], rh = 4.6, yy = 0;
+    var Tb = [], L1 = kvP ? linyeler(pl, {}, Mi) : [], X = [0, 12, 46, 58, 74, 94, 116], rh = 4.6, yy = 0;
     var Tt = function (x, y2, h, s2, b, c) { Tb.push({ t: 'T', k: 'SEMA_YAZI', x: x, y: y2, h: h, s: String(s2), rot: 0, b: !!b, c: c && c[0], ci: c && c[1] }); };
     var Ln = function (a, b, c2, d) { Tb.push({ t: 'L', k: 'SEMA_TABLO', x1: a, y1: b, x2: c2, y2: d }); };
-    Tt(0, 3, 2.2, 'LİNYE TABLOSU', true);
+    if (kvP) { Tt(0, 3, 2.2, 'LİNYE TABLOSU', true);
     ['Linye', 'Tür', 'Sorti', 'Güç (W)', 'ΔU boyu (m)', 'Kablo (m)'].forEach(function (b, i) { Tt(X[i] + 1, yy - rh + 1.4, 1.5, b, true); }); Ln(0, yy, X[6], yy); yy -= rh; Ln(0, yy, X[6], yy);
     L1.forEach(function (l) {
       Tt(X[0] + 1, yy - rh + 1.4, 1.5, 'L' + l.no, true, pjL && l.rota && l.rota.parca ? pjL.renk[l.tur === 'isik' ? 'isik' : l.tur === 'cihaz' ? 'ozel' : 'priz'] : l.renk); Tt(X[1] + 1, yy - rh + 1.4, 1.5, l.tur === 'cihaz' ? l.ac : l.tur === 'isik' ? 'Aydınlatma' : l.tur === 'priz3' ? 'Trifaze priz' : 'Priz');
       Tt(X[2] + 1, yy - rh + 1.4, 1.5, l.sorti); Tt(X[3] + 1, yy - rh + 1.4, 1.5, l.guc === '' ? (l.tur === 'priz' || l.tur === 'priz3' ? l.sorti * 300 : 'tablodan') : l.guc); Tt(X[4] + 1, yy - rh + 1.4, 1.5, Math.ceil(l.Lu)); Tt(X[5] + 1, yy - rh + 1.4, 1.5, Math.ceil(l.L));
       yy -= rh; Ln(0, yy, X[6], yy);
     });
-    X.forEach(function (x) { Ln(x, 0, x, yy); });
-    var bl3 = [E, Lj, Tb];
+    X.forEach(function (x) { Ln(x, 0, x, yy); }); }
+    var bl3 = kvP ? [E, Lj, Tb] : [E, Lj];
     if (ZH.length) {   // zayıf akım hat tablosu
       var Tz = [], Xz = [0, 30, 66, 80, 94, 116], yz = 0, Tz2 = function (x, y2, h, s2, b, c) { Tz.push({ t: 'T', k: 'SEMA_YAZI', x: x, y: y2, h: h, s: String(s2), rot: 0, b: !!b, c: c && c[0], ci: c && c[1] }); }, Lz = function (a, b, c2, d) { Tz.push({ t: 'L', k: 'SEMA_TABLO', x1: a, y1: b, x2: c2, y2: d }); };
       Tz2(0, 3, 2.2, 'ZAYIF AKIM HATLARI', true);
@@ -14813,7 +14858,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     return bl3;
   }
 
-  var api = { cadM: cadM, panoE: panoE, saftTur: saftTur, denetim: denetim, metraj: metraj, analizRaporu: analizRaporu, kapiKanatlari: kapiKanatlari, yanginDenetim: yanginDenetim, yanginOner: yanginOner, cikisKapilari: cikisKapilari, mahalYangin: mahalYangin, zayifBaglantilar: zayifBaglantilar, linyeAlternatif: linyeAlternatif, rotaNoktalari: rotaNoktalari, olcekBul: olcekBul, sorunlar: sorunlar, duzeltUygula: duzeltUygula, aciklikAnahtar: aciklikAnahtar, odalar: odalar, odaYerlesim: odaYerlesim, ZSIS: ZSIS, ZARACLAR: ZARACLAR, zayifHatlar: zayifHatlar, zayifSay: zayifSay, bolgeler: bolgeler, bolgeBul: bolgeBul, gecisNoktasi: gecisNoktasi, yaziSinif: yaziSinif, katNo: katNo, analiz: analiz, temizle: temizle, katmanKategori: katmanKategori, KAT_AD: KAT_AD, GEREKSIZ: GEREKSIZ, _yolBul: yolBul, _maliyet: maliyet, _sadelestir: sadelestir, _Yigin: Yigin, _cizgiIzgara: cizgiIzgara, _rota: linyeRota, yasla: yasla, enYakinDuvar: enYakinDuvar, duvarlar: duvarlar, izgara: izgara, DUVAR_TUR: DUVAR_TUR, TUR: TUR, ARACLAR: ARACLAR, renk: renk, mimariHazirla: mimariHazirla, sikistir: sikistir, ac: ac, linyeler: linyeler, hatlar: hatlar, otoLinye: otoLinye, planE: planE, sembolE: sembolE, paftaBloklar: paftaBloklar, GIZLI_RE: GIZLI_RE };
+  var api = { cadM: cadM, panoE: panoE, saftTur: saftTur, yaziGizli: yaziGizli, denetim: denetim, metraj: metraj, analizRaporu: analizRaporu, kapiKanatlari: kapiKanatlari, yanginDenetim: yanginDenetim, yanginOner: yanginOner, cikisKapilari: cikisKapilari, mahalYangin: mahalYangin, zayifBaglantilar: zayifBaglantilar, linyeAlternatif: linyeAlternatif, rotaNoktalari: rotaNoktalari, olcekBul: olcekBul, sorunlar: sorunlar, duzeltUygula: duzeltUygula, aciklikAnahtar: aciklikAnahtar, odalar: odalar, odaYerlesim: odaYerlesim, ZSIS: ZSIS, ZARACLAR: ZARACLAR, zayifHatlar: zayifHatlar, zayifSay: zayifSay, bolgeler: bolgeler, bolgeBul: bolgeBul, gecisNoktasi: gecisNoktasi, yaziSinif: yaziSinif, katNo: katNo, analiz: analiz, temizle: temizle, katmanKategori: katmanKategori, KAT_AD: KAT_AD, GEREKSIZ: GEREKSIZ, _yolBul: yolBul, _maliyet: maliyet, _sadelestir: sadelestir, _Yigin: Yigin, _cizgiIzgara: cizgiIzgara, _rota: linyeRota, yasla: yasla, enYakinDuvar: enYakinDuvar, duvarlar: duvarlar, izgara: izgara, DUVAR_TUR: DUVAR_TUR, TUR: TUR, ARACLAR: ARACLAR, renk: renk, mimariHazirla: mimariHazirla, sikistir: sikistir, ac: ac, linyeler: linyeler, hatlar: hatlar, otoLinye: otoLinye, planE: planE, sembolE: sembolE, paftaBloklar: paftaBloklar, GIZLI_RE: GIZLI_RE };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanKat = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -15334,7 +15379,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   function topoloji(pl, Mi) {
     var K = Kt(), pr = profil(pl), S = pl.semboller || [];
     if (pr.prizDuzen === 'kisa') return topolojiKisa(pl, Mi, pr);   // v200
-    var anah = JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr]);
+    var anah = JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;   // son 4 plan durumu (geri al / alternatif karşılaştırma)
     var iz = K.izgara(Mi), O = K.odalar(Mi), OM = odaHarita(Mi), H = holBul(Mi), AK = anaKapilar(Mi), D = kapilar(Mi), bl = K.bolgeler(Mi);
     var buatOda = {}; (pl.buatlar || []).forEach(function (b) { if (!b.balkon) buatOda[b.oda] = b; });
@@ -15583,7 +15628,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   //  - demet sırası (v201, kullanıcı kuralı): önce biten linye duvardan en uzakta, en uzağa giden duvarın dibinde; biten linyenin sorti ucu devam edenlerin üstünden duvara iner
   //  - lamba: anahtarın buatından yayla (en kısa) bağlanır; anahtarsız lambaya hat doğrudan gider
   // Linyeler ortak bir güzergâh ağacını paylaşır, böylece ortak duvarda demet olurlar. Birkaç linye sırası denenir; kablosu en az, kesişmesi az olan seçilir.
-  var KISA = { duvar: 4, orta: 3, bant2: 1.2, donus: 3, islak: 20, kapali: 60, derin: 0.12 };   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
+  var KISA = { duvar: 4, orta: 3, bant2: 1.2, donus: 3, islak: 20, kapali: 60, derin: 0.12, kapi: 2, kasa: 2, lamba: 2, kesL: 0.35 };   // kapi (v214): kapı açıklığının önünden geçen hat hücresi; yakında başka duvar varsa oradan gidilir. lamba: tavan armatürünün üstünden geçen hücreye ek; kesL: lamba hattının başka linyeyi her kesişi (linye–linye kesişmesi 1)   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
   // v204: çizimde adı olmayan küçük mahalde etanj priz ya da termosifon varsa ıslak hacim sayılır: hat içinden geçirilmez, anahtarı dışarı konur
   function islakIsaret(pl, Mi, tam) {   // tam: bütün semboller verildi (etanj priz silindiyse ad geri alınır)
     if (!Mi) return; var OM = odaHarita(Mi), var_ = {}, deg = false; (pl.semboller || []).forEach(function (q) { if (q.t === 'etanj' || q.t === 'termosifon') var_[sortiOda(Mi, q)] = 1; });
@@ -15603,9 +15648,11 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       for (var s = d.g1 - 0.1; s <= d.g2 + 0.1; s += iz.res * 0.4) for (var o = -d.t / 2 - 0.16; o <= d.t / 2 + 0.16; o += iz.res * 0.4) {
         var q = iz.hc(d.ux * s + d.nx * (d.o + o), d.uy * s + d.ny * (d.o + o)); if (q < 0 || iz.dist[q] === 0) continue;
         if (Math.abs(o) <= d.t / 2 + 0.02) { if (s > d.g1 + 0.05 && s < d.g2 - 0.05) { m[q] = KISA.duvar * 1.5; sinif[q] = 1; } }
-        else if (!sinif[q]) m[q] = 1;
+        else if (!sinif[q]) m[q] = s > d.g1 + 0.05 && s < d.g2 - 0.05 ? KISA.kapi : 1;
       }
     });
+    // v215 (kullanıcı kuralı): duvar, kapı kasasının dibinden geçilmez; hat köşeden, duvar boyunca giden demetin yanından geçer ve öbür yüzde düz devam eder. Kasanın yanındaki duvar hücresi pahalıdır
+    D.forEach(function (d) { [[d.g1, -1], [d.g2, 1]].forEach(function (u) { var gk = {}; for (var s = 0; s <= 0.45; s += iz.res * 0.4) for (var o = -d.t / 2; o <= d.t / 2 + 1e-9; o += iz.res * 0.4) { var sv = u[0] + u[1] * s, q = iz.hc(d.ux * sv + d.nx * (d.o + o), d.uy * sv + d.ny * (d.o + o)); if (q < 0 || gk[q]) continue; gk[q] = 1; m[q] = Math.max(m[q], KISA.duvar + KISA.kasa); sinif[q] = 1; } }); });
     var odaVar = Object.keys(OM).length > 0;
     for (c = 0; c < N; c++) { p = iz.xy(c); var od = odaNo(Mi, p[0], p[1], 0);
       if (odaVar && od < 0 && iz.dist[c] > 0 && iz.dist[c] <= 3 && m[c] < KISA.duvar) { var es = D.some(function (k) { return Math.hypot(p[0] - k.x, p[1] - k.y) <= k.w / 2 + 0.3; }); if (!es) { m[c] = KISA.duvar; sinif[c] = 1; } }   // hiçbir odada olmayan, duvara bitişik hücre: duvarın içi
@@ -15613,6 +15660,8 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     // v203: ıslak hacmin kapı boşluğu da ıslak hacim sayılır (WC ile lavabo arasındaki geçişten hat yürüyordu)
     var kpG = {}; D.forEach(function (d) { if (!islak[d.oda[0]] && !islak[d.oda[1]]) return; for (var s = d.g1 + 0.02; s <= d.g2 - 0.02; s += iz.res * 0.4) for (var o = -d.t / 2 - 0.16; o <= d.t / 2 + 0.16; o += iz.res * 0.4) { var q = iz.hc(d.ux * s + d.nx * (d.o + o), d.uy * s + d.ny * (d.o + o)); if (q < 0 || kpG[q]) continue; var pq = iz.xy(q); if (odaNo(Mi, pq[0], pq[1], 0) >= 0) continue; kpG[q] = 1; m[q] *= KISA.islak; } });
     (Mi._ozel || []).forEach(function (o) { if (o.tip !== 'kolon') return; for (var x = o.x1; x <= o.x2; x += iz.res * 0.5) for (var y = o.y1; y <= o.y2; y += iz.res * 0.5) { var q = iz.hc(x, y); if (q >= 0 && m[q] < KISA.kapali) m[q] += KISA.kapali; } });
+    // v214: şaft, baca ve asansör duvarla çevrilidir: hat çevresinden yürür (yalnız duvar çizgisi arandığı için odanın ortasından dolanıyordu)
+    (Mi._ozel || []).forEach(function (o) { if (!/^(saft|asansor|baca)$/.test(o.tip)) return; for (var x = o.x1 - 0.1; x <= o.x2 + 0.1; x += iz.res * 0.4) for (var y = o.y1 - 0.1; y <= o.y2 + 0.1; y += iz.res * 0.4) { if (x > o.x1 && x < o.x2 && y > o.y1 && y < o.y2) continue; var q = iz.hc(x, y); if (q >= 0 && !sinif[q] && !(iz.engel && iz.engel[q]) && m[q] > KISA.bant2 && m[q] <= KISA.orta) m[q] = KISA.bant2; } });
     disCeza(Mi, iz, m);
     onb = { iz: iz, m: m, sinif: sinif }; gizliYaz(Mi, '_dzKisaM', onb); return onb;
   }
@@ -15833,12 +15882,12 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     var yazL = function (P, Q) { no = 0; [cG, uG, P, Q].forEach(function (G) { G.forEach(function (L) { no++; L.forEach(function (h) { h.q.forEach(function (q) { q.l = no; }); }); }); });
       // lambası olmayan anahtar: aynı odadaki, yoksa en yakın aydınlatma linyesi; vaviyen eşi lambasının linyesinde
       S.forEach(function (q, qi) { if (g(q) !== 'anahtar') return; if (I.some(function (h) { return h.q.indexOf(q) >= 0; })) return; var es = Dg.A.filter(function (a) { return a.lam.length && (a.es || []).some(function (e) { return e.sem.indexOf(qi) >= 0; }); })[0]; if (es) { q.l = S[es.lam[0]].l; return; } var o = sortiOda(Mi, q), en = null; S.forEach(function (w) { if (g(w) !== 'isik') return; var u = Math.hypot(w.x - q.x, w.y - q.y) + (sortiOda(Mi, w) === o ? 0 : 100); if (!en || u < en.u) en = { u: u, l: w.l }; }); q.l = en ? en.l : ++no; }); };
-    var olc = function () { gizliYaz(pl, '_sig', true); var T1 = topolojiKisa(pl, Mi, pr); gizliYaz(pl, '_sig', false); return { k: T1.kesPuan || 0, kol: T1.kol || 0, uzun: Object.keys(T1.linye).reduce(function (t, n1) { var z = T1.linye[n1].uz, m = 0, W = 0; Object.keys(z).forEach(function (q) { var gq = g(S[q]); if (gq === 'cihaz') return; m = Math.max(m, z[q]); W += gq === 'priz' ? 300 : 100; }); var o = (m + 3) * W / 34000; return t + (o > 1 ? 25 + 20 * (o - 1) : 0); }, 0), u: Object.keys(T1.linye).reduce(function (t, n1) { return t + T1.linye[n1].yatay; }, 0) }; }, puan = function (v, ek, P) { return v.u + v.k * 14 + v.kol * 6 + (v.uzun || 0) + ek * 5 + bolOda(P) * 6 + cokOda(P) * 3 + (P || []).filter(function (L) { return L.length === 1 && L[0].q[0].t !== 'etanj'; }).length * 6; };   // tek prizlik linye bedelli: ancak kesişmeyi ya da uzun hattı önlüyorsa (ıslak hacim prizi kendi linyesinde kalabilir)   // kol: panonun iki yanına birden giden linye; uzun: 2,5 mm² ile %1,5 gerilim düşümünü aşan linye (güç × boy; kolon payı düşülmüş)
+    var olc = function () { gizliYaz(pl, '_sig', true); var T1 = topolojiKisa(pl, Mi, pr); gizliYaz(pl, '_sig', false); return { k: T1.kesPuan || 0, lamKes: T1.lamKes || {}, kol: T1.kol || 0, uzun: Object.keys(T1.linye).reduce(function (t, n1) { var z = T1.linye[n1].uz, m = 0, W = 0; Object.keys(z).forEach(function (q) { var gq = g(S[q]); if (gq === 'cihaz') return; m = Math.max(m, z[q]); W += gq === 'priz' ? 300 : 100; }); var o = (m + 3) * W / 34000; return t + (o > 1 ? 25 + 20 * (o - 1) : 0); }, 0), u: Object.keys(T1.linye).reduce(function (t, n1) { return t + T1.linye[n1].yatay; }, 0) }; }, puan = function (v, ek, P) { return v.u + v.k * 14 + v.kol * 6 + (v.uzun || 0) + ek * 5 + bolOda(P) * 6 + cokOda(P) * 3 + (P || []).filter(function (L) { return L.length === 1 && L[0].q[0].t !== 'etanj'; }).length * 6; };   // tek prizlik linye bedelli: ancak kesişmeyi ya da uzun hattı önlüyorsa (ıslak hacim prizi kendi linyesinde kalabilir)   // kol: panonun iki yanına birden giden linye; uzun: 2,5 mm² ile %1,5 gerilim düşümünü aşan linye (güç × boy; kolon payı düşülmüş)
     var cokOda = function (P) { return (P || []).reduce(function (t, L) { var o = {}; L.forEach(function (h) { o[sortiOda(Mi, h.q[0])] = 1; }); return t + Math.max(0, Object.keys(o).length - 1); }, 0); };   // bir priz linyesinin beslediği fazladan her oda
     // bir odanın prizleri iki linyeye bölünürse bedel (kitapta her bölge kendi linyesinde)
     var bolOda = function (P) { var o = {}, t = 0; (P || []).forEach(function (L, i) { L.forEach(function (h) { var k = sortiOda(Mi, h.q[0]); (o[k] = o[k] || {})[i] = 1; }); }); Object.keys(o).forEach(function (k) { t += Object.keys(o[k]).length - 1; }); return t; };
     // v203: linye sayısı en azdan başlar; bir ya da iki linye fazlası kesişmeyi azaltıyorsa seçilir (kitapta da mutfak, yatak, salon ayrı linyelerdedir). Bedel: kablo + kesişme başına 14 m + ek linye başına 5 m
-    var enP = Math.min.apply(null, secP.map(function (P) { return P.length; })), enQ = Math.min.apply(null, secI.map(function (Q) { return Q.length; })), ekSay = function (P, Q) { return P.length - enP + Q.length - enQ; }, en1 = null, enO = null; secP.forEach(function (P, i) { secI.forEach(function (Q, j) { if (en1 && !en1.v.k && !en1.v.kol && !en1.v.uzun && !bolOda(en1.P) && i + j > 0) return; yazL(P, Q); var v = olc(), p = puan(v, ekSay(P, Q), P); var b1 = { p: p, v: v, P: P, Q: Q }; if (P === secP[secP.length - 1] && (!enO || p < enO.p - 1e-6)) enO = b1; if (!en1 || p < en1.p - 1e-6) en1 = b1; }); });
+    var enP = Math.min.apply(null, secP.map(function (P) { return P.length; })), enQ = Math.min.apply(null, secI.map(function (Q) { return Q.length; })), ekSay = function (P, Q) { return P.length - enP + Q.length - enQ + 3 * Math.max(0, Q.length - Math.max(enI, Math.ceil(Q.reduce(function (t, L) { return t + L.reduce(function (u, h) { return u + h.n; }, 0); }, 0) / 2))); /* v215: aydınlatma linyesi başına ortalama en az 2 lamba */ }, en1 = null, enO = null; secP.forEach(function (P, i) { secI.forEach(function (Q, j) { if (en1 && !en1.v.k && !en1.v.kol && !en1.v.uzun && !bolOda(en1.P) && i + j > 0) return; yazL(P, Q); var v = olc(), p = puan(v, ekSay(P, Q), P); var b1 = { p: p, v: v, P: P, Q: Q }; if (P === secP[secP.length - 1] && (!enO || p < enO.p - 1e-6)) enO = b1; if (!en1 || p < en1.p - 1e-6) en1 = b1; }); });
     // kesişme kaldıysa: bir linyedeki bir odanın sortileri ayrı linyeye ya da kapasitesi yeten başka linyeye alınır (kitapta da oda oda); bedel azaldıkça sürer
     // iki başlangıçtan aranır: en ucuz bölme ve oda oda bölme
     var turE = 0, ara1 = function (en1) { if (S.length <= 120) for (var tur1 = 0; tur1 < 6 && (en1.v.k || en1.v.uzun > 3 || ekSay(en1.P, en1.Q) > 0); tur1++) {
@@ -15848,6 +15897,11 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
           var P1 = W[0] === 'P' ? G : en1.P, Q1 = W[0] === 'Q' ? G : en1.Q; yazL(P1, Q1); var v = olc(), p = puan(v, ekSay(P1, Q1), P1); if (p < (iyi ? iyi.p : en1.p) - 0.5) iyi = { p: p, v: v, P: P1, Q: Q1 }; }); }); }); });
       if (!iyi) break; en1 = iyi; } return en1; };
     var a1 = ara1(en1), a2 = enO && enO !== en1 && a1.p > a1.v.u + 1 ? ara1(enO) : null; en1 = a2 && a2.p < a1.p ? a2 : a1;
+    yazL(en1.P, en1.Q);
+    // v214: lambasının hattı başka linyelerin üstünden geçen anahtar öbür aydınlatma linyelerinde de denenir (kitapta banyo lambası, duvarın dibinden geçen linyededir)
+    var lkS = function (v, h) { return h.q.reduce(function (t, q) { return t + (v.lamKes[S.indexOf(q)] || 0); }, 0); }, pE = puan(en1.v, ekSay(en1.P, en1.Q), en1.P), dnL = 0;
+    if (S.length <= 120) for (var tL = 0; tL < 3 && dnL < 20; tL++) { var deg9 = false, sirL = []; en1.Q.forEach(function (L) { L.forEach(function (h) { var k = lkS(en1.v, h); if (k) sirL.push({ h: h, k: k }); }); }); sirL.sort(function (a, b) { return b.k - a.k; }).slice(0, 4).forEach(function (x) { if (deg9) return; var bi = -1; en1.Q.forEach(function (L, i) { if (L.indexOf(x.h) >= 0) bi = i; });
+        en1.Q.forEach(function (L, j) { if (deg9 || j === bi || dnL >= 20 || L.reduce(function (t, h) { return t + h.n; }, 0) + x.h.n > 9) return; var G = en1.Q.map(function (y) { return y.slice(); }); G[bi].splice(G[bi].indexOf(x.h), 1); G[j].push(x.h); G = G.filter(function (y) { return y.length; }); if (G.length < enI) return; dnL++; yazL(en1.P, G); var v = olc(), p = puan(v, ekSay(en1.P, G), en1.P); if (p < pE - 0.5) { en1 = { p: p, v: v, P: en1.P, Q: G }; pE = p; deg9 = true; } }); }); if (!deg9) break; }
     yazL(en1.P, en1.Q);
     // hâlâ kesişme varsa: bir sorti aynı türden başka linyeye alınarak denenir (en çok 14 deneme)
     var en0 = en1.v, u0 = en0.u, den = 0; if (S.length <= 90) [[en1.Q, 9], [en1.P, 7]].forEach(function (W) { var G = W[0].map(function (x) { return x.slice(); }); if (G.length < 2) return; var say = function (x) { return x.reduce(function (t, h) { return t + h.n; }, 0); };
@@ -15868,9 +15922,19 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   // v203 (MEGEP 2.2.1): ana pano ve KTK bina girişinin yanında, dış duvarda; kolon hattı giriş kapısının kasası yanından dağıtım panosuna.
   // pl.giris: { yon: 1 | -1 } (girişin hangi yanı; varsayılan panonun bulunduğu yan). Dönüş: { x, y (ana pano, dış yüz), n (dışa), t (kapıdan uzağa), kolon: [[x, y]…], ktk, yan }
   function girisKapi(pl, Mi) { return kapilar(Mi).filter(function (d) { return d.oda[0] < 0 !== d.oda[1] < 0; }).map(function (d) { var ic = d.oda[0] >= 0 ? d.oda[0] : d.oda[1], o = odaHarita(Mi)[ic]; return { d: d, o: o, u: (o && HOL_RE.test(kucuk(o.isim)) ? 0 : 20) + (o && anahtarDisi(o.isim) ? 50 : 0) + (pl.pano ? Math.hypot(d.x - pl.pano.x, d.y - pl.pano.y) : 0) }; }).sort(function (a, b) { return a.u - b.u; })[0] || null; }
+  // v214: çizimde dışarı açılan kapı yoksa (çok daireli planın dairesi) giriş, panoya en yakın dış duvara konur. Kapı gibi kullanılır, genişliği yoktur
+  function girisDuvar(pl, Mi) {
+    if (!pl.pano) return null; var W = Kt().duvarlar(Mi), en = null, ic = function (x, y) { return odaNo(Mi, x, y, 0) >= 0; }, dis = function (x, y) { return disMi(Mi, x, y); };
+    W.forEach(function (w) { var L = w[4]; if (L < 1.8 || (Math.abs(w[0] - w[2]) > 1e-6 && Math.abs(w[1] - w[3]) > 1e-6)) return; var u = [(w[2] - w[0]) / L, (w[3] - w[1]) / L], a = u[0] + u[1] < 0; if (a) u = [-u[0], -u[1]]; var n = [-u[1], u[0]], s0 = Math.min(w[0] * u[0] + w[1] * u[1], w[2] * u[0] + w[3] * u[1]), s1 = s0 + L, o = w[0] * n[0] + w[1] * n[1];
+      [1, -1].forEach(function (sg) { var P = function (s, v) { return [u[0] * s + n[0] * (o + sg * v), u[1] * s + n[1] * (o + sg * v)]; };   // sg: dış yüz yönü
+        var sp = pl.pano.x * u[0] + pl.pano.y * u[1]; [1, -1].forEach(function (yn) { var g = Math.max(s0 + (yn < 0 ? 1.65 : 0.15), Math.min(s1 - (yn > 0 ? 1.65 : 0.15), sp - yn * 0.8)); if (g < s0 || g > s1) return; var t = 0; [0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4].some(function (k) { var q = P(g, -k - 0.08); if (ic(q[0], q[1])) { t = k; return true; } return false; }); if (!t) return;
+          if (W.some(function (z) { var o1 = z[0] * n[0] + z[1] * n[1], o2 = z[2] * n[0] + z[3] * n[1], f = (o1 - o) * sg, a1 = z[0] * u[0] + z[1] * u[1], a2 = z[2] * u[0] + z[3] * u[1]; return Math.abs(o1 - o2) < 1e-3 && f > 0.03 && f < 0.45 && Math.min(a1, a2) < g && Math.max(a1, a2) > g; })) return;   // duvarın iç yüzü: dış yüz aranır
+          if (![0, 0.5, 1.25, 1.5].every(function (k) { var q = P(g + yn * k, 0.35); return dis(q[0], q[1]); })) return; var m = P(g, 0), uz = Math.hypot(m[0] - pl.pano.x, m[1] - pl.pano.y); if (!en || uz < en.uz - 1e-6) { var i0 = odaNo(Mi, P(g, -t - 0.08)[0], P(g, -t - 0.08)[1], 0); en = { uz: uz, yon: yn, d: { x: m[0] - n[0] * sg * t / 2, y: m[1] - n[1] * sg * t / 2, ux: u[0], uy: u[1], nx: n[0], ny: n[1], g1: g, g2: g, w: 0, t: t, o: o - sg * t / 2, oda: sg > 0 ? [-1, i0] : [i0, -1], kapisiz: true } }; } }); }); });
+    return en;
+  }
   function girisYeri(pl, Mi) {
-    var K = Kt(); K.odalar(Mi); var gk = girisKapi(pl, Mi); if (!gk || !pl.pano) return null; var d = gk.d, s = d.oda[0] < 0 ? 1 : -1, n = [d.nx * s, d.ny * s], iz = K.izgara(Mi);
-    var orta = (d.g1 + d.g2) / 2, sp = pl.pano.x * d.ux + pl.pano.y * d.uy, ops = [sp >= orta ? 1 : -1]; ops.push(-ops[0]); if (pl.giris && (pl.giris.yon === 1 || pl.giris.yon === -1)) ops = [pl.giris.yon];
+    var K = Kt(); K.odalar(Mi); var gk = girisKapi(pl, Mi), gD = null; if (!gk && pl.pano) { gD = girisDuvar(pl, Mi); if (gD) gk = { d: gD.d }; } if (!gk || !pl.pano) return null; var d = gk.d, s = d.oda[0] < 0 ? 1 : -1, n = [d.nx * s, d.ny * s], iz = K.izgara(Mi);
+    var orta = (d.g1 + d.g2) / 2, sp = pl.pano.x * d.ux + pl.pano.y * d.uy, ops = [gD ? gD.yon : sp >= orta ? 1 : -1]; ops.push(-ops[0]); if (pl.giris && (pl.giris.yon === 1 || pl.giris.yon === -1)) ops = [pl.giris.yon];
     var duvarVar = function (yn, u) { var g = yn > 0 ? d.g2 : d.g1, x = d.ux * (g + yn * u) + d.nx * (d.o + s * d.t / 2), y = d.uy * (g + yn * u) + d.ny * (d.o + s * d.t / 2); return !!K.enYakinDuvar(Mi, x, y, 0.12); };
     var yn = ops.filter(function (q) { return duvarVar(q, 0.35) && duvarVar(q, 1.0); })[0] || ops[0], g0 = yn > 0 ? d.g2 : d.g1, t = [d.ux * yn, d.uy * yn];
     var P = function (u, v) { return [d.ux * (g0 + yn * u) + d.nx * (d.o + s * (d.t / 2 + v)), d.uy * (g0 + yn * u) + d.ny * (d.o + s * (d.t / 2 + v))]; };
@@ -15881,7 +15945,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     if (M.sinif[c0]) { ic = P(-0.1, -(d.t + 0.1)); c0 = iz.hc(ic[0], ic[1]); }
     [1, -1].forEach(function (yan) { var h = [pl.pano.x + pt[0] * yan * (gen + 0.08) + pn[0] * 0.1, pl.pano.y + pt[1] * yan * (gen + 0.08) + pn[1] * 0.1], ch = iz.hc(h[0], h[1]); for (var vv = 0.14; vv < 0.3 && ch >= 0 && M.sinif[ch]; vv += 0.04) ch = iz.hc(h[0] + pn[0] * (vv - 0.1), h[1] + pn[1] * (vv - 0.1)); if (ch < 0 || c0 < 0) return; var H = new Uint8Array(iz.N); H[ch] = 1; if (!M.sinif[ch]) M.m[ch] = 1; var yol = ch === c0 ? [c0] : K._yolBul(iz, M.m, c0, H, 3); if (!yol) return; var c = 0; yol.forEach(function (q) { c += M.m[q]; }); if (!en || c < en.c) en = { c: c, yan: yan, h: h, yol: yol }; });
     var kol = [P(1.25 - 0.27, 0.18), P(0.75, 0.18), P(0.75, 0.05), P(0.06, 0.05)];
-    if (ktk) kol = [P(1.25 - 0.27, 0.05), P(0.06, 0.05)];
+    if (ktk) kol = [P(1.25 - 0.27, 0.18), P(0.06, 0.18)];   // v214: KTK kutusunun (derinlik 0,12) önünden geçer, üstünden değil
     if (en) { var N = K._sadelestir(iz, en.yol); if (Math.hypot(N[0][0] - ic[0], N[0][1] - ic[1]) > Math.hypot(N[N.length - 1][0] - ic[0], N[N.length - 1][1] - ic[1])) N = N.slice().reverse(); var uc = [pl.pano.x + pt[0] * en.yan * gen + pn[0] * 0.1, pl.pano.y + pt[1] * en.yan * gen + pn[1] * 0.1]; N = N.length > 1 ? uclariBagla(N, P(0.06, -(d.t + 0.1)), uc) : [P(0.06, -(d.t + 0.1)), [uc[0], P(0.06, -(d.t + 0.1))[1]], uc]; kol = kol.concat(N); }
     // dik açı düzeltmesi: eğik kalan parça köşeye bölünür
     var K2 = [kol[0]]; kol.slice(1).forEach(function (p) { var q = K2[K2.length - 1]; if (Math.abs(p[0] - q[0]) > 1e-3 && Math.abs(p[1] - q[1]) > 1e-3) K2.push([q[0], p[1]]); if (Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6) K2.push(p); });
@@ -15898,11 +15962,20 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     return ek;
   }
   function telTvOda(o) { var ad = kucuk(o.isim); return o.A >= 4 && !islakMi(ad) && !HOL_RE.test(ad) && !/balkon|teras|merdiven|asans|[şs]aft|kiler|depo|garaj|otopark|kazan|mahal|s[ıi][ğg][ıi]nak/.test(ad); }
+  // v214 (kullanıcı kararı): banyo, duş, WC ve lavaboda hiç lamba yoksa ortasına etanj armatür konur; anahtarı sonra kurala göre kapının dışına eklenir
+  function banyoLamba(pl, Mi) {
+    var S = pl.semboller, OM = odaHarita(Mi), K = Kt(), ek = []; islakIsaret(pl, Mi);
+    Object.keys(OM).map(Number).forEach(function (k) { var o = OM[k]; if (o.A < 0.8 || !/banyo|du[sş]\b|du[sş] |\bwc\b|tuvalet|lavabo|hela|[ıi]slak/.test(kucuk(o.isim) + ' ')) return; if (S.some(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && sortiOda(Mi, q) === k; })) return;
+      var Z = Mi._odaIz, x = 0, y = 0, n = 0, en = null, L = []; if (!Z) return; for (var c = 0; c < Z.et.length; c++) if (Z.et[c] === k) { var p = [Z.ox + (c % Z.nx + 0.5) * Z.res, Z.oy + (((c / Z.nx) | 0) + 0.5) * Z.res]; L.push(p); x += p[0]; y += p[1]; n++; } if (!n) return; x /= n; y /= n;
+      if (odaNo(Mi, x, y, 0) === k) en = [x, y]; else L.forEach(function (p) { var u = Math.hypot(p[0] - x, p[1] - y); if (!en || u < en[2]) en = [p[0], p[1], u]; });
+      S.push({ t: 'etanjL', x: r3(en[0]), y: r3(en[1]), oto: 'kitap' }); ek.push(o.isim); });
+    return ek;
+  }
   // giriş bölümünü ekle: KTK (telefon prizi varsa), zil butonu dışarıda, zil içeride; ana pano ve besleme hatları planE'de çizilir
   function girisEkle(pl, Mi) {
     pl.giris = pl.giris || {}; var G = girisYeri(pl, Mi); if (!G) { delete pl.giris; return null; } var S = pl.semboller, var0 = function (t) { return S.some(function (q) { return q.t === t; }); }, ek = [];
     var rD = G.ktkYer.r, rI = ((rD + 180) % 360 + 360) % 360, koy = function (t, p, r) { S.push({ t: t, x: r3(p[0]), y: r3(p[1]), r: r, oto: 'giris' }); ek.push(t); };
-    if (!var0('ktk')) koy('ktk', G.ktkYer.p, rD); if (!var0('zilbtn')) koy('zilbtn', G.zilYer.b, rD);
+    if (!var0('ktk')) koy('ktk', G.ktkYer.p, rD); if (G.kapi.kapisiz) return ek; if (!var0('zilbtn')) koy('zilbtn', G.zilYer.b, rD);
     if (!var0('zil')) { var w = Kt().enYakinDuvar(Mi, G.zilYer.z[0], G.zilYer.z[1], 0.12); if (w) koy('zil', G.zilYer.z, rI); else { var pz = [G.zilYer.b[0] - G.n[0] * (G.kal + 0.35), G.zilYer.b[1] - G.n[1] * (G.kal + 0.35)], w2 = Kt().enYakinDuvar(Mi, pz[0], pz[1], 0.6); if (w2) koy('zil', [w2.fx, w2.fy], Math.round(Math.atan2(w2.ny, w2.nx) * 1800 / Math.PI) / 10); } }
     return ek;
   }
@@ -15913,13 +15986,21 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       for (var i = 0; i <= n + 1; i++) { var u = i * 0.05, ok = i <= n && bos([a[0] + ux * u, a[1] + uy * u]); if (ok && bas == null) bas = u; if (!ok && bas != null) { var l = u - 0.05 - bas; if (!en || l > en.L + 1e-6) en = { L: l, p: [a[0] + ux * (bas + l / 2), a[1] + uy * (bas + l / 2)], r: Math.abs(ux) > Math.abs(uy) ? 0 : 90 }; bas = null; } } });
     return en;
   }
+  function dogruKes(a, b, c, d) { var x = function (p, q, r) { return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]); }; return x(a, b, c) * x(a, b, d) < -1e-9 && x(c, d, a) * x(c, d, b) < -1e-9; }
   function topolojiKisa(pl, Mi, pr) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [];
-    var anah = 'k' + (pl._sig ? 's' : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr]);
+    var anah = 'k' + (pl._sig ? 's' : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;
     var iz = K.izgara(Mi), bl = K.bolgeler(Mi); K.odalar(Mi);
     var nLin = {}; S.forEach(function (q) { if (typeof q.l === 'number') nLin[q.l] = 1; }); var pDer = pl.zayif ? 0 : pr.panoDer;
-    var M = panoMaliyet(Mi, iz, pl.pano, pDer, panoGenislik(Object.keys(nLin).length) + Object.keys(nLin).length * pr.demet), out = { linye: {}, omurga: [], uyari: [], kesisme: 0, kacinilmaz: 0, ofs: {}, dot: [] }, uclar = [], yaySay = 0; M.anah = pl.pano ? [pl.pano.x, pl.pano.y, pl.pano.r, pDer, Object.keys(nLin).length, pr.demet].join(';') : '';
+    var M = panoMaliyet(Mi, iz, pl.pano, pDer, panoGenislik(Object.keys(nLin).length) + Object.keys(nLin).length * pr.demet), out = { linye: {}, omurga: [], uyari: [], kesisme: 0, kacinilmaz: 0, ofs: {}, dot: [] }, uclar = [], yaySay = 0; 
+    // v214: hat tavan armatürünün üstünden geçmez; zayıf akım hattı elektrik panosunun ve linye çıkışlarının üstünden geçmez (pl.anaPano)
+    var lmb = pl.zayif ? [] : S.filter(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && q.t !== 'aplik'; }), aP = pl.zayif && pl.anaPano && pl.anaPano.r != null ? pl.anaPano : null;
+    if (lmb.length || aP) { var mL = new Float32Array(M.m), diz = function (x0, y0, x1, y1, f) { for (var x = x0; x <= x1 + 1e-9; x += iz.res * 0.5) for (var y = y0; y <= y1 + 1e-9; y += iz.res * 0.5) { var c = iz.hc(x, y); if (c >= 0) f(c, iz.xy(c)); } }, gL = {};
+      lmb.forEach(function (q) { diz(q.x - 0.3, q.y - 0.3, q.x + 0.3, q.y + 0.3, function (c, p) { if (gL[c] || M.sinif[c] || Math.hypot(p[0] - q.x, p[1] - q.y) > 0.3) return; gL[c] = 1; mL[c] += KISA.lamba; }); });
+      if (aP) { var aA = aP.r * Math.PI / 180, nA = [Math.cos(aA), Math.sin(aA)], gA = (aP.gen || 0.5) / 2 + 0.12; diz(aP.x - 1, aP.y - 1, aP.x + 1, aP.y + 1, function (c, p) { var v = (p[0] - aP.x) * nA[0] + (p[1] - aP.y) * nA[1], u = Math.abs(-(p[0] - aP.x) * nA[1] + (p[1] - aP.y) * nA[0]); if (gL['p' + c] || u > gA || v < -0.45 || v > 0.3) return; gL['p' + c] = 1; mL[c] += KISA.kapali; }); }
+      M = { iz: iz, m: mL, sinif: M.sinif }; }
+    M.anah = pl.pano ? [lmb.map(function (q) { return q.x + ',' + q.y; }).join('_'), aP ? aP.x + ',' + aP.y : '', pl.pano.x, pl.pano.y, pl.pano.r, pDer, Object.keys(nLin).length, pr.demet].join(';') : '';
     var L = function (no) { return out.linye[no] = out.linye[no] || { parca: [], yatay: 0, uz: {}, ek: 0, gecisler: [] }; };
     var seg = function (no, a, b, tur) { var u = Math.hypot(a[0] - b[0], a[1] - b[1]); if (u < 1e-6) return 0; L(no).parca.push({ t: 'L', p: [a, b], tur: tur || '' }); return u; };
     // zil: pano ile giriş arasında kısa hat (MEGEP Şekil 2.17-b): holün ortasından geçebilir, duvar boyunca dolaşmaz
@@ -15967,6 +16048,8 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
           // sorti ucu: sembolün gövdesi hattından odaya doğru 0,25 m; aradan başka linye geçiyorsa sembolün üstünden geçiyor demektir
           T.forEach(function (h, i) { if (!h.nb || A.uc[i] < 0) return; var P = hatNoktasi(bir.cizgi[h.no], [h.x, h.y], h.nb); if (!P) return; var n = [-h.nb[0], -h.nb[1]]; if (h.r != null) { n = [Math.cos(h.r * Math.PI / 180), Math.sin(h.r * Math.PI / 180)]; } var yk = Math.abs(n[0]) > 0.7 ? 0 : 1, iy = n[yk] > 0 ? 1 : -1, dik = yk ? h.x : h.y, bs = P[yk] * iy;
             Object.keys(bir.cizgi).forEach(function (no) { if (+no === h.no) return; if (bir.cizgi[no].some(function (g) { var a = g[0], b = g[1]; if (Math.abs(a[yk] - b[yk]) > 1e-6) return false; var v = a[yk] * iy - bs; return v > 0.01 && v < 0.25 && Math.min(a[1 - yk], b[1 - yk]) <= dik + 0.02 && Math.max(a[1 - yk], b[1 - yk]) > dik + 0.02; })) { bir.kesT += h.sem.length && !h.lam.length && (K.TUR[S[h.sem[0]].t] || {}).g === 'cihaz' ? 0.4 : 0.1; bir.Lk.push([String(h.no), no]); } }); });
+          // v214: buattan lambaya giden düz hat başka linyenin üstünden geçiyorsa (kitapta geçmez): linye seçimi, sıra ve güzergâh bunu azaltacak biçimde aranır
+          if (!pl.zayif) { bir.kesL = 0; bir.lamK = {}; T.forEach(function (h, i) { if (!h.lam.length || A.uc[i] < 0) return; var P = hatNoktasi(bir.cizgi[h.no], [h.x, h.y], h.nb); if (!P) return; h.lam.forEach(function (j) { var Q = [S[j].x, S[j].y]; Object.keys(bir.cizgi).forEach(function (no) { if (+no === h.no) return; if (bir.cizgi[no].some(function (g) { return dogruKes(P, Q, g[0], g[1]); })) { bir.kesL++; bir.lamK[j] = (bir.lamK[j] || 0) + 1; bir.Lk.push([String(h.no), no]); } }); }); }); bir.kesT += bir.kesL * KISA.kesL; }
           bir.pz = bir.kes + bir.kesT; return bir; };
         om.siraZ = null; var dm = ciz();
         var takas = function () {   // v203: kesişen iki linyenin demetteki yeri değiştirilerek denenir (yol aynı kalır, yalnız sıra değişir)
@@ -16005,7 +16088,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
         h.lam.forEach(function (j) { var u1 = Math.hypot(S[j].x - bas[0], S[j].y - bas[1]); if (pr.lambaHat === 'yay') { var y = yayParca(iz, bas, [S[j].x, S[j].y], pr.yayAci, yaySay++); if (y) { Lr.parca.push(y); u1 = y.uz; } } else Lr.parca.push({ t: 'D', p: [bas, [S[j].x, S[j].y]], tur: 'lamba', sem: j }); Lr.yatay += u1; Lr.uz[j] = top + u1;
           (Dg.vav[j] || []).forEach(function (e) { var u2 = Math.hypot(S[j].x - e.x, S[j].y - e.y); Lr.parca.push({ t: 'D', p: [[S[j].x, S[j].y], [e.x, e.y]], tur: 'vaviyen', sem: j }); Lr.yatay += u2; e.sem.forEach(function (i2) { Lr.uz[i2] = top + u1 + u2; }); out.dot.push([e.x, e.y]); }); });
       });
-      out.kesisme += B0.kes; out.kesPuan = (out.kesPuan || 0) + B0.pz; out.kol = (out.kol || 0) + B0.kol; out.kacinilmaz += dm.kacinilmaz;
+      out.kesisme += B0.kes; Object.keys(dm.lamK || {}).forEach(function (j) { (out.lamKes = out.lamKes || {})[j] = dm.lamK[j]; }); out.kesPuan = (out.kesPuan || 0) + B0.pz; out.kol = (out.kol || 0) + B0.kol; out.kacinilmaz += dm.kacinilmaz;
     });
     // buat noktaları: hattın kol ayrıldığı her yer (MEGEP 2.2.4); linyenin son prizinde ek yoktur
     var komsu = function (no, q) { var yon = {}; out.linye[no].parca.forEach(function (c) { if (c.t !== 'L') return; var a = c.p[0], b = c.p[1], dx = b[0] - a[0], dy = b[1] - a[1], L2 = Math.hypot(dx, dy); if (L2 < 1e-6) return; var t = ((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / L2, y2 = Math.abs(-(q[0] - a[0]) * dy + (q[1] - a[1]) * dx) / L2; if (y2 > 2e-3 || t < -2e-3 || t > L2 + 2e-3) return; var k = function (sg) { return Math.round(sg * dx / L2) + ',' + Math.round(sg * dy / L2); }; if (t > 2e-3) yon[k(-1)] = 1; if (t < L2 - 2e-3) yon[k(1)] = 1; }); return Object.keys(yon).length; };
@@ -16101,7 +16184,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   }
   var api = { _duvIcCeza: duvIcCeza, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,
     panoOner: panoOner, anaKapilar: anaKapilar, buatYerlestir: buatYerlestir, buatUygula: buatUygula,
-    disMi: disMi, sortiOda: sortiOda, odaLinye: odaLinye, topoloji: topoloji, anahtarDagit: anahtarDagit, anahtarTamamla: anahtarTamamla, anahtarKural: anahtarKural, anahtarDisi: anahtarDisi, panoGenislik: panoGenislik, odaHarita: odaHarita, hatYeri: hatYeri, girisYeri: girisYeri, girisEkle: girisEkle, telTvEkle: telTvEkle, telTvOda: telTvOda, linyeSirala: linyeSirala, yonDuzelt: yonDuzelt, linyeRotasi: linyeRotasi, kesismeSay: kesismeSay, kesismeTam: kesismeTam, duvaraOtur: duvaraOtur, yayParca: yayParca, CIZIM: CIZIM, cizimProfil: cizimProfil };
+    disMi: disMi, sortiOda: sortiOda, odaLinye: odaLinye, topoloji: topoloji, anahtarDagit: anahtarDagit, anahtarTamamla: anahtarTamamla, anahtarKural: anahtarKural, anahtarDisi: anahtarDisi, panoGenislik: panoGenislik, odaHarita: odaHarita, hatYeri: hatYeri, girisYeri: girisYeri, girisEkle: girisEkle, telTvEkle: telTvEkle, banyoLamba: banyoLamba, telTvOda: telTvOda, linyeSirala: linyeSirala, yonDuzelt: yonDuzelt, linyeRotasi: linyeRotasi, kesismeSay: kesismeSay, kesismeTam: kesismeTam, duvaraOtur: duvaraOtur, yayParca: yayParca, CIZIM: CIZIM, cizimProfil: cizimProfil };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanDuzen = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -20341,7 +20424,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
         var g = window.TuelsanPlan.oku(r.result, { geometri: true });
         if (!g.cizgiler.length) { toast('DXF\'te çizgi bulunamadı'); return; }
         var CS = window.TuelsanCizimSembol, ta = CS.tara(g, S.M.tpBlokEsle), var_ = ta.bloklar.some(function (b) { return b.tur; });
-        TPV.yeni = { g: g, ad: dosya.name.replace(/\.dxf$/i, ''), birim: '', sem: { acik: var_, ta: ta, esle: ta.esle, mod: ta.daireKatman ? 'sinir' : 'tek', daireKatman: ta.daireKatman || Object.keys(ta.polyK)[0] || '', hedef: '', etiket: true, yaricap: '1', aktar: true, anahtar: true, telTv: true, giris: true } };
+        TPV.yeni = { g: g, ad: dosya.name.replace(/\.dxf$/i, ''), birim: '', sem: { acik: var_, ta: ta, esle: ta.esle, mod: ta.daireKatman ? 'sinir' : 'tek', daireKatman: ta.daireKatman || Object.keys(ta.polyK)[0] || '', hedef: '', etiket: true, yaricap: '1', aktar: true, anahtar: true, telTv: true, banyo: true, giris: true } };
         tpYeniHazirla(); render();
       } catch (e) { console.error(e); toast(window.TuelsanPlan.hataMetni(e)); }
     };
@@ -20392,7 +20475,8 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       '<div style="margin-top:10px"><label class="chk"><input type="checkbox" data-ts="etiket"' + (m.etiket ? ' checked' : '') + '> Prizin yanındaki yazıdan cihazı tanı: <b>F</b> fırın, <b>BM</b> bulaşık, <b>ÇM</b> çamaşır, <b>KM</b> kurutma</label></div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="anahtar"' + (m.anahtar ? ' checked' : '') + '> Anahtarları kurala göre yerleştir: odanın içinde, kapının açıldığı tarafın tersinde; banyo ve tuvalette dışarıda (eksik olan eklenir). Avizeye komütatör, hole vaviyen</label></div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="telTv"' + (m.telTv ? ' checked' : '') + '> TV ve telefon prizi olmayan odalara ekle</label></div>' +
-      (m.mod === 'sinir' ? '' : '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="giris"' + (m.giris ? ' checked' : '') + '> Giriş bölümünü çiz: TEDAŞ, ana pano, topraklama, KTK, kolon hattı, zil (üst kat planında kapatın)</label></div>') +
+      '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="banyo"' + (m.banyo ? ' checked' : '') + '> Lambası olmayan banyo, WC ve lavaboya lamba koy</label></div>' +
+      '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="giris"' + (m.giris ? ' checked' : '') + '> Giriş bölümünü ' + (m.mod === 'sinir' ? 'her dairede ' : '') + 'çiz: TEDAŞ, ana pano, topraklama, KTK, kolon hattı, zil</label></div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="aktar"' + (m.aktar ? ' checked' : '') + '> Yükleme tablosunu da doldur (icmal kendiliğinden yenilenir)</label></div>' +
       '<p class="note" style="margin:10px 0 4px"><b>Önizleme</b></p><div id="tpYeniOzet" class="stack" style="gap:8px">' + tpYeniOzet() + '</div></div>';
     return h;
@@ -20401,14 +20485,14 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var Y = TPV.yeni; if (!Y) return; var m = Y.sem, k = t.dataset.ts, v = t.type === 'checkbox' ? t.checked : t.value;
     if (/^esle:/.test(k)) { var ad = k.slice(5); m.esle[ad] = v; m.ta.bloklar.forEach(function (b) { if (b.ad === ad) { b.tur = v; b.bilinmiyor = false; } }); } else m[k] = v;
     tpYeniKatOku();
-    if (/^(yaricap|aktar|hedef|anahtar|telTv|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
+    if (/^(yaricap|aktar|hedef|anahtar|telTv|banyo|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
     tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
   }
   function tpYon(pl, q) { var Mi = tpMimari(pl); if (Mi) window.TuelsanDuzen.yonDuzelt(Mi, q); }   // v200
   // v204: elle yerleştirilen ya da eski planda "Otomatik linyele" de anahtarı eksik lambayı kurala göre tamamlar (yalnız yüklemede yapılıyordu: lamba hatları odanın ortasından gidiyordu)
   function tpOtoTamam(pl) {
     var Mi = tpMimari(pl); if (!Mi || pl.stil !== 'proje' || pl.anahtarOto === false) return; if (pl.pano) tpYon(pl, pl.pano);
-    var r = window.TuelsanDuzen.anahtarTamamla(pl, Mi, true); V.kimlikVer(S.P); TPV.anahtarNot = r && Object.keys(r).some(function (k) { return r[k].length; }) ? r : null;
+    var bL = window.TuelsanDuzen.banyoLamba(pl, Mi), r = window.TuelsanDuzen.anahtarTamamla(pl, Mi, true); if (r && bL.length) r.banyo = bL; V.kimlikVer(S.P); TPV.anahtarNot = r && Object.keys(r).some(function (k) { return r[k].length; }) ? r : null;
   }
   function tpOtoLinye(pl) {
     var h = tpHedef(pl), Mi = tpMimari(pl), pj = Mi && pl.stil === 'proje', n = window.TuelsanKat.otoLinye(pl, Mi, h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null);
@@ -20435,7 +20519,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     }
     geriIzle();
     var hz = S.M.tpBlokEsle = S.M.tpBlokEsle || {}; m.ta.bloklar.forEach(function (b) { if (!b.bilinmiyor) hz[b.ad] = m.esle[b.ad] || ''; }); muellifKaydetPlanla();
-    var ilk = null, nL = 0, nA = 0, panosuz = [], anR = { eklenen: [], tasinan: [], tahmin: [], ters: [], tur: [], telTv: [], kitapGiris: [], disarida: [] };
+    var ilk = null, nL = 0, nA = 0, panosuz = [], anR = { eklenen: [], tasinan: [], tahmin: [], ters: [], tur: [], telTv: [], banyo: [], kitapGiris: [], girisDuvar: [], disarida: [] };
     gr.forEach(function (x) {
       var i = -1, ad = m.mod === 'sinir' ? x.ad : Y.ad;
       if (m.mod === 'sinir') abs.forEach(function (a, k) { if (i < 0 && trEsit(a.ad, x.ad)) i = k; });
@@ -20450,7 +20534,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); tpYon(pl, p); pl.pano = p; }
       if (!m.anahtar) pl.anahtarOto = false; var kD = [1e9, 1e9, -1e9, -1e9], MD = tpMimari(pl), dD = MD ? window.TuelsanKat.duvarlar(MD) : []; dD.forEach(function (d) { kD = [Math.min(kD[0], d[0], d[2]), Math.min(kD[1], d[1], d[3]), Math.max(kD[2], d[0], d[2]), Math.max(kD[3], d[1], d[3])]; });
       x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); if (dD.length >= 4 && (q.x < kD[0] - 3 || q.y < kD[1] - 3 || q.x > kD[2] + 3 || q.y > kD[3] + 3)) { anR.disarida.push((CS.AD[q.t] || q.t).toLocaleLowerCase('tr')); return; } tpYasla(pl, q); tpYon(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
-      var rA = window.TuelsanDuzen.anahtarTamamla(pl, tpMimari(pl), m.anahtar); var Mg = tpMimari(pl); rA = rA || {}; if (m.telTv && Mg) rA.telTv = window.TuelsanDuzen.telTvEkle(pl, Mg); if (m.giris && m.mod !== 'sinir' && Mg && pl.pano) { if (window.TuelsanDuzen.girisEkle(pl, Mg)) rA.kitapGiris = []; else rA.kitapGiris = ['dışarı açılan kapı bulunamadı']; }
+      var Mg = tpMimari(pl), bL = m.banyo && Mg ? window.TuelsanDuzen.banyoLamba(pl, Mg) : [], rA = window.TuelsanDuzen.anahtarTamamla(pl, Mg, m.anahtar) || {}; rA.banyo = bL; if (m.telTv && Mg) rA.telTv = window.TuelsanDuzen.telTvEkle(pl, Mg); if (m.giris && Mg && pl.pano) { if (!window.TuelsanDuzen.girisEkle(pl, Mg)) rA.kitapGiris = ['dışarı açılan kapı ya da dış duvar bulunamadı']; else if (window.TuelsanDuzen.girisYeri(pl, Mg).kapi.kapisiz) rA.girisDuvar = ['giriş kapısı çizimde yok']; }
       Object.keys(anR).forEach(function (k) { (rA[k] || []).forEach(function (o) { anR[k].push((gr.length > 1 ? pl.ad + ' ' : '') + o); }); }); V.kimlikVer(S.P); tpOtoLinye(pl);
       if (!pl.pano) panosuz.push(pl.ad); else if (m.aktar) { nL += tpAktarUygula(pl, ab); nA++; }
     });
@@ -20459,7 +20543,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     toast((nA ? nA + ' abonenin yükleme tablosu dolduruldu (' + nL + ' linye). ' : 'Plan ve semboller eklendi. ') + (panosuz.length ? 'Pano bulunamadı (' + panosuz.join(', ') + '): yerini işaretleyip "Otomatik linyele"ye, sonra "Yükleme tablosuna aktar"a basın' : 'Linyeleri planda kontrol edin'));
     TPV.anahtarNot = Object.keys(anR).some(function (k) { return anR[k].length; }) ? anR : null; render();
   }
-  function tpArac(a) { TPV.arac = a; TPV.sec = null; main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
+  function tpArac(a) { TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
     var k = $('#tpKomut'); if (!k) return;
     var T0 = window.TuelsanKat.TUR[TPV.arac];
@@ -20482,7 +20566,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   var TP_KATMAN = null;
   function tpMimariKatman(g, cv, pl, Mi, Mc, koyu, dpr) {
     var duvV = !!(Mi && !TPV.once && pl.temiz && pl.temiz.mod === 'elektrik' && Mi._duvIdx);
-    var k = [cv.width, cv.height, TPV.s, TPV.ox, TPV.oy, koyu ? 1 : 0, dpr, duvV ? 1 : 0].join('|');
+    var k = [cv.width, cv.height, TPV.s, TPV.ox, TPV.oy, koyu ? 1 : 0, dpr, duvV ? 1 : 0, Mc ? (Mc.yazilar || []).filter(function (y) { return window.TuelsanKat.yaziGizli(pl, y); }).length : 0].join('|');
     var K = TP_KATMAN;
     if (!K || K.k !== k || K.Mc !== Mc || K.Mi !== Mi) {
       var c = K && K.cv && K.cv.width === cv.width && K.cv.height === cv.height ? K.cv : document.createElement('canvas');
@@ -20495,7 +20579,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       h.lineWidth = 1 * dpr; h.strokeStyle = koyu ? '#5b6472' : '#a7adb5'; h.beginPath();
       if (Mc) { var S0 = Mc.seg; for (var i = 0; i < S0.length; i += 5) { var x1 = S0[i], y1 = S0[i + 1], x2 = S0[i + 2], y2 = S0[i + 3]; if (!gor(x1, y1, x2, y2)) continue; h.moveTo(ox + x1 * sc, oy - y1 * sc); h.lineTo(ox + x2 * sc, oy - y2 * sc); } }
       h.stroke();
-      if (Mc) { h.fillStyle = koyu ? '#7d8796' : '#8a9096'; h.font = (11 * dpr) + 'px Inter, system-ui, sans-serif'; (Mc.yazilar || []).forEach(function (y) { var p = tpEk(y.x, y.y), fs = y.h ? Math.max(7 * dpr, Math.min(16 * dpr, y.h * TPV.s * 1.1)) : 11 * dpr; if (y.h && y.h * TPV.s < 3) return; if (p[0] > c.width || p[1] + fs < 0 || p[1] - 2 * fs > c.height || p[0] + String(y.s).length * fs < 0) return; h.font = fs + 'px Inter, system-ui, sans-serif'; h.fillText(y.s, p[0], p[1]); }); }
+      if (Mc) { h.fillStyle = koyu ? '#7d8796' : '#8a9096'; h.font = (11 * dpr) + 'px Inter, system-ui, sans-serif'; (Mc.yazilar || []).forEach(function (y) { if (window.TuelsanKat.yaziGizli(pl, y)) return; var p = tpEk(y.x, y.y), fs = y.h ? Math.max(7 * dpr, Math.min(16 * dpr, y.h * TPV.s * 1.1)) : 11 * dpr; if (y.h && y.h * TPV.s < 3) return; if (p[0] > c.width || p[1] + fs < 0 || p[1] - 2 * fs > c.height || p[0] + String(y.s).length * fs < 0) return; h.font = fs + 'px Inter, system-ui, sans-serif'; h.fillText(y.s, p[0], p[1]); }); }
       if (duvV) { h.strokeStyle = koyu ? '#9aa3b0' : '#5f6670'; h.lineWidth = 1.6 * dpr; h.beginPath(); Mi._duvIdx.forEach(function (q) { var x1 = Mi.seg[q * 5], y1 = Mi.seg[q * 5 + 1], x2 = Mi.seg[q * 5 + 2], y2 = Mi.seg[q * 5 + 3]; if (!gor(x1, y1, x2, y2)) return; h.moveTo(ox + x1 * sc, oy - y1 * sc); h.lineTo(ox + x2 * sc, oy - y2 * sc); }); h.stroke(); }
       K = TP_KATMAN = { k: k, Mc: Mc, Mi: Mi, cv: c };
     }
@@ -20510,6 +20594,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   function tpCizKare() { if (TP_KARE || typeof requestAnimationFrame !== 'function') { if (!TP_KARE) tpCiz(); return; } TP_KARE = requestAnimationFrame(function () { TP_KARE = 0; tpCiz(); }); }
   function tpCiz() {
     var cv = $('#tpTuval'); if (!cv) return;
+    var plS = tpPlan(), qS = plS && typeof TPV.sec === 'number' ? plS.semboller[TPV.sec] : null; if (qS && !tpGorunur(qS)) tpAkimSec(tpZayifMi(qS) ? 'zayif' : 'kuvvet');   // denetimden gidilen sembol hangi plandaysa o açılır
     var pl = tpPlan(), Mi = tpMimari(pl), Mc = TPV.once && pl ? tpOrijinal(pl) || Mi : Mi, dpr = window.devicePixelRatio || 1, w = cv.clientWidth, h = cv.clientHeight;
     if (w < 40 || h < 40) return;
     if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); TPV.s = 0; }
@@ -20521,7 +20606,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     tpMimariKatman(g, cv, pl, Mi, Mc, koyu, dpr);
     if (TPV.once) { g.fillStyle = '#d6336c'; g.font = '600 ' + (12 * dpr) + 'px Inter, system-ui, sans-serif'; g.fillText('ORİJİNAL MİMARİ (temizlenmemiş)', 12 * dpr, 20 * dpr); }
     if (TPV.anGoster && Mi) tpAnalizCiz(g, pl, dpr);
-    var sz = Math.max(0.12, 16 * dpr / TPV.s), E = window.TuelsanKat.planE(pl, Mi, { sz: sz, mimari: false, hizli: !!(TPV.surukle && TPV.surukle.oynadi), kablo: tpZKablo(), hatKesit: tpHatKesit(pl), girisYazi: tpGirisYazi(pl), panoAd: tpPanoAd(pl) });
+    var sz = Math.max(0.12, 16 * dpr / TPV.s), E = window.TuelsanKat.planE(pl, Mi, { sz: sz, mimari: false, hizli: !!(TPV.surukle && TPV.surukle.oynadi), kablo: tpZKablo(), hatKesit: tpHatKesit(pl), girisYazi: tpGirisYazi(pl), panoAd: tpPanoAd(pl), akim: tpAkim() });
     if (TPV.hayal) { var Eh = []; if (TPV.hayal.t === 'pano') window.TuelsanKat.planE({ semboller: [], pano: TPV.hayal }, null, { sz: sz, mimari: false }).forEach(function (e) { Eh.push(e); }); else window.TuelsanKat.sembolE(Eh, TPV.hayal, sz, ['#2f6fed', 5]); Eh.forEach(function (e) { e.c = '#2f6fed'; e.hayal = true; }); E = E.concat(Eh); }
     if (TPV.yanOneri && TPV.yanOneri.plan === pl.id) { var Eo = []; TPV.yanOneri.y.forEach(function (q) { window.TuelsanKat.sembolE(Eo, q, sz, ['#c92a2a', 1]); }); Eo.forEach(function (e) { e.c = '#e8590c'; e.hayal = true; e.d = 1; }); E = E.concat(Eo); }
     // aynı renk / kalınlık / kesiklikteki ardışık çizgi, daire ve dikdörtgenler tek yolda çizilir (binlerce ayrı stroke yerine birkaç tane;
@@ -20610,7 +20695,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   function tpBuatIzle(pl, q) { (pl.buatlar || []).forEach(function (b) { if (b.id === q.buat) { b.x = q.x; b.y = q.y; if (q.r != null) b.r = q.r; b.elle = true; } }); q.elle = true; }
   function tpYakin(pl, w, px) {
     var bi = -1, bd = Infinity;
-    pl.semboller.forEach(function (q, i) { var d = Math.hypot(q.x - w[0], q.y - w[1]) * TPV.s; if (d < bd) { bd = d; bi = i; } });
+    pl.semboller.forEach(function (q, i) { if (!tpGorunur(q)) return; var d = Math.hypot(q.x - w[0], q.y - w[1]) * TPV.s; if (d < bd) { bd = d; bi = i; } });
     return bd <= px ? bi : -1;
   }
   // yeni sembolün linyesi: seçili linye uyumluysa o; "oto"da aynı türde dolmamış en son linye, yoksa yeni linye
@@ -20681,7 +20766,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     });
     var birak = function () { if (CAD.surukle && cadBirak(tpPlan())) return; var D = TPV.surukle; TPV.surukle = null;
       if (D && D.tip === 'kutu' && TPV.kutu) { var pl0 = tpPlan(), k0 = TPV.kutu, x1 = Math.min(k0.a[0], k0.b[0]), x2 = Math.max(k0.a[0], k0.b[0]), y1 = Math.min(k0.a[1], k0.b[1]), y2 = Math.max(k0.a[1], k0.b[1]); TPV.secler = TPV.secler || [];
-        if (pl0) pl0.semboller.forEach(function (q, i) { if (q.x >= x1 && q.x <= x2 && q.y >= y1 && q.y <= y2 && TPV.secler.indexOf(i) < 0) TPV.secler.push(i); }); TPV.kutu = null; tpSecAracYenile(); tpCiz(); return; }
+        if (pl0) pl0.semboller.forEach(function (q, i) { if (tpGorunur(q) && q.x >= x1 && q.x <= x2 && q.y >= y1 && q.y <= y2 && TPV.secler.indexOf(i) < 0) TPV.secler.push(i); }); TPV.kutu = null; tpSecAracYenile(); tpCiz(); return; }
       if (D && D.oynadi) tpDegisti(); };
     cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
     cv.addEventListener('pointerleave', function () { TPV.fare = null; TPV.hayal = null; tpCiz(); });
@@ -21011,7 +21096,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     if (TPV.anahtarNot && !TPV.yeni) {   // v202: yükleme sonrası anahtar raporu
       var aN = TPV.anahtarNot, aS = function (k, y) { return (aN[k] || []).length ? '<div>' + y + ': <b>' + esc(aN[k].filter(function (o, i, L) { return L.indexOf(o) === i; }).join(', ')) + '</b></div>' : ''; };
       h += '<section class="panel" id="tpAnahtarNot" style="margin-top:12px"><div class="row"><b>Yüklemede yapılanlar</b><span class="spacer"></span><button class="btn sm" data-act="tpAnahtarKapat" type="button">Kapat</button></div><div class="note" style="margin-top:6px">' +
-        aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + aS('disarida', 'Binanın 3 m’den uzağındaki (lejant, detay) semboller alınmadı') + '</div></section>';
+        aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('banyo', 'Lambası olmayan yere etanj lamba kondu') + aS('girisDuvar', 'Giriş bölümü panoya en yakın dış duvara kondu; yerini kontrol edin') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + aS('disarida', 'Binanın 3 m’den uzağındaki (lejant, detay) semboller alınmadı') + '</div></section>';
     }
     if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>ASCII DXF</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
     var i0 = t.aktif;
@@ -21029,7 +21114,8 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       (pl.kaynak ? '<p class="note" style="margin:6px 0 0">Mimari: ' + esc(pl.kaynak) + '</p>' : '') + '</section>' + tpProfilHtml(pl, i0) + tpAnalizHtml(pl) + tpAydHtml(pl);
     var ar = function (a, ad, ip) { return '<button type="button" class="btn sm" data-act="tpArac" data-a="' + a + '" aria-pressed="' + String(TPV.arac === a) + '" title="' + esc(ip || ad) + '">' + esc(ad) + '</button>'; };
     var L1 = tpLinyeler(pl), enb = L1.reduce(function (m, l) { return Math.max(m, l.no); }, 0);
-    h += '<section class="panel" style="margin-top:16px"><div class="agb-arac" role="toolbar" aria-label="Tesisat planı araçları">' + ar('sec', 'Seç / taşı') + ar('pano', 'Pano') + '<span class="agb-ayrac"></span>' +
+    var akB = function (k, ad) { return '<button type="button" class="btn sm' + (tpAkim() === k ? ' pri' : ' ikincil') + '" data-act="tpAkim" data-a="' + k + '" aria-pressed="' + String(tpAkim() === k) + '">' + ad + '</button>'; };
+    h += '<section class="panel" style="margin-top:16px"><div class="row" style="gap:6px;margin-bottom:8px" role="group" aria-label="Gösterilen plan">' + akB('kuvvet', 'Kuvvetli akım planı') + akB('zayif', 'Zayıf akım planı') + '</div><div class="agb-arac" role="toolbar" aria-label="Tesisat planı araçları">' + ar('sec', 'Seç / taşı') + ar('pano', 'Pano') + '<span class="agb-ayrac"></span>' +
       tpGrupHtml(ar) +
       '' +
       '<span class="agb-ayrac"></span>' + ar('olcu', 'Ölçü', 'İki noktaya tıklayın: aradaki uzaklık (kaydedilmez)') + (tpBolge(pl).length > 1 ? ar('gecis', 'Kat geçişi', 'Diğer kattaki linyelerin panodan çıkıp yükseldiği (indiği) yer: o katta tıklayın') : '') + ar('sil', 'Sembol sil', 'Sembolü siler') + cadAracDugme(ar) + '</div>' +
@@ -21052,7 +21138,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       '<div data-altsekme="linye"' + (sk === 'linye' ? '' : ' hidden') + '><div id="tpLinye"></div></div>' +
       '<div data-altsekme="denetim"' + (sk === 'denetim' ? '' : ' hidden') + '>' + (sk === 'denetim' ? tpDenetimHtml([t.aktif]) : '') + '</div>' +
       '<div data-altsekme="pafta"' + (sk === 'pafta' ? '' : ' hidden') + '><div class="row" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Tesisat planı paftası</h3><button class="btn sm pri" data-act="tpPdf" type="button">PDF indir</button><button class="btn sm" data-act="tpDxf" type="button">DXF indir</button></div>' +
-      '<p class="note" style="margin:0">Her plan ayrı pafta: mimari (gri), semboller, renkli linye güzergâhları, lejant ve linye tablosu, projenin anteti ile (pafta no T). Proje paketine ve teslim dosyasına da eklenir.</p></div></section>' + tpAyarCekmece(ayarH, pl);
+      '<p class="note" style="margin:0">Kuvvetli akım (pafta no T) ve zayıf akım (pafta no ZT) tesisat planı ayrı paftadır: mimari (gri), semboller, güzergâhlar, lejant ve tablo, projenin anteti ile. Proje paketine ve teslim dosyasına da eklenir.</p></div></section>' + tpAyarCekmece(ayarH, pl);
     main.innerHTML = h;
     tpBagla();
     var ls = $('#tpLinyeSec'); if (ls) ls.addEventListener('change', function () { TPV.linye = ls.value; });
@@ -21071,11 +21157,18 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var bs = $('#tpBirim'); if (bs) bs.addEventListener('change', function () { tpYeniKatOku(); TPV.yeni.birim = bs.value; tpYeniHazirla(); render(); });
   }
   function alanHam(et, ic) { return '<label class="field"><span>' + esc(et) + '</span>' + ic + '</label>'; }
+  // v215: ekranda da iki plan ayrıdır: TPV.akim 'kuvvet' (varsayılan) | 'zayif'
+  function tpZayifMi(q) { var T0 = q && window.TuelsanKat.TUR[q.t]; return !!T0 && T0.g === 'zayif'; }
+  function tpAkim() { return TPV.akim === 'zayif' ? 'zayif' : 'kuvvet'; }
+  function tpGorunur(q) { return tpZayifMi(q) === (tpAkim() === 'zayif'); }
+  function tpAkimSec(a, ciz) { TPV.akim = a === 'zayif' ? 'zayif' : 'kuvvet'; main.querySelectorAll('[data-act=tpAkim]').forEach(function (b) { var s = b.dataset.a === tpAkim(); b.setAttribute('aria-pressed', String(s)); b.classList.toggle('pri', s); b.classList.toggle('ikincil', !s); }); if (ciz) { TPV.sec = null; TPV.secler = []; tpSecPanel(); tpSecAracYenile(); tpCiz(); } }
   function tpPaftalar(ankraj) {   // ankraj: DXF için; serbest çizim geri okumada plan koordinatını bulmak üzere iki görünmez yazı eklenir (v184)
     var t = tpVeri();
-    return t.planlar.filter(function (pl) { return pl.semboller.length || tpMimari(pl) || (pl.cad && pl.cad.serbest && pl.cad.serbest.n && pl.cad.serbest.n.length); }).map(function (pl) {   // v184: yalnız serbest çizim içeren plan da pafta olur
+    // v215 (kullanıcı kararı): kuvvetli ve zayıf akım tesisat planı ayrı paftadır; zayıf akım paftası yalnız planda zayıf akım cihazı varsa çıkar
+    var ikiye = []; t.planlar.forEach(function (pl) { ikiye.push([pl, 'kuvvet']); if (pl.semboller.some(tpZayifMi)) ikiye.push([pl, 'zayif']); });
+    return ikiye.filter(function (c) { var pl = c[0]; return pl.semboller.length || tpMimari(pl) || (pl.cad && pl.cad.serbest && pl.cad.serbest.n && pl.cad.serbest.n.length); }).map(function (c) { var pl = c[0], ak = c[1];   // v184: yalnız serbest çizim içeren plan da pafta olur
       var Mi = tpMimari(pl), pl2 = Object.assign({}, pl, { aboneAd: tpAboneAd(pl), _zkablo: tpZKablo(), _ankraj: !!ankraj, _hatKesit: tpHatKesit(pl), _girisYazi: tpGirisYazi(pl), _panoAd: tpPanoAd(pl) }), SM = window.TuelsanSema, KT = window.TuelsanKat;
-      var ciz = function (ol) { var pf = SM.paftaCiz(S.P, S.R, S.M || {}, { bloklar: KT.paftaBloklar(pl2, Mi, ol), baslik: 'ELEKTRİK TESİSAT PLANI', no: 'T' }); pf.olcek = ol; pf.plan = pl.ad || ''; return pf; };
+      var ciz = function (ol) { var pf = SM.paftaCiz(S.P, S.R, S.M || {}, { bloklar: KT.paftaBloklar(pl2, Mi, ol, ak), baslik: ak === 'zayif' ? 'ZAYIF AKIM TESİSAT PLANI' : 'KUVVETLİ AKIM TESİSAT PLANI', no: ak === 'zayif' ? 'ZT' : 'T' }); pf.olcek = ol; pf.akim = ak; pf.plan = pl.ad || ''; return pf; };
       // v159: kâğıt seçiliyse ve plan ölçeği "Oto" ise, plan küçültülmeden sığan ilk standart ölçek (1/50 → 1/100 → 1/200); yazılı ölçek doğru kalır
       if (!(+pl.olcek) && (S.P.pafta || {}).kagit) { var son = null; for (var k = 0; k < 3; k++) { son = ciz([50, 100, 200][k]); if (!(son.kucult || []).some(function (q) { return q.i === 0; })) return son; } return son; }
       return ciz(+pl.olcek || 0);
@@ -23538,7 +23631,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     h += '<section class="panel" style="margin:12px 0"><div class="fields">' + alan('Kâğıt boyu', 'pafta.kagit', { secenek: [['', 'Oto (A3–A0, tek pafta)'], ['A0', 'A0 (1189 × 841)'], ['A1', 'A1 (841 × 594)'], ['A2', 'A2 (594 × 420)'], ['A3', 'A3 (420 × 297)'], ['A4', 'A4 (297 × 210)'], ['S300', 'Şerit 300 (yükseklik 300, genişlik otomatik)'], ['S600', 'Şerit 600'], ['S900', 'Şerit 900']] }) +
       alan('Yön', 'pafta.yon', { secenek: [['', 'Yatay'], ['dikey', 'Dikey']], not: 'Oto seçimde yön yataydır; şeritte yön yoktur (yatay)' }) + '</div>' +
       '<p style="margin:6px 0 0" id="paftaBilgi"><b>' + pf.kagit + ' ' + (pf.yon || (pf.W >= pf.H ? 'yatay' : 'dikey')) + (pf.sayfalar.length > 1 ? ' · ' + pf.sayfalar.length + ' pafta' : ' · tek pafta') + '</b>' + (pf.secim ? '' : ' (otomatik seçim)') + '</p>' + '<p class="note" style="margin:6px 0 0">Seçilen kâğıda sığmayan çizimler küçültülür, içerik gerekirse birden çok paftaya bölünür; her paftada antet bulunur' + (pf.antetOlcek < 1 ? ' (bu kâğıtta antet %' + Math.round(pf.antetOlcek * 100) + ' boyutunda)' : '') + '.</p>' +
-      (function () { if (!pf.secim || !window.TuelsanKat) return ''; var tl = []; try { tl = tpPaftalar(); } catch (e) { } return tl.length ? '<p class="note" style="margin:6px 0 0" id="tpOlcekBilgi">Tesisat planları: ' + tl.map(function (q) { var kc = (q.kucult || []).some(function (z) { return z.i === 0; }); return esc(q.plan) + ' ' + (q.olcek ? '1/' + q.olcek : 'oto') + (kc ? ' (küçültüldü: ölçek yazısı geçersiz)' : ''); }).join(' · ') + '. Plan ölçeği "Oto" ise kâğıda küçültmeden sığan ilk ölçek (1/50, 1/100, 1/200) seçilir.</p>' : ''; })() +
+      (function () { if (!pf.secim || !window.TuelsanKat) return ''; var tl = []; try { tl = tpPaftalar(); } catch (e) { } return tl.length ? '<p class="note" style="margin:6px 0 0" id="tpOlcekBilgi">Tesisat planları: ' + tl.map(function (q) { var kc = (q.kucult || []).some(function (z) { return z.i === 0; }); return esc(q.plan) + (q.akim === 'zayif' ? ' zayıf akım ' : ' kuvvetli akım ') + (q.olcek ? '1/' + q.olcek : 'oto') + (kc ? ' (küçültüldü: ölçek yazısı geçersiz)' : ''); }).join(' · ') + '. Plan ölçeği "Oto" ise kâğıda küçültmeden sığan ilk ölçek (1/50, 1/100, 1/200) seçilir.</p>' : ''; })() +
       (pf.kucult && pf.kucult.length ? '<div class="banner warn" style="margin-top:8px">' + pf.kucult.length + ' çizim kâğıda sığmadığı için küçültüldü (en çok %' + Math.round(Math.min.apply(null, pf.kucult.map(function (q) { return q.f; })) * 100) + '). Küçültülen çizimlerde yazılı ölçek (1/50, 1/100) geçerli değildir; ölçekli basım için daha büyük kâğıt seçin.</div>' : '') + '</section>';
     h += hesapSecPanelHtml();   // v174/v175: Hesaplar sayfasında gösterilecek GD ve akım kontrolü hesapları (boş = otomatik)
     h += '<div id="paftaSayfalar" data-kagit="' + esc(pf.kagit + '|' + pf.W + 'x' + pf.H + '|' + pf.sayfalar.length) + '">';
@@ -25047,6 +25140,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
         TPV.duzenNot = { plan: pb.id, m: rb.buatlar.length + ' buat, ' + rb.anahtarlar.length + ' anahtar · hol: ' + rb.hol.map(function (h) { return h.ad; }).join(', ') + (rb.uyari.length ? ' · ' + rb.uyari.join(' · ') : '') };
         tpZayifYenile(); kaydetPlanla(); render(); toast(rb.buatlar.length + ' buat ve anahtar yerleştirildi'); return; }
       case 'tpTelTv': { var pt1 = tpPlan(), Mt1 = pt1 && tpMimari(pt1); if (!Mt1) return; geriIzle(); var et1 = window.TuelsanDuzen.telTvEkle(pt1, Mt1); V.kimlikVer(S.P); tpDegisti(); render(); toast(et1.length ? et1.length + ' priz eklendi' : 'Bütün odalarda TV ve telefon prizi var'); return; }
+      case 'tpAkim': tpAkimSec(b.dataset.a, true); return;
       case 'tpGiris': { var pg1 = tpPlan(), Mg1 = pg1 && tpMimari(pg1); if (!Mg1) return; geriIzle(); if (pg1.giris) { delete pg1.giris; pg1.semboller = pg1.semboller.filter(function (q) { return q.oto !== 'giris'; }); } else if (!pg1.pano) { toast('Önce panonun yerini işaretleyin'); return; } else if (!window.TuelsanDuzen.girisEkle(pg1, Mg1)) { toast('Dışarı açılan kapı bulunamadı'); return; } V.kimlikVer(S.P); TPV.sec = null; tpDegisti(); render(); return; }
       case 'tpGirisYon': { var pg2 = tpPlan(), Mg2 = pg2 && tpMimari(pg2); if (!Mg2 || !pg2.giris) return; geriIzle(); var gy0 = window.TuelsanDuzen.girisYeri(pg2, Mg2), yn0 = gy0 && gy0.t[0] * gy0.kapi.ux + gy0.t[1] * gy0.kapi.uy > 0 ? 1 : -1; pg2.semboller = pg2.semboller.filter(function (q) { return q.oto !== 'giris'; }); pg2.giris = { yon: -yn0 }; window.TuelsanDuzen.girisEkle(pg2, Mg2); V.kimlikVer(S.P); TPV.sec = null; tpDegisti(); render(); return; }
       case 'tpHatYazi': { var pg3 = tpPlan(); if (!pg3) return; geriIzle(); if (pg3.hatYazi === false) delete pg3.hatYazi; else pg3.hatYazi = false; tpDegisti(); render(); return; }

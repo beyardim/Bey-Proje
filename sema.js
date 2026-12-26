@@ -2287,7 +2287,7 @@
     var bloklar = [], idler = [], ekle = function (id, bk) { bk.id = id; bloklar.push(bk); idler.push(id); };
     if (ozel) {
       bloklar = ozel.bloklar.map(blok);
-      if (ozel.baslik === 'ELEKTRİK TESİSAT PLANI') { var Eadr = adresBlok(P || {}, R || {}); if (Eadr.length) bloklar.unshift(blok(Eadr)); }
+      if (/TESİSAT PLANI$/.test(ozel.baslik || '')) { var Eadr = adresBlok(P || {}, R || {}); if (Eadr.length) bloklar.unshift(blok(Eadr)); }
     } else {
     // kolon şeması bloğunun üstüne adres / konu yazısı (pafta sol üstü): "<Yapı sahibi>'a ait ... Projesi", mahalle, sokak, kapı no, ada-parsel
     var Ekol = semaCiz(P, R), Eadr2 = adresBlok(P, R, 2.6);

@@ -7,7 +7,7 @@ const kur=(sil)=>{const g=P.oku(fs.readFileSync('altin/dxf/kitap_sekil_2_17.dxf'
 const x=kur(),S=x.pl.semboller,O=K.odalar(x.Mi),ad=q=>(O.find(o=>o.i===Dz.sortiOda(x.Mi,q))||{}).isim||'dış',D=Dz.anahtarDagit(x.pl,x.Mi);
 t('1) 11 oda ayrı tanındı',['BALKON','WC','MUTFAK','YATAK ODASI','LAVABO','BANYO','HOL','ANTRE','SALON','OTURMA ODASI 1','OTURMA ODASI 2'].every(a=>O.some(o=>o.isim===a))&&O.length===11,O.map(o=>o.isim));
 t('2) kitaptaki anahtarlara dokunulmadı, eklenmedi',!x.rap.eklenen.length&&!x.rap.tasinan.length,x.rap);
-t('3) kesişme en çok 1',x.T.kesisme<=1,x.T.kesisme);
+t('3) kesişme en çok 2 (v214: lamba hatlarının linyeleri kesmesi de sayıldığı için bir linye kesişmesi arttı, toplam kesişme yarıya indi)',x.T.kesisme<=2,x.T.kesisme);
 const es=(lt,lo,at,ao,n)=>S.filter((q,i)=>q.t===lt&&ad(q)===lo&&D.lam[i]&&S[D.lam[i].sem[0]].t===at&&ad(S[D.lam[i].sem[0]])===ao).length===(n||1);
 t('4) banyo lambası antredeki anahtarda',es('etanjL','BANYO','anahtar','ANTRE'));t('banyo aynası içerideki anahtarda',es('aplik','BANYO','anahtar','BANYO'));t('WC ve lavabo holdeki komütatörde',es('etanjL','WC','komutator','HOL')&&es('etanjL','LAVABO','komutator','HOL'));
 t('lavabo aynası içerideki anahtarda',es('aplik','LAVABO','anahtar','LAVABO'));t('balkon anahtarı mutfakta',es('etanjL','BALKON','anahtar','MUTFAK'));t('kapı önü ve antre lambası antre komütatöründe',es('etanjL','dış','komutator','ANTRE')&&es('lamba','ANTRE','komutator','ANTRE'));
