@@ -369,7 +369,7 @@
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="anahtar"' + (m.anahtar ? ' checked' : '') + '> Anahtarları kurala göre yerleştir: odanın içinde, kapının açıldığı tarafın tersinde; banyo ve tuvalette dışarıda (eksik olan eklenir). Avizeye komütatör, hole vaviyen</label></div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="telTv"' + (m.telTv ? ' checked' : '') + '> TV ve telefon prizi olmayan odalara ekle</label></div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="banyo"' + (m.banyo ? ' checked' : '') + '> Lambası olmayan banyo, WC ve lavaboya lamba koy</label></div>' +
-      '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="giris"' + (m.giris ? ' checked' : '') + '> Giriş bölümünü ' + (m.mod === 'sinir' ? 'her dairede ' : '') + 'çiz: TEDAŞ, ana pano, topraklama, KTK, kolon hattı, zil</label></div>' +
+      '<div style="margin-top:4px">' + alanHam('Giriş' + (m.mod === 'sinir' ? ' (her dairede)' : ''), sec('giris', [['tam', 'Giriş bölümü: TEDAŞ, ana pano, topraklama, KTK, kolon hattı, zil'], ['ok', 'Yalnız giriş oku: sayaç panosundan besleniyor'], ['yok', 'Çizme']], m.giris === true ? 'tam' : m.giris || 'yok')) + '</div>' +
       '<div style="margin-top:4px"><label class="chk"><input type="checkbox" data-ts="aktar"' + (m.aktar ? ' checked' : '') + '> Yükleme tablosunu da doldur (icmal kendiliğinden yenilenir)</label></div>' +
       '<p class="note" style="margin:10px 0 4px"><b>Önizleme</b></p><div id="tpYeniOzet" class="stack" style="gap:8px">' + tpYeniOzet() + '</div></div>';
     return h;
@@ -427,7 +427,7 @@
       if (x.pano) { var p = CS.tasi(x.pano, Mx); delete p.t; tpYasla(pl, p); tpYon(pl, p); pl.pano = p; }
       if (!m.anahtar) pl.anahtarOto = false; var kD = [1e9, 1e9, -1e9, -1e9], MD = tpMimari(pl), dD = MD ? window.TuelsanKat.duvarlar(MD) : []; dD.forEach(function (d) { kD = [Math.min(kD[0], d[0], d[2]), Math.min(kD[1], d[1], d[3]), Math.max(kD[2], d[0], d[2]), Math.max(kD[3], d[1], d[3])]; });
       x.sem.forEach(function (q0) { var q = CS.tasi(q0, Mx); if (dD.length >= 4 && (q.x < kD[0] - 3 || q.y < kD[1] - 3 || q.x > kD[2] + 3 || q.y > kD[3] + 3)) { anR.disarida.push((CS.AD[q.t] || q.t).toLocaleLowerCase('tr')); return; } tpYasla(pl, q); tpYon(pl, q); if (q0.yazi) q.cizimYazi = q0.yazi; pl.semboller.push(q); });
-      var Mg = tpMimari(pl), bL = m.banyo && Mg ? window.TuelsanDuzen.banyoLamba(pl, Mg) : [], rA = window.TuelsanDuzen.anahtarTamamla(pl, Mg, m.anahtar) || {}; rA.banyo = bL; if (m.telTv && Mg) rA.telTv = window.TuelsanDuzen.telTvEkle(pl, Mg); if (m.giris && Mg && pl.pano) { if (!window.TuelsanDuzen.girisEkle(pl, Mg)) rA.kitapGiris = ['dışarı açılan kapı ya da dış duvar bulunamadı']; else if (window.TuelsanDuzen.girisYeri(pl, Mg).kapi.kapisiz) rA.girisDuvar = ['giriş kapısı çizimde yok']; }
+      var Mg = tpMimari(pl), bL = m.banyo && Mg ? window.TuelsanDuzen.banyoLamba(pl, Mg) : [], rA = window.TuelsanDuzen.anahtarTamamla(pl, Mg, m.anahtar) || {}; rA.banyo = bL; if (m.telTv && Mg) rA.telTv = window.TuelsanDuzen.telTvEkle(pl, Mg); if (m.giris && m.giris !== 'yok' && Mg && pl.pano) { if (m.giris === 'ok') pl.giris = { tip: 'ok' }; else if (!window.TuelsanDuzen.girisEkle(pl, Mg)) rA.kitapGiris = ['dışarı açılan kapı ya da dış duvar bulunamadı']; else if (window.TuelsanDuzen.girisYeri(pl, Mg).kapi.kapisiz) rA.girisDuvar = ['giriş kapısı çizimde yok']; }
       Object.keys(anR).forEach(function (k) { (rA[k] || []).forEach(function (o) { anR[k].push((gr.length > 1 ? pl.ad + ' ' : '') + o); }); }); V.kimlikVer(S.P); tpOtoLinye(pl);
       if (!pl.pano) panosuz.push(pl.ad); else if (m.aktar) { nL += tpAktarUygula(pl, ab); nA++; }
     });
@@ -436,11 +436,21 @@
     toast((nA ? nA + ' abonenin yükleme tablosu dolduruldu (' + nL + ' linye). ' : 'Plan ve semboller eklendi. ') + (panosuz.length ? 'Pano bulunamadı (' + panosuz.join(', ') + '): yerini işaretleyip "Otomatik linyele"ye, sonra "Yükleme tablosuna aktar"a basın' : 'Linyeleri planda kontrol edin'));
     TPV.anahtarNot = Object.keys(anR).some(function (k) { return anR[k].length; }) ? anR : null; render();
   }
-  function tpArac(a) { TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
+  // v217: oda sınırını elle çizme ve iki odayı birleştirme (pl.temiz.odaCiz). Odalar, kapılar, anahtarlar ve hatlar yeni odalara göre hesaplanır
+  function tpOdaTik(pl, w) {
+    var Mi = tpMimari(pl), K = window.TuelsanKat; if (!Mi) { toast('Önce mimari ekleyin'); return; } var p = [+w[0].toFixed(3), +w[1].toFixed(3)], sinir = TPV.arac === 'odaSinir', O = K.odalar(Mi);
+    var od = function (q) { return O.filter(function (o) { return window.TuelsanDuzen.odaNo(Mi, q[0], q[1], 0) === o.i; })[0]; };
+    if (sinir) { var d = K.enYakinDuvar(Mi, p[0], p[1], 0.4); if (d) p = [+d.fx.toFixed(3), +d.fy.toFixed(3)]; } else if (!od(p)) { tpKomut('Bir odanın içine tıklayın'); return; }
+    if (!TPV.odaA) { TPV.odaA = p; tpKomut(); tpCiz(); return; }
+    var a = TPV.odaA; if (sinir ? Math.hypot(a[0] - p[0], a[1] - p[1]) < 0.2 : od(a) === od(p)) { tpKomut(sinir ? 'İki uç çok yakın: ikinci uca yeniden tıklayın' : 'Aynı oda: ikinci odanın içine tıklayın'); return; }
+    geriIzle(); var T = tpTemiz(pl); T.odaCiz = (T.odaCiz || []).concat([{ t: sinir ? 'sinir' : 'bir', a: a, b: p }]); TPV.odaA = null; var n0 = O.length; tpTemizDegisti(); var n1 = tpOdalar(tpPlan()).length;
+    toast(sinir ? (n1 > n0 ? 'Oda sınırı eklendi: ' + (n1 - n0) + ' yeni oda' : 'Sınır eklendi ama yeni oda oluşmadı: başka bir açıklık daha olabilir') : 'İki oda birleştirildi');
+  }
+  function tpArac(a) { TPV.odaA = null; TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
     var k = $('#tpKomut'); if (!k) return;
     var T0 = window.TuelsanKat.TUR[TPV.arac];
-    k.textContent = m || (cadAcik() ? cadKomutMetni() : '') || (TPV.arac === 'olcu' ? 'Ölçü: ilk noktaya, sonra ikinci noktaya tıklayın' : TPV.arac === 'sec' ? 'Sembole tıklayıp sürükleyin · Shift + tıkla / Shift + sürükle: çoklu seçim · boş alanı sürükleyerek kaydırın · tekerlek: yakınlaştır · Delete: sil' : TPV.arac === 'pano' ? 'Daire / alt pano yerine tıklayın' : TPV.arac === 'gecis' ? 'Pano olmayan katta, linyelerin yükseldiği (indiği) yere tıklayın' : TPV.arac === 'sil' ? 'Silinecek sembole ya da güzergâh noktasına tıklayın' : TPV.arac === 'rota' ? 'Seçili linyenin (' + (+TPV.linye > 0 ? 'L' + TPV.linye : 'önce listeden linye seçin') + ') geçeceği noktalara sırayla tıklayın' : (T0 ? T0.ad : '') + ': yerleştirmek için tıklayın · Esc: seç aracına dön');
+    k.textContent = m || (cadAcik() ? cadKomutMetni() : '') || (TPV.arac === 'olcu' ? 'Ölçü: ilk noktaya, sonra ikinci noktaya tıklayın' : TPV.arac === 'odaSinir' ? (TPV.odaA ? 'Sınırın ikinci ucuna tıklayın' : 'Oda sınırı: açık kalan yerin bir ucuna, sonra öbür ucuna tıklayın (en yakın duvara oturur)') : TPV.arac === 'odaBir' ? (TPV.odaA ? 'Birleşecek ikinci odanın içine tıklayın' : 'İki odayı birleştir: birinci odanın içine, sonra ikincisinin içine tıklayın') : TPV.arac === 'sec' ? 'Sembole tıklayıp sürükleyin · Shift + tıkla / Shift + sürükle: çoklu seçim · boş alanı sürükleyerek kaydırın · tekerlek: yakınlaştır · Delete: sil' : TPV.arac === 'pano' ? 'Daire / alt pano yerine tıklayın' : TPV.arac === 'gecis' ? 'Pano olmayan katta, linyelerin yükseldiği (indiği) yere tıklayın' : TPV.arac === 'sil' ? 'Silinecek sembole ya da güzergâh noktasına tıklayın' : TPV.arac === 'rota' ? 'Seçili linyenin (' + (+TPV.linye > 0 ? 'L' + TPV.linye : 'önce listeden linye seçin') + ') geçeceği noktalara sırayla tıklayın' : (T0 ? T0.ad : '') + ': yerleştirmek için tıklayın · Esc: seç aracına dön');
   }
   // dünya (m) ↔ ekran (px)
   function tpEk(x, y) { return [TPV.ox + x * TPV.s, TPV.oy - y * TPV.s]; }
@@ -537,6 +547,7 @@
     if (TPV.olc && TPV.olc.a) { var ob = TPV.olc.b || TPV.olc.c; if (ob) { var oa = tpEk(TPV.olc.a[0], TPV.olc.a[1]), oc = tpEk(ob[0], ob[1]), dm = Math.hypot(ob[0] - TPV.olc.a[0], ob[1] - TPV.olc.a[1]);
       g.strokeStyle = '#d6336c'; g.fillStyle = '#d6336c'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(oa[0], oa[1]); g.lineTo(oc[0], oc[1]); g.stroke(); [oa, oc].forEach(function (u) { g.beginPath(); g.arc(u[0], u[1], 3 * dpr, 0, 2 * Math.PI); g.fill(); });
       g.font = '600 ' + (12 * dpr) + 'px Inter, system-ui, sans-serif'; g.fillText(dm.toFixed(2).replace('.', ',') + ' m', (oa[0] + oc[0]) / 2 + 6 * dpr, (oa[1] + oc[1]) / 2 - 6 * dpr); } }
+    var oc9 = tpPlan(); ((oc9 && oc9.temiz && oc9.temiz.odaCiz) || []).filter(function (q) { return q.t === 'sinir'; }).concat(TPV.odaA && TPV.fare && TPV.arac === 'odaSinir' ? [{ a: TPV.odaA, b: tpDun(TPV.fare[0], TPV.fare[1]) }] : []).forEach(function (q) { var a9 = tpEk(q.a[0], q.a[1]), b9 = tpEk(q.b[0], q.b[1]); g.save(); g.setLineDash([6 * dpr, 4 * dpr]); g.strokeStyle = '#7048e8'; g.lineWidth = 2 * dpr; g.beginPath(); g.moveTo(a9[0], a9[1]); g.lineTo(b9[0], b9[1]); g.stroke(); g.restore(); });
     if (TPV.fare && TPV.arac !== 'sec' && TPV.arac !== 'sil') { var f = TPV.fare; g.strokeStyle = 'rgba(47,111,237,.55)'; g.lineWidth = 1 * dpr; g.beginPath(); g.moveTo(f[0] - 10 * dpr, f[1]); g.lineTo(f[0] + 10 * dpr, f[1]); g.moveTo(f[0], f[1] - 10 * dpr); g.lineTo(f[0], f[1] + 10 * dpr); g.stroke(); }
   }
   // elle güzergâh noktaları (eşkenar dörtgen) ve önerilen alternatif güzergâh (kesik, kalın)
@@ -609,6 +620,7 @@
       var pl = tpPlan(); if (!pl) return; cv.setPointerCapture(e.pointerId);
       var p = pos(e), w = tpDun(p[0], p[1]), K = window.TuelsanKat;
       if (cadBas(e, pl, w, p)) return;   // v176: CAD araçları ve hat / ek pano seçimi
+      if ((TPV.arac === 'odaSinir' || TPV.arac === 'odaBir') && e.button === 0) { tpOdaTik(pl, w); return; }   // v217
       if (TPV.arac === 'olcu' && e.button === 0) {   // v155: iki nokta arası uzaklık (kaydedilmez)
         if (!TPV.olc || TPV.olc.b) TPV.olc = { a: w }; else { TPV.olc.b = w; var dd = Math.hypot(w[0] - TPV.olc.a[0], w[1] - TPV.olc.a[1]); tpKomut('Uzaklık ' + dd.toFixed(2).replace('.', ',') + ' m (Δx ' + Math.abs(w[0] - TPV.olc.a[0]).toFixed(2).replace('.', ',') + ', Δy ' + Math.abs(w[1] - TPV.olc.a[1]).toFixed(2).replace('.', ',') + ') · yeni ölçü için tıklayın'); }
         tpCiz(); return;
@@ -654,7 +666,7 @@
       else if (TPV.arac === 'olcu' && TPV.olc && TPV.olc.a && !TPV.olc.b) { TPV.olc.c = w; }
       else if (D && D.tip === 'kaydir') { TPV.ox = D.ox + p[0] - D.p[0]; TPV.oy = D.oy + p[1] - D.p[1]; }
       else if (D && pl) { var hd = D.tip === 'pano' ? pl.pano : pl.semboller[D.i]; if (hd) { if (!D.oynadi) { geriIzle(); D.oynadi = true; } hd.x = +w[0].toFixed(2); hd.y = +w[1].toFixed(2); if (D.tip === 'pano') { if (cadPanoYasla(pl)) tpYasla(pl, hd); cadBagliTasi(pl); } else { if (!tpYasla(pl, hd)) delete hd.r; cadBagliTasi(pl); } if (hd.buat) tpBuatIzle(pl, hd); } }
-      else if (pl && TPV.arac !== 'sec' && TPV.arac !== 'sil' && TPV.arac !== 'gecis' && TPV.arac !== 'rota' && TPV.arac !== 'olcu' && !cadAcik()) { var hq = { t: TPV.arac === 'pano' ? 'pano' : TPV.arac, x: w[0], y: w[1] }; tpYasla(pl, hq); TPV.hayal = hq; } else TPV.hayal = null;
+      else if (pl && TPV.arac !== 'sec' && TPV.arac !== 'sil' && TPV.arac !== 'gecis' && TPV.arac !== 'rota' && TPV.arac !== 'olcu' && TPV.arac !== 'odaSinir' && TPV.arac !== 'odaBir' && !cadAcik()) { var hq = { t: TPV.arac === 'pano' ? 'pano' : TPV.arac, x: w[0], y: w[1] }; tpYasla(pl, hq); TPV.hayal = hq; } else TPV.hayal = null;
       tpCiz();
     });
     var birak = function () { if (CAD.surukle && cadBirak(tpPlan())) return; var D = TPV.surukle; TPV.surukle = null;
@@ -1002,6 +1014,7 @@
       alan('Linyeler arası ilişki', 'tplan.planlar.' + i0 + '.ortusme', { uzman: 1, secenek: [['', 'Ayrış (önceki linyelerin yolundan kaçın)'], ['Takip', 'Takip et (ortak güzergâhta topla, sonra ayrıl)'], ['Hayır', 'Serbest']] }) +
       alan('Dönüşler', 'tplan.planlar.' + i0 + '.donus', { uzman: 1, secenek: [['', 'Normal'], ['az', 'Az dönüş (daha düz güzergâh)'], ['serbest', 'Serbest (en kısa)']] }) + alan('Prizleri duvara yasla', 'tplan.planlar.' + i0 + '.yasla', { uzman: 1, secenek: [['', 'Evet (en yakın duvar, yön otomatik)'], ['Hayır', 'Hayır']] }) +
       alan('Duvardan montaj mesafesi (cm)', 'tplan.planlar.' + i0 + '.ofs', { uzman: 1, num: 1, ph: '0', not: '0 = sembol duvar yüzüne oturur' }) + alan('Pafta ölçeği', 'tplan.planlar.' + i0 + '.olcek', { secenek: [['', 'Oto'], ['50', '1/50'], ['100', '1/100']] }) +
+      (pl.giris && pl.giris.tip === 'ok' ? alan('Giriş oku yazısı', 'tplan.planlar.' + i0 + '.giris.yazi', { ph: 'SAYAÇ PANOSUNDAN', not: 'Kablo kesiti yükleme tablosundan gelir' }) : '') +
       (tpBolge(pl).length > 1 ? alan('Kat yüksekliği, döşemeden döşemeye (m)', 'tplan.planlar.' + i0 + '.katH', { num: 1, ph: '3', not: 'Kat geçişindeki düşey kablo boyu' }) : '') + '</div>' +
       (tpBolge(pl).length > 1 ? '<p class="note" style="margin:6px 0 0">Bu çizimde ' + tpBolge(pl).length + ' kat planı var: ' + tpBolge(pl).map(function (b) { return '<b>' + esc(b.ad) + '</b>'; }).join(', ') + '. Pano olmayan kattaki linyeler panodan düşey olarak çıkar (kat geçişi); yerini "Kat geçişi" aracıyla değiştirebilirsiniz.</p>' : '') +
       (pl.kaynak ? '<p class="note" style="margin:6px 0 0">Mimari: ' + esc(pl.kaynak) + '</p>' : '') + '</section>' + tpProfilHtml(pl, i0) + tpAnalizHtml(pl) + tpAydHtml(pl);
@@ -1019,8 +1032,11 @@
       (tpMimari(pl) ? '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
         '<button class="btn sm" data-act="tpBuat" type="button" title="Her odaya kapı kasası yanında buat ve kilit tarafında anahtar; ıslak hacimde kapının dışında. Doğru yerdekilere dokunulmaz.">Buat ve anahtarları yerleştir</button>' +
         '<button class="btn sm" data-act="tpTelTv" type="button" title="Telefon ya da TV prizi olmayan odalara, bir prizin yanına ekler">TV ve telefon prizi ekle</button>' +
-        '<button class="btn sm" data-act="tpGiris" type="button" title="TEDAŞ, ana pano, topraklama, KTK, kolon hattı ve zil">Giriş bölümü: ' + (pl.giris ? 'kaldır' : 'çiz') + '</button>' + (pl.giris ? '<button class="btn sm" data-act="tpGirisYon" type="button">Girişin öbür yanına al</button>' : '') +
+        [['tam', 'Giriş: tam bölüm', 'TEDAŞ, ana pano, topraklama, KTK, kolon hattı ve zil'], ['ok', 'Giriş: yalnız ok', 'Panoya giriş oku: sayaç panosundan besleniyor'], ['yok', 'Giriş: çizme', 'Giriş gösterilmez']].map(function (z) { return '<button class="btn sm" data-act="tpGiris" data-v="' + z[0] + '" aria-pressed="' + String((!pl.giris ? 'yok' : pl.giris.tip === 'ok' ? 'ok' : 'tam') === z[0]) + '" type="button" title="' + z[2] + '">' + z[1] + '</button>'; }).join('') +
+        (pl.giris && pl.giris.tip === 'ok' ? '<button class="btn sm" data-act="tpGirisOk" type="button" title="Arkadan, bir yandan, öbür yandan">Giriş okunun yönünü değiştir</button>' : '') + (pl.giris && pl.giris.tip !== 'ok' ? '<button class="btn sm" data-act="tpGirisYon" type="button">Girişin öbür yanına al</button>' : '') +
         '<button class="btn sm" data-act="tpHatYazi" type="button">Hat yazıları: ' + (pl.hatYazi === false ? 'göster' : 'gizle') + '</button>' : '') +
+      (tpMimari(pl) ? ar('odaSinir', 'Oda sınırı çiz', 'Program odayı bulamadıysa ya da iki odayı bir saydıysa: açık kalan yere sınır çizin') + ar('odaBir', 'İki odayı birleştir', 'Program bir odayı ikiye böldüyse: iki parçanın içine sırayla tıklayın') + (((pl.temiz || {}).odaCiz || []).length ? '<button class="btn sm" data-act="tpOdaCizSil" type="button">Elle oda düzeltmelerini kaldır (' + pl.temiz.odaCiz.length + ')</button>' : '') +
+        '<button class="btn sm" data-act="tpBina" type="button" title="Bahçe, yol, otopark ve kuzey oku paftayı büyütmesin">Paftada: ' + (pl.bina === false ? 'tüm çizim' : 'yalnız bina') + '</button>' : '') +
       '<button class="btn sm" data-act="tpHizala" type="button" title="Duvara yakın priz, anahtar, aplik ve cihazları en yakın duvara oturtur ve yönlerini ayarlar">Duvara hizala</button></div></details>' +
       '<button class="btn sm" data-act="tpSigdir" type="button">Sığdır</button></div>' +
       (TPV.duzenNot && TPV.duzenNot.plan === pl.id ? '<p class="note" style="margin:6px 0 0" id="tpDuzenNot">' + esc(TPV.duzenNot.m) + '</p>' : '') +

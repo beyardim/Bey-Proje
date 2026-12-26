@@ -19,7 +19,7 @@ for(const dosya of ['v199_iki_daire.dxf','v200_alti_oda.dxf'])for(const sec of [
       const y=pr.map((q,i)=>i).filter(i=>pr[i].some(pn)),gor=new Set(y);t(ad+' L'+n+' panoya değer',y.length>0);
       while(y.length){const a=y.pop();pr.forEach((b,i)=>{if(!gor.has(i)&&degen(pr[a],b)){gor.add(i);y.push(i);}});}
       t(ad+' L'+n+' kopuk hat yok (bütün parçalar panoya bağlı)',gor.size===pr.length,[gor.size,pr.length]);
-      x.pl.semboller.forEach((q,qi)=>{if(q.l!==+n)return;const o=x.T.ofs[qi]||0,ra=(q.r||0)*Math.PI/180,p=[q.x+Math.cos(ra)*o,q.y+Math.sin(ra)*o];t(ad+' L'+n+' '+q.t+' sembolüne değer',pr.some(b=>uz(p,b[0],b[1])<E),p);});});
+      x.pl.semboller.forEach((q,qi)=>{if(q.l!==+n)return;const o=x.T.ofs[qi]||0,ra=(q.r||0)*Math.PI/180,p=[q.x+Math.cos(ra)*o,q.y+Math.sin(ra)*o];t(ad+' L'+n+' '+q.t+' sembolüne değer',pr.concat(x.T.sap||[])/* v218: sap uzatılmışsa sembol hatta sapıyla bağlı */.some(b=>uz(p,b[0],b[1])<E),p);});});
     t(ad+' her sembolün linyesi var',x.pl.semboller.every(q=>q.l>0));
     const c=duz(x),segs=[].concat(...Object.values(c));t(ad+' dik açılı',segs.every(s=>Math.abs(s[0][0]-s[1][0])<1e-6||Math.abs(s[0][1]-s[1][1])<1e-6),segs.filter(s=>Math.abs(s[0][0]-s[1][0])>=1e-6&&Math.abs(s[0][1]-s[1][1])>=1e-6).slice(0,3));
     const W=K.duvarlar(x.Mi).slice();(x.Mi._ozel||[]).filter(o=>/^(saft|asansor)$/.test(o.tip)).forEach(o=>{W.push([o.x1,o.y1,o.x2,o.y1],[o.x1,o.y2,o.x2,o.y2],[o.x1,o.y1,o.x1,o.y2],[o.x2,o.y1,o.x2,o.y2]);});/* v214: şaft ve asansör çevresi duvardır */let top=0,yak=0;segs.forEach(s=>{const u=Math.hypot(s[0][0]-s[1][0],s[0][1]-s[1][1]),n=Math.max(1,Math.round(u/0.1));for(let i=0;i<=n;i++){const p=[s[0][0]+(s[1][0]-s[0][0])*i/n,s[0][1]+(s[1][1]-s[0][1])*i/n];top+=u/(n+1);if(W.some(w=>uz(p,[w[0],w[1]],[w[2],w[3]])<=0.55))yak+=u/(n+1);}});
@@ -36,7 +36,7 @@ for(const dosya of ['v199_iki_daire.dxf','v200_alti_oda.dxf'])for(const sec of [
         const ben=gec(String(q.l),false),devam=gec(String(q.l),true);if(!ben.length||devam.length)return;Object.keys(dm).forEach(o=>{if(o===String(q.l))return;const u=gec(o,true);if(u.length){bak++;if(Math.min(...u)>Math.min(...ben)+1e-6)kotu.push([q.t,q.l,o]);}});});
       t(ad+' önce biten linye duvardan en uzakta',kotu.length<=(sec?2:0),[bak,kotu]);sirali+=bak;}
     const ky=Dz.kesismeTam(demet(x)),ks=Dz.kesismeTam(demet(S[k]));t(ad+' kesişme az',ky<=3&&ky<ks,[ky,ks]);
-    if(!sec)t(ad+' toplam kablo öncekinden kısa',toplam(x)<toplam(S[k])*0.9,[toplam(x),toplam(S[k])]);
+    if(!sec)t(ad+' toplam kablo öncekinden kısa',toplam(x)<toplam(S[k])*0.96/* v217: hat karşıdan atlamaz, duvarın sonuna kadar gider: kablo bir miktar uzar */,[toplam(x),toplam(S[k])]);
     // paralel linyeler üst üste binmez
     let bin=0;const N=Object.keys(c);N.forEach((a,i)=>N.slice(i+1).forEach(b=>c[a].forEach(s=>c[b].forEach(r=>[0,1].forEach(e=>{if(Math.abs(s[0][e]-s[1][e])>1e-6||Math.abs(r[0][e]-r[1][e])>1e-6||Math.abs(s[0][e]-r[0][e])>0.03)return;const o=Math.min(Math.max(s[0][1-e],s[1][1-e]),Math.max(r[0][1-e],r[1][1-e]))-Math.max(Math.min(s[0][1-e],s[1][1-e]),Math.min(r[0][1-e],r[1][1-e]));if(o>0.3)bin++;})))));t(ad+' linyeler üst üste binmez',bin===0,bin);
     const pz=x.L.filter(l=>l.tur==='priz'),is=x.L.filter(l=>l.tur==='isik');t(ad+' priz ≤ 7, ışık ≤ 9, konutta 2 aydınlatma linyesi',pz.every(l=>l.sorti<=7&&l.sorti>=1)&&is.every(l=>l.sorti<=9)&&is.length>=2,x.L.map(l=>[l.tur,l.sorti]));
