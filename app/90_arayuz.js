@@ -691,8 +691,10 @@
       case 'aydYapAc': var ay2 = $('#aydYap'); ay2.hidden = !ay2.hidden; if (!ay2.hidden) $('#aydMetin').focus(); return;
       case 'aydYapEkle': var an = aydYapistir(($('#aydMetin') || {}).value); toast(an ? an + ' mahal eklendi' : 'Eklenecek satır bulunamadı'); if (!an) return; break;
       case 'tpArac': {   // v160: menüden seçilince grubun düğmesi o araca döner
-        var g0 = b.dataset.grupsec; if (g0) { TPV.grupSon = TPV.grupSon || {}; TPV.grupSon[g0] = b.dataset.a; var gb = main.querySelector('.tp-grup[data-grup="' + g0 + '"] > .btn:first-child'); if (gb) { gb.dataset.a = b.dataset.a; gb.textContent = tpAracAd(b.dataset.a); gb.title = b.title; } }
+        var g0 = b.dataset.grupsec; if (g0) { TPV.grupSon = TPV.grupSon || {}; TPV.grupSon[g0] = b.dataset.a; var gb = main.querySelector('.tp-grup[data-grup="' + g0 + '"] > .btn:first-child'); if (gb) { gb.dataset.a = b.dataset.a; gb.innerHTML = srEl(b.dataset.a); gb.title = b.title; } }
         tpGrupKapat(); tpArac(b.dataset.a); main.querySelectorAll('.tp-grup').forEach(function (el) { el.classList.toggle('aktif', !!el.querySelector('.tp-menu [data-a="' + TPV.arac + '"]')); }); return; }
+      case 'ortakPano': geriIzle(); ortakPanoEkle(); hesapla(); kaydetPlanla(); render(); toast('Ortak alan panosu eklendi; güçler yükleme tablosuna yazıldı'); return;
+      case 'srKontrol': srKontrol(); return;
       case 'tpGrupAc': tpGrupAc(b.dataset.g); return;
       case 'tpAltSekme': { TPV.altSekme = b.dataset.s; main.querySelectorAll('#tpAlt [data-altsekme]').forEach(function (d) { d.hidden = d.dataset.altsekme !== TPV.altSekme; if (!d.hidden && d.dataset.altsekme === 'denetim') d.innerHTML = tpDenetimHtml([tpVeri().aktif]); });
         main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); pjSonuc(); return; }

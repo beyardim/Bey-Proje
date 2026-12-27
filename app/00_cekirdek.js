@@ -227,6 +227,7 @@
     try { S.R = H.hesapla(S.P); } catch (e) { S.R = null; console.error(e); }
     try { if (S.R) tpPrizDenetim(S.R); } catch (e) { console.error(e); }
     tpZayifYenile();
+    try { if (S.R && ortakYuk()) { S.R = H.hesapla(S.P); tpPrizDenetim(S.R); tpZayifYenile(); } } catch (e) { console.error(e); }   // v230
     var ab = (S.P.aboneler || []).length;
     $('#cAb').textContent = ab;
     var c = $('#cKon');

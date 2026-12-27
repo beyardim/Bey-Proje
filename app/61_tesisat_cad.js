@@ -339,12 +339,6 @@
     var A = cadAyar(pl); [['osnapAcik', A.osnapAcik !== false], ['ortho', A.ortho], ['polar', A.polar]].forEach(function (x) { var b = main.querySelector('[data-cadsw="' + x[0] + '"]'); if (b) { b.classList.toggle('pri', !!x[1]); b.classList.toggle('ikincil', !x[1]); b.setAttribute('aria-pressed', String(!!x[1])); } });
   }
   function cadKomutMetni() { return CAD_IP[TPV.arac] || ''; }
-  function cadAracDugme(ar) {
-    var a = function (k, ad, ip) { return ar(k, ad, ip || CAD_IP[k]); };
-    return '<span class="agb-ayrac"></span>' + a('cad_cizim', 'Linye çiz') + a('cad_offset', 'OFFSET') + a('cad_bagla', 'Bağlantı') + a('cad_t', 'T bağlantısı') + a('cad_move', 'MOVE') + a('cad_copy', 'COPY') + a('cad_grip', 'GRIP') + a('cad_join', 'JOIN') + a('cad_trim', 'TRIM') + a('cad_extend', 'EXTEND') + a('cad_sil', 'DELETE') +
-      '<button type="button" class="btn sm" data-cadkom="undo" title="Geri al (Ctrl+Z)">UNDO</button><button type="button" class="btn sm" data-cadkom="redo" title="Yinele (Ctrl+Y)">REDO</button>' +
-      '<details class="acilir"><summary class="btn sm" title="Gelişmiş komutlar">Gelişmiş ▾</summary><div class="acilir-ic">' + a('cad_kir', 'BREAK') + a('cad_gerdir', 'STRETCH') + '<button type="button" class="btn sm ikincil" data-cadkom="kontrol" title="Çizim bağlantı kontrolü: Denetim sekmesi">Bağlantı kontrolü</button></div></details>' + cadEkMenuHtml(tpPlan(), ar) + sbMenuHtml(tpPlan(), ar);
-  }
 
   // ================================================== özellik panelleri
   function cadOfsOpt(pl) { var C = cadM(); return { mesafe: CAD.ofs.mesafe > 0 ? CAD.ofs.mesafe / 1000 : C.ofsetM(pl), taraf: CAD.ofs.taraf, adet: CAD.ofs.adet, kose: CAD.ofs.kose ? 'yuvarla' : 'sivri', kesisimEngel: !!CAD.ofs.kesisimEngel }; }
