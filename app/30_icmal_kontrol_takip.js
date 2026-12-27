@@ -562,6 +562,7 @@
     h += '<div class="k-ozet"><div class="k-halka ' + ren0 + '" role="img" aria-label="' + uyg0 + ' / ' + top0 + ' madde sorunsuz"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" class="hz"/><circle cx="40" cy="40" r="34" class="hd" stroke-dasharray="' + (top0 ? cev * uyg0 / top0 : 0).toFixed(1) + ' ' + cev.toFixed(1) + '" transform="rotate(-90 40 40)"/></svg><span><b>' + uyg0 + '/' + top0 + '</b><i>sorunsuz</i></span></div>';
     h += '<div class="kpis">' + [['Kritik', say('KRİTİK'), 'bad'], ['Uyarı', say('UYARI'), 'warn'], ['Bilgi', say('BİLGİ'), 'info'], ['Uygun', say('UYGUN'), 'ok']]
       .map(function (x) { return '<div class="kpi"><b>' + x[0] + '</b><span><span class="chip ' + x[2] + '" style="font-size:16px;padding:4px 10px">' + x[1] + '</span></span></div>'; }).join('') + '</div></div>';
+    h += okHtml();
     h += teslimPanel();   // v162: puan halkası en üstte, hazırlık listesi altında
     // v160: önce sorunlar; uygun maddeler kapalı tek satırda
     var kSatir = function (k) {
