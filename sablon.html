@@ -436,6 +436,10 @@ details.tp-ayar[open] > summary::after { content: '▾' }
 .tp-serit { --sz: #2f3a4b; --su: #3a475b; --sc: #1f2836; --sy: #f1f4f8; --si: #b4bfcd; --sa: #2c6a92; --sb: #58b0e0; display: flex; flex-wrap: wrap; border: 1px solid var(--sc); border-radius: 8px; background: var(--sz); padding: 4px 2px 0; color: var(--sy) }
 .sr-g { display: flex; flex-direction: column; padding: 0 5px; border-right: 1px solid #4a586e; margin-bottom: 4px } .sr-g:last-child { border-right: 0 }
 .sr-i { display: flex; align-items: stretch; gap: 2px; flex: 1 }
+.sr-kc { display: contents } .sr-tek .sr-g { flex: 1 0 auto } .sr-tek .sr-i { justify-content: center }
+.sr-dar .sr-kc { display: flex; flex-direction: column; justify-content: center }
+.tp-serit.sr-dar .sr-kc > .sr-b { flex-direction: row; justify-content: flex-start; width: auto; min-height: 22px; gap: 5px; padding: 1px 6px; line-height: 1.2; white-space: nowrap; text-align: left } .tp-serit.sr-dar .sr-kc .sr-ik { width: 17px; height: 17px }
+.tp-serit.sr-cok .sr-b { width: 56px; font-size: 11px } .tp-serit.sr-cok .sr-g { padding: 0 2px } .tp-serit.sr-cok .sr-k, .tp-serit.sr-cok .sr-m .acilir > summary.btn { padding: 1px 4px } .tp-serit.sr-cok .sr-menu .sr-b { width: 70px } .tp-serit.sr-cok .sr-kc > .sr-b { width: auto; padding: 1px 4px }
 .sr-ad { font-size: 11px; line-height: 16px; text-align: center; color: var(--si) }
 .tp-serit .btn { background: transparent; border: 1px solid transparent; color: var(--sy); box-shadow: none; border-radius: 4px }
 .tp-serit .btn:hover { background: var(--su); border-color: #5b6b83 }

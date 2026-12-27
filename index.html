@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v236">
-<script>window.BEY_SURUM="v236";document.documentElement.lang="tr";</script>
+<meta name="bey-surum" content="v237">
+<script>window.BEY_SURUM="v237";document.documentElement.lang="tr";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -436,6 +436,10 @@ details.tp-ayar[open] > summary::after { content: '▾' }
 .tp-serit { --sz: #2f3a4b; --su: #3a475b; --sc: #1f2836; --sy: #f1f4f8; --si: #b4bfcd; --sa: #2c6a92; --sb: #58b0e0; display: flex; flex-wrap: wrap; border: 1px solid var(--sc); border-radius: 8px; background: var(--sz); padding: 4px 2px 0; color: var(--sy) }
 .sr-g { display: flex; flex-direction: column; padding: 0 5px; border-right: 1px solid #4a586e; margin-bottom: 4px } .sr-g:last-child { border-right: 0 }
 .sr-i { display: flex; align-items: stretch; gap: 2px; flex: 1 }
+.sr-kc { display: contents } .sr-tek .sr-g { flex: 1 0 auto } .sr-tek .sr-i { justify-content: center }
+.sr-dar .sr-kc { display: flex; flex-direction: column; justify-content: center }
+.tp-serit.sr-dar .sr-kc > .sr-b { flex-direction: row; justify-content: flex-start; width: auto; min-height: 22px; gap: 5px; padding: 1px 6px; line-height: 1.2; white-space: nowrap; text-align: left } .tp-serit.sr-dar .sr-kc .sr-ik { width: 17px; height: 17px }
+.tp-serit.sr-cok .sr-b { width: 56px; font-size: 11px } .tp-serit.sr-cok .sr-g { padding: 0 2px } .tp-serit.sr-cok .sr-k, .tp-serit.sr-cok .sr-m .acilir > summary.btn { padding: 1px 4px } .tp-serit.sr-cok .sr-menu .sr-b { width: 70px } .tp-serit.sr-cok .sr-kc > .sr-b { width: auto; padding: 1px 4px }
 .sr-ad { font-size: 11px; line-height: 16px; text-align: center; color: var(--si) }
 .tp-serit .btn { background: transparent; border: 1px solid transparent; color: var(--sy); box-shadow: none; border-radius: 4px }
 .tp-serit .btn:hover { background: var(--su); border-color: #5b6b83 }
@@ -24443,13 +24447,13 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var K = window.TuelsanKat, Mi = tpMimari(pl), bas = function (o, k) { return ' aria-pressed="' + String(TPV.arac === k) + '" title="' + esc(o) + '"'; };
     var A = function (k, ik, ad, ip) { return '<button type="button" class="btn sr-b" data-act="tpArac" data-a="' + k + '"' + bas(ip || CAD_IP[k] || ad, k) + '>' + ik + '<span>' + ad + '</span></button>'; }, D = function (act, ik, ad, ip, ek) { return '<button type="button" class="btn sr-b" ' + (act ? 'data-act="' + act + '"' : '') + (ek || '') + ' title="' + esc(ip) + '">' + smResim(ik) + '<span>' + ad + '</span></button>'; };
     var a = function (k, ik, ad) { return '<button type="button" class="btn sr-k" data-act="tpArac" data-a="' + k + '"' + bas(CAD_IP[k] || (k === 'sil' ? 'Tıkladığınız sembolü siler' : ad), k) + '>' + srSvg(SR_IK[ik]) + ad + '</button>'; }, d = function (kom, ik, ad, ip) { return '<button type="button" class="btn sr-k" data-cadkom="' + kom + '" title="' + esc(ip) + '">' + srSvg(SR_IK[ik]) + ad + '</button>'; };
-    var G = function (ad, ic) { return '<div class="sr-g" role="group" aria-label="' + ad + '"><div class="sr-i">' + ic + '</div><div class="sr-ad">' + ad + '</div></div>'; }, S = function (ic) { return '<div class="sr-s">' + ic + '</div>'; }, cg = function (k, ad) { return ar(k, ad, CAD_IP[k]); };
+    var G = function (ad, ic) { return '<div class="sr-g" role="group" aria-label="' + ad + '"><div class="sr-i">' + ic + '</div><div class="sr-ad">' + ad + '</div></div>'; }, S = function (ic) { return '<div class="sr-s">' + ic + '</div>'; }, Kc = function (ic) { return '<div class="sr-kc">' + ic + '</div>'; }, cg = function (k, ad) { return ar(k, ad, CAD_IP[k]); };
     var dug = {}; TP_GRUP.forEach(function (g) { dug[g[0]] = srGrupDugme(g); });
     return '<div class="tp-serit" role="toolbar" aria-label="Tesisat planı araçları">' +
       G('Genel', A('sec', smResim('sec'), 'Seç, taşı', 'Sembole tıklayıp sürükleyin; Shift ile çoklu seçim') + S(a('sil', 'sil', 'Sembol sil') + d('undo', 'undo', 'Geri al', 'Geri al (Ctrl+Z)') + d('redo', 'redo', 'Yinele', 'Yinele (Ctrl+Y)'))) +
-      G('Kuvvetli akım', A('pano', smResim('pano'), 'Pano', 'Daire ya da alt pano yerine tıklayın') + dug.priz + dug.isik + dug.anahtar + dug.cihaz) + G('Zayıf akım', dug.ilet + dug.yangin + dug.kutu) + G('Görünüm', D('tpSigdir', 'sigdir', 'Sığdır', 'Planı ekrana sığdırır') + A('olcu', smResim('olcu'), 'Ölçü', 'İki noktaya tıklayın: aradaki uzaklık (kaydedilmez)')) +
-      G('Tesisat', A('linyele', smResim('linyele'), 'Linyele', 'Sembollere sırayla tıklayın, Enter: tek linye olur, hattı program çizer') + D('tpOto', 'oto', 'Otomatik linyele', 'Linyesiz sembolleri linyeler; sizin linyeledikleriniz değişmez. Cihazlar tek tek, prizler en çok 7, ışıklar en çok 9 sorti; yakın semboller aynı linyede') + (Mi ? D('tpBuat', 'buat', 'Buat ve anahtar', 'Her odaya kapı yanında buat ve kilit tarafında anahtar; doğru yerdekilere dokunulmaz') + D('smAc', 'ayna', 'Simetri', 'Bu dairenin tesisatını simetrik daireye aktarır') : '') + (tpBolge(pl).length > 1 ? A('gecis', smResim('gecis'), 'Kat geçişi', 'Öbür kattaki linyelerin panodan çıkıp yükseldiği yer: o katta tıklayın') : '') + D('srKontrol', 'kontrol', 'Kontrol', 'Tesisatı denetler: bağlantı, sorti, mesafe') + srYerlestir(pl, ar)) +
-      G('Hat çizimi', A('cad_cizim', smResim('linye'), 'Hat çiz') + A('cad_trim', smResim('kes'), 'Hat kes') + A('cad_offset', smResim('paralel'), 'Paralel') + S(a('cad_move', 'tasi', 'Taşı') + a('cad_copy', 'kopya', 'Kopyala') + a('cad_sil', 'sil', 'Hat sil')) +
+      G('Kuvvetli akım', A('pano', smResim('pano'), 'Pano', 'Daire ya da alt pano yerine tıklayın') + dug.priz + dug.isik + dug.anahtar + dug.cihaz) + G('Zayıf akım', dug.ilet + dug.yangin + dug.kutu) + G('Görünüm', Kc(D('tpSigdir', 'sigdir', 'Sığdır', 'Planı ekrana sığdırır') + A('olcu', smResim('olcu'), 'Ölçü', 'İki noktaya tıklayın: aradaki uzaklık (kaydedilmez)'))) +
+      G('Tesisat', A('linyele', smResim('linyele'), 'Linyele', 'Sembollere sırayla tıklayın, Enter: tek linye olur, hattı program çizer') + D('tpOto', 'oto', 'Otomatik linyele', 'Linyesiz sembolleri linyeler; sizin linyeledikleriniz değişmez. Cihazlar tek tek, prizler en çok 7, ışıklar en çok 9 sorti; yakın semboller aynı linyede') + Kc((Mi ? D('tpBuat', 'buat', 'Buat ve anahtar', 'Her odaya kapı yanında buat ve kilit tarafında anahtar; doğru yerdekilere dokunulmaz') + D('smAc', 'ayna', 'Simetri', 'Bu dairenin tesisatını simetrik daireye aktarır') : '') + (tpBolge(pl).length > 1 ? A('gecis', smResim('gecis'), 'Kat geçişi', 'Öbür kattaki linyelerin panodan çıkıp yükseldiği yer: o katta tıklayın') : '') + D('srKontrol', 'kontrol', 'Kontrol', 'Tesisatı denetler: bağlantı, sorti, mesafe')) + srYerlestir(pl, ar)) +
+      G('Hat çizimi', A('cad_cizim', smResim('linye'), 'Hat çiz') + Kc(A('cad_trim', smResim('kes'), 'Hat kes') + A('cad_offset', smResim('paralel'), 'Paralel')) + S(a('cad_move', 'tasi', 'Taşı') + a('cad_copy', 'kopya', 'Kopyala') + a('cad_sil', 'sil', 'Hat sil')) +
         S(a('cad_bagla', 'bag', 'Bağla') + '<details class="acilir"><summary class="btn sr-k" title="Öbür hat komutları">' + srSvg(SR_IK.dahasi) + 'Diğer ▾</summary><div class="acilir-ic">' + cg('cad_t', 'T bağlantısı') + cg('cad_grip', 'Köşe düzenle (GRIP)') + cg('cad_join', 'Birleştir (JOIN)') + cg('cad_extend', 'Uzat (EXTEND)') + cg('cad_kir', 'Böl (BREAK)') + cg('cad_gerdir', 'Gerdir (STRETCH)') + '<button type="button" class="btn sm ikincil" data-cadkom="kontrol" title="Denetim sekmesi">Bağlantı kontrolü</button></div></details>')) +
       G('Ek araçlar', '<div class="sr-s sr-m">' + cadEkMenuHtml(pl, ar) + sbMenuHtml(pl, ar) + '</div>') + '</div>';
   }
@@ -24459,8 +24463,14 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var P = tpVeri().planlar; return (P.length > 1 ? '<select id="tamPlan" class="tp-tamda" aria-label="Plan">' + P.map(function (p, i) { return '<option value="' + i + '"' + (p === pl ? ' selected' : '') + '>' + esc(p.ad) + '</option>'; }).join('') + '</select>' : '') +
       '<button type="button" class="btn sm tp-tamda" data-act="tamAlt">Linyeler, denetim, pafta</button><button type="button" class="btn sm" id="tamDugme" data-act="tamEkran"></button>';
   }
+  // v237: panel tek sıraya sığmıyorsa seyrek düğmeler küçük simgeyle alt alta dizilir; sığınca gruplar satırı doldurur, sağda boşluk kalmaz
+  function srSigdir() {
+    var e = main.querySelector('.tp-serit'); if (!e || !e.clientWidth) return; var tek = function () { var g = e.querySelectorAll('.sr-g'); return g[g.length - 1].offsetTop === g[0].offsetTop; };
+    e.classList.remove('sr-dar', 'sr-cok', 'sr-tek'); if (window.innerWidth <= 640) return; if (!tek()) { e.classList.add('sr-dar'); if (!tek()) { e.classList.add('sr-cok'); if (!tek()) { e.classList.remove('sr-dar', 'sr-cok'); return; } } } e.classList.add('sr-tek');
+  }
+  window.addEventListener('resize', function () { if (S.sekme === 'tplan') srSigdir(); }); if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (S.sekme === 'tplan') { srSigdir(); tpCiz(); } });
   function tamUygula() {
-    var ac = !!TPV.tam && S.sekme === 'tplan' && !!$('#tpTuval'), b = $('#tamDugme'), s = $('#tamPlan'); document.body.classList.toggle('tp-tam', ac); if (!ac) document.body.classList.remove('tp-altacik');
+    var ac = !!TPV.tam && S.sekme === 'tplan' && !!$('#tpTuval'), b = $('#tamDugme'), s = $('#tamPlan'); document.body.classList.toggle('tp-tam', ac); if (!ac) document.body.classList.remove('tp-altacik'); srSigdir();
     if (b) { b.textContent = ac ? 'Tam ekrandan çık' : 'Tam ekran'; b.title = ac ? 'Normal sayfaya döner' : 'Yalnız araç paneli ve çizim görünür'; } if (s && !s._b) { s._b = 1; s.addEventListener('change', function () { tpVeri().aktif = +s.value; TPV.sec = null; TPV.secler = []; TPV.olc = null; render(); }); }
   }
   function tamTik(act) {
