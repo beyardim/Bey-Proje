@@ -103,6 +103,6 @@
     var K = Kt(), v = {}; (pl.semboller || []).forEach(function (q) { if (typeof q.l === 'number') v[q.l] = 1; }); ((pl.cad || {}).hatlar || []).forEach(function (h) { if (h.linye && h.linye.no != null) v[h.linye.no] = 1; });
     var L = Object.keys(v).map(Number).sort(function (a, b) { return a - b; }), h = {}, n = 0; L.forEach(function (no, i) { h[no] = (ilk || 1) + i; if (h[no] !== no) n++; }); if (n) K.numaraEsle(pl, h); return n;
   }
-  var api = { liste: liste, numaraSirala: numaraSirala };
+  var api = { liste: liste, numaraSirala: numaraSirala, kalabalik: kalabalik };
   if (nd) module.exports = api; else root.TuelsanOdaEksik = api;
 })(typeof window !== 'undefined' ? window : this);

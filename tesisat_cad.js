@@ -555,7 +555,7 @@
     var kaynak = [], sem = {};
     c.baglar.forEach(function (b) { if (!hatIds[b.hat]) return; var h = hatBul(pl, b.hat), p = h && h.pts[b.k]; if (!p) return;
       if (b.hedef.tip === 'pano') kaynak.push(dugum(p)); else { (sem[b.hedef.id] = sem[b.hedef.id] || []).push(dugum(p)); } });
-    r.panoBagli = kaynak.length > 0;
+    r.panoBagli = kaynak.length > 0; for (var kk = 1; kk < kaynak.length; kk++) kenar(kaynak[0], kaynak[kk], 0);   // panodan iki kol hâlinde çıkan linye tek parçadır
     // Dijkstra
     var D = pozlar.map(function () { return Infinity; }), gor = pozlar.map(function () { return false; }), kuy = [];
     var basla = kaynak.length ? kaynak : [dugum(H[0].pts[0])]; basla.forEach(function (s) { D[s] = 0; });

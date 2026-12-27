@@ -61,12 +61,12 @@
     else { l.rota.yollar.forEach(function (p) { for (var i = 1; i < p.length; i++) o.push({ a: p[i - 1], b: p[i] }); }); l.rota.dug.forEach(function (k) { var c = [k[1][0], k[0][1]]; o.push({ a: k[0], b: c }); o.push({ a: c, b: k[1] }); }); }
     return o;
   }
-  function yolla(P) {   // parça listesi → dallanma noktalarında bölünmüş kırık çizgiler
-    var C = Cd(), n = function (p) { return [r3(p[0]), r3(p[1])]; }, uc = []; P = P.map(function (s) { return { a: n(s.a), b: n(s.b), d: s.d, sem: s.sem }; }).filter(function (s) { return dist(s.a, s.b) > 0.0015; });
-    P.forEach(function (s) { uc.push(s.a, s.b); }); var key = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }, E = {}, N = {};
+  function yolla(P, sabit) {   // parça listesi → dallanma noktalarında (ve verilen sabit noktalarda) bölünmüş kırık çizgiler
+    var C = Cd(), SB = {}, n = function (p) { return [r3(p[0]), r3(p[1])]; }, uc = []; P = P.map(function (s) { return { a: n(s.a), b: n(s.b), d: s.d, sem: s.sem }; }).filter(function (s) { return dist(s.a, s.b) > 0.0015; });
+    P.forEach(function (s) { uc.push(s.a, s.b); }); var key = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }, E = {}, N = {}; (sabit || []).forEach(function (p) { SB[key(p)] = 1; });
     P.forEach(function (s) { var L = dist(s.a, s.b), ic = [{ t: 0, p: s.a }, { t: 1, p: s.b }]; if (!s.d) uc.forEach(function (p) { var y = C.segYakin(s.a, s.b, p); if (y.d < 0.002 && y.t * L > 0.002 && (1 - y.t) * L > 0.002) ic.push({ t: y.t, p: p }); }); ic.sort(function (x, y) { return x.t - y.t; });
       for (var i = 1; i < ic.length; i++) { var k1 = key(ic[i - 1].p), k2 = key(ic[i].p); if (k1 === k2) continue; var k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; if (!E[k]) { E[k] = { u: k1, v: k2, d: s.d, sem: s.sem }; [[k1, ic[i - 1].p], [k2, ic[i].p]].forEach(function (z) { N[z[0]] = N[z[0]] || { p: z[1], e: [] }; N[z[0]].e.push(k); }); } } });
-    var gor = {}, out = [], ara = function (k) { var e = N[k].e; return e.length === 2 && !E[e[0]].d && !E[e[1]].d; };
+    var gor = {}, out = [], ara = function (k) { var e = N[k].e; return !SB[k] && e.length === 2 && !E[e[0]].d && !E[e[1]].d; };
     var yuru = function (bas, ek) { var pts = [N[bas].p], k = bas, e = ek; for (;;) { gor[e] = 1; k = E[e].u === k ? E[e].v : E[e].u; pts.push(N[k].p); if (E[e].d || !ara(k)) break; var s = N[k].e.filter(function (x) { return !gor[x]; })[0]; if (!s) break; e = s; } return { pts: sadele(pts), d: E[ek].d, sem: E[ek].sem }; };
     Object.keys(N).forEach(function (k) { if (ara(k)) return; N[k].e.forEach(function (e) { if (!gor[e]) out.push(yuru(k, e)); }); }); Object.keys(E).forEach(function (e) { if (!gor[e]) out.push(yuru(E[e].u, e)); });
     return out;
@@ -82,9 +82,16 @@
     var K = Kt(), C = Cd(); l = l || K.linyeler(pl, {}, Mi).filter(function (x) { return x.no === no; })[0]; if (!l) return false;
     var P = parcalar(l), S = pl.semboller.filter(function (q) { return q.l === no; }); if (!P.length) return false;
     var enY = function (p) { var en = null; P.forEach(function (s) { if (s.d) return; var y = C.segYakin(s.a, s.b, p); if (!en || y.d < en.d) en = y; }); return en; }, bag = [];
-    S.forEach(function (q) { var p = [q.x, q.y]; if (P.some(function (s) { return dist(s.a, p) < 0.003 || dist(s.b, p) < 0.003; })) { bag.push(q); return; } var y = enY(p); if (y && y.d < 0.8) { P.push({ a: y.p, b: p }); bag.push(q); } });
-    var pb = pl.pano ? enY([pl.pano.x, pl.pano.y]) : null, H = yolla(P).map(function (y) { var r = C.hatEkle(pl, y.pts); if (!r.ok) return null; r.hat.linye = ozellik(no, l.tur); if (y.d) r.hat.lamba = 1; return r.hat; }).filter(Boolean);
-    if (pb && pb.d < 0.6) panoBagla(pl, H, pb.p);
+    // sembolün baktığı yönde ilk hat: en yakın nokta panonun çıkışı ya da arkadaki başka bir hat olabilir
+    var onY = function (q) { var n = nrm(q), en = null; if (!n) return null; P.forEach(function (s) { if (s.d) return; var dx = s.b[0] - s.a[0], dy = s.b[1] - s.a[1], pay = n[0] * dy - n[1] * dx; if (Math.abs(pay) < 1e-9) return; var t = ((s.a[0] - q.x) * dy - (s.a[1] - q.y) * dx) / pay, L2 = dx * dx + dy * dy, x = [q.x + n[0] * t, q.y + n[1] * t], u = L2 ? ((x[0] - s.a[0]) * dx + (x[1] - s.a[1]) * dy) / L2 : 0, e = 0.01 / Math.sqrt(L2 || 1); if (t < 0.003 || t > 0.8 || u < -e || u > 1 + e) return; if (!en || t < en.d) en = { d: t, p: u < e ? s.a : u > 1 - e ? s.b : [r3(x[0]), r3(x[1])] }; }); return en; };
+    S.forEach(function (q) { var p = [q.x, q.y]; if (P.some(function (s) { return dist(s.a, p) < 0.003 || dist(s.b, p) < 0.003; })) { bag.push(q); return; } 
+      var i0 = -1; P.forEach(function (s, i) { if (i0 < 0 && !s.d && C.segYakin(s.a, s.b, p).d < 0.003) i0 = i; }); if (i0 >= 0) { var s0 = P[i0]; P.splice(i0, 1, { a: s0.a, b: p, sem: s0.sem }, { a: p, b: s0.b, sem: s0.sem }); bag.push(q); return; }   // sembol hattın tam üstünde: hat orada bölünür
+      var y = onY(q) || enY(p); if (y && y.d < 0.8) { P.push({ a: y.p, b: p }); bag.push(q); } });
+    var pb = pl.pano ? enY([pl.pano.x, pl.pano.y]) : null, H = yolla(P, bag.map(function (q) { return [q.x, q.y]; })).map(function (y) { var r = C.hatEkle(pl, y.pts); if (!r.ok) return null; r.hat.linye = ozellik(no, l.tur); if (y.d) r.hat.lamba = 1; return r.hat; }).filter(Boolean);
+    // panonun ön yüzünden çıkan her uç panoya bağlanır (iki kollu linyede iki uç; pano önünde dolanan hatta en yakın nokta uç olmayabilir)
+    var pn = pl.pano, nP = pn && nrm(pn), kac = 0; if (nP) { var yari = panoYari(pl) + 0.05, say = {}, ky = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }; H.forEach(function (h) { [0, h.pts.length - 1].forEach(function (k) { say[ky(h.pts[k])] = (say[ky(h.pts[k])] || 0) + 1; }); });
+      H.forEach(function (h) { if (h.lamba) return; [0, h.pts.length - 1].forEach(function (k) { var p = h.pts[k], v = (p[0] - pn.x) * nP[0] + (p[1] - pn.y) * nP[1], u = Math.abs(-(p[0] - pn.x) * nP[1] + (p[1] - pn.y) * nP[0]); if (say[ky(p)] === 1 && v > 0.1 && v < 0.27 && u < yari && !S.some(function (q) { return dist([q.x, q.y], p) < 0.02; }) && panoBagla(pl, [h], p)) kac++; }); }); }
+    if (!kac && pb && pb.d < 0.6) panoBagla(pl, H, pb.p);
     bag.forEach(function (q) { H.forEach(function (h) { [0, h.pts.length - 1].forEach(function (k) { if (dist(h.pts[k], [q.x, q.y]) < 0.005 && !C.baglantiBul(pl, h.id, k)) C.baglanti(pl, h.id, k, { tip: 'sembol', id: q.id, bp: 'c' }); }); }); });
     return true;
   }
