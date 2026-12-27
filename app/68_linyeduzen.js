@@ -24,8 +24,8 @@
   // ---- 2) hatları düzenle
   function hatDuzen() {
     var pl = tpPlan(); if (!pl) return; if (!pl.semboller.some(function (q) { return typeof q.l === 'number'; })) { toast('Düzenlenecek linye yok'); return; } toast('Hatlar düzenleniyor, büyük planda 10 saniye kadar sürebilir');
-    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var r = linDene(pl, function () { var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen) return { ok: false, msg: 'Hatlar zaten düzenli' + (x.once.kesisme ? ': kalan ' + x.once.kesisme + ' kesişme bu yerleşimde giderilemiyor' : '') }; return x; });
-      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast(r.degisen + ' linye ' + (r.yeni ? 'duvar dibinden yeniden çekildi' : 'düzenlendi') + ': kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
+    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var ao = 0, r = linDene(pl, function () { if (pl.armOrta !== false && tpMimari(pl)) ao = ldM().armOrtala(pl, tpMimari(pl)); var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen && !ao) return { ok: false, msg: 'Hatlar zaten düzenli' + (x.once.kesisme ? ': kalan ' + x.once.kesisme + ' kesişme bu yerleşimde giderilemiyor' : '') }; return x; });
+      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast((ao ? ao + ' armatür ortalandı · ' : '') + r.degisen + ' linye ' + (r.yeni ? 'duvar dibinden yeniden çekildi' : 'düzenlendi') + ': kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
   }
 
   // ---- v241: simetrik sembol. Yerleştirirken ve sürüklerken karşıdakinin tam hizasına oturur (Alt: kapalı)
@@ -42,6 +42,7 @@
     toast(r.say ? r.say + ' çift tam karşılıklı oldu' + (r.kalan ? ' · ' + r.kalan + ' çift hattı ya da duvarı uygun olmadığı için kaldı' : '') + ' · Ctrl+Z geri alır' : r.kalan ? r.kalan + ' çift hizalanamadı: hattı ya da duvarı uygun değil' : 'Kaymış karşılıklı sembol yok');
   }
 
+  function armOrtaAyar() { var pl = tpPlan(); if (!pl) return; geriIzle(); if (pl.armOrta === false) delete pl.armOrta; else pl.armOrta = false; tpDegisti(); toast('Hatları düzenle armatürleri ' + (pl.armOrta === false ? 'yerinde bırakır' : 'önce ortalar')); }
   // ---- v242: armatür yeri. Armatür konurken ya da sürüklenirken odanın tam ortası ve en verimli yerler görünür; yaklaşınca oturur (Alt: kapalı)
   function armSayi(pl, o, var_) {   // aydınlatma hesabı yapılmışsa oradaki adet; yoksa 20 m²'ye kadar 1, üstünde 2 (kitap kuralı); odadaki armatür daha çoksa o sayı
     var m = tpAydSatir(pl, o), r = m && S.R && S.R.aydin ? S.R.aydin.satirlar.filter(function (q) { return q.i === S.P.aydinlatma.indexOf(m); })[0] : null; return r && r.n > 0 ? { n: Math.max(r.n, var_), k: 'hesap' } : { n: Math.max(o.A > 20 ? 2 : 1, var_), k: o.A > 20 ? '20 m² üstü en az 2' : '' };
@@ -111,7 +112,7 @@
     if (TPV.arac === 'cogalt') { var q = cogKaynak(pl); if (q) { var e = tpEk(q.x, q.y); g.strokeStyle = '#e8590c'; g.lineWidth = 2.4 * dpr; g.beginPath(); g.arc(e[0], e[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); if (TPV.fare) cogYer(pl, tpDun(TPV.fare[0], TPV.fare[1])).yer.forEach(function (y, i) { var p = tpEk(y.x, y.y); g.fillStyle = 'rgba(18,184,134,.35)'; g.strokeStyle = '#12b886'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(p[0], p[1], 9 * dpr, 0, 2 * Math.PI); g.fill(); g.stroke(); }); } }
   }
   function ldAct(act, b) {
-    var pl = tpPlan(); if (!pl) return; if (act === 'parCiz') parCiz(); else if (act === 'hatDuzen') hatDuzen(); else if (act === 'cogalt') cogBasla(); else if (act === 'karsiKoy') karsiKoy(); else if (act === 'simHizala') simHizala(); else if (act === 'armOrtala') armOrtala(!!(b && b.dataset.hepsi)); else if (act === 'cogBirak') { cogA().id = null; cogPanelYaz(); tpKomut(); tpCiz(); }
+    var pl = tpPlan(); if (!pl) return; if (act === 'parCiz') parCiz(); else if (act === 'hatDuzen') hatDuzen(); else if (act === 'cogalt') cogBasla(); else if (act === 'karsiKoy') karsiKoy(); else if (act === 'simHizala') simHizala(); else if (act === 'armOrtala') armOrtala(!!(b && b.dataset.hepsi)); else if (act === 'armOrtaAyar') armOrtaAyar(); else if (act === 'cogBirak') { cogA().id = null; cogPanelYaz(); tpKomut(); tpCiz(); }
     else if (act === 'linBoya') { TPV.boya = !TPV.boya; if (!TPV.boya) TPV.boyaNo = null; tpSecPanel(); boyaYaz(); tpCiz(); tpKomut(TPV.boya ? 'Linye boya: bir hatta, sembole ya da numaraya tıklayın; yalnız o linye renkli kalır' : ''); }
     else if (act === 'linBoyaSec') { CAD.sec = []; CAD.tut = null; TPV.sec = null; CAD.otoSec = null; TPV.boyaNo = { plan: pl.id, no: +b.dataset.no }; tpSecPanel(); boyaYaz(); tpCiz(); }
   }

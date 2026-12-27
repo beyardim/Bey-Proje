@@ -625,7 +625,7 @@
     GZ = {}; if (opt.kitapPj) (c.hatlar || []).forEach(function (h) { var kt = h.linye && opt.kitapNo[h.linye.no];
       var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; var ra = q.r * Math.PI / 180, on = [Math.cos(ra), Math.sin(ra)];
         // yalnız önden inen uç gizlenir; hat buradan arkadaki sembole sürüyorsa (arka arkaya priz) hepsi çizilir
-        var arkaV = c.hatlar.some(function (x) { return x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { return dist(p, [q.x, q.y]) < 0.005 && [m - 1, m + 1].some(function (j) { var z = x.pts[j]; return z && (z[0] - q.x) * on[0] + (z[1] - q.y) * on[1] < -0.01; }); }); }); if (arkaV) return;
+        var arkaV = c.hatlar.some(function (x) { return !x.lamba && x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { return dist(p, [q.x, q.y]) < 0.005 && [m - 1, m + 1].some(function (j) { var z = x.pts[j]; return z && (z[0] - q.x) * on[0] + (z[1] - q.y) * on[1] < -0.01; }); }); }); if (arkaV) return;
         [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && (dist(h.pts[j - 1], h.pts[j]) <= 0.125 || opt.kitapOfs && opt.kitapOfs[q.id] && Math.abs(dist(h.pts[j - 1], h.pts[j]) - Math.hypot(opt.kitapOfs[q.id][0], opt.kitapOfs[q.id][1])) < 0.005)) gz[j] = 1; }); });
       GZ[h.id] = gz; });
     (c.hatlar || []).forEach(function (h) {
