@@ -407,6 +407,7 @@
   var BOS_SVG = '<svg class="bos-svg" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 36h22"/><rect x="30" y="28" width="16" height="16" rx="2"/><path d="M33 41l10-10"/><path d="M46 36h14"/><circle cx="68" cy="36" r="8"/><path d="M64 36h8M68 32v8" opacity=".5"/><path d="M76 36h10M86 16v40M86 16h14M86 36h14M86 56h14"/><rect x="100" y="12" width="12" height="8" rx="1.5"/><rect x="100" y="32" width="12" height="8" rx="1.5"/><rect x="100" y="52" width="12" height="8" rx="1.5"/></svg>';
   function render() {
     if (!S.P) return;
+    if (S.sekme !== 'tplan') document.body.classList.remove('tp-tam', 'tp-altacik');
     document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === S.sekme)); });
     var agb = agbMi(); document.body.dataset.agb = agb ? '1' : '';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-tab=agb] span'), function (sp) { if (!sp.children.length && /^(AG bağlantı|Şantiye)$/.test(sp.textContent.trim())) sp.textContent = sntMi() ? 'Şantiye' : 'AG bağlantı'; });
@@ -419,7 +420,7 @@
       menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); return;
     }
     (({ agb: renderAgb, kutuphane: renderKutuphane, proje: renderProje, aboneler: renderAboneler, icmal: renderIcmal, hesap: renderHesap, sema: renderSema, zayif: renderZayif, tplan: renderTplan, ges: renderGes, pafta: renderPafta, kontrol: renderKontrol, takip: renderTakip, cikti: renderCikti, rehber: renderRehber })[S.sekme] || renderProje)();
-    leadKisalt(); menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); sadeUygula();
+    leadKisalt(); menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); sadeUygula(); tamUygula();
   }
   // v161: sadelik. Basit / Uzman görünüm (bu cihazda hatırlanır), kullanılmayan bölümler kenar menüsünde gizli, uzun açıklamalar iki satır.
   function gorunum() { try { return localStorage.getItem('bey-gorunum') || 'basit'; } catch (e) { return 'basit'; } }
@@ -694,11 +695,12 @@
         var g0 = b.dataset.grupsec; if (g0) { TPV.grupSon = TPV.grupSon || {}; TPV.grupSon[g0] = b.dataset.a; var gb = main.querySelector('.tp-grup[data-grup="' + g0 + '"] > .btn:first-child'); if (gb) { gb.dataset.a = b.dataset.a; gb.innerHTML = srEl(b.dataset.a); gb.title = b.title; } }
         tpGrupKapat(); tpArac(b.dataset.a); main.querySelectorAll('.tp-grup').forEach(function (el) { el.classList.toggle('aktif', !!el.querySelector('.tp-menu [data-a="' + TPV.arac + '"]')); }); return; }
       case 'ortakPano': geriIzle(); ortakPanoEkle(); hesapla(); kaydetPlanla(); render(); toast('Ortak alan panosu eklendi; güçler yükleme tablosuna yazıldı'); return;
+      case 'tamEkran': case 'tamAlt': tamTik(b.dataset.act); return;
       case 'srKontrol': srKontrol(); return;
       case 'tpGrupAc': tpGrupAc(b.dataset.g); return;
       case 'tpAltSekme': { TPV.altSekme = b.dataset.s; main.querySelectorAll('#tpAlt [data-altsekme]').forEach(function (d) { d.hidden = d.dataset.altsekme !== TPV.altSekme; if (!d.hidden && d.dataset.altsekme === 'denetim') d.innerHTML = tpDenetimHtml([tpVeri().aktif]); });
         main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); pjSonuc(); return; }
-      case 'tpPlanSec': tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
+      case 'tpPlanSec': document.body.classList.remove('tp-altacik'); tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
         render(); return;
       case 'tpYeniEkle': tpYeniEkle(); return;
       case 'tpAnahtarKapat': TPV.anahtarNot = null; render(); return;
@@ -762,7 +764,7 @@
       case 'tpYanKapat': { TPV.yanOneri = null; tpYan(); tpCiz(); return; }
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
-      case 'tpSorunGit': { TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
+      case 'tpSorunGit': { document.body.classList.remove('tp-altacik'); TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
       case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoTamam(pl0); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;
       case 'tpPanoOner': { var pp = tpPlan(), Mp = pp && tpMimari(pp); if (!Mp) { toast('Pano önerisi için mimari plan gerekli'); return; }

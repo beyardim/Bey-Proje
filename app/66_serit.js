@@ -30,7 +30,19 @@
         S(a('cad_bagla', 'bag', 'Bağla') + '<details class="acilir"><summary class="btn sr-k" title="Öbür hat komutları">' + srSvg(SR_IK.dahasi) + 'Diğer ▾</summary><div class="acilir-ic">' + cg('cad_t', 'T bağlantısı') + cg('cad_grip', 'Köşe düzenle (GRIP)') + cg('cad_join', 'Birleştir (JOIN)') + cg('cad_extend', 'Uzat (EXTEND)') + cg('cad_kir', 'Böl (BREAK)') + cg('cad_gerdir', 'Gerdir (STRETCH)') + '<button type="button" class="btn sm ikincil" data-cadkom="kontrol" title="Denetim sekmesi">Bağlantı kontrolü</button></div></details>')) +
       G('Ek araçlar', '<div class="sr-s sr-m">' + cadEkMenuHtml(pl, ar) + sbMenuHtml(pl, ar) + '</div>') + '</div>';
   }
-  function srKontrol() { var b = main.querySelector('[data-act=tpAltSekme][data-s=denetim]'); if (b) { b.click(); $('#tpAlt').scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
+  function srKontrol() { var b = main.querySelector('[data-act=tpAltSekme][data-s=denetim]'); if (!b) return; b.click(); if (document.body.classList.contains('tp-tam')) document.body.classList.add('tp-altacik'); else $('#tpAlt').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  // v232: tam ekran çizim. Yalnız araç paneli, tuval ve komut satırı kalır; linye, denetim ve pafta listesi sağdan açılır.
+  function tamHtml(pl) {
+    var P = tpVeri().planlar; return (P.length > 1 ? '<select id="tamPlan" class="tp-tamda" aria-label="Plan">' + P.map(function (p, i) { return '<option value="' + i + '"' + (p === pl ? ' selected' : '') + '>' + esc(p.ad) + '</option>'; }).join('') + '</select>' : '') +
+      '<button type="button" class="btn sm tp-tamda" data-act="tamAlt">Linyeler, denetim, pafta</button><button type="button" class="btn sm" id="tamDugme" data-act="tamEkran"></button>';
+  }
+  function tamUygula() {
+    var ac = !!TPV.tam && S.sekme === 'tplan' && !!$('#tpTuval'), b = $('#tamDugme'), s = $('#tamPlan'); document.body.classList.toggle('tp-tam', ac); if (!ac) document.body.classList.remove('tp-altacik');
+    if (b) { b.textContent = ac ? 'Tam ekrandan çık' : 'Tam ekran'; b.title = ac ? 'Normal sayfaya döner' : 'Yalnız araç paneli ve çizim görünür'; } if (s && !s._b) { s._b = 1; s.addEventListener('change', function () { tpVeri().aktif = +s.value; TPV.sec = null; TPV.secler = []; TPV.olc = null; render(); }); }
+  }
+  function tamTik(act) {
+    if (act === 'tamAlt') { document.body.classList.toggle('tp-altacik'); return; } TPV.tam = !TPV.tam; tamUygula(); TPV.s = 0; tpCiz(); if (!TPV.tam) $('#tpCizim').scrollIntoView({ block: 'start' });
+  }
   function srYerlestir(pl, ar) {
     return '<details class="acilir sr-yer"><summary class="btn sr-b" title="Kendiliğinden yerleştirme ve oda düzeltme">' + smResim('yer') + '<span>Yerleştir</span><b class="sr-ok">▾</b></summary><div class="acilir-ic">' +
       (tpMimari(pl) ? '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +

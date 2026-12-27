@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v231">
-<script>window.BEY_SURUM="v231";document.documentElement.lang="tr";</script>
+<meta name="bey-surum" content="v232">
+<script>window.BEY_SURUM="v232";document.documentElement.lang="tr";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -461,6 +461,20 @@ details.tp-ayar[open] > summary::after { content: '▾' }
   .tp-serit { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch } .sr-g { flex: none } .tp-serit .sr-k, .sr-m .acilir > summary.btn { min-height: 26px } .tp-serit .sr-bol > .tp-ok { min-height: 24px }
   .tp-serit .tp-menu, .tp-serit .acilir-ic { position: fixed; left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; max-width: none; max-height: 60vh; overflow-y: auto; z-index: 90 } .tp-serit .acilir-ic > .btn { min-height: 40px }
 }
+/* v232: tesisat planı tam ekran */
+.tp-tamda { display: none !important }
+body.tp-tam { overflow: hidden } body.tp-tam .tp-tamda { display: inline-flex !important }
+body.tp-tam header.bar, body.tp-tam nav.tabs, body.tp-tam .cikti-cubuk, body.tp-tam #tpDuzenNot { display: none !important }
+body.tp-tam .shell { z-index: 60 } body.tp-tam main, body.tp-tam .shell { transform: none; filter: none }
+body.tp-tam #tpCizim { position: fixed; inset: 0; z-index: 5; margin: 0 !important; border: 0; border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; background: var(--surface) }
+body.tp-tam #tpCizim > .row:first-child { margin-bottom: 5px !important } body.tp-tam #tpCizim select#tamPlan { width: auto; max-width: 240px; padding: 4px 26px 4px 9px; font-size: 13px }
+body.tp-tam .tp-tuval { flex: 1 1 0; height: auto; min-height: 0; margin-top: 6px; border-radius: 4px }
+body.tp-tam .tp-yuzen { position: relative; z-index: 6; height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; top: 14px; left: 8px }
+body.tp-tam .tp-yuzen > div:not(:empty) { flex: none; max-width: min(860px, calc(100vw - 32px)); max-height: 42vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin: 0 !important; box-shadow: 0 6px 22px rgba(0, 16, 50, .22) } body.tp-tam .tp-yuzen > div:empty { display: none }
+body.tp-tam #tpAlt { display: none } body.tp-tam.tp-altacik #tpAlt { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 94vw); z-index: 100; margin: 0 !important; border-radius: 0; overflow: auto; box-shadow: -10px 0 34px rgba(0, 16, 50, .3) } .tp-altkapa { float: right }
+body.tp-tam .agb-komut { flex-wrap: nowrap; flex: none; min-height: 30px } body.tp-tam #tpKomut { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } body.tp-tam #tpKoord { flex: none; min-width: 17ch; text-align: right; white-space: nowrap }   /* tek satır: imleç gezince tuval boyu oynamaz */
+@media (max-width: 640px) { body.tp-tam #cadDurum { display: none } body.tp-tam #tpKoord { display: none } }
+body.tp-tam .toast { z-index: 120; bottom: 60px }
 .agb-ayrac { width: 1px; height: 22px; background: var(--line); margin: 0 4px }
 .agb-opak { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-2) } .agb-opak input { width: 110px }
 .agb-tuval { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; max-height: 72vh; display: flex; justify-content: center }
@@ -22733,12 +22747,12 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var ar = function (a, ad, ip) { return '<button type="button" class="btn sm" data-act="tpArac" data-a="' + a + '" aria-pressed="' + String(TPV.arac === a) + '" title="' + esc(ip || ad) + '">' + esc(ad) + '</button>'; };
     var L1 = tpLinyeler(pl), enb = L1.reduce(function (m, l) { return Math.max(m, l.no); }, 0);
     var akB = function (k, ad) { return '<button type="button" class="btn sm' + (tpAkim() === k ? ' pri' : ' ikincil') + '" data-act="tpAkim" data-a="' + k + '" aria-pressed="' + String(tpAkim() === k) + '">' + ad + '</button>'; };
-    h += '<section class="panel" style="margin-top:16px"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center" role="group" aria-label="Gösterilen plan">' + akB('kuvvet', 'Kuvvetli akım planı') + akB('zayif', 'Zayıf akım planı') + '<span style="flex:1"></span><label class="agb-opak' + (pl.stil === 'proje' && (!TPV.linye || TPV.linye === 'oto') ? ' uzman' : '') + '">Yeni sembolün linyesi <select id="tpLinyeSec"><option value="oto">Oto (türe göre)</option>' + L1.map(function (l) { return '<option value="' + l.no + '"' + (String(TPV.linye) === String(l.no) ? ' selected' : '') + '>L' + l.no + '</option>'; }).join('') + '<option value="' + (enb + 1) + '">Yeni: L' + (enb + 1) + '</option></select></label></div>' + srHtml(pl, ar) +
+    h += '<section class="panel" id="tpCizim" style="margin-top:16px"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center" role="group" aria-label="Gösterilen plan">' + akB('kuvvet', 'Kuvvetli akım planı') + akB('zayif', 'Zayıf akım planı') + '<span style="flex:1"></span><label class="agb-opak' + (pl.stil === 'proje' && (!TPV.linye || TPV.linye === 'oto') ? ' uzman' : '') + '">Yeni sembolün linyesi <select id="tpLinyeSec"><option value="oto">Oto (türe göre)</option>' + L1.map(function (l) { return '<option value="' + l.no + '"' + (String(TPV.linye) === String(l.no) ? ' selected' : '') + '>L' + l.no + '</option>'; }).join('') + '<option value="' + (enb + 1) + '">Yeni: L' + (enb + 1) + '</option></select></label>' + tamHtml(pl) + '</div>' + srHtml(pl, ar) +
       (TPV.duzenNot && TPV.duzenNot.plan === pl.id ? '<p class="note" style="margin:6px 0 0" id="tpDuzenNot">' + esc(TPV.duzenNot.m) + '</p>' : '') +
-      '<div id="tpSim"></div><div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
+      '<div class="tp-yuzen"><div id="tpSim"></div><div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
     // v160: çizimin altında sekmeli panel (Linyeler / Denetim / Pafta); ayarlar, profil, mimari temizleme ve odalar kapalı "Plan ayarları" çekmecesinde
     var sk = TPV.altSekme || 'linye', sb = function (k, ad) { return '<button type="button" class="btn sm' + (sk === k ? ' pri' : ' ikincil') + '" data-act="tpAltSekme" data-s="' + k + '" aria-pressed="' + String(sk === k) + '">' + ad + '</button>'; };
-    h += '<section class="panel" style="margin-top:12px" id="tpAlt"><div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap" role="tablist">' + sb('linye', 'Linyeler') + sb('ayd', 'Aydınlatma') + sb('yangin', 'Yangın algılama') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
+    h += '<section class="panel" style="margin-top:12px" id="tpAlt"><button type="button" class="btn sm tp-tamda tp-altkapa" data-act="tamAlt">Kapat</button><div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap" role="tablist">' + sb('linye', 'Linyeler') + sb('ayd', 'Aydınlatma') + sb('yangin', 'Yangın algılama') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
       '<div data-altsekme="linye"' + (sk === 'linye' ? '' : ' hidden') + '><div id="tpLinye"></div></div>' + '<div data-altsekme="ayd"' + (sk === 'ayd' ? '' : ' hidden') + '>' + pjAydHtml(pl, t.aktif) + '</div><div data-altsekme="yangin"' + (sk === 'yangin' ? '' : ' hidden') + '>' + pjYanHtml(pl) + '</div>' +
       '<div data-altsekme="denetim"' + (sk === 'denetim' ? '' : ' hidden') + '>' + (sk === 'denetim' ? tpDenetimHtml([t.aktif]) : '') + '</div>' +
       '<div data-altsekme="pafta"' + (sk === 'pafta' ? '' : ' hidden') + '><div class="row" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Tesisat planı paftası</h3><button class="btn sm pri" data-act="tpPdf" type="button">PDF indir</button><button class="btn sm" data-act="tpDxf" type="button">DXF indir</button></div>' +
@@ -22754,7 +22768,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     main.querySelectorAll('[data-tpkat]').forEach(function (c) { c.addEventListener('change', function () { var T = tpTemiz(pl); geriIzle(); T.kat = Object.assign({}, T.kat); T.kat[c.dataset.tpkat] = c.value; tpTemizDegisti(); }); });
     // tuval bir sonraki karede çizilir (v132): sayfa yeni kurulduğunda tuval boyunu okumak tüm sayfanın yerleşimini erkenden hesaplatıyordu
     // (büyük planda ≈ 100 ms); karede bu hesap zaten yapılır. Aynı karede birden çok istek tek çizime iner; arada doğrudan tpCiz() çağrılırsa o geçerli olur.
-    tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); tpCizKare();
+    tamUygula(); tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); tpCizKare();
   }
   function tpBagla() {
     var fi = $('#tpDosya'); if (fi) fi.addEventListener('change', function () { if (fi.files[0]) tpDxfOku(fi.files[0]); fi.value = ''; });
@@ -24058,7 +24072,19 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
         S(a('cad_bagla', 'bag', 'Bağla') + '<details class="acilir"><summary class="btn sr-k" title="Öbür hat komutları">' + srSvg(SR_IK.dahasi) + 'Diğer ▾</summary><div class="acilir-ic">' + cg('cad_t', 'T bağlantısı') + cg('cad_grip', 'Köşe düzenle (GRIP)') + cg('cad_join', 'Birleştir (JOIN)') + cg('cad_extend', 'Uzat (EXTEND)') + cg('cad_kir', 'Böl (BREAK)') + cg('cad_gerdir', 'Gerdir (STRETCH)') + '<button type="button" class="btn sm ikincil" data-cadkom="kontrol" title="Denetim sekmesi">Bağlantı kontrolü</button></div></details>')) +
       G('Ek araçlar', '<div class="sr-s sr-m">' + cadEkMenuHtml(pl, ar) + sbMenuHtml(pl, ar) + '</div>') + '</div>';
   }
-  function srKontrol() { var b = main.querySelector('[data-act=tpAltSekme][data-s=denetim]'); if (b) { b.click(); $('#tpAlt').scrollIntoView({ block: 'start', behavior: 'smooth' }); } }
+  function srKontrol() { var b = main.querySelector('[data-act=tpAltSekme][data-s=denetim]'); if (!b) return; b.click(); if (document.body.classList.contains('tp-tam')) document.body.classList.add('tp-altacik'); else $('#tpAlt').scrollIntoView({ block: 'start', behavior: 'smooth' }); }
+  // v232: tam ekran çizim. Yalnız araç paneli, tuval ve komut satırı kalır; linye, denetim ve pafta listesi sağdan açılır.
+  function tamHtml(pl) {
+    var P = tpVeri().planlar; return (P.length > 1 ? '<select id="tamPlan" class="tp-tamda" aria-label="Plan">' + P.map(function (p, i) { return '<option value="' + i + '"' + (p === pl ? ' selected' : '') + '>' + esc(p.ad) + '</option>'; }).join('') + '</select>' : '') +
+      '<button type="button" class="btn sm tp-tamda" data-act="tamAlt">Linyeler, denetim, pafta</button><button type="button" class="btn sm" id="tamDugme" data-act="tamEkran"></button>';
+  }
+  function tamUygula() {
+    var ac = !!TPV.tam && S.sekme === 'tplan' && !!$('#tpTuval'), b = $('#tamDugme'), s = $('#tamPlan'); document.body.classList.toggle('tp-tam', ac); if (!ac) document.body.classList.remove('tp-altacik');
+    if (b) { b.textContent = ac ? 'Tam ekrandan çık' : 'Tam ekran'; b.title = ac ? 'Normal sayfaya döner' : 'Yalnız araç paneli ve çizim görünür'; } if (s && !s._b) { s._b = 1; s.addEventListener('change', function () { tpVeri().aktif = +s.value; TPV.sec = null; TPV.secler = []; TPV.olc = null; render(); }); }
+  }
+  function tamTik(act) {
+    if (act === 'tamAlt') { document.body.classList.toggle('tp-altacik'); return; } TPV.tam = !TPV.tam; tamUygula(); TPV.s = 0; tpCiz(); if (!TPV.tam) $('#tpCizim').scrollIntoView({ block: 'start' });
+  }
   function srYerlestir(pl, ar) {
     return '<details class="acilir sr-yer"><summary class="btn sr-b" title="Kendiliğinden yerleştirme ve oda düzeltme">' + smResim('yer') + '<span>Yerleştir</span><b class="sr-ok">▾</b></summary><div class="acilir-ic">' +
       (tpMimari(pl) ? '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
@@ -27194,6 +27220,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   var BOS_SVG = '<svg class="bos-svg" viewBox="0 0 120 72" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 36h22"/><rect x="30" y="28" width="16" height="16" rx="2"/><path d="M33 41l10-10"/><path d="M46 36h14"/><circle cx="68" cy="36" r="8"/><path d="M64 36h8M68 32v8" opacity=".5"/><path d="M76 36h10M86 16v40M86 16h14M86 36h14M86 56h14"/><rect x="100" y="12" width="12" height="8" rx="1.5"/><rect x="100" y="32" width="12" height="8" rx="1.5"/><rect x="100" y="52" width="12" height="8" rx="1.5"/></svg>';
   function render() {
     if (!S.P) return;
+    if (S.sekme !== 'tplan') document.body.classList.remove('tp-tam', 'tp-altacik');
     document.querySelectorAll('#tabs button').forEach(function (b) { b.setAttribute('aria-selected', String(b.dataset.tab === S.sekme)); });
     var agb = agbMi(); document.body.dataset.agb = agb ? '1' : '';
     Array.prototype.forEach.call(document.querySelectorAll('#tabs [data-tab=agb] span'), function (sp) { if (!sp.children.length && /^(AG bağlantı|Şantiye)$/.test(sp.textContent.trim())) sp.textContent = sntMi() ? 'Şantiye' : 'AG bağlantı'; });
@@ -27206,7 +27233,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); return;
     }
     (({ agb: renderAgb, kutuphane: renderKutuphane, proje: renderProje, aboneler: renderAboneler, icmal: renderIcmal, hesap: renderHesap, sema: renderSema, zayif: renderZayif, tplan: renderTplan, ges: renderGes, pafta: renderPafta, kontrol: renderKontrol, takip: renderTakip, cikti: renderCikti, rehber: renderRehber })[S.sekme] || renderProje)();
-    leadKisalt(); menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); sadeUygula();
+    leadKisalt(); menuIlerleme(); ciktiCubuk(); yedekUyari(); geriDugme(); sadeUygula(); tamUygula();
   }
   // v161: sadelik. Basit / Uzman görünüm (bu cihazda hatırlanır), kullanılmayan bölümler kenar menüsünde gizli, uzun açıklamalar iki satır.
   function gorunum() { try { return localStorage.getItem('bey-gorunum') || 'basit'; } catch (e) { return 'basit'; } }
@@ -27481,11 +27508,12 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
         var g0 = b.dataset.grupsec; if (g0) { TPV.grupSon = TPV.grupSon || {}; TPV.grupSon[g0] = b.dataset.a; var gb = main.querySelector('.tp-grup[data-grup="' + g0 + '"] > .btn:first-child'); if (gb) { gb.dataset.a = b.dataset.a; gb.innerHTML = srEl(b.dataset.a); gb.title = b.title; } }
         tpGrupKapat(); tpArac(b.dataset.a); main.querySelectorAll('.tp-grup').forEach(function (el) { el.classList.toggle('aktif', !!el.querySelector('.tp-menu [data-a="' + TPV.arac + '"]')); }); return; }
       case 'ortakPano': geriIzle(); ortakPanoEkle(); hesapla(); kaydetPlanla(); render(); toast('Ortak alan panosu eklendi; güçler yükleme tablosuna yazıldı'); return;
+      case 'tamEkran': case 'tamAlt': tamTik(b.dataset.act); return;
       case 'srKontrol': srKontrol(); return;
       case 'tpGrupAc': tpGrupAc(b.dataset.g); return;
       case 'tpAltSekme': { TPV.altSekme = b.dataset.s; main.querySelectorAll('#tpAlt [data-altsekme]').forEach(function (d) { d.hidden = d.dataset.altsekme !== TPV.altSekme; if (!d.hidden && d.dataset.altsekme === 'denetim') d.innerHTML = tpDenetimHtml([tpVeri().aktif]); });
         main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); pjSonuc(); return; }
-      case 'tpPlanSec': tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
+      case 'tpPlanSec': document.body.classList.remove('tp-altacik'); tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
         render(); return;
       case 'tpYeniEkle': tpYeniEkle(); return;
       case 'tpAnahtarKapat': TPV.anahtarNot = null; render(); return;
@@ -27549,7 +27577,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       case 'tpYanKapat': { TPV.yanOneri = null; tpYan(); tpCiz(); return; }
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
-      case 'tpSorunGit': { TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
+      case 'tpSorunGit': { document.body.classList.remove('tp-altacik'); TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
       case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoTamam(pl0); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;
       case 'tpPanoOner': { var pp = tpPlan(), Mp = pp && tpMimari(pp); if (!Mp) { toast('Pano önerisi için mimari plan gerekli'); return; }

@@ -461,6 +461,20 @@ details.tp-ayar[open] > summary::after { content: '▾' }
   .tp-serit { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch } .sr-g { flex: none } .tp-serit .sr-k, .sr-m .acilir > summary.btn { min-height: 26px } .tp-serit .sr-bol > .tp-ok { min-height: 24px }
   .tp-serit .tp-menu, .tp-serit .acilir-ic { position: fixed; left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; max-width: none; max-height: 60vh; overflow-y: auto; z-index: 90 } .tp-serit .acilir-ic > .btn { min-height: 40px }
 }
+/* v232: tesisat planı tam ekran */
+.tp-tamda { display: none !important }
+body.tp-tam { overflow: hidden } body.tp-tam .tp-tamda { display: inline-flex !important }
+body.tp-tam header.bar, body.tp-tam nav.tabs, body.tp-tam .cikti-cubuk, body.tp-tam #tpDuzenNot { display: none !important }
+body.tp-tam .shell { z-index: 60 } body.tp-tam main, body.tp-tam .shell { transform: none; filter: none }
+body.tp-tam #tpCizim { position: fixed; inset: 0; z-index: 5; margin: 0 !important; border: 0; border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; background: var(--surface) }
+body.tp-tam #tpCizim > .row:first-child { margin-bottom: 5px !important } body.tp-tam #tpCizim select#tamPlan { width: auto; max-width: 240px; padding: 4px 26px 4px 9px; font-size: 13px }
+body.tp-tam .tp-tuval { flex: 1 1 0; height: auto; min-height: 0; margin-top: 6px; border-radius: 4px }
+body.tp-tam .tp-yuzen { position: relative; z-index: 6; height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; top: 14px; left: 8px }
+body.tp-tam .tp-yuzen > div:not(:empty) { flex: none; max-width: min(860px, calc(100vw - 32px)); max-height: 42vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin: 0 !important; box-shadow: 0 6px 22px rgba(0, 16, 50, .22) } body.tp-tam .tp-yuzen > div:empty { display: none }
+body.tp-tam #tpAlt { display: none } body.tp-tam.tp-altacik #tpAlt { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 94vw); z-index: 100; margin: 0 !important; border-radius: 0; overflow: auto; box-shadow: -10px 0 34px rgba(0, 16, 50, .3) } .tp-altkapa { float: right }
+body.tp-tam .agb-komut { flex-wrap: nowrap; flex: none; min-height: 30px } body.tp-tam #tpKomut { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } body.tp-tam #tpKoord { flex: none; min-width: 17ch; text-align: right; white-space: nowrap }   /* tek satır: imleç gezince tuval boyu oynamaz */
+@media (max-width: 640px) { body.tp-tam #cadDurum { display: none } body.tp-tam #tpKoord { display: none } }
+body.tp-tam .toast { z-index: 120; bottom: 60px }
 .agb-ayrac { width: 1px; height: 22px; background: var(--line); margin: 0 4px }
 .agb-opak { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-2) } .agb-opak input { width: 110px }
 .agb-tuval { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; max-height: 72vh; display: flex; justify-content: center }
