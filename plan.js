@@ -170,7 +170,9 @@
         var p = tf(e.x, e.y);
         if (e.tip === 'INSERT') {
           var b = bloklar[e.ad];
-          semboller.push({ ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik, ust: semUst });
+          // gece 2026-12-27: bloğun baktığı yön (yerel x ve y ekseni, derece; ayna ve dönüş dahil): üst üste binen kopyayı sırt sırta duran sembolden ayırır
+          var yn = function (ux, uy) { var c = Math.cos((e.rot || 0) * Math.PI / 180), s = Math.sin((e.rot || 0) * Math.PI / 180), q = tf(e.x + ux * c - uy * s, e.y + ux * s + uy * c); return (Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI) + 360) % 360; };
+          semboller.push({ yon: yn(e.sx < 0 ? -1 : 1, 0) + '/' + yn(0, e.sy < 0 ? -1 : 1), ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik, ust: semUst });
           var semOnce = semUst; semUst = semboller.length - 1;
           if (b && derinlik < 4 && b.ents.length) {
             var r = (e.rot || 0) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);

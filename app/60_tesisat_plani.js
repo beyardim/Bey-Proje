@@ -333,7 +333,7 @@
     tpYeniCoz();
   }
   function tpYeniCoz() {
-    var Y = TPV.yeni, m = Y.sem; Y.co = !m.acik ? null : window.TuelsanCizimSembol.coz(Y.g, { esle: m.esle, mod: m.mod, daireKatman: m.daireKatman, etiket: m.etiket, f: Y.M.f, yaricap: Math.max(0.2, parseFloat(String(m.yaricap).replace(',', '.')) || 1), adlar: (S.P.aboneler || []).map(function (a) { return a.ad; }) });
+    var Y = TPV.yeni, m = Y.sem; Y.co = !m.acik ? null : window.TuelsanCizimSembol.coz(Y.g, { tekle: !!m.tekle, esle: m.esle, mod: m.mod, daireKatman: m.daireKatman, etiket: m.etiket, f: Y.M.f, yaricap: Math.max(0.2, parseFloat(String(m.yaricap).replace(',', '.')) || 1), adlar: (S.P.aboneler || []).map(function (a) { return a.ad; }) });
   }
   function tpYeniKatOku() { var Y = TPV.yeni; Y.katSec = Y.katSec || {}; main.querySelectorAll('[data-tpk]').forEach(function (c) { Y.katSec[c.dataset.tpk] = c.checked; }); }
   function tpYeniOzet() {
@@ -346,9 +346,11 @@
       return '<div class="olay"><div class="row" style="flex-wrap:wrap"><b>' + esc(ad) + '</b><span class="note">' + (var_ ? (m.aktar && x.pano ? 'yükleme tablosu yenilenir' : 'mevcut abone') : 'yeni abone') + '</span>' +
         (x.pano ? '' : '<span class="chip warn">pano yok: plan eklenir, tabloya aktarılmaz</span>') + (x.panoFazla ? '<span class="chip warn">' + (x.panoFazla + 1) + ' pano var, ilki alınır</span>' : '') + (x.adsiz ? '<span class="chip warn">sınırın içinde abone adı yok</span>' : '') + '</div>' +
         '<div class="note">' + esc(say) + '</div>' +
+        (Object.keys(x.kopya || {}).length ? '<div class="note" style="margin-top:4px"><span class="chip warn">üst üste: ' + esc(Object.keys(x.kopya).map(function (t) { return x.kopya[t] + ' ' + CS.AD[t].toLocaleLowerCase('tr'); }).join(', ')) + '</span> ' + (m.tekle ? 'bir kez alınıyor' : 'aynı yere iki kez konmuş; ikisi de sayılıyor') + '</div>' : '') +
         (et.length ? '<div class="note" style="margin-top:4px">Yazıdan cihaz olanlar: ' + et.map(function (e) { return '<b>' + esc(e.s) + '</b> → ' + esc(CS.AD[e.t]) + (e.supheli ? ' <span class="chip warn">iki prize de yakın, kontrol edin</span>' : ''); }).join(' · ') + '</div>' : '') +
         (x.etiket.bos.length ? '<div class="note" style="margin-top:4px"><span class="chip warn">yanında priz bulunamayan yazı: ' + esc(x.etiket.bos.join(', ')) + '</span></div>' : '') + '</div>';
     }).join('');
+    if (Y.co.kopya) h += '<label class="chk"><input type="checkbox" data-ts="tekle"' + (m.tekle ? ' checked' : '') + '> Üst üste binen sembolleri bir kez al</label>';
     if (Y.co.disarida) h += '<p class="note"><span class="chip warn">' + Y.co.disarida + ' sembol daire sınırlarının dışında: alınmaz</span></p>';
     return h;
   }
@@ -378,7 +380,7 @@
     var Y = TPV.yeni; if (!Y) return; var m = Y.sem, k = t.dataset.ts, v = t.type === 'checkbox' ? t.checked : t.value;
     if (/^esle:/.test(k)) { var ad = k.slice(5); m.esle[ad] = v; m.ta.bloklar.forEach(function (b) { if (b.ad === ad) { b.tur = v; b.bilinmiyor = false; } }); } else m[k] = v;
     tpYeniKatOku();
-    if (/^(yaricap|aktar|hedef|anahtar|telTv|banyo|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
+    if (/^(yaricap|aktar|tekle|hedef|anahtar|telTv|banyo|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
     tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
   }
   function tpYon(pl, q) { var Mi = tpMimari(pl); if (Mi) window.TuelsanDuzen.yonDuzelt(Mi, q); }   // v200

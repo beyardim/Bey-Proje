@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v223">
-<script>window.BEY_SURUM="v223";</script>
+<meta name="bey-surum" content="v224">
+<script>window.BEY_SURUM="v224";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -13535,7 +13535,9 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
         var p = tf(e.x, e.y);
         if (e.tip === 'INSERT') {
           var b = bloklar[e.ad];
-          semboller.push({ ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik, ust: semUst });
+          // gece 2026-12-27: bloğun baktığı yön (yerel x ve y ekseni, derece; ayna ve dönüş dahil): üst üste binen kopyayı sırt sırta duran sembolden ayırır
+          var yn = function (ux, uy) { var c = Math.cos((e.rot || 0) * Math.PI / 180), s = Math.sin((e.rot || 0) * Math.PI / 180), q = tf(e.x + ux * c - uy * s, e.y + ux * s + uy * c); return (Math.round(Math.atan2(q[1] - p[1], q[0] - p[0]) * 180 / Math.PI) + 360) % 360; };
+          semboller.push({ yon: yn(e.sx < 0 ? -1 : 1, 0) + '/' + yn(0, e.sy < 0 ? -1 : 1), ad: e.ad, x: p[0], y: p[1], katman: e.katman === '0' && ustKatman ? ustKatman : e.katman, attr: e.attr || {}, derinlik: derinlik, ust: semUst });
           var semOnce = semUst; semUst = semboller.length - 1;
           if (b && derinlik < 4 && b.ents.length) {
             var r = (e.rot || 0) * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r);
@@ -13815,11 +13817,15 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   }
   // ayar: { esle, mod: 'tek' | 'sinir', daireKatman, etiket: bool, f: metre / çizim birimi, yaricap (m), adlar: [abone adları] }
   // dönüş: { gruplar: [{ ad, poly, sem: [{ t, x, y, yazi }], pano, panoFazla, sayim, etiket }], disarida }
+  // aynı yerdeki eş sembollerin ilki dışındakiler
+  function kopyaBul(L, r) {
+    var ilk = {}, out = []; L.forEach(function (q) { var a = ilk[q.blok] = ilk[q.blok] || []; if (a.some(function (w) { return Math.hypot(w.x - q.x, w.y - q.y) <= r; })) out.push(q); else a.push(q); }); return out;
+  }
   function coz(g, ayar) {
     var es = ayar.esle || {}, R = (ayar.yaricap || 1) / (ayar.f || 1), top = [];
     g.semboller.forEach(function (s) {
       var t = es[s.ad]; if (!t || g.kap[s.ad]) return;
-      var q = { t: t, x: s.x, y: s.y };
+      var q = { t: t, x: s.x, y: s.y }; Object.defineProperty(q, 'blok', { value: s.ad + '|' + (s.yon == null ? '' : s.yon), enumerable: false });
       if (PRIZ[t] && ayar.etiket !== false) {   // bloğun kendi yazısı ya da niteliği (attribute) cihazı söylüyorsa
         var ic = (s.ic || []).concat(Object.keys(s.attr || {}).map(function (k) { return s.attr[k]; })).map(function (v) { return [v, etiketTur(v)]; }).filter(function (v) { return v[1]; })[0];
         if (ic) { q.t = ic[1]; q.yazi = ic[0]; }
@@ -13827,6 +13833,8 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       top.push(q);
     });
     var gr = [], disarida = 0;
+    // gece 2026-12-27: çizimde aynı yere iki kez konmuş sembol (aynı blok, aynı yön, 2 cm içinde) iki sorti sayılır; bildirilir, istenirse (ayar.tekle) bir kez alınır
+    var kopyalar = kopyaBul(top, 0.02 / (ayar.f || 1)); var kTur = kopyalar.map(function (q) { return q.t; }); if (ayar.tekle && kopyalar.length) top = top.filter(function (q) { return kopyalar.indexOf(q) < 0; });
     if (ayar.mod === 'sinir') {
       var adlar = (ayar.adlar || []).map(sade);
       var P = g.poligonlar.filter(function (q) { return q.katman === ayar.daireKatman; }).sort(function (a, b) { return alan(a.p) - alan(b.p); });
@@ -13845,7 +13853,8 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       x.sayim = {}; x.sem.forEach(function (q) { x.sayim[q.t] = (x.sayim[q.t] || 0) + 1; });
     });
     gr.sort(function (a, b) { return String(a.ad).localeCompare(String(b.ad), 'tr', { numeric: true }); });
-    return { gruplar: gr, disarida: disarida };
+    gr.forEach(function (x) { x.kopya = {}; kopyalar.forEach(function (q, i) { if (!x.poly || icinde(q.x, q.y, x.poly)) x.kopya[kTur[i]] = (x.kopya[kTur[i]] || 0) + 1; }); });
+    return { gruplar: gr, disarida: disarida, kopya: kopyalar.length };
   }
   // bir dairenin mimarisi: sınır kutusu + pay içindeki çizgi, yay ve yazılar
   function kirp(g, poly, pay) {
@@ -21481,7 +21490,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     tpYeniCoz();
   }
   function tpYeniCoz() {
-    var Y = TPV.yeni, m = Y.sem; Y.co = !m.acik ? null : window.TuelsanCizimSembol.coz(Y.g, { esle: m.esle, mod: m.mod, daireKatman: m.daireKatman, etiket: m.etiket, f: Y.M.f, yaricap: Math.max(0.2, parseFloat(String(m.yaricap).replace(',', '.')) || 1), adlar: (S.P.aboneler || []).map(function (a) { return a.ad; }) });
+    var Y = TPV.yeni, m = Y.sem; Y.co = !m.acik ? null : window.TuelsanCizimSembol.coz(Y.g, { tekle: !!m.tekle, esle: m.esle, mod: m.mod, daireKatman: m.daireKatman, etiket: m.etiket, f: Y.M.f, yaricap: Math.max(0.2, parseFloat(String(m.yaricap).replace(',', '.')) || 1), adlar: (S.P.aboneler || []).map(function (a) { return a.ad; }) });
   }
   function tpYeniKatOku() { var Y = TPV.yeni; Y.katSec = Y.katSec || {}; main.querySelectorAll('[data-tpk]').forEach(function (c) { Y.katSec[c.dataset.tpk] = c.checked; }); }
   function tpYeniOzet() {
@@ -21494,9 +21503,11 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       return '<div class="olay"><div class="row" style="flex-wrap:wrap"><b>' + esc(ad) + '</b><span class="note">' + (var_ ? (m.aktar && x.pano ? 'yükleme tablosu yenilenir' : 'mevcut abone') : 'yeni abone') + '</span>' +
         (x.pano ? '' : '<span class="chip warn">pano yok: plan eklenir, tabloya aktarılmaz</span>') + (x.panoFazla ? '<span class="chip warn">' + (x.panoFazla + 1) + ' pano var, ilki alınır</span>' : '') + (x.adsiz ? '<span class="chip warn">sınırın içinde abone adı yok</span>' : '') + '</div>' +
         '<div class="note">' + esc(say) + '</div>' +
+        (Object.keys(x.kopya || {}).length ? '<div class="note" style="margin-top:4px"><span class="chip warn">üst üste: ' + esc(Object.keys(x.kopya).map(function (t) { return x.kopya[t] + ' ' + CS.AD[t].toLocaleLowerCase('tr'); }).join(', ')) + '</span> ' + (m.tekle ? 'bir kez alınıyor' : 'aynı yere iki kez konmuş; ikisi de sayılıyor') + '</div>' : '') +
         (et.length ? '<div class="note" style="margin-top:4px">Yazıdan cihaz olanlar: ' + et.map(function (e) { return '<b>' + esc(e.s) + '</b> → ' + esc(CS.AD[e.t]) + (e.supheli ? ' <span class="chip warn">iki prize de yakın, kontrol edin</span>' : ''); }).join(' · ') + '</div>' : '') +
         (x.etiket.bos.length ? '<div class="note" style="margin-top:4px"><span class="chip warn">yanında priz bulunamayan yazı: ' + esc(x.etiket.bos.join(', ')) + '</span></div>' : '') + '</div>';
     }).join('');
+    if (Y.co.kopya) h += '<label class="chk"><input type="checkbox" data-ts="tekle"' + (m.tekle ? ' checked' : '') + '> Üst üste binen sembolleri bir kez al</label>';
     if (Y.co.disarida) h += '<p class="note"><span class="chip warn">' + Y.co.disarida + ' sembol daire sınırlarının dışında: alınmaz</span></p>';
     return h;
   }
@@ -21526,7 +21537,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var Y = TPV.yeni; if (!Y) return; var m = Y.sem, k = t.dataset.ts, v = t.type === 'checkbox' ? t.checked : t.value;
     if (/^esle:/.test(k)) { var ad = k.slice(5); m.esle[ad] = v; m.ta.bloklar.forEach(function (b) { if (b.ad === ad) { b.tur = v; b.bilinmiyor = false; } }); } else m[k] = v;
     tpYeniKatOku();
-    if (/^(yaricap|aktar|hedef|anahtar|telTv|banyo|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
+    if (/^(yaricap|aktar|tekle|hedef|anahtar|telTv|banyo|giris)$/.test(k)) { tpYeniCoz(); var o = $('#tpYeniOzet'); if (o) o.innerHTML = tpYeniOzet(); return; }
     tpYeniHazirla(); var kay = main.querySelector('#tpYeniSem .scroll'), st = kay ? kay.scrollTop : 0; render(); kay = main.querySelector('#tpYeniSem .scroll'); if (kay) kay.scrollTop = st;
   }
   function tpYon(pl, q) { var Mi = tpMimari(pl); if (Mi) window.TuelsanDuzen.yonDuzelt(Mi, q); }   // v200
