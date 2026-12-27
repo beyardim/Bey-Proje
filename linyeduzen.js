@@ -190,6 +190,35 @@
     for (var i = 1; i <= adet; i++) { var x = r3(q.x + u[0] * ar * i), y = r3(q.y + u[1] * ar * i); if ((bosK && !duvarda(x, y)) || (n && D.some(function (d) { return Math.hypot(d.x - x, d.y - y) < d.w / 2 + 0.1; })) || (Mi && (x < 0 || y < 0 || x > Mi.W || y > Mi.H)) || pl.semboller.some(function (z) { return z !== q && Math.hypot(z.x - x, z.y - y) < 0.2; })) { at++; continue; } out.push({ x: x, y: y, r: q.r }); }
     return { yer: out, atlanan: at, aralik: ar };
   }
-  var api = { paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
+  // ------------------------------------------------------------------ v241: SİMETRİK (arka arkaya) SEMBOL
+  function yonu(q) { if (q.r == null || q.r === '') return null; var a = q.r * Math.PI / 180, n = [Math.round(Math.cos(a) * 1e6) / 1e6, Math.round(Math.sin(a) * 1e6) / 1e6]; return n; }
+  // p noktası n yönüne bakan bir duvar yüzünün üstünde mi (uçtan 3 cm içeride)
+  function yuzde(Mi, p, n) { return Kt().duvarlar(Mi).some(function (d) { var ux = (d[2] - d[0]) / d[4], uy = (d[3] - d[1]) / d[4]; if (Math.abs(ux * n[0] + uy * n[1]) > 0.05) return false; var s = (p[0] - d[0]) * ux + (p[1] - d[1]) * uy; return s >= 0.03 && s <= d[4] - 0.03 && Math.abs((p[0] - d[0]) * uy - (p[1] - d[1]) * ux) < 0.012; }); }
+  // duvarın öbür yüzündeki tam karşılık. Dönüş: { x, y, r } | null (karşısı oda değil ya da duvar bitmiş)
+  function karsi(pl, Mi, q) {
+    var n = yonu(q); if (!n || !Mi) return null; var D = Dz(), en = null, od = function (p) { return D.odaNo(Mi, p[0] - n[0] * 0.15, p[1] - n[1] * 0.15, 0) >= 0; }, P = function (v) { return [r3(q.x - n[0] * v), r3(q.y - n[1] * v)]; };
+    Kt().duvarlar(Mi).forEach(function (d) { var ux = (d[2] - d[0]) / d[4], uy = (d[3] - d[1]) / d[4]; if (Math.abs(ux * n[0] + uy * n[1]) > 0.05) return; var s = (q.x - d[0]) * ux + (q.y - d[1]) * uy, v = (q.x - d[0]) * n[0] + (q.y - d[1]) * n[1]; if (s < 0.03 || s > d[4] - 0.03 || v < 0.03 || v > 0.6) return; if (od(P(v)) && (en == null || v < en)) en = v; });
+    if (en == null && od([q.x, q.y])) en = 0; if (en == null) return null; var p = P(en); return { x: p[0], y: p[1], r: Math.round((((q.r + 180) % 360) + 360) % 360 * 10) / 10 };
+  }
+  // q'nun arkasında, duvarın öbür yüzünde ve duvar boyunca en çok tol uzaktaki sembol
+  function karsidaki(pl, Mi, q, tol) {
+    var n = yonu(q), en = null; if (!n) return null; (pl.semboller || []).forEach(function (z) { if (z === q || (q.id && z.id === q.id)) return; var m = yonu(z); if (!m || m[0] * n[0] + m[1] * n[1] > -0.99) return; var v = (q.x - z.x) * n[0] + (q.y - z.y) * n[1], u = Math.abs(-(q.x - z.x) * n[1] + (q.y - z.y) * n[0]); if (v < -0.005 || v > 0.6 || u > tol) return; if (!en || u < en.u) en = { z: z, u: u }; }); return en && en.z;
+  }
+  function eslenik(q, z) { var n = yonu(q), t = [-n[1], n[0]], d = (z.x - q.x) * t[0] + (z.y - q.y) * t[1]; return { x: r3(q.x + t[0] * d), y: r3(q.y + t[1] * d) }; }
+  // yerleştirirken / sürüklerken: karşıdaki sembolün tam hizasına oturur. Dönüş: karşıdaki sembol | null
+  function simetriOturt(pl, Mi, q, tol) { var z = Mi && karsidaki(pl, Mi, q, tol || 0.25); if (!z) return null; var p = eslenik(q, z); if (!yuzde(Mi, [p.x, p.y], yonu(q))) return null; q.x = p.x; q.y = p.y; return z; }
+  // plandaki hafif kaymış çiftler (aynı türden, en çok tol) tam karşılıklı olur; bağlı hattın ayağı sembolle birlikte kayar. sec: yalnız bu semboller (verilmezse yalnız priz ve cihazlar; anahtar ve zilin yeri kapıya bağlıdır). Dönüş: { say, kalan }
+  function simetriHizala(pl, Mi, tol, sec) {
+    var C = Cd(), K = Kt(), bit = [], say = 0, kalan = 0; if (!Mi) return { say: 0, kalan: 0 }; var bagli = function (q) { return q.id && ((pl.cad || {}).baglar || []).some(function (b) { return b.hedef.tip === 'sembol' && b.hedef.id === q.id; }); };
+    pl.semboller.forEach(function (q) { if (bit.indexOf(q) >= 0) return; var z = karsidaki(pl, Mi, q, tol || 0.25); if (!z || bit.indexOf(z) >= 0 || (sec && sec.indexOf(q) < 0 && sec.indexOf(z) < 0) || (K.TUR[z.t] || {}).g !== (K.TUR[q.t] || {}).g || (!sec && !/^(priz|priz3|cihaz)$/.test((K.TUR[q.t] || {}).g))) return; bit.push(q, z);
+      var a = bagli(q) && !bagli(z) ? z : bagli(z) && !bagli(q) ? q : z, b = a === z ? q : z, dene = function (a, b) {
+        var p = eslenik(a, b), dx = p.x - a.x, dy = p.y - a.y; if (Math.hypot(dx, dy) < 0.0015) return 2; if (!yuzde(Mi, [p.x, p.y], yonu(a))) return 0; var yed = anlik(pl), ks = dx ? 0 : 1, nz = yonu(a), H = ((pl.cad || {}).hatlar || []).filter(function (h) { return h.linye && h.linye.no === a.l; }), N = {};
+        // sembolden duvara dik giden ayağın bütün noktaları birlikte kayar
+        H.forEach(function (h) { h.pts.forEach(function (w) { var u = Math.abs(ks ? w[1] - a.y : w[0] - a.x), v = Math.abs((w[0] - a.x) * nz[0] + (w[1] - a.y) * nz[1]); if (u < 0.005 && v < 0.6) N[key(w)] = 1; }); }); var eg0 = egri(H); H.forEach(function (h) { h.pts.forEach(function (w) { if (N[key(w)]) { w[0] = r3(w[0] + dx); w[1] = r3(w[1] + dy); } }); }); ((pl.cad || {}).dugumler || []).forEach(function (d) { if (N[key([d.x, d.y])] && d.dallar.some(function (x) { var h = C.hatBul(pl, x.hat); return h && h.linye && h.linye.no === a.l; })) { d.x = r3(d.x + dx); d.y = r3(d.y + dy); } });
+        var i = pl.semboller.indexOf(a); a.x = p.x; a.y = p.y; if (egri(H) > eg0) { var g = JSON.parse(yed); Object.assign(pl.semboller[i], g[0][i]); if (g[1]) pl.cad = g[1]; return 0; } return 1; };
+      var s = dene(a, b); if (!s) s = dene(b, a); if (s === 1) say++; else if (!s) kalan++; }); return { say: say, kalan: kalan };
+  }
+  function egri(H) { var n = 0; H.forEach(function (h) { if (!h.lamba) for (var i = 1; i < h.pts.length; i++) if (Math.abs(h.pts[i][0] - h.pts[i - 1][0]) > 0.004 && Math.abs(h.pts[i][1] - h.pts[i - 1][1]) > 0.004) n++; }); return n; }
+  var api = { karsi: karsi, simetriOturt: simetriOturt, simetriHizala: simetriHizala, paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
   if (nd) module.exports = api; else root.TuelsanLinyeDuzen = api;
 })(typeof window !== 'undefined' ? window : this);

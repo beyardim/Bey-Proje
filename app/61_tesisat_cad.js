@@ -265,13 +265,14 @@
     if (sbTus(e, pl)) return true;   // v184: serbest çizim klavye (Enter, Backspace, Delete)
     if (e.key === 'Escape' && CAD.par) { parBirak(); e.stopImmediatePropagation(); return true; }
     if (e.key === 'Escape') { if (CAD.surukle && CAD.surukle.tip === 'tut') { CAD.surukle = null; tpKomut(); tpCiz(); return true; } if (CAD.otoSec || CAD.tut) { CAD.otoSec = null; CAD.tut = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
+    if (e.key === 'Delete' && !cadAcik() && (TPV.pncrOto || CAD.sec.length && (TPV.secler || []).length)) { pncrSil(pl); return true; }
     if (!cadAcik() && !CAD.sec.length) return false;
     if (e.key === 'Enter') { if (TPV.arac === 'cad_cizim') { cadCizimBitir(pl); return true; } if (TPV.arac === 'cad_t') { cadTBitir(pl); return true; } if (TPV.arac === 'cad_offset') { cadOfsUygula(); return true; } }
     if (e.key === 'Backspace' && TPV.arac === 'cad_cizim' && CAD.cizim) { e.preventDefault(); CAD.par = null; CAD.cizim.pts.pop(); if (!CAD.cizim.pts.length) CAD.cizim = null; cadBilgi('Son nokta geri alındı'); tpCiz(); return true; }
     if (e.key === 'Backspace' && TPV.arac === 'cad_t' && CAD.t && CAD.t.pts.length) { e.preventDefault(); CAD.t.pts.pop(); tpCiz(); return true; }
     if (e.key === 'Delete') {
       if (TPV.arac === 'cad_grip' && CAD.grip) return cadGripSil();
-      if (CAD.sec.length) { geriIzle(); var ss = (TPV.secler || []).slice().sort(function (a, b) { return b - a; }), r = linHatSil(pl, CAD.sec.slice()); CAD.sec = []; if (ss.length) { ss.forEach(function (i) { tpSembolSil(pl, i); }); TPV.secler = []; tpSecAracYenile(); } if (cadSonuc(r)) { toast('Silindi' + (r.linyesiz ? ' · ' + r.linyesiz + ' sembol linyesiz kaldı' : r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
+      if (CAD.sec.length) { geriIzle(); var r = linHatSil(pl, CAD.sec.slice()); CAD.sec = []; if (cadSonuc(r)) { toast('Silindi' + (r.linyesiz ? ' · ' + r.linyesiz + ' sembol linyesiz kaldı' : r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
     }
     return false;
   }
