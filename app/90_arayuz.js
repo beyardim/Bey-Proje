@@ -693,7 +693,7 @@
         tpGrupKapat(); tpArac(b.dataset.a); main.querySelectorAll('.tp-grup').forEach(function (el) { el.classList.toggle('aktif', !!el.querySelector('.tp-menu [data-a="' + TPV.arac + '"]')); }); return; }
       case 'tpGrupAc': tpGrupAc(b.dataset.g); return;
       case 'tpAltSekme': { TPV.altSekme = b.dataset.s; main.querySelectorAll('#tpAlt [data-altsekme]').forEach(function (d) { d.hidden = d.dataset.altsekme !== TPV.altSekme; if (!d.hidden && d.dataset.altsekme === 'denetim') d.innerHTML = tpDenetimHtml([tpVeri().aktif]); });
-        main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); return; }
+        main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); pjSonuc(); return; }
       case 'tpPlanSec': tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
         render(); return;
       case 'tpYeniEkle': tpYeniEkle(); return;
@@ -753,6 +753,7 @@
         if (!yo.length) { TPV.yanOneri = null; toast('Önerilecek yeni sembol yok'); tpYan(); tpCiz(); return; } TPV.yanOneri = { plan: py.id, y: yo }; tpYan(); tpCiz(); return; }
       case 'tpYanEkle': { var pe = tpPlan(); if (!pe || !TPV.yanOneri || TPV.yanOneri.plan !== pe.id) return; geriIzle(); var nEk = TPV.yanOneri.y.length;
         TPV.yanOneri.y.forEach(function (q) { var yq = Object.assign({}, q); if (yq.t === 'yanbtn' || yq.t === 'cikis') tpYasla(pe, yq); pe.semboller.push(yq); }); TPV.yanOneri = null; tpDegisti(); toast(nEk + ' sembol eklendi'); return; }
+      case 'pjAcilOner': case 'pjSis': case 'pjMat': case 'pjAydPdf': case 'pjAydDxf': case 'pjYanPdf': case 'pjYanDxf': pjTik(b.dataset.act, b); return;
       case 'tpYanKapat': { TPV.yanOneri = null; tpYan(); tpCiz(); return; }
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }

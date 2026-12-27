@@ -18,7 +18,7 @@
   //   tipKod: armatür tip yazısının harfi (elle çizimde J20W tavan, C20W aplik, N3x20W avize) — büro alışkanlığı, profilden değiştirilir
   var CIZIM = { renk: { isik: ['#c2187a', 6], priz: ['#a07800', 2], ozel: ['#1f4fd1', 5], sembol: ['#e03131', 1], tip: ['#0e8a96', 4], numara: ['#e03131', 1] },
     katman: { isik: '1-Lamba', priz: '2-Priz', ozel: '2-Priz', sembol: '5-zil', tip: '3-Tek.Yazı', numara: 'elk', pano: '2-Priz', buat: '5-zil', zayif: 'TELEFON' },
-    tipKod: { lamba: 'J', aplik: 'B2', etanjL: 'C', spot: 'S', avize: 'N' } };
+    tipKod: { lamba: 'J', aplik: 'B2', etanjL: 'C', spot: 'S', avize: 'N', ledpanel: 'P', lineer: 'F' } };
   function cizimProfil(pl) {
     var u = (pl && pl.profil) || {}, o = JSON.parse(JSON.stringify(CIZIM));
     ['katman', 'tipKod'].forEach(function (k) { if (u[k] && typeof u[k] === 'object') Object.keys(u[k]).forEach(function (a) { if (u[k][a] != null && String(u[k][a]).trim() !== '') o[k][a] = String(u[k][a]).trim(); }); });

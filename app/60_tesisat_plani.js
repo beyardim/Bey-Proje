@@ -247,7 +247,7 @@
     var O = tpOdalar(pl), ay = tpAydAyar(pl), L = S.P.aydinlatma = S.P.aydinlatma || [], yeni = 0, gun = 0;
     O.forEach(function (o) {
       if (o.A < 1.5) return;
-      var m = tpAydSatir(pl, o), arm = tpIslak(o.isim) ? ay.armIslak : ay.arm, ar = ARMATUR.filter(function (q) { return q[0] === arm; })[0];
+      var m = tpAydSatir(pl, o), arm = tpArmSec(pl, o), ar = ARMATUR.filter(function (q) { return q[0] === arm; })[0];
       if (!m) {
         var e = tpAydE(o.isim);
         var kid = tpIslak(o.isim) ? ay.katIslak : ay.kat, ka = kid ? aydKatalog().filter(function (q) { return q.id === kid; })[0] : null;
@@ -267,11 +267,16 @@
     O.forEach(function (o) {
       var m = tpAydSatir(pl, o); if (!m || !ay) return;
       var r = ay.satirlar.filter(function (q) { return q.i === S.P.aydinlatma.indexOf(m); })[0]; if (!r || !(r.n > 0)) return;
-      var smax = (r.shr || H.KURAL.tablo('aydinlatma.shr')) * (r.h > 0 ? r.h : 2.3), y = K.odaYerlesim(Mi, o, r.n, smax), t = tpIslak(o.isim) ? 'etanjL' : 'lamba';
+      var y = tpYerles(Mi, o, r), t = tpIslak(o.isim) ? 'etanjL' : tpArmTur(r.tip || m.tip);
       y.p.forEach(function (p) { var q = { t: t, x: p[0], y: p[1], oto: 'ayd', oda: o.anahtar, W: r.W || undefined }; q.l = tpLinyeSec(pl, t); pl.semboller.push(q); top++; });
     });
     return top;
   }
+  // v227: armatür seçilmemişse işyeri mahallerinde uygun tür (büro, mağaza: 60x60 panel; otopark, depo, teknik hacim: etanj)
+  function tpIsyeri(ad) { var a = String(ad || '').toLocaleLowerCase('tr'); return /ofis|büro|toplantı|yönetim|derslik|sınıf|mağaza|dükkan|market|satış alan|muayene|resepsiyon/.test(a) ? 'panel' : /otopark|garaj|kazan|jeneratör|depo|teknik|atölye/.test(a) ? 'etanj' : ''; }
+  function tpYerles(Mi, o, r) { return window.TuelsanKat.odaYerlesim(Mi, o, r.n, (r.shr || H.KURAL.tablo('aydinlatma.shr')) * (r.h > 0 ? r.h : 2.3), !!tpIsyeri(o.isim) && r.n > 2); }
+  function tpArmSec(pl, o) { var ay = tpAydAyar(pl), a = String(o.isim || '').toLocaleLowerCase('tr'); if (tpIslak(a)) return ay.armIslak; if (!(pl.ayd || {}).arm) { var iy = tpIsyeri(a); if (iy === 'panel') return 'LED panel 60x60 (40 W)'; if (iy) return 'LED etanj 120 cm (36 W)'; } return ay.arm; }
+  function tpArmTur(t) { t = String(t || '').toLocaleLowerCase('tr'); return /etanj/.test(t) ? 'etanjL' : /panel|kare|600.?x?.?600/.test(t) ? 'ledpanel' : /lineer|floresan|fluoresan/.test(t) && !/yuvarlak/.test(t) ? 'lineer' : 'lamba'; }   // v227
   function tpAydHtml(pl) {
     var Mi = tpMimari(pl); if (!Mi) return '';
     var O = tpOdalar(pl), ay = tpAydAyar(pl), i0 = tpVeri().aktif, R = S.R && S.R.aydin;
@@ -289,11 +294,11 @@
     var topA = 0, topP = 0, bekW = 0;
     O.forEach(function (o) {
       var m = tpAydSatir(pl, o), r = m && R ? R.satirlar.filter(function (q) { return q.i === S.P.aydinlatma.indexOf(m); })[0] : null, e = tpAydE(o.isim);
-      var yer = r && r.n ? window.TuelsanKat.odaYerlesim(Mi, o, r.n, (r.shr || H.KURAL.tablo('aydinlatma.shr')) * (r.h > 0 ? r.h : 2.3)) : null; if (yer) bekW += yer.p.length * (r.W || 0); topA += o.A; if (r && r.P) topP += r.P;
+      var yer = r && r.n ? tpYerles(Mi, o, r) : null; if (yer) bekW += yer.p.length * (r.W || 0); topA += o.A; if (r && r.P) topP += r.P;
       var adK = !o.ad || ((pl.temiz || {}).odaAd || []).some(function (q) { return q.x === o.ic[0] && q.y === o.ic[1]; });   // v150: adsız (ya da adını sizin verdiğiniz) oda: ad yazılabilir
       h += '<tr><td>' + (adK ? '<input class="tp-odaad" style="width:9em" data-tpodaad="' + O.indexOf(o) + '" value="' + esc(o.ad || '') + '" placeholder="' + esc(o.isim) + ': ad yazın" aria-label="Oda adı">' : '<b>' + esc(tpOdaAd(pl, o)) + '</b>') + (o.dikdortgen ? '' : ' <span class="note" title="Dikdörtgen değil: a × b aynı alan ve çevreli eşdeğer dikdörtgen">≈</span>') + '</td><td class="n">' + sayi(o.A, 2) + '</td><td class="n">' + sayi(o.a, 2) + ' × ' + sayi(o.b, 2) + '</td>' +
-        '<td class="n">' + (r && r.E ? sayi(r.E) : e.E != null ? sayi(e.E) : '—') + (m && m.eKay ? '<span class="note" title="' + esc(m.eKay) + '"> *</span>' : '') + '</td><td>' + esc(m ? m.tip : (tpIslak(o.isim) ? ay.armIslak : ay.arm)) + '</td><td class="n">' + (r && r.phi ? sayi(r.phi) : '—') + '</td><td class="n">' + (r && r.k != null ? sayi(r.k, 2) : '—') + '</td>' +
-        '<td class="n"><b>' + (r && r.n != null ? r.n : '—') + '</b></td><td class="n"' + (yer && yer.artis ? ' title="Armatür aralığı SHR × h sınırını aşmasın diye ' + yer.artis + ' armatür eklendi"' : '') + '>' + (yer ? yer.nx + ' × ' + yer.ny + (yer.artis ? ' (+' + yer.artis + ')' : '') : '—') + '</td><td class="n">' + (r && r.P ? sayi(r.P) : '—') + '</td><td class="n">' + sayi(12 * o.A) + '</td>' +
+        '<td class="n">' + (r && r.E ? sayi(r.E) : e.E != null ? sayi(e.E) : '—') + (m && m.eKay ? '<span class="note" title="' + esc(m.eKay) + '"> *</span>' : '') + '</td><td>' + esc(m ? m.tip : tpArmSec(pl, o)) + '</td><td class="n">' + (r && r.phi ? sayi(r.phi) : '—') + '</td><td class="n">' + (r && r.k != null ? sayi(r.k, 2) : '—') + '</td>' +
+        '<td class="n"><b>' + (r && r.n != null ? r.n : '—') + '</b></td><td class="n"' + (yer && yer.artis ? ' title="Aralık sınırı ve dolu sıra için ' + yer.artis + ' armatür eklendi"' : '') + '>' + (yer ? yer.nx + ' × ' + yer.ny + (yer.artis ? ' (+' + yer.artis + ')' : '') : '—') + '</td><td class="n">' + (r && r.P ? sayi(r.P) : '—') + '</td><td class="n">' + sayi(12 * o.A) + '</td>' +
         '<td>' + (m ? (r && r.tamam ? '<span class="chip ok">hesapta</span>' : '<span class="chip warn">eksik: ' + esc(r ? r.eksik.join(', ') : '') + '</span>') : '<span class="note">aktarılmadı</span>') + '</td></tr>';
     });
     h += '<tr class="ayd-top"><td><b>TOPLAM</b></td><td class="n"><b>' + sayi(topA, 1) + '</b></td><td colspan="7"></td><td class="n"><b>' + (topP ? sayi(topP) : '—') + '</b></td><td class="n">' + sayi(12 * topA) + '</td><td></td></tr></tbody></table></div>' +
@@ -709,12 +714,12 @@
     try { d = K.yanginDenetim(pl, Mi); } catch (e) { console.error(e); return ''; }
     var h = '';
     var var_ = (pl.semboller || []).some(function (q) { var T0 = K.TUR[q.t]; return T0 && T0.sis === 'yangin'; }) || (pl.semboller || []).some(function (q) { return q.t === 'yanpanel'; });
-    h += '<h3 style="margin:16px 0 6px">Yangın algılama</h3>';
+    h += '<h3 style="margin:0 0 6px">' + esc(pl.ad || 'Bu plan') + '</h3>';
     h += '<details class="acilir" style="margin-bottom:6px"><summary class="btn sm">Yangın cihazı öner ▾</summary><div class="acilir-ic"><button type="button" class="btn sm" data-act="tpYanOner" data-ne="dedektor" title="Her odaya mahal türüne göre (mutfak: ısı, ıslak hacim: yok) algılama yarıçapını sağlayan dedektör">Dedektör öner</button>' +
       '<button type="button" class="btn sm" data-act="tpYanOner" data-ne="buton" title="Kaçış kapılarının yanına (bina dışına ya da merdivene açılan) 1,2 m yükseklikte">İhbar butonu öner</button>' +
       '<button type="button" class="btn sm" data-act="tpYanOner" data-ne="siren" title="Hol / koridora; tahmini ses düzeyi yetmeyen odalara ek">Siren öner</button>' +
       '<button type="button" class="btn sm" data-act="tpYanOner" data-ne="cikis" title="Kaçış kapılarının üstüne">Çıkış armatürü öner</button></div></details>';
-    if (TPV.yanOneri && TPV.yanOneri.plan === pl.id) h += '<div class="banner" style="margin:0 0 8px">' + TPV.yanOneri.y.length + ' sembol önerildi (planda kesikli). <button type="button" class="btn sm pri" data-act="tpYanEkle">Plana ekle</button> <button type="button" class="btn sm" data-act="tpYanKapat">Vazgeç</button></div>';
+    if (TPV.yanOneri && TPV.yanOneri.plan === pl.id) h += tpOneriBant();
     if (!var_) return h + '<p class="note" style="margin:0">Planda yangın algılama cihazı yok. Öneri düğmeleriyle başlayabilir ya da araç çubuğundan elle yerleştirebilirsiniz.</p>';
     var tipAd = { duman: 'duman', isi: 'ısı', yok: 'dedektör konmaz' };
     h += '<div class="scroll"><table><thead><tr><th>Mahal</th><th class="n">Alan (m²)</th><th>Dedektör türü</th><th class="n">Dedektör</th><th class="n" title="Odanın algılama yarıçapı içinde kalan oranı (EN 54-14 6.5.2)">Kapsama</th><th class="n" title="Odanın en uzak noktasından en yakın ihbar butonuna yürüme (TS CEN/TS 54-14: ≤ 30 m)">Butona yürüme</th><th class="n" title="Tahmini siren düzeyi (EN 54-14 6.6: ≥ 65 dB(A), yatak odası ≥ 75)">Siren</th></tr></thead><tbody>' +
@@ -821,7 +826,7 @@
       h += '<p class="note" style="margin:6px 0 0">Bu cihazlar zayıf akım kolon şemasına bağlı panonun (' + esc(tpAboneAd(pl) || '—') + ') satırından aktarılır; karşılaştırma Zayıf akım sekmesinde.</p>';
       h += tpCihazListeHtml(pl);
     }
-    h += tpYanginHtml(pl);
+    pjSonuc();
     var ab = tpHedef(pl);
     h += '<div class="row" style="margin-top:12px;flex-wrap:wrap;gap:8px"><button class="btn sm' + (TPV.onay ? ' dan' : ' pri') + '" data-act="tpAktar" type="button"' + (!L1.length || !ab ? ' disabled' : '') + '>' + (TPV.onay ? 'Onayla: ' + esc(tpAboneAd(pl)) + ' yükleme tablosu değişecek' : 'Yükleme tablosuna aktar → ' + esc(tpAboneAd(pl) || 'abone seçin')) + '</button>' +
       '<label class="chk" id="tpOtoEt" title="' + (pl.linyeHat ? '' : 'Önce bir kez elle aktarın') + '"><input type="checkbox" data-act="tpOtoAktar"' + (pl.otoAktar ? ' checked' : '') + (pl.linyeHat && ab ? '' : ' disabled') + '> Plan değişince otomatik aktar</label></div>' +
@@ -926,10 +931,10 @@
   }
   function tpKatmanKatVarsayilan(M) { var MK = (S.M || {}).katmanKat || {}, o = {}; (M.katmanlar || []).forEach(function (k) { if (MK[k.ad]) o[k.ad] = MK[k.ad]; }); return o; }   // v154
   // v160: araç grupları (açılır menü). Grubun son kullanılan aracı düğmede görünür; ▾ diğerlerini açar.
-  var TP_GRUP = [['priz', 'Priz', ['priz', 'etanj', 'priz3']], ['isik', 'Aydınlatma', ['lamba', 'avize', 'aplik', 'etanjL', 'spot']], ['anahtar', 'Anahtar', ['anahtar', 'komutator', 'vaviyen']],
+  var TP_GRUP = [['priz', 'Priz', ['priz', 'etanj', 'priz3']], ['isik', 'Aydınlatma', ['lamba', 'ledpanel', 'lineer', 'avize', 'aplik', 'etanjL', 'spot', 'acil', 'cikis']], ['anahtar', 'Anahtar', ['anahtar', 'komutator', 'vaviyen']],
     ['cihaz', 'Cihaz', ['firin', 'ocak', 'bulasik', 'camasir', 'kurutma', 'klima', 'kombi', 'termosifon', 'suisitici']], ['ilet', 'Zayıf akım', ['data', 'tel', 'tv', 'fo', 'diafon', 'diafonbtn', 'zil', 'zilbtn', 'kamera']],
     ['yangin', 'Yangın', ['dedektor', 'isidedektor', 'yanbtn', 'siren', 'cikis']], ['kutu', 'Kutular', ['zpano', 'ktk', 'btk', 'telkutu', 'tvkutu', 'zkolon', 'yanpanel', 'nvr']]];
-  var TP_ZE = { data: 'Data', tel: 'Telefon', tv: 'TV', fo: 'F/O', diafon: 'Diafon', diafonbtn: 'Kapı paneli', zil: 'Zil', zilbtn: 'Zil butonu', dedektor: 'Duman ded.', isidedektor: 'Isı ded.', kamera: 'Kamera', nvr: 'NVR', yanbtn: 'İhbar butonu', siren: 'Siren', cikis: 'Çıkış', zkolon: 'Zayıf kolon', zpano: 'Zayıf a. panosu', ktk: 'KTK', btk: 'BTK', telkutu: 'Tel. kutusu', tvkutu: 'TV kutusu', yanpanel: 'Yangın paneli' };
+  var TP_ZE = { data: 'Data', tel: 'Telefon', tv: 'TV', fo: 'F/O', diafon: 'Diafon', diafonbtn: 'Kapı paneli', zil: 'Zil', zilbtn: 'Zil butonu', dedektor: 'Duman ded.', isidedektor: 'Isı ded.', kamera: 'Kamera', nvr: 'NVR', yanbtn: 'İhbar butonu', siren: 'Siren', cikis: 'Çıkış', acil: 'Acil armatür', zkolon: 'Zayıf kolon', zpano: 'Zayıf a. panosu', ktk: 'KTK', btk: 'BTK', telkutu: 'Tel. kutusu', tvkutu: 'TV kutusu', yanpanel: 'Yangın paneli' };
   function tpAracAd(k) { var K = window.TuelsanKat, T0 = K.TUR[k]; return TP_ZE[k] || (T0 ? (T0.kisa && T0.g === 'cihaz' ? T0.ad : T0.kisa || T0.ad.replace(/ \(.*$/, '')) : k); }
   function tpGrupHtml(ar) {
     var K = window.TuelsanKat; TPV.grupSon = TPV.grupSon || {};
@@ -954,7 +959,7 @@
     var n = function (k, et, not) { return alan(et, yol + k, { num: 1, ph: sy(P0[k]), not: not }); };
     var ZS = window.TuelsanKat.ZSIS, zk = Object.keys(ZS);
     var katAd = { isik: 'Aydınlatma linyesi', priz: 'Priz linyesi', ozel: 'Cihaz linyesi', sembol: 'Semboller', tip: 'Armatür tip yazısı', numara: 'Linye numarası', pano: 'Pano', buat: 'Buat', zayif: 'Zayıf akım (tümü)' };
-    var tipAd = { lamba: 'Tavan armatürü', aplik: 'Aplik', etanjL: 'Etanj armatür', spot: 'Spot', avize: 'Avize' };
+    var tipAd = { lamba: 'Tavan armatürü', aplik: 'Aplik', etanjL: 'Etanj armatür', spot: 'Spot', avize: 'Avize', ledpanel: 'LED panel', lineer: 'Lineer armatür' };
     var renkAd = { isik: 'Aydınlatma linyesi', priz: 'Priz linyesi', ozel: 'Cihaz linyesi', sembol: 'Semboller', tip: 'Tip yazısı', numara: 'Linye numarası' };
     var MP = (S.M || {}).cizimProfil, dolu = tpProfilDolu(pl.profil);
     return '<details class="panel uzman" style="margin-top:16px" id="tpProfil"' + (S.tpProfilAcik ? ' open' : '') + '><summary><h3 style="display:inline">Çizim profili (proje stili)</h3> <span class="note">' + (dolu ? 'bu planda değiştirilmiş' : 'varsayılan') + '</span></summary>' +
@@ -1045,8 +1050,8 @@
       '<div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
     // v160: çizimin altında sekmeli panel (Linyeler / Denetim / Pafta); ayarlar, profil, mimari temizleme ve odalar kapalı "Plan ayarları" çekmecesinde
     var sk = TPV.altSekme || 'linye', sb = function (k, ad) { return '<button type="button" class="btn sm' + (sk === k ? ' pri' : ' ikincil') + '" data-act="tpAltSekme" data-s="' + k + '" aria-pressed="' + String(sk === k) + '">' + ad + '</button>'; };
-    h += '<section class="panel" style="margin-top:12px" id="tpAlt"><div class="row" style="gap:6px;margin-bottom:10px" role="tablist">' + sb('linye', 'Linyeler') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
-      '<div data-altsekme="linye"' + (sk === 'linye' ? '' : ' hidden') + '><div id="tpLinye"></div></div>' +
+    h += '<section class="panel" style="margin-top:12px" id="tpAlt"><div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap" role="tablist">' + sb('linye', 'Linyeler') + sb('ayd', 'Aydınlatma') + sb('yangin', 'Yangın algılama') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
+      '<div data-altsekme="linye"' + (sk === 'linye' ? '' : ' hidden') + '><div id="tpLinye"></div></div>' + '<div data-altsekme="ayd"' + (sk === 'ayd' ? '' : ' hidden') + '>' + pjAydHtml(pl, t.aktif) + '</div><div data-altsekme="yangin"' + (sk === 'yangin' ? '' : ' hidden') + '>' + pjYanHtml(pl) + '</div>' +
       '<div data-altsekme="denetim"' + (sk === 'denetim' ? '' : ' hidden') + '>' + (sk === 'denetim' ? tpDenetimHtml([t.aktif]) : '') + '</div>' +
       '<div data-altsekme="pafta"' + (sk === 'pafta' ? '' : ' hidden') + '><div class="row" style="margin-bottom:8px"><h3 style="margin:0;flex:1">Tesisat planı paftası</h3><button class="btn sm pri" data-act="tpPdf" type="button">PDF indir</button><button class="btn sm" data-act="tpDxf" type="button">DXF indir</button></div>' +
       '<p class="note" style="margin:0">Kuvvetli akım (pafta no T) ve zayıf akım (pafta no ZT) tesisat planı ayrı paftadır: mimari (gri), semboller, güzergâhlar, lejant ve tablo, projenin anteti ile. Proje paketine ve teslim dosyasına da eklenir.</p></div></section>' + tpAyarCekmece(ayarH, pl);
