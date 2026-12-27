@@ -495,7 +495,8 @@
   var TP_KATMAN = null;
   function tpMimariKatman(g, cv, pl, Mi, Mc, koyu, dpr) {
     var duvV = !!(Mi && !TPV.once && pl.temiz && pl.temiz.mod === 'elektrik' && Mi._duvIdx);
-    var k = [cv.width, cv.height, TPV.s, TPV.ox, TPV.oy, koyu ? 1 : 0, dpr, duvV ? 1 : 0, Mc ? (Mc.yazilar || []).filter(function (y) { return window.TuelsanKat.yaziGizli(pl, y); }).length : 0].join('|');
+    var yK = !TPV.once && Mc && Mc === Mi ? window.TuelsanKat.yaziKay(pl, Mi, function () { return tpLinyeler(pl); }, !!(TPV.surukle && TPV.surukle.oynadi)) : {};   // oda yazısı sembolden kaçar
+    var k = [JSON.stringify(yK), cv.width, cv.height, TPV.s, TPV.ox, TPV.oy, koyu ? 1 : 0, dpr, duvV ? 1 : 0, Mc ? (Mc.yazilar || []).filter(function (y) { return window.TuelsanKat.yaziGizli(pl, y); }).length : 0].join('|');
     var K = TP_KATMAN;
     if (!K || K.k !== k || K.Mc !== Mc || K.Mi !== Mi) {
       var c = K && K.cv && K.cv.width === cv.width && K.cv.height === cv.height ? K.cv : document.createElement('canvas');
@@ -508,7 +509,7 @@
       h.lineWidth = 1 * dpr; h.strokeStyle = koyu ? '#5b6472' : '#a7adb5'; h.beginPath();
       if (Mc) { var S0 = Mc.seg; for (var i = 0; i < S0.length; i += 5) { var x1 = S0[i], y1 = S0[i + 1], x2 = S0[i + 2], y2 = S0[i + 3]; if (!gor(x1, y1, x2, y2)) continue; h.moveTo(ox + x1 * sc, oy - y1 * sc); h.lineTo(ox + x2 * sc, oy - y2 * sc); } }
       h.stroke();
-      if (Mc) { h.fillStyle = koyu ? '#7d8796' : '#8a9096'; h.font = (11 * dpr) + 'px Inter, system-ui, sans-serif'; (Mc.yazilar || []).forEach(function (y) { if (window.TuelsanKat.yaziGizli(pl, y)) return; var p = tpEk(y.x, y.y), fs = y.h ? Math.max(7 * dpr, Math.min(16 * dpr, y.h * TPV.s * 1.1)) : 11 * dpr; if (y.h && y.h * TPV.s < 3) return; if (p[0] > c.width || p[1] + fs < 0 || p[1] - 2 * fs > c.height || p[0] + String(y.s).length * fs < 0) return; h.font = fs + 'px Inter, system-ui, sans-serif'; h.fillText(y.s, p[0], p[1]); }); }
+      if (Mc) { h.fillStyle = koyu ? '#7d8796' : '#8a9096'; h.font = (11 * dpr) + 'px Inter, system-ui, sans-serif'; (Mc.yazilar || []).forEach(function (y, yi) { if (window.TuelsanKat.yaziGizli(pl, y)) return; var p = yK[yi] ? tpEk(yK[yi][0], yK[yi][1]) : tpEk(y.x, y.y), fs = y.h ? Math.max(7 * dpr, Math.min(16 * dpr, y.h * TPV.s * 1.1)) : 11 * dpr; if (y.h && y.h * TPV.s < 3) return; if (p[0] > c.width || p[1] + fs < 0 || p[1] - 2 * fs > c.height || p[0] + String(y.s).length * fs < 0) return; h.font = fs + 'px Inter, system-ui, sans-serif'; h.fillText(y.s, p[0], p[1]); }); }
       if (duvV) { h.strokeStyle = koyu ? '#9aa3b0' : '#5f6670'; h.lineWidth = 1.6 * dpr; h.beginPath(); Mi._duvIdx.forEach(function (q) { var x1 = Mi.seg[q * 5], y1 = Mi.seg[q * 5 + 1], x2 = Mi.seg[q * 5 + 2], y2 = Mi.seg[q * 5 + 3]; if (!gor(x1, y1, x2, y2)) return; h.moveTo(ox + x1 * sc, oy - y1 * sc); h.lineTo(ox + x2 * sc, oy - y2 * sc); }); h.stroke(); }
       K = TP_KATMAN = { k: k, Mc: Mc, Mi: Mi, cv: c };
     }
