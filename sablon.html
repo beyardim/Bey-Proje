@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
 <meta name="bey-surum" content="%%SURUM%%">
-<script>window.BEY_SURUM="%%SURUM%%";</script>
+<script>window.BEY_SURUM="%%SURUM%%";document.documentElement.lang="tr";</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -1028,6 +1028,14 @@ body.ana-acik .toast { z-index: 2100 }
 .ana-sec { position: relative } .ana-sec.a5 { color: #0E7490 } .ana-sec.a5:hover, .ana-sec.a5:focus-visible { border-color: #0E7490; box-shadow: 0 10px 26px rgba(14,116,144,.2) }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .ana-sec.a5 { color: #22D3EE } } :root[data-theme="dark"] .ana-sec.a5 { color: #22D3EE }
 .is-rozet { position: absolute; top: 14px; right: 14px; font: 600 12px/1 var(--f-sans); padding: 6px 10px; border-radius: 999px; background: var(--bad-soft); color: var(--bad) } .is-rozet[hidden] { display: none }
+/* v226: kompanzasyon ve paratoner */
+.km-ay { display: grid; grid-template-columns: 92px repeat(3, minmax(0, 1fr)) minmax(0, 1.5fr) 34px; gap: 6px 8px; align-items: center; font-size: 13px } .km-ay + .km-ay { margin-top: 7px } .km-ay > b { font-size: 12px; color: var(--yazi-2); font-weight: 600; line-height: 1.3 } .km-ay input { width: 100%; min-width: 0; box-sizing: border-box; min-height: 34px; font: inherit; font-size: 14px; color: var(--yazi); background: var(--panel); border: 1px solid var(--kenar); border-radius: 8px; padding: 5px 8px; text-align: right } .km-ay input[data-km-ay$=".ay"] { text-align: left } .km-ay output { font-size: 12.5px; line-height: 1.35; color: var(--yazi-2) } .km-ay output.as { color: var(--bad); font-weight: 600 } .km-ay .icon { min-width: 34px; min-height: 34px }
+.km-kpi { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px } .km-kpi div { border: 1px solid var(--kenar); border-radius: 10px; padding: 11px 13px; background: var(--panel) } .km-kpi span { display: block; font-size: 12.5px; color: var(--yazi-2) } .km-kpi b { display: block; font-size: 21px; line-height: 1.25; color: var(--yazi); overflow-wrap: anywhere } .km-kpi .as b { color: var(--bad) }
+.km-msj { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; font-size: 13.5px; line-height: 1.45 } .km-msj li { border-left: 3px solid var(--kenar); padding: 4px 10px; color: var(--yazi) } .km-msj li.u { border-color: var(--warn) }
+.km-t { width: 100%; border-collapse: collapse; font-size: 13px } .km-t th, .km-t td { padding: 6px 8px; border-bottom: 1px solid var(--kenar); text-align: right } .km-t th { font-size: 12px; color: var(--yazi-2); font-weight: 600; background: none; text-transform: none; letter-spacing: 0 } .km-t th:first-child, .km-t td:first-child { text-align: left } .km-t.mal td:first-child { overflow-wrap: anywhere } .km-svg svg { width: 100%; height: auto; display: block } .km-cizim { overflow-x: auto; border: 1px solid var(--kenar); border-radius: 10px; padding: 8px; background: var(--panel) } .km-cizim svg { min-width: 620px; width: 100%; height: auto; display: block } .km-cizim.sema line.k-sema_faz { stroke: #d79600 } .km-cizim.sema line.k-sema_etiket { stroke: var(--sema-sayac) } .km-son > .is-kutu + .is-kutu { margin-top: 14px }
+#kmSonuc > .is-kutu + .is-kutu { margin-top: 14px } .prt-ust { display: flex; align-items: center; gap: 14px; padding: 8px 14px; border-bottom: 1px solid var(--kenar) } .prt-ust .ana-geri { position: static } .prt-ust b { flex: 1; font-size: 16px; color: var(--yazi) } .prt-ust .og-f { flex: 0 1 340px } #prtSayfa { flex: 1; min-height: 0 } #prtSayfa iframe { width: 100%; height: 100%; border: 0; display: block }
+.ana:has(> .prt-kart:not([hidden])) { padding: 0; overflow: hidden; align-items: stretch } .ana-kart.og-kart.prt-kart:not([hidden]) { width: 100%; height: 100dvh; margin: 0; padding: 0; border: 0; border-radius: 0; box-shadow: none; display: flex; flex-direction: column }
+@media (max-width: 820px) { .km-ay { grid-template-columns: repeat(3, minmax(0, 1fr)) 34px; border-bottom: 1px solid var(--kenar); padding-bottom: 8px } .km-ay.bas { display: none } .km-ay input { font-size: 16px; min-height: 40px; padding: 5px 6px } .km-ay input[data-km-ay$=".ay"] { padding: 5px 4px; font-size: 15px } .km-ay input[data-km-ay$=".ay"] { grid-column: 1 } .km-ay output { grid-column: 2 / 4; grid-row: 1 } .km-ay .icon { grid-column: 4; grid-row: 1 } .prt-ust { flex-wrap: wrap; gap: 6px 10px; padding: 6px 10px } .prt-ust b { font-size: 14px } .prt-ust .og-f { flex: 1 1 100% } }
 /* v225: İş Takibi */
 .is-sek { display: flex; gap: 6px; border-bottom: 1px solid var(--kenar); margin-bottom: 16px } .is-sek button { flex: 0 1 auto; background: none; border: 0; border-bottom: 3px solid transparent; padding: 10px 14px; font: 600 15px/1.2 var(--f-sans); color: var(--yazi-2); cursor: pointer; min-height: 44px } .is-sek button[aria-selected=true] { color: var(--marka); border-color: var(--marka) }
 .is-arac { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; margin-bottom: 14px } .is-arac .og-f { flex: 1 1 160px } .is-uc { font-size: 13px; color: var(--yazi-2); margin: 0 0 14px; line-height: 1.5 }
@@ -1228,6 +1236,8 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
     <div class="ana-bolum">BEY PROJE içinde</div>
     <div class="ana-liste">
       <button type="button" class="ana-oge" id="raporAc"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg><div><b>Periyodik Kontrol Raporları</b><span>11 resmî 2026 rapor şablonunu eksiksiz doldur, Word çıktısı al</span></div></button>
+      <button type="button" class="ana-oge" data-ana-git="komp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v7M12 15v7M5 9h14M5 15h14"/></svg><div><b>Kompanzasyon ve Fatura</b><span>Faturadan reaktif oran ve bedel, gereken kondansatör, kademe, tek hat ve malzeme</span></div></button>
+      <button type="button" class="ana-oge" data-ana-git="prt"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L5 13h6l-2 9 9-12h-6z"/></svg><div><b>Yıldırımdan Korunma Projesi</b><span>Risk hesabı, çatı planı, paratoner / Faraday / Franklin, topraklama, DXF pafta ve raporlar</span></div></button>
     </div>
     <div class="ana-bolum">Dış kaynak</div>
     <div class="ana-liste">
@@ -1245,6 +1255,15 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
     <div class="ana-rozet">Tesis Tek Hat</div>
     <div id="tsSayfa"></div>
   </div>
+  <div class="ana-kart og-kart" data-ana="komp" hidden>
+    <button type="button" class="ana-geri" data-ana-git="araclar">← Geri</button>
+    <div class="ana-rozet">Kompanzasyon ve Fatura</div>
+    <div id="kmSayfa"></div>
+  </div>
+  <div class="ana-kart og-kart prt-kart" data-ana="prt" hidden>
+    <div class="prt-ust"><button type="button" class="ana-geri" data-ana-git="araclar">← Geri</button><b>Yıldırımdan Korunma Projesi</b><label class="og-f">Projeden yeni hesap<select id="prtProje"></select></label></div>
+    <div id="prtSayfa"></div>
+  </div>
   <div class="ana-kart og-kart" data-ana="is" hidden>
     <button type="button" class="ana-geri" data-ana-git="giris">← Geri</button>
     <div class="ana-rozet">İş Takibi</div>
@@ -1261,7 +1280,7 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
 /* v185: ana giriş sayfası (uygulama kodundan bağımsız; yalnız görünürlük ve sekme geçişi) */
 (function () {
   var a = document.getElementById('anaGiris'); if (!a) return;
-  var v = { giris: a.querySelector('[data-ana=giris]'), araclar: a.querySelector('[data-ana=araclar]'), og: a.querySelector('[data-ana=og]'), tesis: a.querySelector('[data-ana=tesis]'), is: a.querySelector('[data-ana=is]') };
+  var v = { giris: a.querySelector('[data-ana=giris]'), araclar: a.querySelector('[data-ana=araclar]'), og: a.querySelector('[data-ana=og]'), tesis: a.querySelector('[data-ana=tesis]'), is: a.querySelector('[data-ana=is]'), komp: a.querySelector('[data-ana=komp]'), prt: a.querySelector('[data-ana=prt]') };
   function goster(g) { Object.keys(v).forEach(function (k) { v[k].hidden = g !== k; }); a.scrollTop = 0; if (g === 'giris' && window.BeyIs) window.BeyIs.rozet(); }
   function odak() { var b = a.querySelector(v.giris.hidden ? '.ana-kart:not([hidden]) .ana-geri' : '[data-ana-git=proje]'); if (b) b.focus(); }
   function ac() { a.hidden = false; goster('giris'); document.documentElement.style.overflow = 'hidden'; document.body.classList.add('ana-acik'); setTimeout(odak, 0); }
@@ -1269,7 +1288,7 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
   a.addEventListener('click', function (e) {
     var b = e.target.closest('[data-ana-git],[data-ana-tab]'); if (!b) return;
     var g = b.getAttribute('data-ana-git'), t = b.getAttribute('data-ana-tab');
-    if (g === 'proje') kapat(); else if (g === 'araclar') { goster('araclar'); odak(); } else if (g === 'og') { goster('og'); if (window.BeyOG) window.BeyOG.ac(); odak(); } else if (g === 'tesis') { goster('tesis'); if (window.BeyTesis) window.BeyTesis.ac(); odak(); } else if (g === 'is') { goster('is'); if (window.BeyIs) window.BeyIs.ac(); odak(); } else if (g === 'giris') { goster('giris'); odak(); }
+    if (g === 'proje') kapat(); else if (g === 'araclar') { goster('araclar'); odak(); } else if (g === 'og') { goster('og'); if (window.BeyOG) window.BeyOG.ac(); odak(); } else if (g === 'tesis') { goster('tesis'); if (window.BeyTesis) window.BeyTesis.ac(); odak(); } else if (g === 'is') { goster('is'); if (window.BeyIs) window.BeyIs.ac(); odak(); } else if (g === 'komp') { goster('komp'); if (window.BeyKomp) window.BeyKomp.ac(); odak(); } else if (g === 'prt') { goster('prt'); if (window.BeyPrt) window.BeyPrt.ac(); odak(); } else if (g === 'giris') { goster('giris'); odak(); }
     else if (t) { kapat(); var s = document.querySelector('#tabs [data-tab="' + t + '"]'); if (s) s.click(); }
   });
   var d = document.getElementById('anaSayfaDugme'); if (d) d.addEventListener('click', ac);
@@ -1277,6 +1296,7 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
   if (navigator.webdriver && location.search.indexOf('ana=1') < 0) kapat();   // otomatik test tarayıcıları doğrudan uygulamayı görür; ?ana=1 ile giriş ekranı denenir
 })();
 </script>
+<script type="text/plain" id="prtKaynak">%%PARATONER%%</script>
 <script>
 %%QRLIB%%
 </script>

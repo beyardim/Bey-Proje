@@ -55,6 +55,8 @@ kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v223ui.js ] && kos test_v223ui node test_v223ui.js
 [ -f test_v225.js ] && kos test_v225 node test_v225.js
 [ -f test_v225ui.js ] && kos test_v225ui node test_v225ui.js
+[ -f test_v226.js ] && kos test_v226 node test_v226.js
+[ -f test_v226ui.js ] && kos test_v226ui node test_v226ui.js
 [ -f test_gece1227.js ] && kos test_gece1227 node test_gece1227.js
 [ -f test_gece1227f.js ] && kos test_gece1227f node test_gece1227f.js
 [ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'

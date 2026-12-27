@@ -15,6 +15,8 @@ Bu dosyalar derlemede (build.py) dosya adı sırasıyla art arda eklenip **tek b
 | 70_ges.js | Çatı GES sekmesi |
 | 75_agb.js | AG bağlantı hattı ve şantiye projesi |
 | 80_ciktilar.js | Çıktılar: teslim dosyası, pafta, ortak metinler, Word evrakları, SEDAŞ portalı, onay dosyası, Excel'den aktarma |
+| 86_komp.js | Kompanzasyon ve Fatura (çekirdek: ../komp.js) |
+| 86_prt.js | Yıldırımdan Korunma Projesi: ../paratoner/ sayfasını kendi çerçevesinde açar, projeden bilgi aktarır |
 | 89_is.js | İş Takibi: işler, yazılar, takvim (çekirdek: ../is.js). Müşteri bilgisi tutulmaz |
 | 90_arayuz.js | Arayüz: ikonlar, çizim önizlemesi, pencere, şablonlar, kalıplar, yedek, geri al/yinele, tema, render ve olay işleyicileri, IIFE sonu |
 

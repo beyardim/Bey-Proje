@@ -1,0 +1,19 @@
+  // ------------------------------------------------------------ v226: Yıldırımdan Korunma Projesi. Sayfa paratoner/ klasöründen derlemede gömülür, kendi çerçevesinde açılır (kayıtları bey-paratoner-*).
+  function prtOku(k, v) { try { return JSON.parse(localStorage.getItem(k)) || v; } catch (e) { return v; } }
+  function prtYedek() { var P = prtOku('bey-paratoner-projeler', {}), o = {}; Object.keys(P).forEach(function (q) { if (P[q] && P[q].pAd !== 'Örnek depo binası') o[q] = P[q]; }); return Object.keys(o).length ? { k: o, ayar: prtOku('bey-paratoner-ayar', null), fiyat: prtOku('bey-paratoner-fiyat', null) } : null; }
+  function prtYedekten(y) {   // düz metin alanlar; var olan projenin üzerine yazılmaz
+    var n = 0, bz = 0; if (!y || !y.k || typeof y.k !== 'object') return { n: 0, bozuk: 0 }; var P = prtOku('bey-paratoner-projeler', {}); Object.keys(y.k).forEach(function (q) { var g = y.k[q]; if (!/^[a-z0-9]{4,20}$/.test(q) || !g || typeof g !== 'object' || !Object.keys(g).every(function (a) { return g[a] == null || typeof g[a] !== 'object'; })) { bz++; return; } if (P[q]) return; P[q] = g; n++; });
+    if (n) try { localStorage.setItem('bey-paratoner-projeler', JSON.stringify(P)); if (y.ayar && !localStorage.getItem('bey-paratoner-ayar')) localStorage.setItem('bey-paratoner-ayar', JSON.stringify(y.ayar)); if (y.fiyat && !localStorage.getItem('bey-paratoner-fiyat')) localStorage.setItem('bey-paratoner-fiyat', JSON.stringify(y.fiyat)); } catch (e) { toast('Paratoner projeleri yazılamadı (tarayıcı alanı dolu)'); n = 0; } return { n: n, bozuk: bz };
+  }
+  (function () {
+    var k = document.getElementById('prtSayfa'), sr = [], hazir = false; if (!k) return; var pen = function () { var f = k.querySelector('iframe'); return f && f.contentWindow && f.contentWindow.BEY; }, yap = function (is) { if (hazir && pen()) is(pen()); else sr.push(is); };
+    var tema = function () { var f = k.querySelector('iframe'), d = f && f.contentDocument; if (!d || !d.documentElement) return; var t = document.documentElement.dataset.theme; if (t) d.documentElement.dataset.theme = t; else delete d.documentElement.dataset.theme; };
+    function ac() {
+      var P = isProjeler(), s = $('#prtProje'); s.closest('label').hidden = !P.length; s.innerHTML = '<option value="">Proje seçin…</option>' + P.map(function (q) { return '<option value="' + esc(q.id) + '">' + esc(q.ad) + '</option>'; }).join('');
+      if (k.querySelector('iframe')) { tema(); return; } var f = document.createElement('iframe'); f.title = 'Yıldırımdan Korunma Projesi'; f.onload = function () { hazir = true; tema(); var M = S.M || {}; pen().hazirlayan([M.muellifAd, M.firmaKisa || M.firmaUnvan].filter(Boolean).join(' · ')); sr.splice(0).forEach(function (q) { q(pen()); }); };
+      f.srcdoc = new TextDecoder().decode(b64Bayt(document.getElementById('prtKaynak').textContent.trim())); k.appendChild(f);
+    }
+    // yapı sahibi aktarılmaz; antette gerekiyorsa sayfada elle yazılır
+    $('#prtProje').addEventListener('change', function () { var id = this.value, q = isProjeler().filter(function (z) { return z.id === id; })[0]; this.value = ''; if (!q) return; var p = q.p, y = p.yildirim || {}, b = p.bilgi || {}, M = S.M || {}, o = { pAd: isI().kisaYer(p) ? 'Yapı ' + isI().kisaYer(p) : 'Yeni proje', pAdres: isI().yer({ il: p.il, ilce: p.ilce, mah: p.mahalle }), pAda: [p.ada, p.parsel].filter(Boolean).join(' / '), il: p.il || '', pHaz: [M.muellifAd, M.firmaKisa || M.firmaUnvan].filter(Boolean).join(' · ') }, kt = +b.katSayisi || 0; ['L', 'W', 'H'].forEach(function (a) { if (+String(y[a] || '').replace(',', '.') > 0) o[a] = String(y[a]); }); if (!o.H && kt) o.H = String(kt * 3); yap(function (B) { B.al(o); }); toast(o.L && o.W ? 'Yer ve bina ölçüleri projeden alındı' : 'Yer bilgisi alındı; bina uzunluğu ve genişliğini yazın'); });
+    window.BeyPrt = { ac: ac, git: function (id, adim) { yap(function (B) { B.ac(id, adim); }); } };
+  })();

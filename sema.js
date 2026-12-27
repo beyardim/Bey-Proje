@@ -2217,10 +2217,10 @@
     var kesitBul = function (I) { for (var i = 0; i < KABLO.length; i++) if (KABLO[i][1] >= I - 1e-9) return '3x' + String(KABLO[i][0]).replace('.', ','); return '3x120'; };
     var KONT = [9, 12, 18, 25, 32, 40, 50, 65, 80];
     // Besleme: Iq = Qk/(√3·U). Termik ayar 1,3–1,5 x In (kondansatör 1,3 x In sürekli akıma dayanır); seçilen 1,5 x In. Kablo hem 1,43 x In hem koruma akımını taşımalı.
-    var Iq = (K.Qk + (karma ? 3 * qm : 0)) * 1000 / (Math.sqrt(3) * U), tms = ustu(STD, 1.43 * Iq), besKes = kesitBul(Math.max(tms, 1.43 * Iq)) + ' mm² NYY';
+    var Iq = (K.Qk + (karma ? 3 * qm : 0)) * 1000 / (Math.sqrt(3) * U), tms = ustu(STD, 1.43 * Iq), besKes = kesitBul(Math.max(tms, 1.43 * Iq)) + ' mm² NYY', SC = K.sec || null; if (SC) { tms = SC.tms; besKes = SC.besKes; }
     var genis = Math.max(x0 + n * sp + 6, 100);
     TC('SEMA_BASLIK', genis / 2, 14, 2.6, 'KOMPANZASYON TEK HAT ŞEMASI');
-    TC('SEMA_YAZI', genis / 2, 10, 1.7, 'Qk = ' + v1(K.Qk) + ' kVAr  (Qc = ' + v1(K.Qc) + ' kVAr)  ·  ' + n + ' kademeli reaktif güç rölesi' + (karma || svc ? ' (' + (karma ? 'monofaze kondansatör' : '') + (karma && svc ? ' + ' : '') + (svc ? 'şönt reaktör / SVC' : '') + ')' : '') + '  ·  AT ' + K.ctPrimer + '/5 A');
+    TC('SEMA_YAZI', genis / 2, 10, 1.7, 'Qk = ' + v1(K.Qk) + ' kVAr  (Qc = ' + v1(K.Qc) + ' kVAr)  ·  ' + n + ' kademeli reaktif güç rölesi' + (karma || svc ? ' (' + (karma ? 'monofaze kondansatör' : '') + (karma && svc ? ' + ' : '') + (svc ? 'şönt reaktör / SVC' : '') + ')' : '') + '  ·  AT ' + K.ctPrimer + '/5 A' + (K.tip ? '  ·  ' + K.tip : ''));
     // ana pano barası + akım trafosu (besleme hattı üzerinde)
     L('SEMA_HAT', xg - 8, 0, xg + 34, 0); T('SEMA_ETIKET', xg - 8, 1.2, 1.4, 'ANA PANO BARASI');
     L('SEMA_HAT', xg, 0, xg, -3);
@@ -2244,7 +2244,7 @@
     var nreak = 0, svcXa = null, svcXb = null;
     adimlar.forEach(function (ad, k) {
       var q = ad.q, tri = ad.tip === 'tri', rk = ad.tip === 'reak';
-      var x = x0 + k * sp, Ik = tri ? q * 1000 / (Math.sqrt(3) * U) : q * 1000 / (U / Math.sqrt(3)), ot = ustu(STD, ((R.ayar || {}).kompSigK || 1.7) * Ik), kt = ustu(KONT, 1.5 * Ik), kb = kesitBul(Math.max(ot, 1.43 * Ik)); if (!tri) kb = kb.replace('3x', '2x');
+      var x = x0 + k * sp, Ik = tri ? q * 1000 / (Math.sqrt(3) * U) : q * 1000 / (U / Math.sqrt(3)), ot = ustu(STD, ((R.ayar || {}).kompSigK || 1.7) * Ik), kt = ustu(KONT, 1.5 * Ik), kb = kesitBul(Math.max(ot, 1.43 * Ik)); if (!tri) kb = kb.replace('3x', '2x'); if (SC && SC.kad[k]) { ot = SC.kad[k].ot; kt = SC.kad[k].kt; kb = SC.kad[k].kb; }
       L('SEMA_HAT', x, yB, x, yB - 4);
       B('SEMA_SEMBOL', x - 1.14, yB - 8.9, 2.43, 4.93); C('SEMA_SEMBOL', x + 0.08, yB - 6.45, 1.22);
       (tri ? [-0.14, 0.48, 1.26] : [0.48]).forEach(function (o) { L('SEMA_KORUMA', x - 1.86, yB - 8.9 + o, x + 2.01, yB - 8.9 + o + 3.91); });
@@ -2264,7 +2264,7 @@
       L('SEMA_SEMBOL', x, yB - 15, x, yB - 16.6); L('SEMA_SEMBOL', x - 0.2, yB - 16.6, x + 1.2, yB - 19.6); L('SEMA_SEMBOL', x, yB - 19.6, x, yB - 21);
       C('SEMA_SEMBOL', x, yB - 16.6, 0.3); C('SEMA_SEMBOL', x, yB - 19.6, 0.3);
       B('SEMA_SEMBOL', x - 4.4, yB - 19.2, 2.4, 1.8); L('SEMA_SEMBOL', x - 2, yB - 18.3, x + 0.6, yB - 18.3, true);
-      T('SEMA_ETIKET', x - 5.2, yB - 16.4, 1.2, 'K' + (k + 1) + (tri ? '' : ' (' + ad.faz + ')')); T('SEMA_ETIKET', x - 5.2, yB - 22.4, 1.2, kt + 'A');
+      T('SEMA_ETIKET', x - 5.2, yB - 16.4, 1.2, 'K' + (k + 1) + (tri ? '' : ' (' + ad.faz + ')')); T('SEMA_ETIKET', SC ? x - 3.2 - yaziGen(kt, 1.1) : x - 5.2, yB - 22.4, SC ? 1.1 : 1.2, SC ? kt : kt + 'A'); if (K.p && tri) { B('SEMA_SEMBOL', x - 1, yB - 26.4, 2, 2.6); T('SEMA_ETIKET', x + 1.5, yB - 25.6, 1.1, '%' + v1(K.p * 100)); }
       L('SEMA_HAT', x, yB - 21, x, yB - 31.5);
       T('SEMA_ETIKET', x - 1.6, yB - 30.6, 1.1, kb + ' NYAF', 90);
       // kondansatör
