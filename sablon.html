@@ -843,6 +843,11 @@ table.hat td.islem .icon { transition: color .15s, background-color .15s }
 #teslimPanel .kl { gap: 6px } #teslimPanel .k { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 8px 12px }
 #teslimPanel .k .g { flex: 0 0 128px } #teslimPanel .k .t { flex: 1 1 160px; min-width: 0 } #teslimPanel .k .v { flex: none; order: 3 } #teslimPanel .k .k-git { order: 4; margin: 0 } #teslimPanel .k .d { order: 5; flex: 1 1 100%; margin: 0; padding-left: 140px; color: var(--ink-3); font-size: 12px }
 @media (max-width: 600px) { #teslimPanel .k .g { flex-basis: 100% } #teslimPanel .k .d { padding-left: 0 } }
+/* oda oda eksik listesi */
+.oe { margin-top: 10px } .oe-ust { margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px } .oe-tamam { color: var(--ok) }
+.oe-oda { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 12px; padding: 4px 0; border-top: 1px solid var(--line) } .oe-ad { padding: 7px 0; font-size: 13px; overflow-wrap: anywhere }
+.oe-s { display: flex; align-items: center; gap: 8px } .oe-git { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 7px 8px; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r) } .oe-git:hover, .oe-git:focus-visible { background: var(--surface-2) } .oe-s .btn { flex: none }
+@media (max-width: 600px) { .oe-oda { grid-template-columns: minmax(0, 1fr) } .oe-ad { padding: 6px 8px 0 } }
 .bos-durum { text-align: center; padding: 44px 22px } .bos-durum p { margin: 0 0 8px } .bos-durum .note { max-width: 52ch; margin: 0 auto 18px }
 
 /* ===================== v77: gösterge paneli, grafikler, marka, boş durum, telefon ===================== */
