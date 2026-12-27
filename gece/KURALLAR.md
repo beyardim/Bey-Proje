@@ -26,7 +26,7 @@ Sayı değil nitelik önemlidir: yarım üç iş yerine bitmiş bir iş. İş bi
 
 **Kontrolcü.** SEDAŞ ve TEDAŞ'ta çalışan bir mühendis gibi, yapanı savunmadan bakar. Sorular: istek gerçekten karşılandı mı, başka bir şey bozuldu mu, yönetmeliğe ve onay alışkanlığına uyuyor mu? Bir ölçü kötüleştiyse iş geri alınır ve raporda yazılır.
 
-## 2.1 Araştırma (her gece, liste işlerinden sonra; en geç 06.00'da başlar)
+## 2.1 Araştırma (her gece, liste işlerinden sonra; en geç 06.45'te başlar)
 **Ne aranır:** Bu programa benzeyen elektrik proje araçları: kolon şeması, tesisat planı, tek hat, yükleme tablosu, trafo merkezi, kablo ve şalter hesabı, keşif. Türkiye'deki mühendislerin yaptığı uygulamalar önce gelir. Web, herkese açık LinkedIn gönderileri, GitHub, tanıtım videolarının sayfaları ve ürün belgeleri okunur.
 
 **Nasıl bakılır:**
@@ -68,11 +68,11 @@ Uygun fikir yoksa hiçbir şey eklenmez, bu da geçerli bir sonuçtur. Bulunanla
 1. `source gece/hazirla.sh`. "TARAYICI YOK" yazarsa ekran testleri yapılmadı sayılır ("playwright yok, atlandı" geçti demek değildir).
 2. `git fetch`, açık `gece/*` dallarına bak, `main`den `gece/YYYY-AA-GG` aç (İstanbul tarihi).
 3. Önceki hâli ölç: `node gece/plan_ciz.js` ve `timeout 595 bash hepsi.sh hizli`. Bilinen iki kalan: `test_mimari`, `test_hiz` (özel dosya ister).
-4. Her iş için: isteyen → yapan → kontrolcü → ölçü → ayrı commit → dalı hemen gönder (oturum kesilirse iş kaybolmasın) → sıradaki iş. Liste bitince ya da saat 06.00 olunca araştırma (2.1); özellik eklenecekse `main`den fikir dalı açılır, aynı üç rol ve ölçümler onun için de uygulanır.
+4. Her iş için: isteyen → yapan → kontrolcü → ölçü → ayrı commit → dalı hemen gönder (oturum kesilirse iş kaybolmasın) → sıradaki iş. Liste bitince ya da saat 06.45 olunca araştırma (2.1); özellik eklenecekse `main`den fikir dalı açılır, aynı üç rol ve ölçümler onun için de uygulanır.
 5. Sonraki hâli aynı komutlarla ölç. Plan ölçülerinde (`kes` kesişme, `lamba` lamba hattı kesişmesi, `ust` lambaya binen, `orta` oda ortası m, `yy` / `yh` yazı çakışması, `ters` ters sıra, `iki` duvarın iki yüzü m, `zayPano`) hiçbir planda kötüleşme olmamalı. Görüntüye gözle de bakılır; ölçü tek başına yetmez.
 6. `python3 build.py`, sonra `git diff` üzerinde 1.5 taraması. `SURUM` değiştirilmez; numarayı onayda ana sohbet verir.
 7. Raporu `gece/raporlar/YYYY-AA-GG.md` olarak yaz, dalı gönder. Gönderilemezse deneme dosyasını ve yamayı (`git format-patch`) kullanıcıya ver.
-8. **Süre:** saat 06.00'dan sonra listeden yeni iş, 06.45'ten sonra hiçbir yeni iş başlatılmaz; rapor en geç 07.15'te (İstanbul) gönderilir. Bir iş üç denemede ya da iki saatte olmadıysa bırakılır, öğrenilen raporlanır, sıradakine geçilir. Yarım iş gönderilmez: bitmemiş iş dala konmaz, raporda nerede kaldığı yazılır. Bütün testler (`hepsi.sh hizli`) 20–25 dakika sürer: çalışırken ilgili testler, iş sonunda bir kez hepsi çalıştırılır.
+8. **Süre:** saat 06.45'ten sonra listeden yeni iş, 07.15'ten sonra hiçbir yeni iş başlatılmaz; rapor en geç 08.00'de (İstanbul) gönderilir. Kullanıcı listenin hepsinin yapılmasını istiyor: erken biten olursa durulmaz, sıradakine geçilir; bırakılan işe süre kalırsa sonda bir kez daha dönülür. Bir iş üç denemede ya da iki saatte olmadıysa bırakılır, öğrenilen raporlanır, sıradakine geçilir. Yarım iş gönderilmez: bitmemiş iş dala konmaz, raporda nerede kaldığı yazılır. Bütün testler (`hepsi.sh hizli`) 20–25 dakika sürer: çalışırken ilgili testler, iş sonunda bir kez hepsi çalıştırılır.
 
 ## 6. Sabah raporu (Türkçe, kısa, kısa bölümlerle)
 En üstte tek tablo: iş, durum (bitti / olmadı / sıra gelmedi), nerede denenir. Sonra biten her iş için 1–4:
