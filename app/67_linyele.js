@@ -80,3 +80,46 @@
     if (S.sekme !== 'tplan' || TPV.arac !== 'linyele' || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return;
     if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); linBitir(); } else if (e.key === 'Backspace' || e.key === 'Delete') { e.preventDefault(); e.stopPropagation(); if (TPV.lin && TPV.lin.ids.length) { TPV.lin.ids.pop(); linPanelYaz(); tpKomut(); tpCiz(); } }
   }, true);
+
+  // ------------------------------------------------------------ v236: seçili hattın tutamaçları (köşe ve parça ortası). Ortadaki sürüklenince parça paralel kayar; ok tuşları 5 cm, Shift ile 1 cm.
+  function tutKimlik(pl) { if (CAD.otoSec && CAD.otoSec.plan !== pl.id) CAD.otoSec = null; return CAD.otoSec ? CAD.otoSec.no : null; }
+  function tutListe(pl) {
+    var C = cadM(), X = linM(), Y = [], no = null; if (tpAkim() === 'zayif') return [];
+    if (CAD.sec.length === 1) { var h = C.hatBul(pl, CAD.sec[0]); if (!h) return []; no = h.linye ? h.linye.no : null; (h.linye && h.linye.kitap ? pl.cad.hatlar.filter(function (x) { return x.linye && x.linye.no === no; }) : [h]).forEach(function (x) { if (!x.lamba) Y.push({ hat: x.id, pts: x.pts }); }); }
+    else { no = tutKimlik(pl); if (no == null) return []; var l = tpLinyeler(pl).filter(function (x) { return x.no === no; })[0]; if (!l) return []; X.yolla(X.parcalar(l)).forEach(function (y) { if (!y.d) Y.push({ hat: null, pts: y.pts }); }); }
+    var Z = [], K = [];
+    Y.forEach(function (y) { for (var i = 1; i < y.pts.length; i++) { var a = y.pts[i - 1], b = y.pts[i], k = Math.abs(a[0] - b[0]) < 0.004 ? 0 : Math.abs(a[1] - b[1]) < 0.004 ? 1 : -1; if (k >= 0) Z.push({ hat: y.hat, i: i, k: k, c: a[k], lo: Math.min(a[1 - k], b[1 - k]), hi: Math.max(a[1 - k], b[1 - k]) }); }
+      y.pts.forEach(function (p, j) { if (j && j < y.pts.length - 1) K.push({ tip: 'kose', no: no, hat: y.hat, j: j, p: p.slice() }); }); });
+    for (var dg = true; dg;) { dg = false; for (var m = 0; m < Z.length && !dg; m++) for (var n = m + 1; n < Z.length; n++) { var u = Z[m], v = Z[n]; if (u.k === v.k && Math.abs(u.c - v.c) < 0.004 && u.lo <= v.hi + 0.004 && v.lo <= u.hi + 0.004) { u.lo = Math.min(u.lo, v.lo); u.hi = Math.max(u.hi, v.hi); Z.splice(n, 1); dg = true; break; } } }
+    var L = Z.map(function (z) { var o = (z.lo + z.hi) / 2; return { tip: 'orta', no: no, hat: z.hat, i: z.i, k: z.k, c: z.c, lo: z.lo, hi: z.hi, p: z.k ? [o, z.c] : [z.c, o] }; }), dpr = window.devicePixelRatio || 1;
+    return L.filter(function (z) { return (z.hi - z.lo) * TPV.s > 22 * dpr; }).concat(K);
+  }
+  // gerçek hat ve parça: sürükleme anında (otomatik linye ise önce bütün linyeler olduğu yerde elle hatta çevrilir)
+  function tutUygula(pl, g, v) {
+    var X = linM(), C = cadM(), Mi = tpMimari(pl), h = g.hat && C.hatBul(pl, g.hat), i = g.i, j = g.j;
+    if (!h) { X.hepsiniCevir(pl, Mi, g.no); pl.cad.hatlar.some(function (x) { if (!x.linye || x.linye.no !== g.no || x.lamba) return false; for (var m = 0; m < x.pts.length; m++) { if (g.tip === 'kose' && m && m < x.pts.length - 1 && Math.hypot(x.pts[m][0] - g.p[0], x.pts[m][1] - g.p[1]) < 0.01) { h = x; j = m; return true; } if (g.tip === 'orta' && m && Math.abs(x.pts[m][g.k] - g.c) < 0.006 && Math.abs(x.pts[m - 1][g.k] - g.c) < 0.006 && Math.min(x.pts[m][1 - g.k], x.pts[m - 1][1 - g.k]) >= g.lo - 0.02 && Math.max(x.pts[m][1 - g.k], x.pts[m - 1][1 - g.k]) <= g.hi + 0.02) { h = x; i = m; return true; } } return false; }); }
+    if (!h) return { ok: false, msg: 'Parça bulunamadı' }; var r = g.tip === 'orta' ? X.parcaTasi(pl, h.id, i, v) : X.koseTasi(pl, h.id, j, v); r.hat = h.id; return r;
+  }
+  function tutBas(pl, w) {
+    var d = 9 * (window.devicePixelRatio || 1) / TPV.s, en = null; tutListe(pl).forEach(function (g) { var u = Math.hypot(g.p[0] - w[0], g.p[1] - w[1]); if (u <= d && (!en || u < en.u)) en = { u: u, g: g }; }); if (!en) return false;
+    CAD.tut = en.g; CAD.surukle = { tip: 'tut', g: en.g, ilk: w, oynadi: false, v: null, on: null, bas: null }; TPV.sec = null; TPV.secler = []; tpKomut(en.g.tip === 'orta' ? 'Sürükleyin: parça paralel kayar · ok tuşları 5 cm, Shift ile 1 cm' : 'Sürükleyin: köşe taşınır, açı 90° kalır'); tpCiz(); return true;
+  }
+  function tutHareket(pl, w) {
+    var D = CAD.surukle, g = D.g, X = linM(), tol = 7 * (window.devicePixelRatio || 1) / TPV.s; if (!D.oynadi && Math.hypot(w[0] - D.ilk[0], w[1] - D.ilk[1]) * TPV.s < 4 * (window.devicePixelRatio || 1)) return; D.oynadi = true;
+    if (!D.bas) { var kp = Object.assign({}, pl, { semboller: JSON.parse(JSON.stringify(pl.semboller)), cad: pl.cad ? JSON.parse(JSON.stringify(pl.cad)) : undefined, pano: pl.pano ? JSON.parse(JSON.stringify(pl.pano)) : null }); if (!g.hat) X.hepsiniCevir(kp, tpMimari(pl), g.no); D.bas = kp; }
+    var yk = function (k, lo, hi) { return X.yakala(pl, tpMimari(pl), k, w[k], lo, hi, tol, g.no); }; D.v = g.tip === 'orta' ? yk(g.k, g.lo, g.hi) : [yk(0, g.p[1] - 0.5, g.p[1] + 0.5), yk(1, g.p[0] - 0.5, g.p[0] + 0.5)];
+    var o = Object.assign({}, D.bas, { cad: JSON.parse(JSON.stringify(D.bas.cad)), pano: JSON.parse(JSON.stringify(D.bas.pano)) }); try { D.on = tutUygula(o, g, D.v).ok ? o.cad.hatlar.filter(function (h) { return h.linye ? h.linye.no === g.no : h.id === g.hat; }) : null; } catch (e) { D.on = null; }
+    tpKomut(g.tip === 'orta' ? (g.k ? 'Yukarı / aşağı ' : 'Sağa / sola ') + cadFmt((D.v - g.c) * 100, 0) + ' cm' : 'x ' + cadFmt(D.v[0]) + '  y ' + cadFmt(D.v[1]) + ' m');
+  }
+  function tutKoy(pl, g, v) { geriIzle(); V.kimlikVer(S.P); var r = linDene(pl, function () { return tutUygula(pl, g, v); }); if (!r.ok) { toast(r.msg || 'Parça taşınamadı'); tpCiz(); return; } CAD.otoSec = null; CAD.sec = [r.hat]; cadDeg(); var T = tutListe(pl), en = null; T.forEach(function (z) { if (z.tip !== g.tip || (z.tip === 'orta' && (z.k !== g.k || Math.abs(z.c - v) > 0.004))) return; var d = z.tip === 'orta' ? Math.abs(z.p[1 - z.k] - g.p[1 - z.k]) : Math.hypot(z.p[0] - v[0], z.p[1] - v[1]); if (!en || d < en.d) en = { d: d, z: z }; }); CAD.tut = en ? en.z : null; tpCiz(); }
+  function tutCiz(g, pl, dpr) {
+    if (TPV.arac !== 'sec') return; var D = CAD.surukle && CAD.surukle.tip === 'tut' ? CAD.surukle : null, L = tutListe(pl), no = tutKimlik(pl);
+    if (no != null && !D) { g.save(); g.strokeStyle = 'rgba(47,111,237,.35)'; g.lineWidth = 9 * dpr; g.lineCap = 'round'; var l = tpLinyeler(pl).filter(function (x) { return x.no === no; })[0]; if (l) linM().parcalar(l).forEach(function (s) { var a = tpEk(s.a[0], s.a[1]), b = tpEk(s.b[0], s.b[1]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }); g.restore(); }
+    if (D && D.on) { g.save(); g.strokeStyle = '#e8590c'; g.lineWidth = 2.2 * dpr; g.setLineDash([7 * dpr, 4 * dpr]); D.on.forEach(function (h) { g.beginPath(); h.pts.forEach(function (p, i) { var e = tpEk(p[0], p[1]); if (i) g.lineTo(e[0], e[1]); else g.moveTo(e[0], e[1]); }); g.stroke(); }); g.restore(); return; }
+    L.forEach(function (z) { var e = tpEk(z.p[0], z.p[1]), s = CAD.tut && z.tip === CAD.tut.tip && Math.hypot(z.p[0] - CAD.tut.p[0], z.p[1] - CAD.tut.p[1]) < 0.006, w = z.tip === 'orta' ? (z.k ? [9, 3.5] : [3.5, 9]) : [4.5, 4.5]; g.fillStyle = s ? '#e8590c' : '#1c7ed6'; g.strokeStyle = '#fff'; g.lineWidth = 1 * dpr; g.beginPath(); g.rect(e[0] - w[0] * dpr, e[1] - w[1] * dpr, 2 * w[0] * dpr, 2 * w[1] * dpr); g.fill(); g.stroke(); });
+  }
+  function tutPanel(pl) { var no = tutKimlik(pl); return no == null ? '' : '<div class="agb-arac" style="margin-top:8px"><b>Linye L' + no + '</b><span class="note" style="margin:0">Ortadaki mavi tutamacı sürükleyin: parça paralel kayar. Köşedeki tutamaç köşeyi taşır.</span></div>'; }
+  document.addEventListener('keydown', function (e) {
+    if (S.sekme !== 'tplan' || TPV.arac !== 'sec' || !CAD.tut || CAD.tut.tip !== 'orta' || e.ctrlKey || e.metaKey || !/^Arrow/.test(e.key) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; var pl = tpPlan(), g = CAD.tut, yon = { ArrowUp: [1, 1], ArrowDown: [1, -1], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[e.key];
+    if (!pl || yon[0] !== g.k || !tutListe(pl).some(function (z) { return z.tip === 'orta' && Math.hypot(z.p[0] - g.p[0], z.p[1] - g.p[1]) < 0.006; })) return; e.preventDefault(); e.stopPropagation(); tutKoy(pl, g, Math.round((g.c + yon[1] * (e.shiftKey ? 0.01 : 0.05)) * 1000) / 1000);
+  }, true);

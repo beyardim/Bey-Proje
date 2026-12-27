@@ -76,6 +76,7 @@
     if (acik) CAD.panoSec = null;
     var tol = 14 * (window.devicePixelRatio || 1);
     if (sec) {   // Seç aracı: sembol ve ana pano mevcut davranışta; boş yerde hat / ek pano seçilir
+      if (!e.shiftKey && tutBas(pl, w)) return true; CAD.tut = null; CAD.otoSec = null;   // v236
       if (e.shiftKey && !(CAD.sec.length) && !SB.sec.length) return false;
       if (tpYakin(pl, w, tol) >= 0) { CAD.sec = []; CAD.panoSec = null; return false; }
       var pn = cadPanoYakin(pl, w);
@@ -84,6 +85,7 @@
       if (hy) { if (e.shiftKey) cadSecimId(hy.hat); else CAD.sec = [hy.hat.id]; CAD.panoSec = null; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpCiz(); return true; }
       if (sbSecSec(pl, w, e)) return true;   // v184: serbest çizim nesnesi seçimi
       if (CAD.sec.length || CAD.panoSec) { CAD.sec = []; CAD.panoSec = null; tpSecPanel(); }
+      if (!e.shiftKey && tpAkim() !== 'zayif') { var on = linM().hatBul(pl, tpMimari(pl), w, 6 * (window.devicePixelRatio || 1) / TPV.s); if (on != null) { CAD.otoSec = { plan: pl.id, no: on }; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpKomut('L' + on + ' seçildi · ortadaki mavi tutamacı sürükleyin'); tpCiz(); return true; } }
       return false;
     }
     if (TPV.arac === 'cad_cizim') return cadCizimTik(pl, w, e);
@@ -115,7 +117,7 @@
   }
   function cadHareket(e, pl, w, p) {
     var C = cadM(); if (!C || !pl) return false;
-    TPV.fare = p;
+    TPV.fare = p; if (CAD.surukle && CAD.surukle.tip === 'tut') { tutHareket(pl, w); tpCiz(); return true; }
     if (CAD.surukle && CAD.surukle.tip === 'pano') {   // ek pano sürükleme (Seç aracı)
       var D = CAD.surukle; if (!D.oynadi) { geriIzle(); D.oynadi = true; } D.pano.x = +w[0].toFixed(2); D.pano.y = +w[1].toFixed(2); cadBagliTasi(pl); tpCiz(); return true; }
     if (CAD.surukle && CAD.surukle.tip === 'grip') {
@@ -125,6 +127,7 @@
   }
   function cadBirak(pl) {
     var C = cadM(), G = CAD.surukle; if (!G) return false; CAD.surukle = null;
+    if (G.tip === 'tut') { if (G.oynadi && G.v != null) tutKoy(pl, G.g, G.v); else tpCiz(); return true; }
     if (G.tip === 'pano') { if (G.oynadi) cadDeg(); return true; }
     if (G.tip === 'grip' && G.p) { var h = C.hatBul(pl, G.hat); if (h) { geriIzle(); var r = C.koseTasi(pl, G.hat, G.k, G.p); if (cadSonuc(r)) cadDeg(); } CAD.imlec = null; tpCiz(); return true; }
     return true;
@@ -251,7 +254,7 @@
     if (e.key === 'F10') { e.preventDefault(); cadSwitch('polar'); return true; }
     if (yaz) return false;
     if (sbTus(e, pl)) return true;   // v184: serbest çizim klavye (Enter, Backspace, Delete)
-    if (e.key === 'Escape') { if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
+    if (e.key === 'Escape') { if (CAD.surukle && CAD.surukle.tip === 'tut') { CAD.surukle = null; tpKomut(); tpCiz(); return true; } if (CAD.otoSec || CAD.tut) { CAD.otoSec = null; CAD.tut = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
     if (!cadAcik() && !CAD.sec.length) return false;
     if (e.key === 'Enter') { if (TPV.arac === 'cad_cizim') { cadCizimBitir(pl); return true; } if (TPV.arac === 'cad_t') { cadTBitir(pl); return true; } if (TPV.arac === 'cad_offset') { cadOfsUygula(); return true; } }
     if (e.key === 'Backspace' && TPV.arac === 'cad_cizim' && CAD.cizim) { e.preventDefault(); CAD.cizim.pts.pop(); if (!CAD.cizim.pts.length) CAD.cizim = null; cadBilgi('Son nokta geri alındı'); tpCiz(); return true; }
@@ -353,7 +356,7 @@
     var pl = tpPlan(), pr = pl && CAD.sec.length ? cadM().offsetPlan(pl, CAD.sec, cadOfsOpt(pl)) : null, o = $('#cadOfsOn'), b = $('#cadOfsBtn'); if (o) o.innerHTML = cadOfsOnMetin(pr); if (b) b.disabled = !(pr && pr.ok); tpCiz();
   }
   function cadPanelHtml(pl) {
-    var C = cadM(), K = window.TuelsanKat; if (!C) return '';
+    var C = cadM(), K = window.TuelsanKat; if (!C) return ''; if (tutKimlik(pl) != null) return tutPanel(pl);
     var A = cadAyar(pl), H = cadSecHatlar(pl), h0 = '<div class="agb-arac cad-panel" style="margin-top:8px;flex-direction:column;align-items:stretch;gap:6px;border:1px solid var(--cizgi,#d0d7de);border-radius:8px;padding:8px">';
     var inp = function (k, ad, v, ip, w) { return '<label class="agb-opak">' + ad + ' <input data-cadalan="' + k + '" class="num" style="width:' + (w || 6) + 'em" value="' + esc(v == null ? '' : v) + '"' + (ip ? ' title="' + esc(ip) + '"' : '') + '></label>'; };
     var sbh = CAD.panoSec ? '' : sbPanel(pl); if (sbh) return sbh;   // v184: serbest çizim paneli
@@ -395,7 +398,7 @@
       '<button class="btn sm" data-cadkom="linyeKaldir" type="button" title="Hat geometri olarak kalır, linye bilgisi silinir">Linyeden çıkar</button></div>';
     if (cak) s += '<span class="note" style="margin:0;color:#e03131">L' + L.no + ' numarası başka bir hatta da kayıtlı; aynı numaralı hatlar tek linye sayılır.</span>';
     if (ol && hl) s += '<span class="note" style="margin:0">Geometrik uzunluk ' + cadFmt(ol.yatay) + ' m (' + ol.hatSayisi + ' hat' + (ol.dallar.length ? ', ' + ol.dallar.length + ' dal' : '') + ') · malzeme (pay, düşey dahil) ' + cadFmt(hl.L) + ' m · gerilim düşümü boyu ' + cadFmt(hl.Lu) + ' m · bağlı cihaz ' + ol.bagliSembol.length + (ol.panoBagli ? ' · panoya bağlı' : ' · panoya bağlı DEĞİL') + '</span>';
-    return s + cadEkUyariHtml(pl, h) + '</div>';
+    s += cadEkUyariHtml(pl, h) + '</div>'; return L.kitap ? '<details class="lin-oz" style="margin-top:8px"><summary><b>Linye L' + L.no + '</b> <span class="note">Mavi tutamacı sürükleyin · Delete: sil · Özellikler ▾</span></summary>' + s + '</details>' : s;
   }
   function cadPanelBagla(el, pl) {
     var C = cadM(); cadEkBagla(el, pl); sbBagla(el, pl);
