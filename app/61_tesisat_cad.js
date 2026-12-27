@@ -34,11 +34,20 @@
   function cadImlec(pl, w, ref, opt) {
     var C = cadM(), A = cadAyar(pl), tol = cadTol(pl), Mi = tpMimari(pl), yk = null, kis = null, p = w.slice();
     yk = C.yakala(pl, w, { tol: tol, ref: ref || null, Mi: Mi, haric: opt && opt.haric });
+    var izl = cadAcik() && A.osnapAcik !== false ? cadIzle(C, yk, ref, w, tol * 0.7) : null;   // v240
     if (yk) { p = yk.p.slice(); if (ref) kis = { uz: Math.hypot(p[0] - ref[0], p[1] - ref[1]), aci: C.aciDeg(ref, p), tip: 'osnap' }; }
+    else if (izl) { p = izl.p.slice(); if (ref) kis = { uz: Math.hypot(p[0] - ref[0], p[1] - ref[1]), aci: C.aciDeg(ref, p), tip: 'iz' }; }
     else if (ref) { kis = C.kisitla(ref, w, { ortho: !!A.ortho, polar: !!A.polar && !A.ortho, polarAci: A.polarAci, polarTol: A.polarTol, ekAci: (A.polar && !A.ortho && A.duvarPolar !== false && Mi) ? C.yakinDuvarAci(Mi, w, 3) : [] }); p = kis.p.slice(); }
-    var sonuc = { p: [+p[0].toFixed(3), +p[1].toFixed(3)], snap: yk, kis: kis };
+    var sonuc = { p: [+p[0].toFixed(3), +p[1].toFixed(3)], snap: yk, kis: kis, iz: yk ? null : izl };
     return sbImlecEk(pl, w, sonuc, ref);   // v184: serbest çizim nesnelerinin uç / orta / merkez noktaları
   }
+  // v240: imleç bir uçta 0,2 sn beklerse o nokta izlenir (en çok 3); hizasına gelince yeşil kesik çizgi çıkar. Tıklayınca izleme sıfırlanır
+  function cadIzle(C, yk, ref, w, tol) {
+    var now = Date.now(), B = CAD.izB, k = yk && /^(uc|kesisim|orta|sembol|pano|merkez|dugum)$/.test(yk.tip) ? yk.p[0].toFixed(3) + ',' + yk.p[1].toFixed(3) : null; CAD.izl = CAD.izl || [];
+    if (B && now - B.t >= 200 && !CAD.izl.some(function (q) { return Math.hypot(q[0] - B.p[0], q[1] - B.p[1]) < 0.004; })) CAD.izl = CAD.izl.concat([B.p]).slice(-3);
+    if (!k) CAD.izB = null; else if (!B || B.k !== k) CAD.izB = { k: k, p: yk.p.slice(), t: now }; return yk ? null : C.izle(CAD.izl, ref, w, tol);
+  }
+  function cadIzSil() { CAD.izl = []; CAD.izB = null; }
   function cadHatYakin(pl, w, px) {   // fare noktasına en yakın hat: { hat, seg, p, d, k (en yakın köşe | -1) }
     var C = cadM(), en = null, tol = (px || 12 * (window.devicePixelRatio || 1)) / TPV.s;
     ((pl.cad && pl.cad.hatlar) || []).forEach(function (h) {
@@ -77,8 +86,8 @@
     var tol = 14 * (window.devicePixelRatio || 1);
     if (sec) {   // Seç aracı: sembol ve ana pano mevcut davranışta; boş yerde hat / ek pano seçilir
       if (!e.shiftKey && tutBas(pl, w)) return true; CAD.tut = null; CAD.otoSec = null;   // v236
-      if (e.shiftKey && !(CAD.sec.length) && !SB.sec.length) return false;
-      if (tpYakin(pl, w, tol) >= 0) { CAD.sec = []; CAD.panoSec = null; return false; }
+      if (e.shiftKey && !(CAD.sec.length) && !SB.sec.length) return false; if (e.shiftKey && (TPV.secler || []).length && !cadHatYakin(pl, w)) return false;
+      var tyk = tpYakin(pl, w, tol); if (tyk >= 0) { if ((TPV.secler || []).indexOf(tyk) < 0) CAD.sec = []; CAD.panoSec = null; return false; }
       var pn = cadPanoYakin(pl, w);
       if (pn) { CAD.sec = []; CAD.panoSec = pn.id || 'ana'; TPV.sec = null; TPV.secler = []; if (pn.id && pn.id !== 'ana') { CAD.surukle = { tip: 'pano', pano: pn, ilk: w, oynadi: false }; } else { CAD.surukle = null; return false; } tpSecPanel(); tpCiz(); return true; }
       var hy = cadHatYakin(pl, w);
@@ -262,7 +271,7 @@
     if (e.key === 'Backspace' && TPV.arac === 'cad_t' && CAD.t && CAD.t.pts.length) { e.preventDefault(); CAD.t.pts.pop(); tpCiz(); return true; }
     if (e.key === 'Delete') {
       if (TPV.arac === 'cad_grip' && CAD.grip) return cadGripSil();
-      if (CAD.sec.length) { geriIzle(); var r = linHatSil(pl, CAD.sec.slice()); CAD.sec = []; if (cadSonuc(r)) { toast('Silindi' + (r.linyesiz ? ' · ' + r.linyesiz + ' sembol linyesiz kaldı' : r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
+      if (CAD.sec.length) { geriIzle(); var ss = (TPV.secler || []).slice().sort(function (a, b) { return b - a; }), r = linHatSil(pl, CAD.sec.slice()); CAD.sec = []; if (ss.length) { ss.forEach(function (i) { tpSembolSil(pl, i); }); TPV.secler = []; tpSecAracYenile(); } if (cadSonuc(r)) { toast('Silindi' + (r.linyesiz ? ' · ' + r.linyesiz + ' sembol linyesiz kaldı' : r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
     }
     return false;
   }
@@ -306,9 +315,13 @@
     }
     // STRETCH penceresi
     if (CAD.pen && CAD.pen.a) { var pb = CAD.pen.b || (im && im.p), a1 = tpEk(CAD.pen.a[0], CAD.pen.a[1]); if (pb) { var b1 = tpEk(pb[0], pb[1]); g.strokeStyle = '#2f6fed'; g.fillStyle = 'rgba(47,111,237,.10)'; g.lineWidth = 1.2 * dpr; g.setLineDash([5 * dpr, 3 * dpr]); g.fillRect(Math.min(a1[0], b1[0]), Math.min(a1[1], b1[1]), Math.abs(b1[0] - a1[0]), Math.abs(b1[1] - a1[1])); g.strokeRect(Math.min(a1[0], b1[0]), Math.min(a1[1], b1[1]), Math.abs(b1[0] - a1[0]), Math.abs(b1[1] - a1[1])); g.setLineDash([]); } }
+    // v240: izleme noktaları ve yeşil kesik hiza çizgisi
+    if (cadAcik() && (CAD.izl || []).length) { g.strokeStyle = '#12a150'; g.lineWidth = 1.4 * dpr; g.beginPath(); CAD.izl.forEach(function (q) { var e = tpEk(q[0], q[1]); g.moveTo(e[0] - 5 * dpr, e[1]); g.lineTo(e[0] + 5 * dpr, e[1]); g.moveTo(e[0], e[1] - 5 * dpr); g.lineTo(e[0], e[1] + 5 * dpr); }); g.stroke();
+      if (im && im.iz) { g.setLineDash([5 * dpr, 4 * dpr]); g.beginPath(); im.iz.cz.forEach(function (c) { var a = tpEk(c[0][0], c[0][1]), b = tpEk(c[1][0], c[1][1]), L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; g.moveTo(a[0], a[1]); g.lineTo(b[0] + (b[0] - a[0]) / L * 4000, b[1] + (b[1] - a[1]) / L * 4000); }); g.stroke(); g.setLineDash([]);
+        var c0 = im.iz.cz[0], e0 = tpEk(im.p[0], im.p[1]); g.beginPath(); g.moveTo(e0[0] - 5 * dpr, e0[1] - 5 * dpr); g.lineTo(e0[0] + 5 * dpr, e0[1] + 5 * dpr); g.moveTo(e0[0] + 5 * dpr, e0[1] - 5 * dpr); g.lineTo(e0[0] - 5 * dpr, e0[1] + 5 * dpr); g.stroke(); g.fillStyle = '#12a150'; g.font = '600 ' + (11 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(im.iz.cz.length > 1 ? 'İzleme kesişimi' : 'Uçtan ' + cadFmt(Math.hypot(im.p[0] - c0[0][0], im.p[1] - c0[0][1])) + ' m', e0[0] + 12 * dpr, e0[1] + 18 * dpr); } }
     // OSNAP işareti
     if (im && im.snap && cadAcik()) {
-      var sn = im.snap, es = tpEk(sn.p[0], sn.p[1]), r = 7 * dpr; g.strokeStyle = '#d6336c'; g.lineWidth = 2 * dpr; g.beginPath();
+      var sn = im.snap, es = tpEk(sn.p[0], sn.p[1]), r = 7 * dpr; g.strokeStyle = '#12a150'; g.lineWidth = 2 * dpr; g.beginPath();
       if (sn.tip === 'uc' || sn.tip === 'sembol' || sn.tip === 'pano') g.rect(es[0] - r, es[1] - r, 2 * r, 2 * r);
       else if (sn.tip === 'orta') { g.moveTo(es[0], es[1] - r); g.lineTo(es[0] + r, es[1] + r); g.lineTo(es[0] - r, es[1] + r); g.closePath(); }
       else if (sn.tip === 'kesisim') { g.moveTo(es[0] - r, es[1] - r); g.lineTo(es[0] + r, es[1] + r); g.moveTo(es[0] + r, es[1] - r); g.lineTo(es[0] - r, es[1] + r); }
@@ -316,7 +329,7 @@
       else if (sn.tip === 'merkez') { g.arc(es[0], es[1], r, 0, 6.3); }
       else if (sn.tip === 'dik') { g.moveTo(es[0] - r, es[1]); g.lineTo(es[0] - r, es[1] + r); g.lineTo(es[0], es[1] + r); }
       else { g.moveTo(es[0] - r, es[1] - r); g.lineTo(es[0] + r, es[1] - r); g.lineTo(es[0] - r, es[1] + r); g.lineTo(es[0] + r, es[1] + r); }
-      g.stroke(); g.fillStyle = '#d6336c'; g.font = '600 ' + (10 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(sn.ad || sn.tip, es[0] + 10 * dpr, es[1] - 10 * dpr);
+      g.stroke(); g.fillStyle = '#12a150'; g.font = '600 ' + (10 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(sn.ad || sn.tip, es[0] + 10 * dpr, es[1] - 10 * dpr);
     }
     sbCiz(g, pl, dpr);   // v184: serbest çizim seçimi, lastik bant ve önizlemeler
     cadEkCiz(g, pl, dpr);

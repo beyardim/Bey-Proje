@@ -1,0 +1,6 @@
+# v240: Hatları düzenle, pano sırası, duvar uçları, pencere seçimi
+- Hatları düzenle artık üç aday dener: eldeki hâl, yollar aynı kalıp şeritler dizilir, yollar aynı linyelerle duvar dibinden baştan çekilir (banyo kapısının dibinden düz girişli türü de). Kesişme, binme, ters sıra (kısa hat uzun hattan duvara yakın), zikzak, duvar üstünde / içinde giden hat, pano içi ve daire dışı ölçülür; en az kusurlu olan kalır.
+- Pano önü sırası: soldan gelen en soldaki, sağdan gelen en sağdaki ilk boşluğa girer; dönüşler iç içedir. Hat çiz, Paralel çiz ve Hatları düzenle sonunda kendiliğinden yapılır; kesişmeyi artıracaksa yapılmaz.
+- Daire dışı: çizilen yol bina dışından, asansör, şaft ya da merdivenden geçiyorsa aynı semboller duvar boyunca içeriden bağlanır ve bildirilir.
+- Duvar uçları: Hat çiz ve diğer çizim araçları mimarinin duvar ve kapı uçlarına yapışır (kapı yayının ara noktaları hariç). İmleç bir uçta 0,2 sn beklerse yatay ve dikey hizası yeşil kesik çizgiyle izlenir; iki hizanın kesişimine de oturur.
+- Pencere seçimi: Seç aracında boş yere tıkla, ikinci köşeye tıkla. Soldan sağa mavi: tamamen içinde kalan sembol ve hatlar. Sağdan sola yeşil: değen her şey. Shift + sürükle de çalışır. Delete ikisini tek adımda siler; seçili grup hatlarıyla taşınır.

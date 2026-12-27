@@ -472,7 +472,7 @@
     geriIzle(); var T = tpTemiz(pl); T.odaCiz = (T.odaCiz || []).concat([{ t: sinir ? 'sinir' : 'bir', a: a, b: p }]); TPV.odaA = null; var n0 = O.length; tpTemizDegisti(); var n1 = tpOdalar(tpPlan()).length;
     toast(sinir ? (n1 > n0 ? 'Oda sınırı eklendi: ' + (n1 - n0) + ' yeni oda' : 'Sınır eklendi ama yeni oda oluşmadı: başka bir açıklık daha olabilir') : 'İki oda birleştirildi');
   }
-  function tpArac(a) { TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
+  function tpArac(a) { TPV.pncr = false; TPV.kutu = null; cadIzSil(); TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
     var k = $('#tpKomut'); if (!k) return;
     var T0 = window.TuelsanKat.TUR[TPV.arac];
@@ -571,7 +571,8 @@
     if (TPV.sec != null && pl.semboller[TPV.sec]) { var q = pl.semboller[TPV.sec], p3 = tpEk(q.x, q.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(p3[0], p3[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); }
     // v155: çoklu seçim, seçim kutusu ve ölçü
     (TPV.secler || []).forEach(function (i) { var q2 = pl.semboller[i]; if (!q2) return; var p4 = tpEk(q2.x, q2.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.beginPath(); g.arc(p4[0], p4[1], 13 * dpr, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); });
-    if (TPV.kutu) { var ka = tpEk(TPV.kutu.a[0], TPV.kutu.a[1]), kb = tpEk(TPV.kutu.b[0], TPV.kutu.b[1]); g.strokeStyle = '#2f6fed'; g.fillStyle = 'rgba(47,111,237,.08)'; g.lineWidth = 1 * dpr; g.fillRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); g.strokeRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); }
+    if (TPV.kutu) { var ka = tpEk(TPV.kutu.a[0], TPV.kutu.a[1]), kb = tpEk(TPV.kutu.b[0], TPV.kutu.b[1]); var kY = TPV.kutu.b[0] < TPV.kutu.a[0]; g.strokeStyle = kY ? '#12803c' : '#1f4fd1'; g.fillStyle = kY ? 'rgba(24,160,70,.22)' : 'rgba(47,111,237,.20)'; g.lineWidth = 1.2 * dpr; if (kY) g.setLineDash([5 * dpr, 4 * dpr]); g.fillRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); g.strokeRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); g.setLineDash([]);
+      var pa = pncrAday(pl, TPV.kutu); g.strokeStyle = kY ? '#12803c' : '#1f4fd1'; g.lineWidth = 2 * dpr; pa.sem.forEach(function (i) { var e = tpEk(pl.semboller[i].x, pl.semboller[i].y); g.beginPath(); g.arc(e[0], e[1], 12 * dpr, 0, 6.3); g.stroke(); }); g.lineWidth = 4 * dpr; g.globalAlpha = 0.45; pa.hat.forEach(function (id) { var h = cadM().hatBul(pl, id); g.beginPath(); h.pts.forEach(function (q, i) { var e = tpEk(q[0], q[1]); if (i) g.lineTo(e[0], e[1]); else g.moveTo(e[0], e[1]); }); g.stroke(); }); g.globalAlpha = 1; }
     if (TPV.olc && TPV.olc.a) { var ob = TPV.olc.b || TPV.olc.c; if (ob) { var oa = tpEk(TPV.olc.a[0], TPV.olc.a[1]), oc = tpEk(ob[0], ob[1]), dm = Math.hypot(ob[0] - TPV.olc.a[0], ob[1] - TPV.olc.a[1]);
       g.strokeStyle = '#d6336c'; g.fillStyle = '#d6336c'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.moveTo(oa[0], oa[1]); g.lineTo(oc[0], oc[1]); g.stroke(); [oa, oc].forEach(function (u) { g.beginPath(); g.arc(u[0], u[1], 3 * dpr, 0, 2 * Math.PI); g.fill(); });
       g.font = '600 ' + (12 * dpr) + 'px Inter, system-ui, sans-serif'; g.fillText(dm.toFixed(2).replace('.', ',') + ' m', (oa[0] + oc[0]) / 2 + 6 * dpr, (oa[1] + oc[1]) / 2 - 6 * dpr); } }
@@ -650,7 +651,8 @@
       var p = pos(e), w = tpDun(p[0], p[1]), K = window.TuelsanKat;
       if (TPV.arac === 'cogalt' && e.button === 0) { cogTik(pl, w); return; }
       if (TPV.arac === 'linyele' && e.button === 0) { linTik(pl, w); return; }   // v233
-      if (cadBas(e, pl, w, p)) return;   // v176: CAD araçları ve hat / ek pano seçimi
+      if (TPV.pncr && e.button === 0) { pncrBitir(); return; }   // v240: pencerenin ikinci köşesi
+      if (cadBas(e, pl, w, p)) { if (cadAcik()) cadIzSil(); return; }   // v176: CAD araçları ve hat / ek pano seçimi
       if ((TPV.arac === 'odaSinir' || TPV.arac === 'odaBir') && e.button === 0) { tpOdaTik(pl, w); return; }   // v217
       if (TPV.arac === 'olcu' && e.button === 0) {   // v155: iki nokta arası uzaklık (kaydedilmez)
         if (!TPV.olc || TPV.olc.b) TPV.olc = { a: w }; else { TPV.olc.b = w; var dd = Math.hypot(w[0] - TPV.olc.a[0], w[1] - TPV.olc.a[1]); tpKomut('Uzaklık ' + dd.toFixed(2).replace('.', ',') + ' m (Δx ' + Math.abs(w[0] - TPV.olc.a[0]).toFixed(2).replace('.', ',') + ', Δy ' + Math.abs(w[1] - TPV.olc.a[1]).toFixed(2).replace('.', ',') + ') · yeni ölçü için tıklayın'); }
@@ -663,13 +665,13 @@
       }
       if (TPV.arac === 'sec' && e.button === 0 && (TPV.secler || []).length) {   // seçili gruptan birine basıldıysa grup taşınır
         var jg = tpYakin(pl, w, 14 * dpr());
-        if (jg >= 0 && TPV.secler.indexOf(jg) >= 0) { TPV.surukle = { tip: 'grup', ilk: w, bas: TPV.secler.map(function (i) { var q = pl.semboller[i]; return [q.x, q.y]; }), oynadi: false }; return; }
+        if (jg >= 0 && TPV.secler.indexOf(jg) >= 0) { TPV.surukle = { tip: 'grup', ilk: w, bas: TPV.secler.map(function (i) { var q = pl.semboller[i]; return [q.x, q.y]; }), hat: CAD.sec.map(function (id) { var h = cadM().hatBul(pl, id); return h && { h: h, p: h.pts.map(function (z) { return z.slice(); }) }; }).filter(Boolean), oynadi: false }; return; }
         if (jg < 0) { TPV.secler = []; tpSecAracYenile(); }
       }
       if (e.button === 1 || e.button === 2 || TPV.arac === 'sec') {
         var i = e.button === 0 ? tpYakin(pl, w, 14 * dpr()) : -1, pi = e.button === 0 && pl.pano && Math.hypot(pl.pano.x - w[0], pl.pano.y - w[1]) * TPV.s < 14 * dpr();
         if (i >= 0 || pi) { TPV.sec = i >= 0 ? i : null; TPV.surukle = { tip: i >= 0 ? 'sembol' : 'pano', i: i, ilk: w, oynadi: false }; CAD.sec = []; CAD.panoSec = i < 0 ? 'ana' : null; tpSecPanel(); }
-        else { TPV.sec = null; TPV.surukle = { tip: 'kaydir', p: p, ox: TPV.ox, oy: TPV.oy }; tpSecPanel(); }
+        else { TPV.sec = null; TPV.surukle = { tip: 'kaydir', p: p, ox: TPV.ox, oy: TPV.oy, tik: e.button === 0 && e.pointerType !== 'touch' ? w : null }; tpSecPanel(); }
         tpCiz(); return;
       }
       if (TPV.arac === 'sil') {
@@ -691,9 +693,10 @@
       var p = pos(e), w = tpDun(p[0], p[1]); TPV.fare = p;
       var ko = $('#tpKoord'); if (ko) ko.textContent = 'x ' + w[0].toFixed(2) + ' m  y ' + w[1].toFixed(2) + ' m';
       var D = TPV.surukle, pl = tpPlan();
+      if (TPV.pncr && TPV.kutu && !D) { TPV.kutu.b = w; tpCiz(); return; }
       if (pl && cadHareket(e, pl, w, p)) return;
       if (D && D.tip === 'kutu') { TPV.kutu.b = w; }
-      else if (D && D.tip === 'grup' && pl) { var dx = w[0] - D.ilk[0], dy = w[1] - D.ilk[1]; if (!D.oynadi) { geriIzle(); D.oynadi = true; } TPV.secler.forEach(function (i, k) { var q = pl.semboller[i]; if (!q) return; q.x = +(D.bas[k][0] + dx).toFixed(2); q.y = +(D.bas[k][1] + dy).toFixed(2); if (q.buat) tpBuatIzle(pl, q); }); }
+      else if (D && D.tip === 'grup' && pl) { var dx = w[0] - D.ilk[0], dy = w[1] - D.ilk[1]; if (!D.oynadi) { geriIzle(); D.oynadi = true; } TPV.secler.forEach(function (i, k) { var q = pl.semboller[i]; if (!q) return; q.x = +(D.bas[k][0] + dx).toFixed(2); q.y = +(D.bas[k][1] + dy).toFixed(2); if (q.buat) tpBuatIzle(pl, q); }); (D.hat || []).forEach(function (z) { z.h.pts = z.p.map(function (a) { return [+(a[0] + dx).toFixed(3), +(a[1] + dy).toFixed(3)]; }); }); cadBagliTasi(pl); }
       else if (TPV.arac === 'olcu' && TPV.olc && TPV.olc.a && !TPV.olc.b) { TPV.olc.c = w; }
       else if (D && D.tip === 'kaydir') { TPV.ox = D.ox + p[0] - D.p[0]; TPV.oy = D.oy + p[1] - D.p[1]; }
       else if (D && pl) { var hd = D.tip === 'pano' ? pl.pano : pl.semboller[D.i]; if (hd) { if (!D.oynadi) { geriIzle(); D.oynadi = true; } hd.x = +w[0].toFixed(2); hd.y = +w[1].toFixed(2); if (D.tip === 'pano') { if (cadPanoYasla(pl)) tpYasla(pl, hd); cadBagliTasi(pl); } else { if (!tpYasla(pl, hd)) delete hd.r; cadBagliTasi(pl); } if (hd.buat) tpBuatIzle(pl, hd); } }
@@ -701,13 +704,21 @@
       tpCiz();
     });
     var birak = function () { if (CAD.surukle && cadBirak(tpPlan())) return; var D = TPV.surukle; TPV.surukle = null;
-      if (D && D.tip === 'kutu' && TPV.kutu) { var pl0 = tpPlan(), k0 = TPV.kutu, x1 = Math.min(k0.a[0], k0.b[0]), x2 = Math.max(k0.a[0], k0.b[0]), y1 = Math.min(k0.a[1], k0.b[1]), y2 = Math.max(k0.a[1], k0.b[1]); TPV.secler = TPV.secler || [];
-        if (pl0) pl0.semboller.forEach(function (q, i) { if (tpGorunur(q) && q.x >= x1 && q.x <= x2 && q.y >= y1 && q.y <= y2 && TPV.secler.indexOf(i) < 0) TPV.secler.push(i); }); TPV.kutu = null; tpSecAracYenile(); tpCiz(); return; }
+      if (D && D.tip === 'kutu' && TPV.kutu) { pncrSec(true); return; }
+      if (D && D.tip === 'kaydir' && D.tik && TPV.arac === 'sec' && !TPV.pncr && Math.hypot(TPV.ox - D.ox, TPV.oy - D.oy) < 4 * dpr()) { TPV.ox = D.ox; TPV.oy = D.oy; TPV.pncr = true; TPV.kutu = { a: D.tik, b: D.tik }; tpKomut('Pencere seçimi: ikinci köşeye tıklayın · sağa doğru mavi: tamamen içindekiler · sola doğru yeşil: değen her şey · Esc: bırak'); tpCiz(); return; }
       if (D && D.oynadi) tpDegisti(); };
     cv.addEventListener('pointerup', birak); cv.addEventListener('pointercancel', birak);
     cv.addEventListener('pointerleave', function () { TPV.fare = null; TPV.hayal = null; tpCiz(); });
     cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
   }
+  // v240: AutoCAD gibi pencere seçimi. Boş yere tıkla, ikinci köşeye tıkla (ya da Shift + sürükle). ekle: eldeki seçime eklenir
+  function pncrAday(pl, k) { return cadM().pencereSec(pl, k.a, k.b, { sembol: tpGorunur, hatsiz: tpAkim() === 'zayif', hat: function (h) { return !cadM().katmanKilitli(pl, h); } }); }
+  function pncrSec(ekle) {
+    var pl = tpPlan(), k = TPV.kutu; TPV.kutu = null; TPV.pncr = false; if (!pl || !k) return; if (Math.hypot(k.b[0] - k.a[0], k.b[1] - k.a[1]) * TPV.s < 5) { tpKomut(); tpCiz(); return; }
+    var r = pncrAday(pl, k); if (!ekle) { TPV.secler = []; CAD.sec = []; } TPV.secler = TPV.secler || []; r.sem.forEach(function (i) { if (TPV.secler.indexOf(i) < 0) TPV.secler.push(i); }); r.hat.forEach(function (i) { if (CAD.sec.indexOf(i) < 0) CAD.sec.push(i); });
+    TPV.sec = null; CAD.panoSec = null; tpSecAracYenile(); tpSecPanel(); tpKomut(TPV.secler.length + ' sembol, ' + CAD.sec.length + ' hat seçildi' + (TPV.secler.length + CAD.sec.length ? ' · Delete: sil · Esc: bırak' : '')); tpCiz();
+  }
+  function pncrBitir() { pncrSec(false); }
   function tpDegisti() { tpZayifYenile(); kaydetPlanla(); tpCiz(); tpYan(); tpSecPanel(); linTazele(); }
   // v155: çoklu seçim araçları (Shift + tıkla / Shift + sürükle ile seçilir)
   function tpSecAracYenile() {

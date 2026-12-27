@@ -24,8 +24,8 @@
   // ---- 2) hatları düzenle
   function hatDuzen() {
     var pl = tpPlan(); if (!pl) return; if (!pl.semboller.some(function (q) { return typeof q.l === 'number'; })) { toast('Düzenlenecek linye yok'); return; } toast('Hatlar düzenleniyor');
-    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var r = linDene(pl, function () { var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen) return { ok: false, msg: x.once.kesisme || x.once.sap ? 'Yolları değiştirmeden daha az kesişen bir diziliş bulunamadı (' + x.once.kesisme + ' kesişme)' : 'Hatlar zaten kesişmesiz' }; return x; });
-      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast(r.degisen + ' linye düzenlendi: kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
+    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var r = linDene(pl, function () { var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen) return { ok: false, msg: 'Hatlar zaten düzenli' + (x.once.kesisme ? ': kalan ' + x.once.kesisme + ' kesişme bu yerleşimde giderilemiyor' : '') }; return x; });
+      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast(r.degisen + ' linye ' + (r.yeni ? 'duvar dibinden yeniden çekildi' : 'düzenlendi') + ': kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
   }
 
   // ---- 3) linye bilgisi: yükleme tablosuna aktarılmışsa güç, kesit ve sigorta oradan; yoksa varsayılan kabulle

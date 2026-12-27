@@ -119,8 +119,8 @@ const geriAl = (o) => JSON.parse(JSON.stringify(o));
   // düğüm
   const t = C.tBaglanti(pl, a.id, [1, 0], [[1, 3]]); const dn = C.yakala(pl, [1.02, 0.01], { tol: 0.1 }); dogru('OSNAP: düğüm', t.ok && dn && dn.tip === 'dugum', dn);
   // mimari duvar yakalama isteğe bağlı
-  const Mi = { seg: [20, 20, 25, 20, 0] }; const m1 = C.yakala(pl, [25.01, 20.0], { tol: 0.1, Mi: Mi }); const m2 = C.yakala(pl, [25.01, 20.0], { tol: 0.1, Mi: Mi, mod: { mimari: 1 } });
-  dogru('OSNAP: mimari yakalama varsayılan kapalı, isteğe bağlı açılır', m1 === null && m2 && m2.mimari === true, [m1, m2]);
+  const Mi = { seg: [20, 20, 25, 20, 0] }; const m1 = C.yakala(pl, [25.01, 20.0], { tol: 0.1, Mi: Mi, mod: { mimari: 0 } }); const m2 = C.yakala(pl, [25.01, 20.0], { tol: 0.1, Mi: Mi });
+  dogru('OSNAP: mimari yakalama varsayılan açık, isteğe bağlı kapanır (v240)', m1 === null && m2 && m2.mimari === true, [m1, m2]);
   // OSNAP yalnız konum yakalar: hat yakalansa da bağlantı oluşmaz
   dogru('OSNAP: yakalama elektriksel bağlantı kurmaz', pl.cad.baglar.length === 0);
 }

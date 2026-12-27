@@ -14,7 +14,7 @@
   var VARSAYILAN_AYAR = {
     ofsetMm: 50,   // OFFSET varsayılan aralığı (mm): merkez çizgiden merkez çizgiye, gerçek koordinat (metre) birimiyle
     osnapAcik: true, ortho: false, polar: true, polarAci: [0, 45, 90, 135, 180, 225, 270, 315], polarTol: 4,
-    osnap: { sembol: 1, pano: 1, dugum: 1, uc: 1, orta: 1, kesisim: 1, merkez: 1, dik: 0, yakin: 0, mimari: 0 },
+    osnap: { sembol: 1, pano: 1, dugum: 1, uc: 1, orta: 1, kesisim: 1, merkez: 1, dik: 0, yakin: 0, mimari: 1 },
     yakalaPx: 12, noYeniden: 'hayir', renkProfil: 'linye', panoYasla: 'Hayır'
   };
   var RENK = [['#d62728', 1], ['#1f6fd1', 5], ['#2a9d3a', 3], ['#e07b00', 30], ['#8e44ad', 6], ['#8c564b', 34], ['#d6338a', 211], ['#0e9aa7', 4], ['#9a8b00', 50], ['#555555', 8]];
@@ -90,6 +90,7 @@
     var a = c.ayar = c.ayar || {};
     Object.keys(VARSAYILAN_AYAR).forEach(function (k) { if (a[k] == null) a[k] = kopya(VARSAYILAN_AYAR[k]); });
     Object.keys(VARSAYILAN_AYAR.osnap).forEach(function (k) { if (a.osnap[k] == null) a.osnap[k] = VARSAYILAN_AYAR.osnap[k]; });
+    if (a.osnapV !== 2) { a.osnapV = 2; a.osnap.mimari = 1; }   // v240: mimari uçlarına yapışma artık açık gelir; kullanıcı kapatırsa kapalı kalır
     return c;
   }
   function varMi(pl) { return !!(pl && pl.cad && pl.cad.hatlar && pl.cad.hatlar.length); }
@@ -151,9 +152,11 @@
     if (mod.kesisim) {
       var kn = Mi_segs(opt.Mi, w, tol, mod.mimari);
       var tum = segs.concat(kn);
-      for (var i1 = 0; i1 < tum.length; i1++) for (var j1 = i1 + 1; j1 < tum.length; j1++) { var s1 = tum[i1], s2 = tum[j1]; if (s1.hat && s1.hat === s2.hat && Math.abs(s1.seg - s2.seg) < 2) continue; var k = segKesis(s1.a, s1.b, s2.a, s2.b); if (k) ekle('kesisim', k.p, { hat: s1.hat, hat2: s2.hat }); }
+      for (var i1 = 0; i1 < tum.length; i1++) for (var j1 = i1 + 1; j1 < tum.length; j1++) { var s1 = tum[i1], s2 = tum[j1]; if (s1.hat && s1.hat === s2.hat && Math.abs(s1.seg - s2.seg) < 2) continue; if (!s1.hat && !s2.hat && (dist(s1.a, s2.a) < 0.002 || dist(s1.a, s2.b) < 0.002 || dist(s1.b, s2.a) < 0.002 || dist(s1.b, s2.b) < 0.002)) continue; var k = segKesis(s1.a, s1.b, s2.a, s2.b); if (k) ekle('kesisim', k.p, { hat: s1.hat, hat2: s2.hat }); }
     }
-    if (mod.mimari && opt.Mi) Mi_segs(opt.Mi, w, tol, true).forEach(function (s) { ekle('uc', s.a.slice(), { mimari: true }); ekle('uc', s.b.slice(), { mimari: true }); if (mod.orta) ekle('orta', [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2], { mimari: true }); });
+    // v240: duvar ve kapı uçları. Kapı yayı gibi eğrilerin ara noktaları uç sayılmaz; orta nokta yalnız 0,5 m'den uzun çizgide
+    if (mod.mimari && opt.Mi) { var MS = Mi_segs(opt.Mi, w, tol, true), eg = function (s, p, o) { var n = 0, eg1 = false; MS.forEach(function (z) { if (z === s) return; var u = dist(z.a, p) < 0.002 ? z.b : dist(z.b, p) < 0.002 ? z.a : null; if (!u) return; n++; var c = ((p[0] - o[0]) * (u[0] - p[0]) + (p[1] - o[1]) * (u[1] - p[1])) / (dist(p, o) * dist(u, p) || 1); if (c > 0.77) eg1 = true; }); return n === 1 && eg1; };
+      MS.forEach(function (s) { [[s.a, s.b], [s.b, s.a]].forEach(function (z) { if (dist(z[0], w) <= tol && !eg(s, z[0], z[1])) ekle('uc', z[0].slice(), { mimari: true, ad: 'Uç · mimari' }); }); if (mod.orta && dist(s.a, s.b) > 0.5) ekle('orta', [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2], { mimari: true, ad: 'Orta · mimari' }); }); }
     if (mod.dugum) (pl.cad.dugumler || []).forEach(function (d) { ekle('dugum', [d.x, d.y], { dugum: d.id }); });
     if (mod.pano) panolar(pl).forEach(function (pn) { panoGeo(pn).bp.forEach(function (b) { if (b.id === 'merkez') { if (mod.merkez) ekle('merkez', b.p.slice(), { pano: pn.id }); } else ekle('pano', b.p.slice(), { pano: pn.id, bp: b.id, ad: 'Pano bağlantısı · ' + (pn.ad || pn.id) + ' · ' + b.ad }); }); });
     (pl.semboller || []).forEach(function (q) {
@@ -172,6 +175,21 @@
     for (var i = 0; i < Mi.seg.length; i += 5) { var a = [Mi.seg[i], Mi.seg[i + 1]], b = [Mi.seg[i + 2], Mi.seg[i + 3]];
       if (Math.min(a[0], b[0]) - tol > w[0] || Math.max(a[0], b[0]) + tol < w[0] || Math.min(a[1], b[1]) - tol > w[1] || Math.max(a[1], b[1]) + tol < w[1]) continue; o.push({ a: a, b: b }); }
     return o;
+  }
+
+  // ------------------------------------------------------------------ v240: İZLEME (AutoCAD OTRACK) ve PENCERE SEÇİMİ
+  // N: üzerinde beklenen noktalar. İmleç birinin yatay / düşey hizasına gelince o hizaya oturur; ikinci hiza (başka nokta ya da son tıklanan ref) varsa kesişimine. Dönüş: { p, cz: [[nokta, p]…] } | null
+  function izle(N, ref, w, tol) {
+    if (!N || !N.length) return null; var en = [null, null]; N.forEach(function (q) { [0, 1].forEach(function (k) { var d = Math.abs(w[k] - q[k]); if (d <= tol && Math.abs(w[1 - k] - q[1 - k]) > tol && (!en[k] || d < en[k].d - 1e-9)) en[k] = { d: d, q: q }; }); });
+    if (!en[0] && !en[1]) return null; if (ref && !(en[0] && en[1])) { var b = en[0] ? 1 : 0, d2 = Math.abs(w[b] - ref[b]); if (d2 <= tol * 1.5 && Math.abs(w[1 - b] - ref[1 - b]) > tol) en[b] = { d: d2, q: ref }; }
+    var p = [en[0] ? en[0].q[0] : w[0], en[1] ? en[1].q[1] : w[1]]; return { p: p, cz: en.filter(Boolean).map(function (e) { return [e.q.slice(), p]; }) };
+  }
+  // a → b soldan sağa: pencere (yalnız tamamen içinde kalanlar) · sağdan sola: kesen (değen her şey). Dönüş: { kesen, sem: [sıra], hat: [kimlik] }
+  function pencereSec(pl, a, b, o) {
+    o = o || {}; var kes = b[0] < a[0], x1 = Math.min(a[0], b[0]), x2 = Math.max(a[0], b[0]), y1 = Math.min(a[1], b[1]), y2 = Math.max(a[1], b[1]), ic = function (p) { return p[0] >= x1 && p[0] <= x2 && p[1] >= y1 && p[1] <= y2; }, K = [[x1, y1], [x2, y1], [x2, y2], [x1, y2]], sem = [], hat = [];
+    (pl.semboller || []).forEach(function (q, i) { if (o.sembol && !o.sembol(q)) return; var r = 0.12, n = q.r == null || q.r === '' ? [0, 0] : [Math.cos(q.r * Math.PI / 180) * 0.12, Math.sin(q.r * Math.PI / 180) * 0.12], c = [q.x + n[0], q.y + n[1]]; if (kes ? c[0] + r >= x1 && c[0] - r <= x2 && c[1] + r >= y1 && c[1] - r <= y2 : ic([c[0] - r, c[1] - r]) && ic([c[0] + r, c[1] + r])) sem.push(i); });
+    if (o.hatsiz !== true) ((pl.cad || {}).hatlar || []).forEach(function (h) { if (o.hat && !o.hat(h)) return; var t = h.pts.every(ic); if (!t && kes) t = h.pts.some(ic) || h.pts.some(function (p, i) { return i && K.some(function (k, j) { return !!segKesis(h.pts[i - 1], p, k, K[(j + 1) % 4]); }); }); if (t) hat.push(h.id); });
+    return { kesen: kes, sem: sem, hat: hat };
   }
 
   // ------------------------------------------------------------------ ORTHO / POLAR / sayısal giriş
@@ -784,7 +802,7 @@
     return { ok: true, say: say };
   }
 
-  var api = {
+  var api = { izle: izle, pencereSec: pencereSec,
     VARSAYILAN_AYAR: VARSAYILAN_AYAR, KATMAN: KATMAN, RENK: RENK, PANO_W: PANO_W, PANO_H: PANO_H, OSNAP_AD: OSNAP_AD,
     veri: veri, varMi: varMi, ayar: ayar, ofsetM: ofsetM, hatBul: hatBul, sembolBul: sembolBul, sembolSira: sembolSira, panoBul: panoBul, panolar: panolar, panoGeo: panoGeo, sembolBP: sembolBP, hedefNokta: hedefNokta,
     uzunluk: uzunluk, polyYakin: polyYakin, segYakin: segYakin, segKesis: segKesis, kesisimler: kesisimler, kendiKesen: kendiKesen, ustUste: ustUste, aciDeg: aciDeg, sinir: sinir,

@@ -51,7 +51,7 @@
   // ---- "Hat çiz" bitince: çizgi düzeltilir, değdiği semboller, pano ve hatla birleştirilir. false: olduğu gibi çizim olarak eklenir
   function linDuzelt(pl) { return pl.hatDuzelt !== false && tpAkim() !== 'zayif'; }
   function linCizimBitir(pl, pts) {
-    if (!linDuzelt(pl)) return false; V.kimlikVer(S.P); var r = linDene(pl, function () { return linM().cizimUygula(pl, tpMimari(pl), pts, { tol: linTol() }); });
+    if (!linDuzelt(pl)) return false; V.kimlikVer(S.P); var r = linDene(pl, function () { return ldM().ciz(pl, tpMimari(pl), pts, { tol: linTol() }); });
     if (r.serbest) return false; linSonuc(r); CAD.cizim = null; CAD.sec = []; TPV.sec = null; cadBilgi(r.ok ? 'L' + r.no + ' bağlandı · yeni hat için tıklayın' : r.msg); cadDeg(); return true;
   }
   function linHatSil(pl, idler) { var C = cadM(); return idler.some(function (id) { var h = C.hatBul(pl, id); return h && h.linye && h.linye.kitap; }) ? linM().hatSil(pl, idler) : C.sil(pl, idler); }
