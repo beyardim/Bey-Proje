@@ -141,8 +141,13 @@
     S.forEach(function (s, k) {
       if (s.d) return; var a = W[k], b = W[k + 1], y = s.yon ? 0 : 1, x = s.yon ? 1 : 0, c, taban = -1, alt = null;
       var ser = [a, b].filter(function (z) { return !z.tip; }), bag = [a, b].filter(function (z) { return z.tip; }); c = bag.length === 1 && bag[0].tip === 'hat' ? bag[0].p[y] : ser.length ? ser.reduce(function (t, z) { return t + z.cik[y]; }, 0) / ser.length : (a.cik[y] + b.cik[y]) / 2;
-      bag.forEach(function (z) { if (z.tip === 'sembol' && z.nor && Math.abs(z.nor[y]) > 0.9) { c = z.cik[y]; taban = z.oda; } }); bag.forEach(function (z) { if (z.tip === 'pano' && Math.abs(z.nor[y]) > 0.9) alt = { v: z.cik[y], sg: z.nor[y] > 0 ? 1 : -1 }; });
+      // sembol duvarın öbür yüzündeyse çizilen taraf korunur: hat çizilen odada kalır, sembole duvardan dik geçilir
+      var yanO = -1; if (ser.length) { var say = {}, x1 = a.cik[x], x2 = b.cik[x]; [0.2, 0.35, 0.5, 0.65, 0.8].forEach(function (t) { var u = x1 + (x2 - x1) * t, k = s.yon ? od(c, u) : od(u, c); if (k >= 0) say[k] = (say[k] || 0) + 1; }); Object.keys(say).forEach(function (k) { if (say[k] >= 3) yanO = +k; }); }
+      bag.forEach(function (z) { if (z.tip === 'sembol' && z.nor && Math.abs(z.nor[y]) > 0.9) { if (yanO >= 0 && z.oda >= 0 && yanO !== z.oda && (c - z.p[y]) * z.nor[y] < 0) return; c = z.cik[y]; taban = z.oda; } }); bag.forEach(function (z) { if (z.tip === 'pano' && Math.abs(z.nor[y]) > 0.9) alt = { v: z.cik[y], sg: z.nor[y] > 0 ? 1 : -1 }; });
       if (alt && taban >= 0) alt = null;
+      // duvar sembolüne dik gelen parça sembolün tam hizasından iner; arkadaki odadan geliyorsa duvarı orada geçer
+      var dikU = [[a, b], [b, a]].filter(function (z) { return z[0].tip === 'sembol' && z[0].nor && Math.abs(z[0].nor[x]) > 0.9; }).map(function (z) { var sy = z[0], ob = z[1]; if ((ob.cik[x] - sy.p[x]) * sy.nor[x] < 0) sy.cik = sy.p.slice(); return Math.abs(ob.cik[y] - sy.p[y]) < (Math.abs(ob.cik[x] - sy.p[x]) <= 1.2 ? 0.4 : 0.15) && (!ob.tip || ob.tip === 'hat' && Math.abs(ob.p[y] - sy.p[y]) < 0.004) ? sy : null; }).filter(Boolean)[0];
+      if (dikU) { s.c = r3(dikU.p[y]); return; }
       s.c = duvaraCek(Mi, od, s.yon, c, a.cik[x], b.cik[x], taban, dolu, alt);
     });
     var pts = [], koy = function (p) { pts.push([r3(p[0]), r3(p[1])]); }, cik = [], dal = [];
@@ -151,6 +156,8 @@
       var w = W[i], once = S[i - 1], ote = S[i], uc = !once || !ote, q = w.cik, kose = [once && !once.d && once.yon ? once.c : ote && !ote.d && ote.yon ? ote.c : q[0], once && !once.d && !once.yon ? once.c : ote && !ote.d && !ote.yon ? ote.c : q[1]];
       var duz = (once && once.d) || (ote && ote.d);
       if (once && once.d) { cik.push({ pts: [W[i - 1].p, w.p].map(function (p) { return [r3(p[0]), r3(p[1])]; }), d: 1 }); if (!ote) break; if (!ote.d) koy(w.p); }
+      // hat sembolün arkasındaki odadan geliyorsa sembolün önüne dolanmaz, duvarı dik geçip tabanında biter
+      var kn9 = uc ? (once || ote) : null, ark = !!(kn9 && !kn9.d && w.tip === 'sembol' && w.nor && Math.abs(w.nor[kn9.yon ? 0 : 1]) > 0.9 && (kn9.c - w.p[kn9.yon ? 0 : 1]) * w.nor[kn9.yon ? 0 : 1] < 0); if (ark) q = w.p;
       if (uc && !once && !(ote && ote.d)) { if (w.tip) koy(w.p); if (w.tip && w.tip !== 'hat') koy(q); koy(ote.yon ? [ote.c, q[1]] : [q[0], ote.c]); }
       else if (uc && !ote && !(once && once.d)) { koy(once.yon ? [once.c, q[1]] : [q[0], once.c]); if (w.tip && w.tip !== 'hat') koy(q); if (w.tip) koy(w.p); }
       else if (duz) { if (once && !once.d) { koy(once.yon ? [once.c, q[1]] : [q[0], once.c]); koy(q); koy(w.p); kes(); } if (ote && !ote.d) { koy(q); koy(ote.yon ? [ote.c, q[1]] : [q[0], ote.c]); } }

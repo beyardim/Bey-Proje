@@ -609,7 +609,8 @@
       var hi = c.hatlar.indexOf(h);
       // hattan duvar sembolüne inen kısa uç çizilmez: sembolün ayağı zaten hattın üstünde
       var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && dist(h.pts[j - 1], h.pts[j]) <= 0.125) gz[j] = 1; }); });
-      for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue;
+      var hP = h.pts; if (kt && h.lamba && opt.kitapOfs) hP = h.pts.map(function (p, k) { var b = baglantiBul(pl, h.id, k), o = b && opt.kitapOfs[b.hedef.id], q; if (!o) (pl.semboller || []).some(function (w) { if (opt.kitapOfs[w.id] && Math.hypot(w.x - p[0], w.y - p[1]) < 0.005) { o = opt.kitapOfs[w.id]; return true; } return false; }); return o ? [p[0] + o[0], p[1] + o[1]] : p; });
+      for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue; if (hP !== h.pts) { E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: hP[i - 1][0], y1: hP[i - 1][1], x2: hP[i][0], y2: hP[i][1], c: r[0], ci: r[1], cad: h.id, ince: true }); continue; }
         var zincir = c.ayar && c.ayar.sicrama === false ? [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3);
         for (var zi = 1; zi < zincir.length; zi++) E.push(Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, x1: zincir[zi - 1][0], y1: zincir[zi - 1][1], x2: zincir[zi][0], y2: zincir[zi][1], c: r[0], ci: r[1], cad: h.id }, kt ? (h.lamba ? { ince: true } : { lw: opt.kitapLw }) : null));
       }
