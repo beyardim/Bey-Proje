@@ -432,31 +432,34 @@ details.tp-ayar > summary::after { content: '▸'; float: right; color: var(--in
 details.tp-ayar[open] > summary::after { content: '▾' }
 .agb-arac .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
 .agb-arac input#agbSokakAd { flex: 1 1 180px; min-width: 0; max-width: 260px; padding: 6px 9px; font-size: 13px }
-/* v230: tesisat planı araç şeridi */
-.tp-serit { display: flex; flex-wrap: wrap; gap: 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-2); padding: 4px 2px 0 }
-.sr-g { display: flex; flex-direction: column; padding: 0 6px; border-right: 1px solid var(--line); margin-bottom: 4px }
-.sr-g:last-child { border-right: 0 }
+/* v231: tesisat planı araç paneli. Koyu zeminde resimli büyük simgeler; ▾ altta yatay panel açar. Renkler açık ve koyu görünümde aynıdır */
+.tp-serit { --sz: #2f3a4b; --su: #3a475b; --sc: #1f2836; --sy: #f1f4f8; --si: #b4bfcd; --sa: #2c6a92; --sb: #58b0e0; display: flex; flex-wrap: wrap; border: 1px solid var(--sc); border-radius: 8px; background: var(--sz); padding: 4px 2px 0; color: var(--sy) }
+.sr-g { display: flex; flex-direction: column; padding: 0 5px; border-right: 1px solid #4a586e; margin-bottom: 4px } .sr-g:last-child { border-right: 0 }
 .sr-i { display: flex; align-items: stretch; gap: 2px; flex: 1 }
-.sr-ad { font-size: 11px; line-height: 16px; text-align: center; color: var(--ink-2) }
-.tp-serit .btn { background: transparent; border-color: transparent; color: var(--ink); box-shadow: none }
-.tp-serit .btn:hover { background: var(--surface); border-color: var(--line) }
-.tp-serit .sr-b { flex-direction: column; justify-content: flex-start; align-items: center; gap: 3px; width: 62px; min-height: 62px; padding: 5px 2px; font-size: 11.5px; line-height: 1.15; font-weight: 500; white-space: normal; text-align: center }
-.tp-serit .sr-ik { width: 26px; height: 26px; flex: none }
+.sr-ad { font-size: 11px; line-height: 16px; text-align: center; color: var(--si) }
+.tp-serit .btn { background: transparent; border: 1px solid transparent; color: var(--sy); box-shadow: none; border-radius: 4px }
+.tp-serit .btn:hover { background: var(--su); border-color: #5b6b83 }
+.tp-serit .sr-b { position: relative; flex-direction: column; justify-content: flex-start; align-items: center; gap: 4px; width: 63px; min-height: 72px; padding: 5px 1px 2px; font-size: 11.5px; line-height: 1.15; font-weight: 500; white-space: normal; text-align: center }
+.tp-serit .sr-ik { width: 32px; height: 32px; flex: none }
 .sr-sem { fill: none; stroke: currentColor } .sr-sem .d, .sr-sem text { fill: currentColor; stroke: none }
-.sr-s { display: flex; flex-direction: column; justify-content: center; gap: 0 }
-.tp-serit .sr-k { justify-content: flex-start; gap: 5px; padding: 1px 6px; min-height: 21px; font-size: 11.5px; line-height: 1.2; font-weight: 500; white-space: nowrap }
-.tp-serit .sr-k .sr-ik { width: 14px; height: 14px }
-.sr-m .acilir > summary.btn { padding: 1px 6px; min-height: 21px; font-size: 11.5px; font-weight: 500 }
-.tp-serit .btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink) }
-.sr-bol { flex-direction: column; border-radius: 8px } .sr-bol.aktif { background: var(--accent-soft) }
-.tp-serit .sr-bol .sr-b { min-height: 44px; border-radius: 8px 8px 0 0 }
-.tp-serit .sr-bol > .tp-ok { margin: 0; border-radius: 0 0 8px 8px; padding: 0 2px; min-height: 18px; font-size: 10.5px; line-height: 1.2; color: var(--ink-2); justify-content: center; white-space: nowrap }
-.tp-serit .sr-menu .btn { gap: 9px; min-height: 30px } .tp-serit .sr-menu .sr-ik { width: 20px; height: 20px }
-.tp-serit .acilir-ic > .btn, .tp-serit .acilir-ic .btn { color: var(--ink) }
-.tp-serit .acilir-ic .btn[aria-pressed="true"], .tp-serit .sr-menu .btn[aria-pressed="true"] { color: var(--accent-ink) }
-@media (max-width: 640px) {   /* telefonda tek sıra, yana kayar; listeler ekranın altından açılır */
-  .tp-serit { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch } .sr-g { flex: none } .tp-serit .sr-b { width: 60px } .tp-serit .sr-k, .sr-m .acilir > summary.btn { min-height: 26px }
-  .tp-serit .tp-menu, .tp-serit .acilir-ic { position: fixed; left: 8px; right: 8px; top: auto; bottom: 72px; max-height: 60vh; overflow-y: auto; z-index: 90 } .tp-serit .sr-menu .btn, .tp-serit .acilir-ic > .btn { min-height: 40px }
+.sr-r .a { fill: #eef2f7 } .sr-r .b { fill: #a3b1c4 } .sr-r .k { fill: #36435a } .sr-r .c { fill: #58b0e0 } .sr-r .y { fill: #ffcb52 } .sr-r .r { fill: #ee6455 } .sr-r .g { fill: #3fb67b }
+.sr-r .l, .sr-r .l2, .sr-r .m, .sr-r .n, .sr-r .s, .sr-r .w, .sr-r .gs { fill: none; stroke: #dbe2ec; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round } .sr-r .l2 { stroke: #36435a; stroke-width: 1.6 } .sr-r .m { stroke: #58b0e0; stroke-width: 2.4 } .sr-r .n { stroke: #ffcb52 } .sr-r .s { stroke: #ee6455 } .sr-r .w { stroke: #fff; stroke-width: 1.8 } .sr-r .gs { stroke: #2b9c65; stroke-width: 3 }
+.sr-s { display: flex; flex-direction: column; justify-content: center }
+.tp-serit .sr-k { justify-content: flex-start; gap: 5px; padding: 1px 6px; min-height: 22px; font-size: 11.5px; line-height: 1.2; font-weight: 500; white-space: nowrap } .tp-serit .sr-k .sr-ik { width: 15px; height: 15px }
+.sr-m .acilir > summary.btn { padding: 1px 6px; min-height: 22px; font-size: 11.5px; font-weight: 500 } .tp-serit details.acilir[open] > summary { background: var(--sa); border-color: var(--sb) }
+.tp-serit .btn[aria-pressed="true"] { background: var(--sa); border-color: var(--sb); color: #fff }
+.sr-bol { flex-direction: column; border-radius: 4px } .sr-bol.aktif { background: var(--su) }
+.tp-serit .sr-bol > .sr-b { min-height: 55px; border-radius: 4px 4px 0 0; padding-bottom: 0 }
+.tp-serit .sr-bol > .tp-ok { margin: 0; border-radius: 0 0 4px 4px; padding: 0; min-height: 17px; font-size: 13px; line-height: 1; justify-content: center } .tp-serit .tp-ok[aria-expanded="true"] { background: var(--sa); border-color: var(--sb) }
+.sr-ok { font-size: 13px; line-height: 1; font-weight: 500 } .tp-serit .sr-yer > .sr-b { gap: 3px }
+.tp-serit .sr-menu { flex-direction: row; flex-wrap: wrap; gap: 2px; padding: 5px; width: max-content; max-width: min(660px, 92vw); min-width: 0; background: var(--sz); border: 1px solid var(--sb); border-radius: 6px }
+.tp-serit .sr-menu[hidden] { display: none } .tp-serit .sr-menu .sr-b { width: 70px; min-height: 60px }
+.tp-serit .sr-m .acilir-ic { left: auto; right: 0; width: max-content; max-width: 400px } .tp-serit .acilir-ic select { max-width: 100% }
+.sr-kose { position: absolute; top: 2px; right: 2px; line-height: 0; color: #ffcb52 } .tp-serit .sr-kose .sr-ik { width: 14px; height: 14px }
+.tp-serit .acilir-ic { background: var(--sz); border-color: var(--sb); color: var(--sy) } .tp-serit .acilir-ic .btn { color: var(--sy) } .tp-serit .acilir-ic .agb-opak, .tp-serit .acilir-ic .note { color: var(--si) }
+@media (max-width: 640px) {   /* telefonda tek sıra, yana kayar; paneller ekranın altından açılır */
+  .tp-serit { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch } .sr-g { flex: none } .tp-serit .sr-k, .sr-m .acilir > summary.btn { min-height: 26px } .tp-serit .sr-bol > .tp-ok { min-height: 24px }
+  .tp-serit .tp-menu, .tp-serit .acilir-ic { position: fixed; left: 8px; right: 8px; top: auto; bottom: 72px; width: auto; max-width: none; max-height: 60vh; overflow-y: auto; z-index: 90 } .tp-serit .acilir-ic > .btn { min-height: 40px }
 }
 .agb-ayrac { width: 1px; height: 22px; background: var(--line); margin: 0 4px }
 .agb-opak { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; color: var(--ink-2) } .agb-opak input { width: 110px }

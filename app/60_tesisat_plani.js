@@ -954,7 +954,8 @@
     ['yangin', 'Yangın', ['dedektor', 'isidedektor', 'yanbtn', 'siren', 'cikis']], ['kutu', 'Kutular', ['zpano', 'ktk', 'btk', 'telkutu', 'tvkutu', 'zkolon', 'yanpanel', 'nvr']]];
   var TP_ZE = { data: 'Data', tel: 'Telefon', tv: 'TV', fo: 'F/O', diafon: 'Diafon', diafonbtn: 'Kapı paneli', zil: 'Zil', zilbtn: 'Zil butonu', dedektor: 'Duman ded.', isidedektor: 'Isı ded.', kamera: 'Kamera', nvr: 'NVR', yanbtn: 'İhbar butonu', siren: 'Siren', cikis: 'Çıkış', acil: 'Acil armatür', zkolon: 'Zayıf kolon', zpano: 'Zayıf a. panosu', ktk: 'KTK', btk: 'BTK', telkutu: 'Tel. kutusu', tvkutu: 'TV kutusu', yanpanel: 'Yangın paneli' };
   function tpAracAd(k) { var K = window.TuelsanKat, T0 = K.TUR[k]; return TP_ZE[k] || (T0 ? (T0.kisa && T0.g === 'cihaz' ? T0.ad : T0.kisa || T0.ad.replace(/ \(.*$/, '')) : k); }
-  function tpGrupAc(g) { var acik = null; main.querySelectorAll('.tp-grup').forEach(function (el) { var m = el.querySelector('.tp-menu'), b = el.querySelector('.tp-ok'), ac = el.dataset.grup === g && m.hidden; m.hidden = !ac; b.setAttribute('aria-expanded', String(ac)); if (ac) acik = el; }); }
+  function tpGrupAc(g) { var acik = null; main.querySelectorAll('.tp-grup').forEach(function (el) { var m = el.querySelector('.tp-menu'), b = el.querySelector('.tp-ok'), ac = el.dataset.grup === g && m.hidden; m.hidden = !ac; b.setAttribute('aria-expanded', String(ac)); if (ac) acik = el; });
+    if (acik) { var mn = acik.querySelector('.tp-menu'), sr = acik.closest('.tp-serit'); mn.style.marginLeft = ''; if (sr && window.innerWidth > 640) { var tas = mn.getBoundingClientRect().right - sr.getBoundingClientRect().right; if (tas > 0) mn.style.marginLeft = -Math.ceil(tas) + 'px'; } } }
   function tpGrupKapat() { main.querySelectorAll('.tp-grup .tp-menu').forEach(function (m) { m.hidden = true; }); }
   // v160: "Plan ayarları" çekmecesi. Yeni (boş) planda açık gelir; açık / kapalı durumu hatırlanır.
   function tpAyarCekmece(ayarH, pl) {
