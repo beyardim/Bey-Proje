@@ -1293,8 +1293,9 @@
           u.cocuk.splice.apply(u.cocuk, [u.cocuk.indexOf(d), 1].concat(d.cocuk)); d.cocuk.forEach(function (x) { x.ust = u; }); delete om.dug[k]; });
         // panonun iki yanına giden linye panodan iki kolla çıkar (demetin üstünden geçmesin): kol numarası no + k/100
         var ucV = {}; A.uc.forEach(function (c) { ucV[c] = 1; }); var ayr = om.dug[c0]; while (ayr.cocuk.length === 1 && !ucV[ayr.c]) ayr = ayr.cocuk[0];   // ilk çatal
+        var uzakC = false, yolC = 0; for (var ya = ayr; ya && ya.ust && ya.c !== c0; ya = ya.ust) yolC += Math.hypot(ya.p[0] - ya.ust.p[0], ya.p[1] - ya.ust.p[1]); uzakC = yolC > 1.5;   // v233: ilk çatal panodan uzaktaysa (planda henüz bir iki linye varken) panodan ikinci kol çekilmez
         var ilkCocuk = function (c) { var d = om.dug[c], a = null; while (d && d.ust && d.c !== ayr.c) { a = d; d = d.ust; } return a ? a.c : 'k'; }, lk = {};
-        Object.keys(lc).forEach(function (no) { var g = {}, say = 0; lc[no].forEach(function (c) { var y = pl.zayif ? 'k' : ilkCocuk(c); if (!g[y]) g[y] = +no + (say++) / 100; (lk[g[y]] = lk[g[y]] || []).push(c); }); });
+        Object.keys(lc).forEach(function (no) { var g = {}, say = 0; lc[no].forEach(function (c) { var y = pl.zayif || uzakC ? 'k' : ilkCocuk(c); if (!g[y]) g[y] = +no + (say++) / 100; (lk[g[y]] = lk[g[y]] || []).push(c); }); });
         if (pDer && !gec && pl.pano.r != null) om.panoN = [Math.cos(pl.pano.r * Math.PI / 180), Math.sin(pl.pano.r * Math.PI / 180)];
         var ciz = function () { var d9 = demetCiz(Mi, om, lk, pr, cy, true), bir = { cizgi: {}, uzun: {}, kacinilmaz: d9.kacinilmaz, anahtarL: d9.anahtarL, top: 0, Lk: [] }; Object.keys(d9.uzun).forEach(function (k) { var no = Math.floor(+k + 1e-6); bir.top += d9.uzun[k]; bir.uzun[no] = (bir.uzun[no] || 0) + d9.uzun[k]; bir.cizgi[no] = (bir.cizgi[no] || []).concat(d9.cizgi[k]); }); bir.kes = kesismeTam(bir.cizgi, bir.Lk); bir.kesT = 0;
           // sorti ucu: sembolün gövdesi hattından odaya doğru 0,25 m; aradan başka linye geçiyorsa sembolün üstünden geçiyor demektir

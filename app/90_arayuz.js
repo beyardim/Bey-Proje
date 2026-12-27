@@ -367,6 +367,7 @@
   function ciktiSorunlari() {
     var l = [];
     if (!agbMi() && S.R) S.R.kontrol.forEach(function (k) { if (k.seviye === 'KRİTİK') l.push(['Kritik', k.ad + (k.deger ? ': ' + k.deger : '')]); });
+    if (!agbMi() && !sntMi()) ((S.P.tplan && S.P.tplan.planlar) || []).forEach(function (p) { var n = linSay(p); if (n) l.push(['Eksik', 'Tesisat planı "' + p.ad + '": ' + n + ' linyesiz sembol']); });   // v233
     hazirlikAdimlari().forEach(function (a) { if (!a.ok && a.sekme !== 'kontrol' && !/uygun/i.test(a.ad)) l.push(['Eksik', a.ad]); });
     return l;
   }
@@ -765,7 +766,8 @@
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
       case 'tpSorunGit': { document.body.classList.remove('tp-altacik'); TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
-      case 'tpOto': { var pl0 = tpPlan(); if (pl0) { geriIzle(); tpOtoTamam(pl0); tpOtoLinye(pl0); TPV.linye = 'oto'; kaydetPlanla(); render(); } return; }
+      case 'tpOto': linOto(); return;
+      case 'linMod': case 'linGoster': case 'linBitir': case 'linTemizle': case 'linSecim': case 'linYine': linAct(act, b); return;   // v233
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;
       case 'tpPanoOner': { var pp = tpPlan(), Mp = pp && tpMimari(pp); if (!Mp) { toast('Pano önerisi için mimari plan gerekli'); return; }
         var po = window.TuelsanDuzen.panoOner(pp, Mp); if (!po.length) { toast('Hol bulunamadı: panoyu "Pano" aracıyla yerleştirin'); return; }
@@ -792,8 +794,8 @@
       case 'tpSecSil': { var pl1 = tpPlan(); if (pl1 && TPV.sec != null) { geriIzle(); tpSembolSil(pl1, TPV.sec); TPV.sec = null; tpDegisti(); } return; }
       case 'tpAktar': tpAktar(); return;
       case 'tpOtoAktar': { var plo = tpPlan(); if (!plo) return; if (b.checked) plo.otoAktar = true; else delete plo.otoAktar; kaydetPlanla(); tpYan(); toast(b.checked ? 'Otomatik aktarım açık' : 'Otomatik aktarım kapalı'); return; }
-      case 'tpPdf': try { tpPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
-      case 'tpDxf': try { tpDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
+      case 'tpPdf': if (!linPaftaSor('tpPdf')) return; try { tpPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
+      case 'tpDxf': if (!linPaftaSor('tpDxf')) return; try { tpDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
       case 'gesPdf': try { gesPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
       case 'gesDxf': try { gesDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
       case 'bedelAktar': { var Bd = bedelHesap(); if (!Bd.eks.length) { S.P.bilgi = S.P.bilgi || {}; S.P.bilgi.bedel = sayi(Bd.net, 2); S.P.bedelKatsayi = { yil: Bd.yil, A: Bd.A, BM: Bd.BM, MMHK: Bd.MM, HDO: Bd.HD, HBO: Bd.HB, BK: Bd.BK, kesin: Bd.kes, indirim: Bd.ind, zayif: Bd.zay, kdv: Bd.kdv, net: Bd.net, t: Date.now() }; /* v134: hangi katsayılarla hesaplandığı projede kalır */ kaydetPlanla(); render(); toast('Proje bedeli ' + sayi(Bd.net, 2) + ' TL olarak yazıldı'); } return; }

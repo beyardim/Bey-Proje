@@ -603,17 +603,22 @@
   function planE0(E, pl, sz, opt, panoE) {
     opt = opt || {}; var c = pl.cad; if (!c) return;
     (c.hatlar || []).forEach(function (h) {
-      var r = hatRenk(pl, h), dk = h.katman || KATMAN.linye;
+      var kt = opt.kitapPj && h.linye && opt.kitapNo[h.linye.no] ? (h.linye.tur === 'isik' ? 'isik' : h.linye.tur === 'cihaz' ? 'ozel' : 'priz') : null;   // v233: çizerek bağlanan linye pafta görünümünde otomatik linyeyle aynı
+      if (opt.yalnizNo && !(h.linye && opt.yalnizNo[h.linye.no])) return;
+      var r = kt && !h.linye.renk ? opt.kitapPj.renk[kt] : hatRenk(pl, h), dk = h.katman || (kt ? opt.kitapPj.katman[kt] : KATMAN.linye);
       var hi = c.hatlar.indexOf(h);
-      for (var i = 1; i < h.pts.length; i++) {
+      // hattan duvar sembolüne inen kısa uç çizilmez: sembolün ayağı zaten hattın üstünde
+      var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && dist(h.pts[j - 1], h.pts[j]) <= 0.125) gz[j] = 1; }); });
+      for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue;
         var zincir = c.ayar && c.ayar.sicrama === false ? [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3);
-        for (var zi = 1; zi < zincir.length; zi++) E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: zincir[zi - 1][0], y1: zincir[zi - 1][1], x2: zincir[zi][0], y2: zincir[zi][1], c: r[0], ci: r[1], cad: h.id });
+        for (var zi = 1; zi < zincir.length; zi++) E.push(Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, x1: zincir[zi - 1][0], y1: zincir[zi - 1][1], x2: zincir[zi][0], y2: zincir[zi][1], c: r[0], ci: r[1], cad: h.id }, kt ? (h.lamba ? { ince: true } : { lw: opt.kitapLw }) : null));
       }
-      if (h.linye && opt.etiket !== false && !opt.hizli) { var yk = enUzunParca(h.pts), ml = [(yk[0][0] + yk[1][0]) / 2, (yk[0][1] + yk[1][1]) / 2], yatay = Math.abs(yk[1][1] - yk[0][1]) <= Math.abs(yk[1][0] - yk[0][0]);
+      if (h.linye && !kt && opt.etiket !== false && !opt.hizli) { var yk = enUzunParca(h.pts), ml = [(yk[0][0] + yk[1][0]) / 2, (yk[0][1] + yk[1][1]) / 2], yatay = Math.abs(yk[1][1] - yk[0][1]) <= Math.abs(yk[1][0] - yk[0][0]);
         E.push({ t: 'T', k: 'TP_YAZI', dk: KATMAN.linye, x: ml[0], y: ml[1] + sz * (yatay ? 0.2 : 0), h: sz * 0.5, s: 'L' + h.linye.no, rot: 0, al: 'c', cx: ml[0] + (yatay ? 0 : sz * 0.45), c: r[0], ci: r[1], b: true }); }
     });
-    (c.dugumler || []).forEach(function (d) { E.push({ t: 'C', k: 'TP_LINYE', dk: KATMAN.baglanti, x: d.x, y: d.y, r: sz * 0.1, c: '#111111', ci: 7 }); E.push({ t: 'F', k: 'TP_LINYE', dk: KATMAN.baglanti, c: '#111111', ci: 7, p: kare(d.x, d.y, sz * 0.1) }); });
-    (c.baglar || []).forEach(function (b) { var h = hatBul(pl, b.hat), p = h && h.pts[b.k]; if (!p) return; E.push({ t: 'C', k: 'TP_LINYE', dk: KATMAN.baglanti, x: p[0], y: p[1], r: sz * 0.08, c: '#111111', ci: 7 }); });
+    var ktH = function (id) { var h = opt.kitapNo ? hatBul(pl, id) : null; return !!(h && h.linye && opt.kitapNo[h.linye.no]); };
+    (c.dugumler || []).forEach(function (d) { if (opt.kitapPj && ktH(d.ana)) return; E.push({ t: 'C', k: 'TP_LINYE', dk: KATMAN.baglanti, x: d.x, y: d.y, r: sz * 0.1, c: '#111111', ci: 7 }); E.push({ t: 'F', k: 'TP_LINYE', dk: KATMAN.baglanti, c: '#111111', ci: 7, p: kare(d.x, d.y, sz * 0.1) }); });
+    (c.baglar || []).forEach(function (b) { var h = hatBul(pl, b.hat), p = h && h.pts[b.k]; if (!p || (opt.kitapPj && ktH(b.hat))) return; E.push({ t: 'C', k: 'TP_LINYE', dk: KATMAN.baglanti, x: p[0], y: p[1], r: sz * 0.08, c: '#111111', ci: 7 }); });
     (c.panolar || []).forEach(function (pn) { var n0 = E.length; panoE(E, pn, sz); for (var i = n0; i < E.length; i++) E[i].dk = KATMAN.pano; if (pn.ad && opt.etiket !== false) { var g = panoGeo(pn); E.push({ t: 'T', k: 'TP_YAZI', dk: KATMAN.pano, x: g.merkez[0] + PANO_W / 2 + sz * 0.15, y: g.merkez[1] - sz * 0.15, h: sz * 0.36, s: pn.ad, rot: 0, c: '#111111', ci: 7 }); } });
   }
   function kare(x, y, r) { return [[x - r, y - r], [x + r, y - r], [x + r, y + r], [x - r, y + r]]; }
@@ -719,7 +724,7 @@
   // --- 7) kopuk uç: linyeye atanmış hatların hiçbir şeye bağlı olmayan uçları
   function kopukUclar(pl) {
     var o = []; ((pl.cad && pl.cad.hatlar) || []).forEach(function (h) { if (!h.linye) return;
-      [0, h.pts.length - 1].forEach(function (k) { if (!baglantiBul(pl, h.id, k) && !dugumBul(pl, h.id, k)) o.push({ hat: h.id, k: k, p: h.pts[k].slice() }); }); });
+      [0, h.pts.length - 1].forEach(function (k) { if (!baglantiBul(pl, h.id, k) && !dugumBul(pl, h.id, k) && !(h.linye.kitap && pl.cad.hatlar.some(function (x) { return x !== h && x.linye && x.linye.no === h.linye.no && polyYakin(x.pts, h.pts[k]).d < 0.005; }))) o.push({ hat: h.id, k: k, p: h.pts[k].slice() }); }); });
     return o;
   }
   // --- 8) sıçrama: ekranda / çıktıda, daha sonra çizilen hat önceki hattı kesen yerde küçük yayla atlar (elektriksel bağlantı yok)

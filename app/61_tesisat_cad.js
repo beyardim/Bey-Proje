@@ -8,7 +8,7 @@
   var CADARAC = ['cad_cizim', 'cad_offset', 'cad_bagla', 'cad_t', 'cad_move', 'cad_copy', 'cad_grip', 'cad_join', 'cad_trim', 'cad_extend', 'cad_sil', 'cad_kir', 'cad_gerdir'];
   var CAD_AD = { cad_cizim: 'Linye çiz', cad_offset: 'OFFSET', cad_bagla: 'Bağlantı', cad_t: 'T bağlantısı', cad_move: 'MOVE', cad_copy: 'COPY', cad_grip: 'GRIP', cad_join: 'JOIN', cad_trim: 'TRIM', cad_extend: 'EXTEND', cad_sil: 'DELETE', cad_kir: 'BREAK', cad_gerdir: 'STRETCH' };
   var CAD_IP = {
-    cad_cizim: 'Linye çiz: köşelere tıklayın (PLINE). Enter / çift tık: bitir · Esc: iptal · Backspace: son noktayı geri al · sayı yazıp Enter: uzunluk (2,5) veya uzunluk<açı (2,5<45)',
+    cad_cizim: 'Hat çiz: panodan sembollere kabaca tıklayın; bitince düzeltilir ve değdiği sembollere bağlanır. Enter / çift tık: bitir · Esc: iptal · Backspace: son noktayı geri al · sayı yazıp Enter: uzunluk (2,5) veya uzunluk<açı (2,5<45)',
     cad_offset: 'OFFSET: paralel kopyalanacak hatlara tıklayın (Shift: çoklu), sağdaki panelden mesafe ve tarafı seçip Uygula',
     cad_bagla: 'BAĞLANTI: hattın bir köşesine (ya da hat üzerine) tıklayın, sonra priz / anahtar / armatür / pano bağlantı noktasına tıklayın (ters sırada da olur)',
     cad_t: 'T BAĞLANTISI: ana hat üzerinde dalın çıkacağı noktaya tıklayın, dal köşelerini tıklayıp Enter ile bitirin',
@@ -106,7 +106,7 @@
       var hs = cadHatYakin(pl, w); if (!hs) return true;
       var bagN = pl.cad.baglar.filter(function (b) { return b.hat === hs.hat.id; }).length + pl.cad.dugumler.filter(function (d) { return d.dallar.some(function (x) { return x.hat === hs.hat.id; }); }).length;
       if (bagN && CAD.silOnay !== hs.hat.id) { CAD.silOnay = hs.hat.id; CAD.sec = [hs.hat.id]; cadBilgi('Bu hattın ' + bagN + ' bağlantısı var; silinirse kopar. Silmek için hatta tekrar tıklayın', true); tpCiz(); return true; }
-      geriIzle(); var rs = C.sil(pl, [hs.hat.id]); CAD.silOnay = null; CAD.sec = []; if (cadSonuc(rs)) { toast('Hat silindi' + (rs.kayip && rs.kayip.length ? ' · ' + rs.kayip.join('; ') : '')); cadDeg(); } return true;
+      geriIzle(); var rs = linHatSil(pl, [hs.hat.id]); CAD.silOnay = null; CAD.sec = []; if (cadSonuc(rs)) { toast('Hat silindi' + (rs.linyesiz ? ' · ' + rs.linyesiz + ' sembol linyesiz kaldı' : rs.kayip && rs.kayip.length ? ' · ' + rs.kayip.join('; ') : '')); cadDeg(); } return true;
     }
     if (TPV.arac === 'cad_gerdir') return cadGerdirTik(pl, w);
     if (sbAraci(TPV.arac)) return sbTik(pl, w, e);   // v184: serbest çizim araçları
@@ -152,7 +152,7 @@
   }
   function cadCizimBitir(pl) {
     var C = cadM(); if (!CAD.cizim || CAD.cizim.pts.length < 2) { cadBilgi('Linye için en az iki nokta gerekir'); return; }
-    geriIzle(); var r = C.hatEkle(pl, CAD.cizim.pts); if (!cadSonuc(r)) return;
+    geriIzle(); if (linCizimBitir(pl, CAD.cizim.pts)) return; var r = C.hatEkle(pl, CAD.cizim.pts); if (!cadSonuc(r)) return;
     cadOtoUygula(pl, r.hat);
     CAD.sec = [r.hat.id]; CAD.cizim = null; TPV.sec = null; cadBilgi('Polyline eklendi: ' + cadFmt(C.uzunluk(r.hat.pts)) + ' m · linye atamak için sağdaki panel'); cadDeg(); tpSecPanel();
   }
@@ -258,7 +258,7 @@
     if (e.key === 'Backspace' && TPV.arac === 'cad_t' && CAD.t && CAD.t.pts.length) { e.preventDefault(); CAD.t.pts.pop(); tpCiz(); return true; }
     if (e.key === 'Delete') {
       if (TPV.arac === 'cad_grip' && CAD.grip) return cadGripSil();
-      if (CAD.sec.length) { geriIzle(); var r = C.sil(pl, CAD.sec.slice()); CAD.sec = []; if (cadSonuc(r)) { toast('Silindi' + (r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
+      if (CAD.sec.length) { geriIzle(); var r = linHatSil(pl, CAD.sec.slice()); CAD.sec = []; if (cadSonuc(r)) { toast('Silindi' + (r.linyesiz ? ' · ' + r.linyesiz + ' sembol linyesiz kaldı' : r.kayip && r.kayip.length ? ' · ' + r.kayip.join('; ') : '')); cadDeg(); tpSecPanel(); } return true; }
     }
     return false;
   }
@@ -330,7 +330,7 @@
       '<label class="agb-opak" title="POLAR açıları, virgülle (derece)">Açılar <input id="cadPolarAci" class="num" style="width:11em" value="' + esc((A.polarAci || []).join(',')) + '"></label>' +
       '<label class="agb-opak" title="OFFSET varsayılanı: merkez çizgiden merkez çizgiye gerçek mesafe">OFFSET <input id="cadOfsMm" class="num" style="width:4em" inputmode="decimal" value="' + esc(A.ofsetMm) + '"> mm</label>' +
       '<label class="agb-opak" title="Sayısal giriş (Linye çiz): 2,5 · 2,5<45 · @1,2 — Enter">Giriş <input id="cadGirdi" class="num" style="width:7em" placeholder="2,5<45" autocomplete="off"></label>' +
-      '<span class="note" id="cadOlcu" style="margin:0"></span><span class="note" style="margin:0">Birim: m</span></div>';
+      '<span class="note" id="cadOlcu" style="margin:0"></span><span class="note" style="margin:0">Birim: m</span><label class="agb-opak" title="Kapalıyken çizgi olduğu gibi kalır, bağlantıyı siz kurarsınız"><input type="checkbox" id="linDuzelt"' + (pl.hatDuzelt !== false ? ' checked' : '') + '> Çizdiğim hattı düzelt ve bağla</label></div>';
   }
   function cadDurumYenile() {
     var el = $('#cadOlcu'), pl = tpPlan(); if (!el || !pl) return; var im = CAD.imlec, C = cadM(), s = [];
@@ -442,6 +442,7 @@
   main.addEventListener('change', function (e) {
     var t = e.target, pl = tpPlan(); if (!pl || !t.dataset) return;
     if (t.dataset.cados) { cadAyar(pl).osnap[t.dataset.cados] = t.checked ? 1 : 0; kaydetPlanla(); tpCiz(); }
+    else if (t.id === 'linDuzelt') { geriIzle(); if (t.checked) delete pl.hatDuzelt; else pl.hatDuzelt = false; kaydetPlanla(); }
     else if (t.id === 'cadPolarAci') { var a = String(t.value).split(/[;,\s]+/).map(function (x) { return parseFloat(String(x).replace(',', '.')); }).filter(function (x) { return !isNaN(x); }).map(function (x) { return ((x % 360) + 360) % 360; }); if (a.length) { cadAyar(pl).polarAci = a; kaydetPlanla(); toast('POLAR açıları: ' + a.join(', ') + '°'); } }
     else if (t.id === 'cadOfsMm') { var v = parseFloat(String(t.value).replace(',', '.')); if (v > 0) { cadAyar(pl).ofsetMm = v; kaydetPlanla(); toast('OFFSET varsayılanı ' + v + ' mm'); tpSecPanel(); } else { t.value = cadAyar(pl).ofsetMm; } }
   });
