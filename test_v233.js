@@ -29,4 +29,14 @@ const dik = pl => pl.cad.hatlar.every(h => h.lamba || h.pts.every((p, i) => !i |
 { const x = kur(0), say = () => K.linyeler(x.pl, {}, x.Mi).map(l => l.L.toFixed(1)), a = say(); X.hepsiniCevir(x.pl, x.Mi, 3); const b = say(); T('v236: otomatik hatlar yerinde elle hatta döner', a.every((v, i) => Math.abs(v - b[i]) < 1.2) && x.pl.cad.hatlar.every(h => !!h.linye.oto === (h.linye.no !== 3)), [a, b]);
   const h = x.pl.cad.hatlar.filter(q => q.linye.no === 3 && !q.lamba).map(q => [q, q.pts.findIndex((p, k) => k && Math.abs(p[1] - 7.9) < 0.01 && Math.abs(q.pts[k - 1][1] - 7.9) < 0.01)]).find(z => z[1] > 0); X.parcaTasi(x.pl, h[0].id, h[1], 7.6); const o = C.linyeOlcu(x.pl, 3); T('v236: ortak duvar hattı birlikte kayar, prizler bağlı kalır', dik(x.pl) && o.bilesen === 1 && Object.keys(o.uz).length === 5 && o.panoBagli, [o, x.pl.cad.hatlar.filter(q => q.linye.no === 3).map(q => q.pts)]);
   const n = X.otomatik(x.pl, x.Mi, { aydEnAz: 2 }, true); T('v236: Otomatik linyele dokunulmayanları yeniden çeker', n > 0 && x.pl.cad.hatlar.every(q => q.linye.no === 3 || !q.linye.oto) && !X.linyesizler(x.pl).length, n); }
+{ // v238: 10 cm'lik iç duvarlar
+  const ince = sem => { const x = (() => { const c=[],L=(a,b,d,e)=>c.push([a,b,d,e,'DUVAR']);
+ const kut=(x1,y1,x2,y2)=>{L(x1,y1,x2,y1);L(x2,y1,x2,y2);L(x2,y2,x1,y2);L(x1,y2,x1,y1)};
+ kut(0,0,10.4,8.4);kut(.2,.2,5,4);kut(5.1,.2,10.2,4);kut(.2,4.1,10.2,8.2); // iki alt oda, bir üst oda; ara duvarlar 10 cm
+ const M=K.mimariHazirla({cizgiler:c,yazilar:[{x:2,y:2,s:'SALON',h:.2},{x:7,y:2,s:'YATAK ODASI',h:.2},{x:5,y:6,s:'HOL',h:.2}]},'m');
+ const Mi=K.temizle(K.ac(JSON.parse(JSON.stringify(K.sikistir(M,true)))),{mod:'yok',gizli:[],duvar:true,aciklik:true,kat:{}});
+ return {Mi,pl:{id:'ince',ad:'i',H:2.8,pay:10,stil:'proje',pano:{x:9,y:8.2,r:-90},semboller:[]}}; })(); x.pl.semboller = sem.map(q => Object.assign({}, q)); return x; };
+  const pr = [{ id: 'L', t: 'priz', x: 5, y: 2, r: 180 }, { id: 'R', t: 'priz', x: 5.1, y: 1.97, r: 0 }, { id: 'A', t: 'priz', x: 1.5, y: 4, r: -90 }], uz = x => x.pl.cad.hatlar.flatMap(h => h.pts.slice(1).map((p, i) => [h.pts[i], p]));
+  let x = ince(pr), r = P(x, [9, 8], [5.3, 7.8], [5.25, 3.5], [5, 2], [5.1, 1.97], [5.3, 0.5]); T('v238: hat ince duvarın yüzüne yapışmaz', r.ok && r.sembol === 2 && uz(x).filter(s => Math.abs(s[0][0] - s[1][0]) < 0.002 && Math.abs(s[0][1] - s[1][1]) > 0.1).every(s => s[0][0] > 5.17 || s[0][0] < 4.93), x.pl.cad.hatlar.map(h => h.pts)); T('v238: iki priz aynı linyede', C.linyeOlcu(x.pl, 1).bilesen === 1 && C.linyeOlcu(x.pl, 1).bagliSembol.length === 2);
+  x = ince(pr); r = P(x, [9, 8], [8.8, 4.3], [4.2, 4.25], [4.2, 3.9], [1.5, 3.9]); T('v238: duvar prizin hizasında delinir', r.ok && !uz(x).some(s => s[0][1] < 3.98 || s[1][1] < 3.98) && uz(x).some(s => s.every(p => p[0] === 1.5)), x.pl.cad.hatlar.map(h => h.pts)); }
 console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
