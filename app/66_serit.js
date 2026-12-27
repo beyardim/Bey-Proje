@@ -51,7 +51,8 @@
   }
   function srYerlestir(pl, ar) {
     return '<details class="acilir sr-yer"><summary class="btn sr-b" title="Kendiliğinden yerleştirme ve oda düzeltme">' + smResim('yer') + '<span>Yerleştir</span><b class="sr-ok">▾</b></summary><div class="acilir-ic">' +
-      (tpMimari(pl) ? '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
+      (tpMimari(pl) ? '<button class="btn sm" data-act="armOrtala" data-hepsi="1" type="button" title="Her odadaki armatürleri, sayısını değiştirmeden odanın en verimli yerlerine taşır">Armatürleri ortala</button>' +
+        '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
         '<button class="btn sm" data-act="tpTelTv" type="button" title="Telefon ya da TV prizi olmayan odalara, bir prizin yanına ekler">TV ve telefon prizi ekle</button>' +
         [['tam', 'Giriş: tam bölüm', 'TEDAŞ, ana pano, topraklama, KTK, kolon hattı ve zil'], ['ok', 'Giriş: yalnız ok', 'Panoya giriş oku: sayaç panosundan besleniyor'], ['yok', 'Giriş: çizme', 'Giriş gösterilmez']].map(function (z) { return '<button class="btn sm" data-act="tpGiris" data-v="' + z[0] + '" aria-pressed="' + String((!pl.giris ? 'yok' : pl.giris.tip === 'ok' ? 'ok' : 'tam') === z[0]) + '" type="button" title="' + z[2] + '">' + z[1] + '</button>'; }).join('') +
         (pl.giris && pl.giris.tip === 'ok' ? '<button class="btn sm" data-act="tpGirisOk" type="button" title="Arkadan, bir yandan, öbür yandan">Giriş okunun yönünü değiştir</button>' : '') + (pl.giris && pl.giris.tip !== 'ok' ? '<button class="btn sm" data-act="tpGirisYon" type="button">Girişin öbür yanına al</button>' : '') +

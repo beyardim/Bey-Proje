@@ -792,7 +792,7 @@
     var ac = new Float32Array(N).fill(9); icDuvarAc(Mi, iz, ac); for (c = 0; c < N; c++) if (ac[c] < 9) { m[c] = KISA.bant2; sinif[c] = 0; }
     // kapı: iki yüzü boyunca duvar bandı sürer; eşik (kanat boşluğu) duvar gibi sayılır
     // v218: kapısız geçişin ucu dik duvara dayanıyorsa (sövesi yok) hat o duvarın dibinden düz devam eder; eşik cezası orada yoktur
-    D.forEach(function (d) { d.duz = d.kaynak === 'kanat' || d.oda[0] < 0 || d.oda[1] < 0 ? [] : [1, 2].filter(function (u) { return koseUzak(Mi, d, u) <= 0.2; }); });
+    D.forEach(function (d) { d.duz = (d.kaynak === 'kanat' && !Mi._kapiDuz) || d.oda[0] < 0 || d.oda[1] < 0 ? [] : [1, 2].filter(function (u) { return koseUzak(Mi, d, u) <= 0.2; }); });
     var duzMu = function (d, s) { return d.duz.some(function (u) { return u === 1 ? s < d.g1 + 0.3 : s > d.g2 - 0.3; }); };
     D.forEach(function (d) {
       for (var s = d.g1 - 0.1; s <= d.g2 + 0.1; s += iz.res * 0.4) for (var o = -d.t / 2 - 0.26; o <= d.t / 2 + 0.26; o += iz.res * 0.4) {
@@ -1047,7 +1047,8 @@
   function panoMaliyet(Mi, iz, pano, der, gen) {
     var M = kisaMaliyet(Mi, iz); if (!pano || pano.r == null) return M;
     var m = new Float32Array(M.m), a = pano.r * Math.PI / 180, n = [Math.cos(a), Math.sin(a)];
-    for (var u = -0.45; u <= 0.45; u += iz.res * 0.4) for (var v = 0.02; v >= -0.4; v -= iz.res * 0.4) { var c = iz.hc(pano.x - n[1] * u + n[0] * v, pano.y + n[0] * u + n[1] * v); if (c >= 0 && M.sinif[c] && m[c] < KISA.kapali) m[c] += KISA.kapali; }
+    var uK = Mi._kapiDuz ? 0.95 : 0.45, vK0 = Mi._kapiDuz ? -0.7 : -0.4;   // v242: panonun önünden çıkıp hemen yanından arkasına dönülmez
+    for (var u = -uK; u <= uK; u += iz.res * 0.4) for (var v = 0.02; v >= vK0; v -= iz.res * 0.4) { var c = iz.hc(pano.x - n[1] * u + n[0] * v, pano.y + n[0] * u + n[1] * v); if (c >= 0 && M.sinif[c] && m[c] < KISA.kapali) m[c] += KISA.kapali; }
     var vMer = function (c) { var p = iz.xy(c); return (p[0] - pano.x) * n[0] + (p[1] - pano.y) * n[1]; }, ck = der ? iz.hc(pano.x + n[0] * (der + 0.1), pano.y + n[1] * (der + 0.1)) : -1, vK = ck >= 0 ? vMer(ck) : der;   // kök hücresinden duvara yakın olan her sıra gövdedir
     if (der) for (var u1 = -(gen || 0.5) / 2; u1 <= (gen || 0.5) / 2 + 1e-9; u1 += iz.res * 0.4) for (var v1 = 0.02; v1 <= der + 0.12; v1 += iz.res * 0.4) { var c1 = iz.hc(pano.x - n[1] * u1 + n[0] * v1, pano.y + n[0] * u1 + n[1] * v1); if (c1 >= 0 && m[c1] < KISA.kapali && vMer(c1) < vK - iz.res * 0.5) m[c1] += KISA.kapali; }
     // v218: pano önündeki sıra gövdenin iki ucundan da çıkabilsin (yanında kapı varsa sıra "oda ortası" sayılıp demet panonun altından öbür yüze dolanıyordu)

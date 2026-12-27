@@ -7,9 +7,9 @@
 (function (root) {
   'use strict';
   var nd = typeof module !== 'undefined' && module.exports;
-  function Kt() { return nd ? require('./kat.js') : root.TuelsanKat; }
-  function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
-  function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
+  function Kt() { return nd ? Kt.m || (Kt.m = require('./kat.js')) : root.TuelsanKat; }
+  function Cd() { return nd ? Cd.m || (Cd.m = require('./tesisat_cad.js')) : root.TuelsanCad; }
+  function Dz() { return nd ? Dz.m || (Dz.m = require('./tesisat_duzen.js')) : root.TuelsanDuzen; }
   var ARA = 0.1, SERIT = 0.05, CEK = 0.7, SINIR = { priz: 7, isik: 9, priz3: 4 };
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
   function r3(v) { return Math.round(v * 1000) / 1000; }
