@@ -15,6 +15,7 @@ Bu dosyalar derlemede (build.py) dosya adı sırasıyla art arda eklenip **tek b
 | 70_ges.js | Çatı GES sekmesi |
 | 75_agb.js | AG bağlantı hattı ve şantiye projesi |
 | 80_ciktilar.js | Çıktılar: teslim dosyası, pafta, ortak metinler, Word evrakları, SEDAŞ portalı, onay dosyası, Excel'den aktarma |
+| 89_is.js | İş Takibi: işler, yazılar, takvim (çekirdek: ../is.js). Müşteri bilgisi tutulmaz |
 | 90_arayuz.js | Arayüz: ikonlar, çizim önizlemesi, pencere, şablonlar, kalıplar, yedek, geri al/yinele, tema, render ve olay işleyicileri, IIFE sonu |
 
 Saf (DOM'suz, Node'da da çalışan) katmanlar: `kurallar.js` (teknik kurallar), `calc.js` (hesap motoru), `kayit.js` (standart hesap kayıtları), `veri.js` (veri modeli ve göç), `plan.js` / `kat.js` (DXF ve mimari), `sema.js` / `ges.js` (çizim). Ayrıntılı belgeler `docs/` altında: MIMARI.md, VERI_MODELI.md, KURALLAR.md, DXF_DWG.md, PERFORMANS.md, TESTLER.md.

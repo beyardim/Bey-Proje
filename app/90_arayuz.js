@@ -241,14 +241,15 @@
     var l = Object.keys(S.projeler).map(function (id) { try { return JSON.parse(S.projeler[id].veri); } catch (e) { return null; } }).filter(Boolean);
     var og = ogYedek(), ogs = Object.keys(og), ogOz = {}; ogs.forEach(function (q) { ogOz[q] = ozetAl(JSON.stringify(og[q])); });
     var ts = tsYedek(), tss = Object.keys(ts), tsOz = {}; tss.forEach(function (q) { tsOz[q] = ozetAl(JSON.stringify(ts[q])); });
-    if (!l.length && !ogs.length && !tss.length && !ogFiyat().L.length) { toast('Yedeklenecek proje yok'); return; }
+    var isy = isYedek();
+    if (!l.length && !ogs.length && !tss.length && !isy && !ogFiyat().L.length) { toast('Yedeklenecek proje yok'); return; }
     var t = new Date(), iki = function (n) { return (n < 10 ? '0' : '') + n; };
     // sürüm 2: mimari çizimler de (plan kimliğine göre) yedeğe girer; her projenin özeti bütünlük denetimi için
     var mim = {}; l.forEach(function (p) { ((p.tplan || {}).planlar || []).forEach(function (pl) { if (S.mimari[pl.id]) mim[pl.id] = S.mimari[pl.id]; }); });
-    var govde = { format: 'bey-proje-yedek', surum: 3, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }), og: og, ogOzet: ogOz, tesis: ts, tesisOzet: tsOz, ogFiyat: ogFiyat().L.length ? ogFiyat() : undefined };
+    var govde = { format: 'bey-proje-yedek', surum: 3, tarih: Date.now(), muellif: S.M, projeler: l, mimari: mim, ozet: l.map(function (p) { return ozetAl(JSON.stringify(p)); }), og: og, ogOzet: ogOz, tesis: ts, tesisOzet: tsOz, is: isy || undefined, ogFiyat: ogFiyat().L.length ? ogFiyat() : undefined };
     dosyaKaydet('BeyProje_Yedek_' + t.getFullYear() + '-' + iki(t.getMonth() + 1) + '-' + iki(t.getDate()) + '.json', JSON.stringify(govde));
     try { localStorage.setItem('bey-yedek-zaman', String(Date.now())); } catch (e) { }
-    yedekUyari(); toast(l.length + ' proje' + (ogs.length ? ', ' + ogs.length + ' Orta Gerilim kaydı' : '') + (tss.length ? ', ' + tss.length + ' Tesis Tek Hat kaydı' : '') + ' tek dosyada yedeklendi');
+    yedekUyari(); toast(l.length + ' proje' + (ogs.length ? ', ' + ogs.length + ' Orta Gerilim kaydı' : '') + (tss.length ? ', ' + tss.length + ' Tesis Tek Hat kaydı' : '') + (isy ? ', İş Takibi' : '') + ' tek dosyada yedeklendi');
   }
   function topluYedekYukle(j) {
     var once = S.P, n = 0, bozuk = 0;
@@ -264,18 +265,18 @@
     });
     S.P = once;
     if (j.muellif && !S.M.muellifAd && j.muellif.muellifAd) { S.M = j.muellif; muellifKaydetPlanla(); }
-    var o = ogYedekten(j.og, j.ogOzet), o2 = tsYedekten(j.tesis, j.tesisOzet); bozuk += o.bozuk + o2.bozuk; if (j.ogFiyat && Array.isArray(j.ogFiyat.L)) { var fE = ogFiyat(); ogFiyatYaz({ ad: fE.ad || j.ogFiyat.ad || '', z: fE.z || j.ogFiyat.z || 0, L: window.TuelsanOGKesif.birlestir(j.ogFiyat.L, fE.L) }); if ($('#ogForm')) ogCiz(); }
-    projeListesi(); render(); toast((n || o.n || o2.n ? [n ? n + ' proje' : '', o.n ? o.n + ' Orta Gerilim kaydı' : '', o2.n ? o2.n + ' Tesis Tek Hat kaydı' : ''].filter(Boolean).join(' ve ') + ' yedekten yüklendi' : 'Yedekteki kayıtlar zaten var') + (bozuk ? ' · ' + bozuk + ' kayıt yedek dosyasında bozuk, atlandı' : ''));
+    var o = ogYedekten(j.og, j.ogOzet), o2 = tsYedekten(j.tesis, j.tesisOzet), o3 = isYedekten(j.is); bozuk += o.bozuk + o2.bozuk + o3.bozuk; if (j.ogFiyat && Array.isArray(j.ogFiyat.L)) { var fE = ogFiyat(); ogFiyatYaz({ ad: fE.ad || j.ogFiyat.ad || '', z: fE.z || j.ogFiyat.z || 0, L: window.TuelsanOGKesif.birlestir(j.ogFiyat.L, fE.L) }); if ($('#ogForm')) ogCiz(); }
+    projeListesi(); render(); toast((n || o.n || o2.n || o3.n ? [n ? n + ' proje' : '', o.n ? o.n + ' Orta Gerilim kaydı' : '', o2.n ? o2.n + ' Tesis Tek Hat kaydı' : '', o3.n ? o3.n + ' İş Takibi kaydı' : ''].filter(Boolean).join(' ve ') + ' yedekten yüklendi' : 'Yedekteki kayıtlar zaten var') + (bozuk ? ' · ' + bozuk + ' kayıt yedek dosyasında bozuk, atlandı' : ''));
   }
   function yedekUyari() {
     var c = $('#yedekUyari'); if (!c) return;
     var simdi = Date.now(), son = 0, ilk = 0, GUN = 86400000;
     try { son = +localStorage.getItem('bey-yedek-zaman') || 0; ilk = +localStorage.getItem('bey-ilk') || 0; if (!ilk) { ilk = simdi; localStorage.setItem('bey-ilk', String(ilk)); } } catch (e) { }
     var enYeni = 0, say = 0; Object.keys(S.projeler || {}).forEach(function (id) { var k = S.projeler[id]; if (k && k.veri) { say++; enYeni = Math.max(enYeni, k.guncelleme || 0); } });
-    [ogYedekZaman(), tsYedekZaman()].forEach(function (oz) { if (oz) { say++; enYeni = Math.max(enYeni, oz); } });
+    [ogYedekZaman(), tsYedekZaman(), isYedekZaman()].forEach(function (oz) { if (oz) { say++; enYeni = Math.max(enYeni, oz); } });
     var goster = say > 0 && enYeni > son && (son ? simdi - son > 7 * GUN : simdi - ilk > 3 * GUN);
     c.hidden = !goster;
-    if (goster) c.title = son ? 'Son yedek ' + Math.round((simdi - son) / GUN) + ' gün önce alındı; o günden beri değişiklik var. Tıklayın: AG, Orta Gerilim ve Tesis Tek Hat, tümü tek dosyaya iner.' : 'Henüz yedek alınmadı. Tıklayın: tüm projeler tek dosyaya iner.';
+    if (goster) c.title = son ? 'Son yedek ' + Math.round((simdi - son) / GUN) + ' gün önce alındı; o günden beri değişiklik var. Tıklayın: AG, Orta Gerilim, Tesis Tek Hat ve İş Takibi, tümü tek dosyaya iner.' : 'Henüz yedek alınmadı. Tıklayın: tüm projeler tek dosyaya iner.';
   }
   // ------------------------------------------------------------ geri al (tüm uygulama)
   var GERI = { yigin: [], ileri: [], son: null, id: null, t: 0, atla: false };

@@ -87,4 +87,5 @@ Yapacak gerçek bir hata bulunmadıysa bunu yazmak da geçerli bir sonuçtur.
 ## 7. Kullanıcının cevaplarından öğrenilenler
 Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu bölümü önce okur.
 
+- 27 Aralık 2026: İş Takibi bölümünde müşteri bilgisi (ad, telefon, e-posta, kimlik / vergi no) tutulmaz; böyle bir alan önerilmez ve eklenmez.
 - 27 Aralık 2026: iki iş de onaylandı ve v224 oldu (villa planında hat duvarın tek yüzünden; yüklemede üst üste sembol uyarısı).
