@@ -1,10 +1,24 @@
   // ------------------------------------------------------------ KOLON ŞEMASI
   function semaEleman() { return window.TuelsanSema.semaCiz(S.P, S.R); }
+  // v229: kolon şemasında ortak tesisat: acil aydınlatma, merdiven otomatiği, asansör kuyu aydınlatması
+  function ortakHtml() {
+    var SM = window.TuelsanSema, o = SM.ortakTesisat(S.P, S.R), O = S.P.ortakTes || {}, y = 'ortakTes.', T3 = SM.ORTAK_TES, kuyu = O.kuyu === 'Var'; if (!o.katlar.length) return '';
+    var gz = function (k, t, i) { var yol = y + 'kat.' + k.no + '.' + t[0], v = ((O.kat || {})[k.no] || {})[t[0]], ph = t[0] === 'kuyu' ? 1 : k.plan[t[0]]; return '<td class="n"><input class="num" style="width:4.5em" inputmode="numeric" data-bind="' + yol + '" value="' + esc(v == null ? '' : v) + '" placeholder="' + ph + '" aria-label="' + esc(k.ad + ', ' + t[1]) + '"' + (t[0] === 'kuyu' && !kuyu ? ' disabled' : '') + '></td>'; };
+    return '<details class="panel" id="ortakPanel" style="margin-top:14px"' + (S.ortakAcik ? ' open' : '') + '><summary><h3 style="display:inline">Ortak tesisat</h3> <span class="note" id="ortakOzet">' + esc(ortakOzet(o)) + '</span></summary>' +
+      '<div class="fields" style="margin-top:10px">' + alan('Asansör kuyu aydınlatması', y + 'kuyu', { secenek: [['', 'Yok'], ['Var', 'Var']] }) + alan('Acil armatür gücü (W)', y + 'acilW', { num: 1, ph: T3[0][2] }) + alan('Merdiven armatürü gücü (W)', y + 'merdivenW', { num: 1, ph: T3[1][2] }) + alan('Kuyu armatürü gücü (W)', y + 'kuyuW', { num: 1, ph: T3[2][2] }) + '</div>' +
+      '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Kat</th><th class="n">Acil aydınlatma</th><th class="n">Merdiven</th><th class="n">Asansör kuyusu</th></tr></thead><tbody>' + o.katlar.slice().reverse().map(function (k) { return '<tr><td><b>' + esc(k.ad) + '</b></td>' + T3.map(function (t, i) { return gz(k, t, i); }).join('') + '</tr>'; }).join('') + '</tbody></table></div>' +
+      '<p class="note" id="ortakNot" style="margin:8px 0 0">' + ortakNot(o) + '</p></details>';
+  }
+  function ortakOzet(o) { return o.tes.length ? o.tes.map(function (t) { return t.n + ' ' + { acil: 'acil', merdiven: 'merdiven', kuyu: 'kuyu' }[t.k] + ' armatürü'; }).join(', ') : 'şemada yok'; }
+  function ortakNot(o) { return 'Soluk sayılar tesisat planından gelir; yazdığınız sayı onun yerine geçer. Gücü yükleme tablosuna eklemez. Sigorta 1x10 A ve kablo 3x1,5 mm² varsayımdır.' + (o.tes.length && !o.panoVar ? ' <b>Ortak alan abonesi yok: panoyu Aboneler sayfasından ekleyin.</b>' : '') + (o.dis.length ? ' Kolon şemasında katı bulunmayan plan: ' + esc(o.dis.join(', ')) + '.' : ''); }
+  function ortakYenile() {
+    var o = window.TuelsanSema.ortakTesisat(S.P, S.R), z = $('#ortakOzet'), n = $('#ortakNot'), k = $('#semaKap'), ku = (S.P.ortakTes || {}).kuyu === 'Var'; if (z) z.textContent = ortakOzet(o); if (n) n.innerHTML = ortakNot(o); if (k) k.innerHTML = zoomHtml(window.TuelsanSema.svg(semaEleman()), true); main.querySelectorAll('#ortakPanel [data-bind$=".kuyu"]').forEach(function (e) { if (e.tagName === 'INPUT') e.disabled = !ku; });
+  }
   function renderSema() {
     var R = S.R; if (!R) return;
     var h = '<h2>Kolon şeması</h2><p class="lead">Enerji girişi, ana kompakt ve kaçak akım koruma, sayaç panosu barası (S.D.), sayaç öncesi sigortalar ve sayaçlar, kolon hatları ve iki yanda daire panoları. Üç fazlı sigortada üç çizik, monofazede bir çizik. Değerler icmalden gelir.</p><div class="row" style="margin-bottom:12px"><span class="spacer"></span>' +
       '<button class="btn sm" data-act="semaDxf" type="button">DXF indir (.zip)</button><button class="btn sm" data-act="semaPdf" type="button">PDF indir</button></div>' +
-      tembel(function () { return zoomHtml(window.TuelsanSema.svg(semaEleman()), true); }, 480)   /* v164: kolon şeması ekrana sığar */ +
+      '<div id="semaKap">' + tembel(function () { return zoomHtml(window.TuelsanSema.svg(semaEleman()), true); }, 480) + '</div>' + ortakHtml()   /* v164: kolon şeması ekrana sığar */ +
       '<p class="note" style="margin-top:8px">DXF katmanları: SEMA_HAT, SEMA_SEMBOL, SEMA_KORUMA, SEMA_PE, SEMA_TOPRAK, SEMA_YAZI, SEMA_ETIKET, SEMA_FAZ, SEMA_BASLIK. Abonelerin ilk yarısı sola, kalanı sağa dizilir. Topraklama bilgileri Proje sekmesinden değiştirilir. Araç şarj üniteleri daire panosundan değil, sayaç çıkışındaki baralı panodan çıkar. Daire panosu girişindeki otomat, sayaç öncesi sigortanın bir alt kademesidir (linye sigortalarından küçük olmaz). Tarayıcı .dxf dosyasını doğrudan indirtmediği için zip içinde gelir.</p>';
     var th = window.TuelsanSema.tekHatlar(S.P, R);
     h += '<section class="panel" style="margin-top:20px"><h3>Daire panosu tek hat şemaları</h3>' +

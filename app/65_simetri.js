@@ -1,0 +1,31 @@
+  // ------------------------------------------------------------ v229: tesisatı simetrik daireye aktarma (simetri.js çekirdek)
+  function smHedefler(pl) {   // aynı kat planında başka abone, ya da daha önce yüklenmiş öbür planlar
+    var L = [], dolu = {}, Z = tpVeri(); Z.planlar.forEach(function (p) { if (p.hedef) dolu[p.hedef] = 1; }); (S.P.aboneler || []).forEach(function (a) { if (a.uid && !dolu[a.uid] && a.uid !== pl.hedef && !a.kopya) L.push(['a:' + a.uid, a.ad || 'Adsız abone', 'Bu çizimdeki karşı daire']); }); if (!L.length) L.push(['a:', 'yeni plan, abonesi sonra seçilir', 'Bu çizimdeki karşı daire']);
+    Z.planlar.forEach(function (p) { if (p !== pl && tpMimari(p)) L.push(['p:' + p.id, p.ad + (p.semboller.length ? ' (' + p.semboller.length + ' sembolü değişir)' : ''), 'Yüklü plan']); }); return L;
+  }
+  function smBul(pl, h) { var Mi = tpMimari(pl), k = h.slice(2), pb = h.charAt(0) === 'p' ? tpVeri().planlar.filter(function (p) { return p.id === k; })[0] : null, MB = pb ? tpMimari(pb) : Mi, E = null; try { E = window.TuelsanSimetri.eslestir(window.TuelsanKat, Mi, pl, MB); } catch (e) { console.error(e); } if (E) { E.odaA = window.TuelsanKat.odalar(Mi); E.MiA = Mi; } return { E: E, pb: pb, MB: MB, uid: pb ? '' : k }; }
+  function smYaz() {
+    var el = $('#tpSim'), pl = tpPlan(); if (!el || !pl) return; var K = window.TuelsanKat, Z = TPV.sim, N = TPV.simSon;
+    if (Z && Z.plan === pl.id) {
+      var H = smHedefler(pl); if (!H.some(function (q) { return q[0] === Z.h; })) Z.h = H[0][0]; var B = smBul(pl, Z.h), E = B.E, iyi = E && E.oran >= 0.6, gr = {};
+      H.forEach(function (q) { (gr[q[2]] = gr[q[2]] || []).push('<option value="' + esc(q[0]) + '"' + (q[0] === Z.h ? ' selected' : '') + '>' + esc(q[1]) + '</option>'); });
+      el.innerHTML = '<div class="banner" style="margin-top:8px;flex-wrap:wrap;align-items:center"><label>Nereye <select id="smHedef">' + Object.keys(gr).map(function (k) { return '<optgroup label="' + k + '">' + gr[k].join('') + '</optgroup>'; }).join('') + '</select></label><span id="smDurum">' + (iyi ? E.top + ' odadan ' + E.n + '\'' + ({ 1: 'i', 2: 'si', 3: 'ü', 4: 'ü', 5: 'i', 6: 'sı', 7: 'si', 8: 'i', 9: 'u', 0: 'u' }[E.n % 10]) + ' eşleşti: ' + E.ad : 'Simetrik daire bulunamadı. Oda ölçüleri birbirini tutmuyor.') + '</span><span style="flex:1"></span>' + (iyi ? '<button type="button" class="btn sm pri" data-act="smAktar">Aktar</button>' : '') + '<button type="button" class="btn sm" data-act="smKapat">Vazgeç</button></div>';
+      $('#smHedef').addEventListener('change', function (e) { TPV.sim.h = e.target.value; smYaz(); }); return;
+    }
+    if (N && N.plan === pl.id) {
+      el.innerHTML = '<div class="banner' + (N.sorun.length ? ' warn' : '') + '" style="margin-top:8px;display:block"><div class="row" style="align-items:center;gap:8px"><b style="flex:1">' + N.n + ' sembol aktarıldı' + (N.sorun.length ? ', ' + N.sorun.length + ' tanesine bakın' : ', hepsi yerine oturdu') + '</b><button type="button" class="btn sm" data-act="smSonKapat">Kapat</button></div>' + N.sorun.map(function (q) { return '<div class="row" style="align-items:center;gap:8px;margin-top:4px"><span style="flex:1">' + esc((q.t === 'pano' ? 'Pano' : (K.TUR[q.t] || {}).ad || 'Buat') + ': ' + q.neden) + '</span><button type="button" class="btn sm" data-act="tpSorunGit" data-x="' + q.x + '" data-y="' + q.y + '">Göster</button></div>'; }).join('') + (N.yab ? '<div class="row" style="align-items:center;gap:8px;margin-top:6px"><span style="flex:1">Önceki planda bu dairenin odalarında kalmış ' + N.yab.length + ' sembol var (iki kez sayılır).</span><button type="button" class="btn sm" data-act="smYabSil">Oradan sil</button></div>' : '') + (N.cad ? '<p style="margin:6px 0 0">Elle çizilmiş hatlar aktarılmadı; linyeler otomatik çizilir.</p>' : '') + '</div>'; return;
+    }
+    el.innerHTML = '';
+  }
+  function smTik(act) {
+    var pl = tpPlan(); if (!pl) return; if (act === 'smKapat') { TPV.sim = null; smYaz(); return; } if (act === 'smSonKapat') { TPV.simSon = null; smYaz(); return; }
+    if (act === 'smYabSil') { var N = TPV.simSon, kp = N && tpVeri().planlar.filter(function (p) { return p.id === N.kay; })[0]; if (kp) { geriIzle(); var m = kp.semboller.length; kp.semboller = kp.semboller.filter(function (q) { return N.yab.indexOf(q.id) < 0; }); toast((m - kp.semboller.length) + ' sembol ' + kp.ad + ' planından silindi'); N.yab = null; hesapla(); kaydetPlanla(); smYaz(); } return; }
+    if (act === 'smAc') { if (!pl.semboller.length) { toast('Önce bu dairenin sembollerini yerleştirin'); return; } TPV.sim = { plan: pl.id, h: '' }; TPV.simSon = null; var dt = document.querySelector('[data-act=smAc]'); dt = dt && dt.closest('details'); if (dt) dt.open = false; smYaz(); return; }
+    var B = smBul(pl, TPV.sim.h); if (!B.E) return; geriIzle(); var R = window.TuelsanSimetri.aktar(window.TuelsanKat, B.MB, pl, B.E, V.kimlik), h = B.pb;
+    if (!h) {
+      var a = (S.P.aboneler || []).filter(function (q) { return q.uid === B.uid; })[0], id = V.kimlik('p'); h = Object.assign({}, JSON.parse(JSON.stringify(Object.assign({}, pl, { semboller: [], buatlar: undefined, cad: undefined }))), { id: id, ad: a ? a.ad : pl.ad + ' (simetrik)', hedef: B.uid }); ['linyeHat', 'aktarIz', 'otoAktar', 'rotaAlt', 'rotaNokta', 'gecis', 'panoAd'].forEach(function (k) { delete h[k]; });
+      tpVeri().planlar.push(h); tpMimariKaydet(id, JSON.parse(JSON.stringify(S.mimari[pl.id])));
+    } else { ['rotaAlt', 'rotaNokta', 'gecis', 'cad'].forEach(function (k) { delete h[k]; }); if (pl.stil) h.stil = pl.stil; if (pl.giris) h.giris = JSON.parse(JSON.stringify(pl.giris)); if (pl.numara) h.numara = pl.numara; }
+    ['semboller', 'pano', 'buatlar', 'gecis', 'rotaNokta'].forEach(function (k) { if (R[k]) h[k] = R[k]; }); if (h.numara === 'sag') window.TuelsanKat.numaraSag(h, tpMimari(h), !B.pb ? false : true);
+    TPV.sim = null; TPV.simSon = { plan: h.id, n: R.semboller.length, sorun: R.sorun, kay: pl.id, yab: R.yabanci.length && !B.pb ? R.yabanci.map(function (q) { return q.id; }) : null, cad: !!(pl.cad && pl.cad.hatlar && pl.cad.hatlar.length) }; tpVeri().aktif = tpVeri().planlar.indexOf(h); TPV.sec = null; TPV.secler = []; hesapla(); kaydetPlanla(); render(); toast('Tesisat aktarıldı: ' + h.ad);
+  }

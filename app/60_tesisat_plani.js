@@ -171,9 +171,15 @@
   // zayıf akım kablo adları: zayıf akım sekmesindeki seçimler
   function tpZKablo() { var Z = S.P.zayif || {}; return { data: Z.dataKablo || 'CAT6E', diafon: Z.diafonKablo || 'CAT6E', yangin: Z.yanginKablo || 'JE-H(St)H 2x2x0,8 FE180', zil: Z.zilKablo || '2x0,8 mm zil teli' }; }
   // tesisat planlarındaki zayıf akım cihazları → daire / alt pano / kat (zayıf akım kolon şemasının girdisi, R.planZayif)
+  // v229: plandaki acil aydınlatma (acil + çıkış) ve merdiven armatürleri, kat kat (kolon şemasının ortak tesisatı)
+  function tpOrtakSay(t) {
+    var K = window.TuelsanKat, G = {}, out = [], ek = function (kat, k) { var o = G[kat]; if (!o) { o = G[kat] = { kat: kat, acil: 0, merdiven: 0 }; out.push(o); } o[k]++; };
+    t.forEach(function (pl) { if (!pl.semboller.some(function (q) { return q.t === 'acil' || q.t === 'cikis' || (K.TUR[q.t] || {}).g === 'isik'; })) return; var Mi = tpMimari(pl), bl = Mi ? K.bolgeler(Mi) : [], hd = tpHedef(pl), O = Mi && Mi.seg ? K.odalar(Mi).filter(function (o) { return /merdiven|sahanl/.test(String(o.ad || '').toLocaleLowerCase('tr')); }) : [], kt = function (q) { var b = bl.length > 1 ? bl[K.bolgeBul(Mi, q.x, q.y)] : null; return (b && b.ad) || (hd ? (hd.al || hd.a).kat : '') || pl.ad || ''; };
+      pl.semboller.forEach(function (q) { if (q.t === 'acil' || q.t === 'cikis') ek(kt(q), 'acil'); else if ((K.TUR[q.t] || {}).g === 'isik' && O.some(function (o) { return K.odadaMi(Mi, o, q.x, q.y); })) ek(kt(q), 'merdiven'); }); }); return out;
+  }
   function tpZayifOzet() {
     var t = (S.P.tplan || {}).planlar || [], K = window.TuelsanKat, SM = window.TuelsanSema; if (!t.length || !K || !SM) return null;
-    var out = { daire: {}, alt: {}, sembol: {}, planlar: [], uyari: [], yangin: [], zil: [], panel: 0, panelYer: '', kamera: 0, nvr: 0 }, zil = {}, kamYer = {};
+    var out = { ortak: tpOrtakSay(t), daire: {}, alt: {}, sembol: {}, planlar: [], uyari: [], yangin: [], zil: [], panel: 0, panelYer: '', kamera: 0, nvr: 0 }, zil = {}, kamYer = {};
     var topla = function (h, say) { Object.keys(say).forEach(function (k) { h[k] = (h[k] || 0) + say[k]; }); };
     t.forEach(function (pl) {
       var Mi = tpMimari(pl), zs = K.zayifSay(pl, Mi), toplam = {}; Object.keys(zs.say).forEach(function (b) { topla(toplam, zs.say[b]); });
@@ -219,7 +225,7 @@
       if (kamYer[tad]) out.kamera += kamYer[tad];
     });
     out.zil = Object.keys(zil).map(function (k) { return zil[k]; });
-    return out.planlar.length ? out : null;
+    return out.planlar.length || out.ortak.length ? out : null;
   }
   // ---------------- otomatik aydınlatma: odalar (duvarlardan) → aydınlatma hesap tablosu → plana armatür
   // konut mahalleri için aydınlık düzeyi: standart değil (TS EN 12464-1 konutları kapsamaz), düzenlenebilir varsayım
@@ -315,17 +321,26 @@
   function tpLinyeler(pl) { return window.TuelsanKat.linyeler(pl, {}, tpMimari(pl)); }
   function tpYaslaAcik(pl) { return pl.yasla !== 'Hayır'; }
   function tpYasla(pl, q) { var Mi = tpMimari(pl); if (!Mi || !tpYaslaAcik(pl)) return false; return window.TuelsanKat.yasla(Mi, q, (parseFloat(String(pl.ofs || '').replace(',', '.')) || 0) / 100, 0.9); }
+  // v229: DWG önce DXF metnine çevrilir (dwg/acad-ts.min.js, MIT; ilk DWG'de çözülür), sonra bilinen okuyucu çalışır. Dosya tarayıcıdan çıkmaz.
+  function dwgCoz(buf, fn) {
+    var u = buf instanceof Uint8Array ? buf : new Uint8Array(buf); if (!window.TuelsanPlan.dwgMi(u)) { fn(buf); return; } toast('DWG okunuyor, büyük dosyada birkaç saniye sürebilir');
+    setTimeout(function () { var v; try {
+      if (!window.BEYDWG) (0, eval)(new TextDecoder().decode(b64Bayt(document.getElementById('dwgKaynak').textContent.trim())));
+      v = dwgDxf(window.BEYDWG, u);
+    } catch (e) { console.error(e); toast(window.TuelsanPlan.hataMetni(new Error('dwg'))); return; } fn(v); }, 60);
+  }
+  function dwgDxf(B, u) { var p = [], d = B.DwgReader.readFromStream(u.buffer.slice(u.byteOffset, u.byteOffset + u.length), function () { }); B.DxfWriter.writeToStream({ write: function (s) { p.push(s); } }, d, false, undefined, function () { }); return new TextEncoder().encode(p.join('').replace(/(\$ACADVER\s*\r?\n\s*1\s*\r?\n\s*)AC10(09|1[0-9])/, '$1AC1021')); }   // metin UTF-8: eski sürüm kodu Türkçe harfi bozardı
   function tpDxfOku(dosya) {
     var r = new FileReader();
-    r.onload = function () {
+    r.onload = function () { dwgCoz(r.result, function (veri) {
       try {
-        var g = window.TuelsanPlan.oku(r.result, { geometri: true });
+        var g = window.TuelsanPlan.oku(veri, { geometri: true });
         if (!g.cizgiler.length) { toast('DXF\'te çizgi bulunamadı'); return; }
         var CS = window.TuelsanCizimSembol, ta = CS.tara(g, S.M.tpBlokEsle), var_ = ta.bloklar.some(function (b) { return b.tur; });
-        TPV.yeni = { g: g, ad: dosya.name.replace(/\.dxf$/i, ''), birim: '', sem: { acik: var_, ta: ta, esle: ta.esle, mod: ta.daireKatman ? 'sinir' : 'tek', daireKatman: ta.daireKatman || Object.keys(ta.polyK)[0] || '', hedef: '', etiket: true, yaricap: '1', aktar: true, anahtar: true, telTv: true, banyo: true, giris: true } };
+        TPV.yeni = { g: g, ad: dosya.name.replace(/\.(dxf|dwg)$/i, ''), birim: '', sem: { acik: var_, ta: ta, esle: ta.esle, mod: ta.daireKatman ? 'sinir' : 'tek', daireKatman: ta.daireKatman || Object.keys(ta.polyK)[0] || '', hedef: '', etiket: true, yaricap: '1', aktar: true, anahtar: true, telTv: true, banyo: true, giris: true } };
         tpYeniHazirla(); render();
       } catch (e) { console.error(e); toast(window.TuelsanPlan.hataMetni(e)); }
-    };
+    }); };
     r.readAsArrayBuffer(dosya);
   }
   // v199: sembolü alınacak bloklar çıkarılmış mimari (TPV.yeni.M) ve daire/sembol çözümü (TPV.yeni.co)
@@ -396,14 +411,17 @@
   }
   function tpOtoLinye(pl) {
     var h = tpHedef(pl), Mi = tpMimari(pl), pj = Mi && pl.stil === 'proje', n = window.TuelsanKat.otoLinye(pl, Mi, h && !h.al && h.o.cins === 'KONUT' ? { aydEnAz: 2 } : null);
-    if (pj) window.TuelsanDuzen.anahtarTamamla(pl, Mi, false); return n;   // anahtar, beslediği lambanın linyesine
+    if (pj) window.TuelsanDuzen.anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') window.TuelsanKat.numaraSag(pl, Mi, true); return n;   // anahtar, beslediği lambanın linyesine
+  }
+  function tpNumaraSag(pl) {   // tabloya aktarılmış satırların bağı da yeni numaraya geçer
+    var n = window.TuelsanKat.numaraSag(pl, tpMimari(pl)), hd = tpHedef(pl); if (n && hd && pl.linyeHat) { var ters = {}; Object.keys(pl.linyeHat).forEach(function (k) { ters[pl.linyeHat[k]] = +k; }); (hd.o.hatlar || []).forEach(function (h) { if (h.plan === pl.id && ters[h.uid] != null) h.planLinye = ters[h.uid]; }); } return n;
   }
   function tpPlanKur(M, ad, kaynak, hedef) {
     var gizli = M.katmanlar.filter(function (k) { return k.gizli; }).map(function (k) { return k.ad; });
     var Z = window.TuelsanKat.sikistir(M, true), tum = true;
     if (Z.s.length > 700000) { Z = window.TuelsanKat.sikistir(M); tum = false; toast('Çizim çok büyük: kapalı katmanlar kaydedilmedi'); }
     var t = tpVeri(), id = 'p' + Date.now().toString(36) + (t.planlar.length || '');
-    var pl = { id: id, ad: ad || ('Plan ' + (t.planlar.length + 1)), hedef: hedef, H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', profil: tpVarsayilanProfil(), kaynak: kaynak + ' · ' + M.birim + ' · ' + Z.s.split(';').length + ' çizgi', temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } };
+    var pl = { id: id, ad: ad || ('Plan ' + (t.planlar.length + 1)), hedef: hedef, H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', numara: 'sag', profil: tpVarsayilanProfil(), kaynak: kaynak + ' · ' + M.birim + ' · ' + Z.s.split(';').length + ' çizgi', temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } };
     t.planlar.push(pl); t.aktif = t.planlar.length - 1; tpMimariKaydet(id, Z); return pl;
   }
   function tpYeniEkle() {
@@ -987,7 +1005,7 @@
     var h = '<h2>Tesisat planı</h2><p class="lead">AutoCAD planınızı DXF olarak yükleyin: içindeki priz, armatür, anahtar, cihaz ve pano blokları alınır ya da sembolleri burada yerleştirirsiniz. Linyeler, sorti sayıları ve uzunluklar kendiliğinden çıkar, yükleme tablosuna aktarılır, tesisat planı paftaya girer.</p>';
     h += '<section class="panel"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">' +
       t.planlar.map(function (p, i) { return '<button class="btn sm" data-act="tpPlanSec" data-i="' + i + '" aria-pressed="' + String(i === t.aktif) + '" type="button">' + esc(p.ad) + (tpAboneAd(p) ? ' · ' + esc(tpAboneAd(p)) : '') + '</button>'; }).join('') +
-      '<label class="btn sm pri" style="cursor:pointer">Plan DXF\'i yükle<input type="file" accept=".dxf,.dwg" id="tpDosya" hidden></label>' +
+      '<label class="btn sm pri" style="cursor:pointer">Plan yükle (DXF, DWG)<input type="file" accept=".dxf,.dwg" id="tpDosya" hidden></label>' +
       (pl ? '<button class="btn sm" data-act="tpPlanBos" type="button" title="Mimarisi olmayan boş bir plan">Boş plan</button><span class="spacer"></span><button class="btn sm dan" data-act="tpPlanSil" type="button">' + (S.tpSilOnay ? 'Planı silmeyi onayla' : 'Seçili planı sil') + '</button>' : '<button class="btn sm" data-act="tpPlanBos" type="button">Mimarisiz başla</button>') + '</div>';
     if (TPV.yeni) {
       var Y = TPV.yeni, M = Y.M;
@@ -1010,11 +1028,12 @@
       h += '<section class="panel" id="tpAnahtarNot" style="margin-top:12px"><div class="row"><b>Yüklemede yapılanlar</b><span class="spacer"></span><button class="btn sm" data-act="tpAnahtarKapat" type="button">Kapat</button></div><div class="note" style="margin-top:6px">' +
         aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('banyo', 'Lambası olmayan yere etanj lamba kondu') + aS('girisDuvar', 'Giriş bölümü panoya en yakın dış duvara kondu; yerini kontrol edin') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + aS('disarida', 'Binanın 3 m’den uzağındaki (lejant, detay) semboller alınmadı') + '</div></section>';
     }
-    if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>ASCII DXF</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
+    if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>DXF ya da DWG</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
     var i0 = t.aktif;
     var ayarH = '<section class="panel" style="margin-top:12px"><div class="fields">' + alan('Plan adı', 'tplan.planlar.' + i0 + '.ad') +
       alan('Bağlı pano', 'tplan.planlar.' + i0 + '.hedef', { secenek: [].concat.apply([], abs.map(function (a, i) { return [[a.uid, (a.ad || 'Abone ' + (i + 1)) + (a.kat ? ' · ' + a.kat : '')]].concat((a.altPanolar || []).map(function (al, k) { return [a.uid + '/' + al.uid, '   ↳ ' + (al.ad || 'alt pano') + ' (alt pano)']; })); })) }) +
       alan('Çizim stili', 'tplan.planlar.' + i0 + '.stil', { secenek: [['', 'Serbest (önceki sürümlerin güzergâhı)'], ['proje', 'Proje (elle çizim düzeni: buat, anahtar, hol demeti)']], not: 'Proje stili: SEDAŞ projelerindeki elle çizim düzeni. Eski planlar kaydedildikleri stille açılır.' }) +
+      alan('Linye numarası sırası', 'tplan.planlar.' + i0 + '.numara', { secenek: [['', 'Türe göre (cihaz, priz, aydınlatma)'], ['sag', 'Panonun sağından sola']], not: 'Panoya odadan bakınca en sağdaki hat 1 numara olur' }) +
       alan('Tavan yüksekliği (m)', 'tplan.planlar.' + i0 + '.H', { num: 1, ph: '2,8' }) + alan('Kablo payı (%)', 'tplan.planlar.' + i0 + '.pay', { num: 1, ph: '10' }) +
       alan('Işık sortisi gücü (W)', 'tplan.planlar.' + i0 + '.isikW', { num: 1, ph: '100' }) +
       alan('Aydınlatma linyesi güzergâhı', 'tplan.planlar.' + i0 + '.isikTavan', { uzman: 1, secenek: [['', 'Duvar boyunca'], ['1', 'Tavandan düz (döşeme içinden)']], not: 'Tavandan düz: hat duvar kenarını izlemez, armatürler arasında en kısa dik açılı yoldan gider' }) +
@@ -1038,6 +1057,7 @@
       '<details class="acilir"><summary class="btn sm">Yerleştir ▾</summary><div class="acilir-ic">' +
       (tpMimari(pl) ? '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
         '<button class="btn sm" data-act="tpBuat" type="button" title="Her odaya kapı kasası yanında buat ve kilit tarafında anahtar; ıslak hacimde kapının dışında. Doğru yerdekilere dokunulmaz.">Buat ve anahtarları yerleştir</button>' +
+        '<button class="btn sm" data-act="smAc" type="button" title="Bu dairenin pano, priz, lamba ve anahtarlarını simetrik daireye taşır">Simetrik daireye aktar</button>' +
         '<button class="btn sm" data-act="tpTelTv" type="button" title="Telefon ya da TV prizi olmayan odalara, bir prizin yanına ekler">TV ve telefon prizi ekle</button>' +
         [['tam', 'Giriş: tam bölüm', 'TEDAŞ, ana pano, topraklama, KTK, kolon hattı ve zil'], ['ok', 'Giriş: yalnız ok', 'Panoya giriş oku: sayaç panosundan besleniyor'], ['yok', 'Giriş: çizme', 'Giriş gösterilmez']].map(function (z) { return '<button class="btn sm" data-act="tpGiris" data-v="' + z[0] + '" aria-pressed="' + String((!pl.giris ? 'yok' : pl.giris.tip === 'ok' ? 'ok' : 'tam') === z[0]) + '" type="button" title="' + z[2] + '">' + z[1] + '</button>'; }).join('') +
         (pl.giris && pl.giris.tip === 'ok' ? '<button class="btn sm" data-act="tpGirisOk" type="button" title="Arkadan, bir yandan, öbür yandan">Giriş okunun yönünü değiştir</button>' : '') + (pl.giris && pl.giris.tip !== 'ok' ? '<button class="btn sm" data-act="tpGirisYon" type="button">Girişin öbür yanına al</button>' : '') +
@@ -1047,7 +1067,7 @@
       '<button class="btn sm" data-act="tpHizala" type="button" title="Duvara yakın priz, anahtar, aplik ve cihazları en yakın duvara oturtur ve yönlerini ayarlar">Duvara hizala</button></div></details>' +
       '<button class="btn sm" data-act="tpSigdir" type="button">Sığdır</button></div>' +
       (TPV.duzenNot && TPV.duzenNot.plan === pl.id ? '<p class="note" style="margin:6px 0 0" id="tpDuzenNot">' + esc(TPV.duzenNot.m) + '</p>' : '') +
-      '<div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
+      '<div id="tpSim"></div><div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
     // v160: çizimin altında sekmeli panel (Linyeler / Denetim / Pafta); ayarlar, profil, mimari temizleme ve odalar kapalı "Plan ayarları" çekmecesinde
     var sk = TPV.altSekme || 'linye', sb = function (k, ad) { return '<button type="button" class="btn sm' + (sk === k ? ' pri' : ' ikincil') + '" data-act="tpAltSekme" data-s="' + k + '" aria-pressed="' + String(sk === k) + '">' + ad + '</button>'; };
     h += '<section class="panel" style="margin-top:12px" id="tpAlt"><div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap" role="tablist">' + sb('linye', 'Linyeler') + sb('ayd', 'Aydınlatma') + sb('yangin', 'Yangın algılama') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
@@ -1066,7 +1086,7 @@
     main.querySelectorAll('[data-tpkat]').forEach(function (c) { c.addEventListener('change', function () { var T = tpTemiz(pl); geriIzle(); T.kat = Object.assign({}, T.kat); T.kat[c.dataset.tpkat] = c.value; tpTemizDegisti(); }); });
     // tuval bir sonraki karede çizilir (v132): sayfa yeni kurulduğunda tuval boyunu okumak tüm sayfanın yerleşimini erkenden hesaplatıyordu
     // (büyük planda ≈ 100 ms); karede bu hesap zaten yapılır. Aynı karede birden çok istek tek çizime iner; arada doğrudan tpCiz() çağrılırsa o geçerli olur.
-    tpOlaylar(); TPV.s = 0; tpYan(); tpKomut(); tpSecPanel(); tpSecAracYenile(); tpCizKare();
+    tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); tpCizKare();
   }
   function tpBagla() {
     var fi = $('#tpDosya'); if (fi) fi.addEventListener('change', function () { if (fi.files[0]) tpDxfOku(fi.files[0]); fi.value = ''; });

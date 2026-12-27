@@ -538,6 +538,7 @@
       var pAd = /^tplan\.planlar\.(\d+)\.ad$/.exec(S.sonYol || '');
       if (pAd && tpPlanAdYenile(+pAd[1])) tpYan();
       // v138: stil araç çubuğunu değiştirir. v149: önceki sürümde yorumun içinde kalan "else { tpCiz(); tpYan(); }" geri geldi (H, pay vb. değişince çizim yenilenmiyordu)
+      else if (/\.numara$/.test(S.sonYol || '')) { var plN = tpPlan(); if (plN && plN.numara === 'sag' && tpMimari(plN)) { var dN = tpNumaraSag(plN); hesapla(); toast(dN ? 'Linyeler panonun sağından numaralandı' + (plN.linyeHat ? '; yükleme tablosuna yeniden aktarın' : '') : 'Numaralar zaten bu sırada'); } render(); }
       else if (/\.(hedef|ad|stil)$/.test(S.sonYol || '')) render();
       else { tpCiz(); tpYan(); var pr0 = $('#tpProfil summary .note'), plp = tpPlan(); if (pr0 && plp) pr0.textContent = tpProfilDolu(plp.profil) ? 'bu planda değiştirilmiş' : 'varsayılan'; }
     }
@@ -545,11 +546,12 @@
     else if (S.sekme === 'ges') { if (S.sonYol === 'ges.aktif') render(); else gesYenile(); }
     else if (S.sekme === 'zayif') { if (/^zayif\.(diafon|kamera|diafonTip)$|\.dahil$/.test(S.sonYol || '')) render(); else zayifYenile(); }
     else if (S.sekme === 'hesap') { var js0 = $('#jenSonuc'); if (js0) js0.innerHTML = jenUpsSonuc(); aydYenile(); ykYenile(); if (/^yildirim\./.test(S.sonYol || '')) hesapCizimYenile(); }
+    else if (S.sekme === 'sema' && /^ortakTes/.test(S.sonYol || '')) ortakYenile();
     else if (S.sekme === 'sema' && /^ayar\.pano/.test(S.sonYol || '')) { if (document.activeElement && document.activeElement.id === 'f-ayar-panoDerinlik') { var cz = $('#panoCizim'); if (cz) cz.innerHTML = zoomHtml(window.TuelsanSema.svg(window.TuelsanSema.panoCiz(S.P, S.R))); } else panoYenile(); }
     menuIlerleme();
     kaydetPlanla();
   }
-  main.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'malzemePanel') S.malzAcik = e.target.open; if (e.target && e.target.id === 'fiyatPanel') S.fiyatAcik = e.target.open; if (e.target && e.target.id === 'tpProfil') S.tpProfilAcik = e.target.open; if (e.target && e.target.id === 'tpAyar') S.tpAyarAcik = e.target.open; }, true);   // v146: malzeme listesi açık kalır
+  main.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'malzemePanel') S.malzAcik = e.target.open; if (e.target && e.target.id === 'ortakPanel') S.ortakAcik = e.target.open; if (e.target && e.target.id === 'fiyatPanel') S.fiyatAcik = e.target.open; if (e.target && e.target.id === 'tpProfil') S.tpProfilAcik = e.target.open; if (e.target && e.target.id === 'tpAyar') S.tpAyarAcik = e.target.open; }, true);   // v146: malzeme listesi açık kalır
   main.addEventListener('input', function (e) {
     var t = e.target;
     if (t.id === 'kuAra') { S.ku.ara = t.value; kuListe(); return; }
@@ -754,6 +756,7 @@
       case 'tpYanEkle': { var pe = tpPlan(); if (!pe || !TPV.yanOneri || TPV.yanOneri.plan !== pe.id) return; geriIzle(); var nEk = TPV.yanOneri.y.length;
         TPV.yanOneri.y.forEach(function (q) { var yq = Object.assign({}, q); if (yq.t === 'yanbtn' || yq.t === 'cikis') tpYasla(pe, yq); pe.semboller.push(yq); }); TPV.yanOneri = null; tpDegisti(); toast(nEk + ' sembol eklendi'); return; }
       case 'pjAcilOner': case 'pjSis': case 'pjMat': case 'pjAydPdf': case 'pjAydDxf': case 'pjYanPdf': case 'pjYanDxf': pjTik(b.dataset.act, b); return;
+      case 'smAc': case 'smKapat': case 'smAktar': case 'smSonKapat': case 'smYabSil': smTik(b.dataset.act, b); return;
       case 'tpYanKapat': { TPV.yanOneri = null; tpYan(); tpCiz(); return; }
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
@@ -930,7 +933,7 @@
   $('#planSec').addEventListener('change', function (e) {
     var f = e.target.files && e.target.files[0]; if (!f) return;
     var rd = new FileReader();
-    rd.onload = function () { try { planYukle(new Uint8Array(rd.result), f.name); } catch (er) { console.error(er); toast('DXF okunamadı'); } e.target.value = ''; };
+    rd.onload = function () { dwgCoz(new Uint8Array(rd.result), function (v) { try { planYukle(v, f.name); } catch (er) { console.error(er); toast('DXF okunamadı'); } }); e.target.value = ''; };
     rd.readAsArrayBuffer(f);
   });
   $('#excelSec').addEventListener('change', function (e) {

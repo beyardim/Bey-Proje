@@ -1208,8 +1208,8 @@
   function telTvOda(o) { var ad = kucuk(o.isim); return o.A >= 4 && !islakMi(ad) && !HOL_RE.test(ad) && !/balkon|teras|merdiven|asans|[şs]aft|kiler|depo|garaj|otopark|kazan|mahal|s[ıi][ğg][ıi]nak/.test(ad); }
   // v214 (kullanıcı kararı): banyo, duş, WC ve lavaboda hiç lamba yoksa ortasına etanj armatür konur; anahtarı sonra kurala göre kapının dışına eklenir
   function banyoLamba(pl, Mi) {
-    var S = pl.semboller, OM = odaHarita(Mi), K = Kt(), ek = []; islakIsaret(pl, Mi);
-    Object.keys(OM).map(Number).forEach(function (k) { var o = OM[k]; if (o.A < 0.8 || !/banyo|du[sş]\b|du[sş] |\bwc\b|tuvalet|lavabo|hela|[ıi]slak/.test(kucuk(o.isim) + ' ')) return; if (S.some(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && sortiOda(Mi, q) === k; })) return;
+    var S = pl.semboller, OM = odaHarita(Mi), K = Kt(), ek = [], yab = K.yabanciOdalar(pl, Mi); islakIsaret(pl, Mi);
+    Object.keys(OM).map(Number).forEach(function (k) { var o = OM[k]; if (yab[k] /* v229: aynı çizimdeki komşu dairenin banyosu */ || o.A < 0.8 || !/banyo|du[sş]\b|du[sş] |\bwc\b|tuvalet|lavabo|hela|[ıi]slak/.test(kucuk(o.isim) + ' ')) return; if (S.some(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && sortiOda(Mi, q) === k; })) return;
       var Z = Mi._odaIz, x = 0, y = 0, n = 0, en = null, L = []; if (!Z) return; for (var c = 0; c < Z.et.length; c++) if (Z.et[c] === k) { var p = [Z.ox + (c % Z.nx + 0.5) * Z.res, Z.oy + (((c / Z.nx) | 0) + 0.5) * Z.res]; L.push(p); x += p[0]; y += p[1]; n++; } if (!n) return; x /= n; y /= n;
       if (odaNo(Mi, x, y, 0) === k) en = [x, y]; else L.forEach(function (p) { var u = Math.hypot(p[0] - x, p[1] - y); if (!en || u < en[2]) en = [p[0], p[1], u]; });
       S.push({ t: 'etanjL', x: r3(en[0]), y: r3(en[1]), oto: 'kitap' }); ek.push(o.isim); });

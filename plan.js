@@ -58,7 +58,7 @@
   var DWG_SURUM = { AC1012: 'R13', AC1014: 'R14', AC1015: '2000', AC1018: '2004', AC1021: '2007', AC1024: '2010', AC1027: '2013', AC1032: '2018' };
   function hataMetni(e) {
     var m = e && e.message;
-    if (m === 'dwg') return 'DWG dosyası doğrudan okunamıyor. AutoCAD\'de “Farklı kaydet → DXF” (ASCII ya da ikili, herhangi bir sürüm) ile kaydedip yükleyin; AutoCAD yoksa ücretsiz ODA File Converter ya da LibreCAD ile DXF\'e çevirebilirsiniz.';
+    if (m === 'dwg') return 'Bu DWG dosyası okunamadı. AutoCAD\'de “Farklı kaydet → DXF” ile kaydedip onu yükleyin.';
     if (m === 'bos') return 'DXF okundu ama çizim nesnesi bulunamadı (dosya boş ya da yalnız kâğıt alanında çizim var).';
     return 'DXF okunamadı' + (m ? ' (' + m + ')' : '') + '. Dosyayı AutoCAD\'de DXF olarak yeniden kaydedip deneyin.';
   }

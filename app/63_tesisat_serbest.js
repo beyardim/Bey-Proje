@@ -248,15 +248,15 @@
   // ---------------------------------------------------------------- DXF geri okuma
   function sbDxfYukle(dosya) {
     var pl = tpPlan(), S = sbM(); if (!pl || !S) return; var r = new FileReader();
-    r.onload = function () {
+    r.onload = function () { dwgCoz(r.result, function (veri) {
       try {
-        var ham = window.TuelsanPlan.oku(r.result, { ham: true }); if (!ham.ents.length && !Object.keys(ham.bloklar).length) { toast('DXF\'te okunabilir çizim nesnesi bulunamadı'); return; }
+        var ham = window.TuelsanPlan.oku(veri, { ham: true }); if (!ham.ents.length && !Object.keys(ham.bloklar).length) { toast('DXF\'te okunabilir çizim nesnesi bulunamadı'); return; }
         var ank = S.ankrajDonusum(S.ankrajBul(ham.ents), pl.id), tas = S.katmanTaslak(ham, pl, !!ank), secim = {}; tas.forEach(function (t) { secim[t.ad] = t.oneri; });
         var ins = ham.insunits, carp = ins === 4 ? 0.001 : ins === 5 ? 0.01 : ins === 1 ? 0.0254 : ins === 2 ? 0.3048 : 1;
         SB.imp = { ad: dosya.name, ham: ham, taslak: tas, secim: secim, carp: carp, ank: ank, yerineKoy: true };
         TPV.arac = 'cad_sb_sec'; tpArac('cad_sb_sec'); tpSecPanel(); cadBilgi('DXF okundu: katmanları seçip "Aktar" düğmesine basın');
       } catch (x) { console.error(x); toast(window.TuelsanPlan.hataMetni(x)); }
-    };
+    }); };
     r.readAsArrayBuffer(dosya);
   }
   function sbImpUygula(pl) {
