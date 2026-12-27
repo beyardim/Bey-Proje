@@ -173,7 +173,7 @@
     var kap = A.katmanKapali || {}, kil = A.katmanKilitli || {};
     var kat = cadEkKatSatirlari(pl);
     return '<details class="acilir"><summary class="btn sm" title="Çizim yardımcıları">Çizim araçları ▾</summary><div class="acilir-ic" style="display:grid;gap:4px">' + a('cad_yay', 'Yay') + a('cad_toplu', 'Toplu bağlantı') + a('cad_arali', 'Aralıklı yerleştir') + a('cad_duvar', 'Duvardan offset') + a('cad_stil', 'Stil kopyala') + a('cad_bp', 'Bağlantı noktası tanımla') + '</div></details>' +
-      '<details class="acilir"><summary class="btn sm" title="Katmanlar, renk profili ve otomatik davranışlar">Katmanlar / ayarlar ▾</summary><div class="acilir-ic" style="display:grid;gap:4px;min-width:260px">' +
+      '<details class="acilir"><summary class="btn sm" title="Katmanlar, renk profili ve otomatik davranışlar">Katmanlar ▾</summary><div class="acilir-ic" style="display:grid;gap:4px;min-width:260px">' +
       '<b style="font-size:12px">Katmanlar</b><div id="cadKatListe" style="display:grid;gap:4px">' + kat + '</div>' + '<button class="btn sm" type="button" data-cadkom="katmanHepsi">Hepsini göster, kilitleri aç</button>' +
       '<b style="font-size:12px;margin-top:6px">Renk profili</b><select data-cadayar="renkProfil">' + [['linye', 'Linye numarası'], ['faz', 'Faz'], ['tur', 'Tür (priz / aydınlatma)'], ['pano', 'Pano']].map(function (r) { return '<option value="' + r[0] + '"' + ((A.renkProfil || 'linye') === r[0] ? ' selected' : '') + '>' + r[1] + '</option>'; }).join('') + '</select>' +
       '<b style="font-size:12px;margin-top:6px">Davranış</b>' +

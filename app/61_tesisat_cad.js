@@ -151,15 +151,15 @@
     if (e && e.detail >= 2 && CAD.cizim.pts.length >= 2) { cadCizimBitir(pl); return true; }
     var son = CAD.cizim.pts[CAD.cizim.pts.length - 1];
     if (son && Math.hypot(im.p[0] - son[0], im.p[1] - son[1]) < 1e-6) return true;
-    CAD.cizim.pts.push(im.p); cadBilgi('Linye çiz: ' + CAD.cizim.pts.length + ' nokta · toplam ' + cadFmt(C.uzunluk(CAD.cizim.pts)) + ' m · Enter: bitir, Esc: iptal'); tpCiz(); return true;
+    CAD.par = null; CAD.cizim.pts.push(im.p); cadBilgi('Linye çiz: ' + CAD.cizim.pts.length + ' nokta · toplam ' + cadFmt(C.uzunluk(CAD.cizim.pts)) + ' m · Enter: bitir' + (CAD.cizim.pts.length > 1 ? ', P: yakın linyeyle paralel' : '') + ', Esc: iptal'); tpCiz(); return true;
   }
   function cadCizimBitir(pl) {
     var C = cadM(); if (!CAD.cizim || CAD.cizim.pts.length < 2) { cadBilgi('Linye için en az iki nokta gerekir'); return; }
-    geriIzle(); if (linCizimBitir(pl, CAD.cizim.pts)) return; var r = C.hatEkle(pl, CAD.cizim.pts); if (!cadSonuc(r)) return;
+    geriIzle(); if (CAD.par && parBitir(pl, CAD.cizim.pts)) return; if (linCizimBitir(pl, CAD.cizim.pts)) return; var r = C.hatEkle(pl, CAD.cizim.pts); if (!cadSonuc(r)) return;
     cadOtoUygula(pl, r.hat);
     CAD.sec = [r.hat.id]; CAD.cizim = null; TPV.sec = null; cadBilgi('Polyline eklendi: ' + cadFmt(C.uzunluk(r.hat.pts)) + ' m · linye atamak için sağdaki panel'); cadDeg(); tpSecPanel();
   }
-  function cadCizimIptal() { sbSifirla(); cadEkSifirla(); CAD.cizim = null; CAD.t = null; CAD.hareket = null; CAD.bagla = null; CAD.birle = null; CAD.pen = null; CAD.silOnay = null; cadBilgi(''); tpCiz(); }
+  function cadCizimIptal() { sbSifirla(); cadEkSifirla(); CAD.cizim = null; CAD.par = null; CAD.t = null; CAD.hareket = null; CAD.bagla = null; CAD.birle = null; CAD.pen = null; CAD.silOnay = null; cadBilgi(''); tpCiz(); }
   function cadGirdi(m) {   // durum çubuğundaki sayısal giriş: "2,5" uzunluk, "2,5<45" uzunluk<açı, "@1,2" göreli
     if (sbGirdi(m)) return;   // v184: serbest çizim sayısal girişi
     var pl = tpPlan(), C = cadM(); if (!pl || !CAD.cizim) { toast('Sayısal giriş için önce Linye çiz ile ilk noktayı tıklayın'); return; }
@@ -254,10 +254,11 @@
     if (e.key === 'F10') { e.preventDefault(); cadSwitch('polar'); return true; }
     if (yaz) return false;
     if (sbTus(e, pl)) return true;   // v184: serbest çizim klavye (Enter, Backspace, Delete)
+    if (e.key === 'Escape' && CAD.par) { parBirak(); e.stopImmediatePropagation(); return true; }
     if (e.key === 'Escape') { if (CAD.surukle && CAD.surukle.tip === 'tut') { CAD.surukle = null; tpKomut(); tpCiz(); return true; } if (CAD.otoSec || CAD.tut) { CAD.otoSec = null; CAD.tut = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
     if (!cadAcik() && !CAD.sec.length) return false;
     if (e.key === 'Enter') { if (TPV.arac === 'cad_cizim') { cadCizimBitir(pl); return true; } if (TPV.arac === 'cad_t') { cadTBitir(pl); return true; } if (TPV.arac === 'cad_offset') { cadOfsUygula(); return true; } }
-    if (e.key === 'Backspace' && TPV.arac === 'cad_cizim' && CAD.cizim) { e.preventDefault(); CAD.cizim.pts.pop(); if (!CAD.cizim.pts.length) CAD.cizim = null; cadBilgi('Son nokta geri alındı'); tpCiz(); return true; }
+    if (e.key === 'Backspace' && TPV.arac === 'cad_cizim' && CAD.cizim) { e.preventDefault(); CAD.par = null; CAD.cizim.pts.pop(); if (!CAD.cizim.pts.length) CAD.cizim = null; cadBilgi('Son nokta geri alındı'); tpCiz(); return true; }
     if (e.key === 'Backspace' && TPV.arac === 'cad_t' && CAD.t && CAD.t.pts.length) { e.preventDefault(); CAD.t.pts.pop(); tpCiz(); return true; }
     if (e.key === 'Delete') {
       if (TPV.arac === 'cad_grip' && CAD.grip) return cadGripSil();
@@ -398,7 +399,7 @@
       '<button class="btn sm" data-cadkom="linyeKaldir" type="button" title="Hat geometri olarak kalır, linye bilgisi silinir">Linyeden çıkar</button></div>';
     if (cak) s += '<span class="note" style="margin:0;color:#e03131">L' + L.no + ' numarası başka bir hatta da kayıtlı; aynı numaralı hatlar tek linye sayılır.</span>';
     if (ol && hl) s += '<span class="note" style="margin:0">Geometrik uzunluk ' + cadFmt(ol.yatay) + ' m (' + ol.hatSayisi + ' hat' + (ol.dallar.length ? ', ' + ol.dallar.length + ' dal' : '') + ') · malzeme (pay, düşey dahil) ' + cadFmt(hl.L) + ' m · gerilim düşümü boyu ' + cadFmt(hl.Lu) + ' m · bağlı cihaz ' + ol.bagliSembol.length + (ol.panoBagli ? ' · panoya bağlı' : ' · panoya bağlı DEĞİL') + '</span>';
-    s += cadEkUyariHtml(pl, h) + '</div>'; return L.kitap ? '<details class="lin-oz" style="margin-top:8px"><summary><b>Linye L' + L.no + '</b> <span class="note">Mavi tutamacı sürükleyin · Delete: sil · Özellikler ▾</span></summary>' + s + '</details>' : s;
+    s += cadEkUyariHtml(pl, h) + '</div>'; return L.kitap ? linBilgiHtml(pl, L.no).replace('class="lin-bilgi"', 'class="lin-bilgi" id="linBilgi"') + '<details class="lin-oz" style="margin-top:8px"><summary><b>Linye L' + L.no + '</b> <span class="note">Mavi tutamacı sürükleyin · Delete: sil · Özellikler ▾</span></summary>' + s + '</details>' : s;
   }
   function cadPanelBagla(el, pl) {
     var C = cadM(); cadEkBagla(el, pl); sbBagla(el, pl);

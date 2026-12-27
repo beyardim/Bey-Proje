@@ -600,18 +600,23 @@
     var n0 = E.length; planE0(E, pl, sz, opt, panoE); var kp = pl.cad && pl.cad.ayar && pl.cad.ayar.katmanKapali;
     if (kp) { var kalan = E.slice(n0).filter(function (e) { return !(e.dk && kp[e.dk]); }); E.length = n0; kalan.forEach(function (e) { E.push(e); }); }
   }
+  var GZ = {};
   function planE0(E, pl, sz, opt, panoE) {
     opt = opt || {}; var c = pl.cad; if (!c) return;
+    // kısa uçlar önceden bulunur: çizilmez, üstünden geçen hatta atlama yayı da konmaz
+    GZ = {}; if (opt.kitapPj) (c.hatlar || []).forEach(function (h) { var kt = h.linye && opt.kitapNo[h.linye.no];
+      var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; var ra = q.r * Math.PI / 180, on = [Math.cos(ra), Math.sin(ra)];
+        // yalnız önden inen uç gizlenir; hat buradan arkadaki sembole sürüyorsa (arka arkaya priz) hepsi çizilir
+        var arkaV = c.hatlar.some(function (x) { return x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { return dist(p, [q.x, q.y]) < 0.005 && [m - 1, m + 1].some(function (j) { var z = x.pts[j]; return z && (z[0] - q.x) * on[0] + (z[1] - q.y) * on[1] < -0.01; }); }); }); if (arkaV) return;
+        [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && (dist(h.pts[j - 1], h.pts[j]) <= 0.125 || opt.kitapOfs && opt.kitapOfs[q.id] && Math.abs(dist(h.pts[j - 1], h.pts[j]) - Math.hypot(opt.kitapOfs[q.id][0], opt.kitapOfs[q.id][1])) < 0.005)) gz[j] = 1; }); });
+      GZ[h.id] = gz; });
     (c.hatlar || []).forEach(function (h) {
       var kt = opt.kitapPj && h.linye && opt.kitapNo[h.linye.no] ? (h.linye.tur === 'isik' ? 'isik' : h.linye.tur === 'cihaz' ? 'ozel' : 'priz') : null;   // v233: çizerek bağlanan linye pafta görünümünde otomatik linyeyle aynı
       if (opt.yalnizNo && !(h.linye && opt.yalnizNo[h.linye.no])) return;
       var r = kt && !h.linye.renk ? opt.kitapPj.renk[kt] : hatRenk(pl, h), dk = h.katman || (kt ? opt.kitapPj.katman[kt] : KATMAN.linye);
       var hi = c.hatlar.indexOf(h);
       // hattan duvar sembolüne inen kısa uç çizilmez: sembolün ayağı zaten hattın üstünde
-      var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; var ra = q.r * Math.PI / 180, on = [Math.cos(ra), Math.sin(ra)];
-        // yalnız önden inen uç gizlenir; hat buradan arkadaki sembole sürüyorsa (arka arkaya priz) hepsi çizilir
-        var arkaV = c.hatlar.some(function (x) { return x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { return dist(p, [q.x, q.y]) < 0.005 && [m - 1, m + 1].some(function (j) { var z = x.pts[j]; return z && (z[0] - q.x) * on[0] + (z[1] - q.y) * on[1] < -0.01; }); }); }); if (arkaV) return;
-        [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && (dist(h.pts[j - 1], h.pts[j]) <= 0.125 || opt.kitapOfs && opt.kitapOfs[q.id] && Math.abs(dist(h.pts[j - 1], h.pts[j]) - Math.hypot(opt.kitapOfs[q.id][0], opt.kitapOfs[q.id][1])) < 0.005)) gz[j] = 1; }); });
+      var gz = GZ[h.id] || {};
       var hP = h.pts; if (kt && h.lamba && opt.kitapOfs) hP = h.pts.map(function (p, k) { var b = baglantiBul(pl, h.id, k), o = b && opt.kitapOfs[b.hedef.id], q; if (!o) (pl.semboller || []).some(function (w) { if (opt.kitapOfs[w.id] && Math.hypot(w.x - p[0], w.y - p[1]) < 0.005) { o = opt.kitapOfs[w.id]; return true; } return false; }); return o ? [p[0] + o[0], p[1] + o[1]] : p; });
       for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue; if (hP !== h.pts) { E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: hP[i - 1][0], y1: hP[i - 1][1], x2: hP[i][0], y2: hP[i][1], c: r[0], ci: r[1], cad: h.id, ince: true }); continue; }
         var zincir = c.ayar && c.ayar.sicrama === false ? [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3);
@@ -735,7 +740,7 @@
   function sicramaZinciri(pl, hi, si, r) {
     var H = pl.cad.hatlar, h = H[hi], a = h.pts[si], b = h.pts[si + 1], L = dist(a, b), kes = [];
     if (!(r > 0) || L < 4 * r) return [a, b];
-    for (var j = 0; j < hi; j++) { var o = H[j]; if (!o) continue; for (var m = 1; m < o.pts.length; m++) { var k = segKesis(a, b, o.pts[m - 1], o.pts[m]); if (!k) continue;
+    for (var j = 0; j < hi; j++) { var o = H[j]; if (!o) continue; for (var m = 1; m < o.pts.length; m++) { if (GZ[o.id] && GZ[o.id][m]) continue; var k = segKesis(a, b, o.pts[m - 1], o.pts[m]); if (!k) continue;
       var t = dist(a, k.p) / L; if (t * L < 2 * r || (1 - t) * L < 2 * r) continue; if (dist(k.p, o.pts[m - 1]) < 1e-6 || dist(k.p, o.pts[m]) < 1e-6) continue; if (dugumBul(pl, o.id, m - 1) || dugumBul(pl, h.id, si)) continue; kes.push({ t: t * L, p: k.p }); } }
     if (!kes.length) return [a, b]; kes.sort(function (x, y) { return x.t - y.t; });
     var ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L, nx = -uy, ny = ux, son = -1e9, z = [a];

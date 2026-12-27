@@ -12,7 +12,7 @@
       '<button type="button" class="btn sm lin-say" id="linSay" data-act="linGoster" title="Linyesiz sembolleri seçer" hidden></button>';
   }
   function linTazele() {
-    var pl = tpPlan(), b = $('#linSay'), n = linSay(pl); if (!b) return; b.hidden = !n || tpAkim() === 'zayif'; b.textContent = 'Linyesiz: ' + n;
+    var pl = tpPlan(), b = $('#linSay'), n = linSay(pl); boyaYaz(); if (!b) return; b.hidden = !n || tpAkim() === 'zayif'; b.textContent = 'Linyesiz: ' + n;
     var s = $('#tpLinyeSec'); if (s && s.options[0]) s.options[0].textContent = linElle(pl) ? 'Linyesiz (sonra bağlanır)' : 'Oto (türe göre)';
   }
   // yeni konan sembol: seçilen linye elle çizilmişse hatta da bağlanır
@@ -118,7 +118,7 @@
     if (D && D.on) { g.save(); g.strokeStyle = '#e8590c'; g.lineWidth = 2.2 * dpr; g.setLineDash([7 * dpr, 4 * dpr]); D.on.forEach(function (h) { g.beginPath(); h.pts.forEach(function (p, i) { var e = tpEk(p[0], p[1]); if (i) g.lineTo(e[0], e[1]); else g.moveTo(e[0], e[1]); }); g.stroke(); }); g.restore(); return; }
     L.forEach(function (z) { var e = tpEk(z.p[0], z.p[1]), s = CAD.tut && z.tip === CAD.tut.tip && Math.hypot(z.p[0] - CAD.tut.p[0], z.p[1] - CAD.tut.p[1]) < 0.006, w = z.tip === 'orta' ? (z.k ? [9, 3.5] : [3.5, 9]) : [4.5, 4.5]; g.fillStyle = s ? '#e8590c' : '#1c7ed6'; g.strokeStyle = '#fff'; g.lineWidth = 1 * dpr; g.beginPath(); g.rect(e[0] - w[0] * dpr, e[1] - w[1] * dpr, 2 * w[0] * dpr, 2 * w[1] * dpr); g.fill(); g.stroke(); });
   }
-  function tutPanel(pl) { var no = tutKimlik(pl); return no == null ? '' : '<div class="agb-arac" style="margin-top:8px"><b>Linye L' + no + '</b><span class="note" style="margin:0">Ortadaki mavi tutamacı sürükleyin: parça paralel kayar. Köşedeki tutamaç köşeyi taşır.</span></div>'; }
+  function tutPanel(pl) { var no = tutKimlik(pl); return no == null ? '' : '<div class="agb-arac" style="margin-top:8px"><b>Linye L' + no + '</b><span class="note" style="margin:0">Ortadaki mavi tutamacı sürükleyin: parça paralel kayar. Köşedeki tutamaç köşeyi taşır.</span></div>' + linBilgiHtml(pl, no); }
   document.addEventListener('keydown', function (e) {
     if (S.sekme !== 'tplan' || TPV.arac !== 'sec' || !CAD.tut || CAD.tut.tip !== 'orta' || e.ctrlKey || e.metaKey || !/^Arrow/.test(e.key) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; var pl = tpPlan(), g = CAD.tut, yon = { ArrowUp: [1, 1], ArrowDown: [1, -1], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[e.key];
     if (!pl || yon[0] !== g.k || !tutListe(pl).some(function (z) { return z.tip === 'orta' && Math.hypot(z.p[0] - g.p[0], z.p[1] - g.p[1]) < 0.006; })) return; e.preventDefault(); e.stopPropagation(); tutKoy(pl, g, Math.round((g.c + yon[1] * (e.shiftKey ? 0.01 : 0.05)) * 1000) / 1000);
