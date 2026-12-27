@@ -100,11 +100,15 @@
   }
   // ayar: { esle, mod: 'tek' | 'sinir', daireKatman, etiket: bool, f: metre / çizim birimi, yaricap (m), adlar: [abone adları] }
   // dönüş: { gruplar: [{ ad, poly, sem: [{ t, x, y, yazi }], pano, panoFazla, sayim, etiket }], disarida }
+  // aynı yerdeki eş sembollerin ilki dışındakiler
+  function kopyaBul(L, r) {
+    var ilk = {}, out = []; L.forEach(function (q) { var a = ilk[q.blok] = ilk[q.blok] || []; if (a.some(function (w) { return Math.hypot(w.x - q.x, w.y - q.y) <= r; })) out.push(q); else a.push(q); }); return out;
+  }
   function coz(g, ayar) {
     var es = ayar.esle || {}, R = (ayar.yaricap || 1) / (ayar.f || 1), top = [];
     g.semboller.forEach(function (s) {
       var t = es[s.ad]; if (!t || g.kap[s.ad]) return;
-      var q = { t: t, x: s.x, y: s.y };
+      var q = { t: t, x: s.x, y: s.y }; Object.defineProperty(q, 'blok', { value: s.ad + '|' + (s.yon == null ? '' : s.yon), enumerable: false });
       if (PRIZ[t] && ayar.etiket !== false) {   // bloğun kendi yazısı ya da niteliği (attribute) cihazı söylüyorsa
         var ic = (s.ic || []).concat(Object.keys(s.attr || {}).map(function (k) { return s.attr[k]; })).map(function (v) { return [v, etiketTur(v)]; }).filter(function (v) { return v[1]; })[0];
         if (ic) { q.t = ic[1]; q.yazi = ic[0]; }
@@ -112,6 +116,8 @@
       top.push(q);
     });
     var gr = [], disarida = 0;
+    // gece 2026-12-27: çizimde aynı yere iki kez konmuş sembol (aynı blok, aynı yön, 2 cm içinde) iki sorti sayılır; bildirilir, istenirse (ayar.tekle) bir kez alınır
+    var kopyalar = kopyaBul(top, 0.02 / (ayar.f || 1)); var kTur = kopyalar.map(function (q) { return q.t; }); if (ayar.tekle && kopyalar.length) top = top.filter(function (q) { return kopyalar.indexOf(q) < 0; });
     if (ayar.mod === 'sinir') {
       var adlar = (ayar.adlar || []).map(sade);
       var P = g.poligonlar.filter(function (q) { return q.katman === ayar.daireKatman; }).sort(function (a, b) { return alan(a.p) - alan(b.p); });
@@ -130,7 +136,8 @@
       x.sayim = {}; x.sem.forEach(function (q) { x.sayim[q.t] = (x.sayim[q.t] || 0) + 1; });
     });
     gr.sort(function (a, b) { return String(a.ad).localeCompare(String(b.ad), 'tr', { numeric: true }); });
-    return { gruplar: gr, disarida: disarida };
+    gr.forEach(function (x) { x.kopya = {}; kopyalar.forEach(function (q, i) { if (!x.poly || icinde(q.x, q.y, x.poly)) x.kopya[kTur[i]] = (x.kopya[kTur[i]] || 0) + 1; }); });
+    return { gruplar: gr, disarida: disarida, kopya: kopyalar.length };
   }
   // bir dairenin mimarisi: sınır kutusu + pay içindeki çizgi, yay ve yazılar
   function kirp(g, poly, pay) {
