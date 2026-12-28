@@ -26,7 +26,7 @@
     }
     var ne = b.dataset.ne, n = 0, Mi = tpMimari(pl); tpVeri().aktif = i; geriIzle(); V.kimlikVer(S.P); TPV.oeYer = null;
     if (ne === 'aydtopla') { var fz = linM().aydFazla(pl, linSec()); if (S.sekme !== 'tplan') alanaGit('tplan', ''); if (fz) aydSor(pl, fz); return; }
-    if (ne === 'bagla') { n = linM().kopukBagla(pl, Mi); toast(n ? n + ' ayrık sembol linyesine bağlandı · Ctrl+Z geri alır' : 'Bağlanamadı: "Hat çiz" ile bağlayın'); }
+    if (ne === 'bagla') { toast(onarMetin(ldM().onar(pl, Mi, linSec()))); }
     else if (ne === 'numara') {   // tabloya aktarılmış satırların bağı da yeni numaraya geçer
       n = window.TuelsanOdaEksik.numaraSirala(pl); var hd = tpHedef(pl); if (n && hd && pl.linyeHat) { var ters = {}; Object.keys(pl.linyeHat).forEach(function (k) { ters[pl.linyeHat[k]] = +k; }); (hd.o.hatlar || []).forEach(function (h) { if (h.plan === pl.id && ters[h.uid] != null) h.planLinye = ters[h.uid]; }); }
       TPV.linye = 'oto'; toast(n ? n + ' linyenin numarası düzeldi · Ctrl+Z geri alır' : 'Numaralar zaten sıralı');

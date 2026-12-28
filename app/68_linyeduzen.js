@@ -24,8 +24,8 @@
   // ---- 2) hatları düzenle
   function hatDuzen() {
     var pl = tpPlan(); if (!pl) return; if (!pl.semboller.some(function (q) { return typeof q.l === 'number'; })) { toast('Düzenlenecek linye yok'); return; } toast('Hatlar düzenleniyor, büyük planda 10 saniye kadar sürebilir');
-    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var ao = 0, r = linDene(pl, function () { if (pl.armOrta !== false && tpMimari(pl)) ao = ldM().armOrtala(pl, tpMimari(pl)); var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen && !ao) return { ok: false, msg: 'Hatlar zaten düzenli' + (x.once.kesisme ? ': kalan ' + x.once.kesisme + ' kesişme bu yerleşimde giderilemiyor' : '') }; return x; });
-      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast((ao ? ao + ' armatür ortalandı · ' : '') + r.degisen + ' linye ' + (r.yeni ? 'duvar dibinden yeniden çekildi' : 'düzenlendi') + ': kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
+    setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var ao = 0, on = null, r = linDene(pl, function () { on = ldM().onar(pl, tpMimari(pl), linSec()); if (pl.armOrta !== false && tpMimari(pl)) ao = ldM().armOrtala(pl, tpMimari(pl)); var x = ldM().duzenle(pl, tpMimari(pl)); if (x.ok && !x.degisen && !ao && !on.once) return { ok: false, msg: 'Hatlar zaten düzenli' + (x.once.kesisme ? ': kalan ' + x.once.kesisme + ' kesişme bu yerleşimde giderilemiyor' : '') }; return x; });
+      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; if (!r.ok) { toast(r.msg); tpDegisti(); return; } tpDegisti(); toast((on && on.once ? (on.once - on.son) + ' ayrık sembol bağlandı · ' : '') + (ao ? ao + ' armatür ortalandı · ' : '') + r.degisen + ' linye ' + (r.yeni ? 'duvar dibinden yeniden çekildi' : 'düzenlendi') + ': kesişme ' + r.once.kesisme + ' → ' + r.sonra.kesisme + (r.once.binme ? ', üst üste binme ' + r.once.binme + ' → ' + r.sonra.binme : '') + ' · Ctrl+Z geri alır'); }, 40);
   }
 
   // ---- v241: simetrik sembol. Yerleştirirken ve sürüklerken karşıdakinin tam hizasına oturur (Alt: kapalı)
@@ -34,7 +34,7 @@
   function karsiKoy() {
     var pl = tpPlan(), Mi = pl && tpMimari(pl); if (!pl) return; var L = (TPV.secler || []).length ? TPV.secler.slice() : TPV.sec != null ? [TPV.sec] : []; if (!L.length) { toast('Önce bir sembol seçin'); return; } if (!Mi) { toast('Mimari plan yok'); return; }
     var yer = L.map(function (i) { var q = pl.semboller[i], k = q && ldM().karsi(pl, Mi, q); return k && !pl.semboller.some(function (z) { return z.r === k.r && Math.hypot(z.x - k.x, z.y - k.y) < 0.2; }) ? [q, k] : null; }).filter(Boolean); if (!yer.length) { toast('Karşı yüze konamadı: duvarın arkasında oda yok, sembol duvarda değil ya da orada zaten sembol var'); return; }
-    geriIzle(); var yeni = yer.map(function (y) { var q = JSON.parse(JSON.stringify(y[0])); delete q.id; delete q.buat; delete q.oto; delete q.l; delete q.lel; q.x = y[1].x; q.y = y[1].y; q.r = y[1].r; if (window.TuelsanKat.TUR[q.t].g !== 'zayif') q.l = tpLinyeSec(pl, q.t); pl.semboller.push(q); linYeni(pl, q); return pl.semboller.length - 1; });
+    geriIzle(); var yeni = yer.map(function (y) { var q = JSON.parse(JSON.stringify(y[0])); delete q.id; delete q.buat; delete q.anh; delete q.oto; delete q.l; delete q.lel; q.x = y[1].x; q.y = y[1].y; q.r = y[1].r; if (window.TuelsanKat.TUR[q.t].g !== 'zayif') q.l = tpLinyeSec(pl, q.t); pl.semboller.push(q); linYeni(pl, q); return pl.semboller.length - 1; });
     TPV.sec = null; TPV.secler = []; CAD.sec = []; if (yeni.length === 1) TPV.sec = yeni[0]; else TPV.secler = yeni; tpSecAracYenile(); tpDegisti(); toast(yeni.length + ' sembol karşı yüze simetrik kondu' + (L.length > yeni.length ? ' · ' + (L.length - yeni.length) + ' tanesi atlandı' : ''));
   }
   function simHizala() {
@@ -96,7 +96,7 @@
   function cogTik(pl, w) {
     var A = cogA(), q = cogKaynak(pl); if (!q) { var i = tpYakin(pl, w, 16 * (window.devicePixelRatio || 1)); if (i < 0) { tpKomut('Önce çoğaltılacak sembole tıklayın'); return; } V.kimlikVer(S.P); A.id = pl.semboller[i].id; cogPanelYaz(); tpKomut(); tpCiz(); return; }
     var R = cogYer(pl, w); if (!R.yer.length) { toast(R.atlanan ? 'Yer yok: duvar bitiyor, kapı ya da başka sembol var' : 'Yönü göstermek için kaynağın yanına tıklayın'); return; } geriIzle(); var X = linM(), T0 = window.TuelsanKat.TUR[q.t];
-    R.yer.forEach(function (y) { var z = JSON.parse(JSON.stringify(q)); ['id', 'l', 'lel', 'buat', 'oto', 'bp', 'cizimYazi', 'kutu'].forEach(function (k) { delete z[k]; }); z.x = y.x; z.y = y.y; if (y.r != null) z.r = y.r; if (T0.g !== 'zayif') z.l = tpLinyeSec(pl, q.t); pl.semboller.push(z); linYeni(pl, z); }); V.kimlikVer(S.P);
+    R.yer.forEach(function (y) { var z = JSON.parse(JSON.stringify(q)); ['id', 'l', 'lel', 'anh', 'buat', 'oto', 'bp', 'cizimYazi', 'kutu'].forEach(function (k) { delete z[k]; }); z.x = y.x; z.y = y.y; if (y.r != null) z.r = y.r; if (T0.g !== 'zayif') z.l = tpLinyeSec(pl, q.t); pl.semboller.push(z); linYeni(pl, z); }); V.kimlikVer(S.P);
     A.id = pl.semboller[pl.semboller.length - 1].id; tpDegisti(); toast(R.yer.length + ' ' + T0.ad.toLocaleLowerCase('tr') + ' eklendi, aralık ' + sayi(R.aralik, 2) + ' m' + (R.atlanan ? ' · ' + R.atlanan + ' yer uygun değildi, atlandı' : '') + (linElle(pl) && X.linyelenir(q) ? ' · linyesiz' : ''));
   }
   function cogPanelYaz() {

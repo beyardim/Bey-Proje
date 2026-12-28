@@ -944,7 +944,9 @@
     (pl.buatlar || []).forEach(function (b) { A.push({ id: b.id, x: b.x, y: b.y, r: b.r, oda: b.balkon ? -2 : odaAnah[b.oda] == null ? -1 : odaAnah[b.oda], buat: true, balkon: b.balkon ? b.lamba : null, lam: [], sem: [], kom: [] }); });
     S.forEach(function (q, i) { if (gr(i) !== 'anahtar') return; var a = q.buat && A.filter(function (b) { return b.id === q.buat; })[0]; if (a) { a.sem.push(i); a.t = q.t; return; } A.push({ id: 's' + i, x: q.x, y: q.y, r: q.r, t: q.t, oda: sortiOda(Mi, q), lam: [], sem: [i], kom: [], serbest: true }); });
     var bagla = function (a, i) { a.lam.push(i); lam[i] = a; };
+    // v247: kullanıcının lamba hattıyla bağladığı anahtar (q.anh = anahtarın kimliği) kuraldan önce gelir
     var oda = {}, dis = []; S.forEach(function (q, i) { if (gr(i) !== 'isik') return;
+      if (q.anh) { var ea = A.filter(function (a) { return a.sem.some(function (j) { return S[j].id === q.anh; }); })[0]; if (ea) { ea.elle = true; bagla(ea, i); return; } }
       var bb = A.filter(function (a) { return a.balkon && Math.hypot(a.balkon[0] - q.x, a.balkon[1] - q.y) < 0.05; })[0]; if (bb) { bagla(bb, i); return; }
       var o = sortiOda(Mi, q); if (o < 0 || !OM[o]) dis.push(i); else (oda[o] = oda[o] || []).push(i); });
     var icte = function (k) { return A.filter(function (a) { return a.oda === k && !a.ozel; }); }, dv = function (a) { return a.t === 'komutator' ? 2 : 1; };
@@ -963,7 +965,7 @@
     // 3) odalar
     Object.keys(oda).map(Number).forEach(function (k) {
       if (anahtarDisi(OM[k].isim)) { eksik.push(k); return; }
-      var L = icte(k).filter(function (a) { return !a.kom.length; }); if (!L.length) L = icte(k).filter(function (a) { return a.kom.length < dv(a); }); if (!L.length) { eksik.push(k); return; }
+      var L = icte(k).filter(function (a) { return !a.kom.length && !a.elle; }); if (!L.length) L = icte(k).filter(function (a) { return !a.kom.length; }); if (!L.length) L = icte(k).filter(function (a) { return a.kom.length < dv(a); }); if (!L.length) { eksik.push(k); return; }
       var V = L.filter(function (a) { return a.t === 'vaviyen'; }).sort(function (a, b) { return uz(a, p0) - uz(b, p0); }), U = L.filter(function (a) { return a.t !== 'vaviyen'; }), I = oda[k];
       if (V.length) { V[0].es = V.slice(1); U.unshift(V[0]); }
       if (V.length > 1 && I.length === 1) { bagla(V[0], I[0]); return; }
@@ -1244,7 +1246,7 @@
     if (G && G.yan) { var a = pl.pano.r * Math.PI / 180, t = Math.abs(Math.cos(a)) > 0.7 ? -Math.cos(a) : Math.sin(a); v = t * G.yan > 0 ? 1 : -1; } gizliYaz(Mi, '_dzKolY', { k: k, v: v }); return v; }
   function topolojiKisa(pl, Mi, pr) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [];
-    var anah = 'k' + (pl._sig ? 's' + (pl._sigK || 0) + '_' + (pl._sigL || 0) : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null, pl.giris || null]);
+    var anah = 'k' + (pl._sig ? 's' + (pl._sigK || 0) + '_' + (pl._sigL || 0) : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat, q.anh]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null, pl.giris || null]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;
     var iz = K.izgara(Mi), bl = K.bolgeler(Mi); K.odalar(Mi);
     var nLin = {}; S.forEach(function (q) { if (typeof q.l === 'number') nLin[q.l] = 1; });

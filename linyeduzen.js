@@ -221,6 +221,14 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     if (!Mi || !Dz()) return 0; var O = Kt().odalar(Mi), D = Dz(), kotu = {}, t = 0, KP; if (!O.length) return 0; KP = D.kapilar(Mi); O.forEach(function (o) { if (/asans|şaft|saft|baca|merdiven|sahanl|kat hol|bina hol/i.test(o.isim || '')) kotu[o.i] = 1; });
     P.forEach(function (s) { var L = dist(s[0], s[1]), n = Math.max(1, Math.round(L / 0.05)); for (var i = 0; i < n; i++) { var u = (i + 0.5) / n, x = s[0][0] + (s[1][0] - s[0][0]) * u, y = s[0][1] + (s[1][1] - s[0][1]) * u, od = D.odaNo(Mi, x, y, 0), e; if (od >= 0 ? kotu[od] : D.disMi(Mi, x, y) || (!(e = Kt().enYakinDuvar(Mi, x, y, 0.3)) || e.d > 0.25) && !KP.some(function (k) { return Math.hypot(x - k.x, y - k.y) < k.w / 2 + 0.15; })) t += L / n; } }); return r3(t);
   }
+  // v247: ayrık sembolleri bağlar. Az ayrıkta (3'ten az) yalnız eksik parça çekilir, çizilmiş hatlara dokunulmaz. Çoksa iki yol denenir: eksikleri eklemek ya da aydınlatmayı
+  // (çizilmiş anahtar ↔ armatür eşleri korunarak) baştan çekmek; daha az kopuk, sonra daha düzgün olan kalır. Dönüş: { once, son, yeni: baştan çekildi mi }
+  function onar(pl, Mi, sec, duz) {
+    var X = Ln(), once = X.kopukSem(pl), al = function () { return JSON.stringify([pl.semboller, pl.cad || null, pl.pano || null]); }, ver = function (y) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; }; if (!once.length) return { once: 0, son: 0 };
+    var y0 = al(), is = /^(isik|anahtar)$/, cok = once.length >= 3 && once.some(function (q) { return is.test((Kt().TUR[q.t] || {}).g); }), dz = function () { try { var r = duzenle(pl, Mi); return (r.sonra || r.once || { puan: 1e9 }).puan; } catch (e) { return 1e9; } };
+    X.onar(pl, Mi, sec); var a = { k: X.kopukSem(pl).length, p: 0 }; if (!cok && !duz) return { once: once.length, son: a.k }; a.p = dz(); a.y = al(); if (!cok) return { once: once.length, son: a.k };
+    ver(y0); var b = null, r = X.aydTopla(pl, Mi, sec); if (r.ok) { if (X.kopukSem(pl).length) X.onar(pl, Mi, sec); b = { p: dz() }; b.k = X.kopukSem(pl).length; } if (b && (b.k < a.k || b.k === a.k && b.p < a.p)) return { once: once.length, son: b.k, yeni: true, puan: [a.p, b.p] }; ver(a.y); return { once: once.length, son: a.k, puan: [a.p, b && b.p] };
+  }
   function hatDis(pl, Mi, sec) { var P = []; pl.cad.hatlar.forEach(function (h) { if (h.lamba || !h.linye || (sec && !sec(h))) return; for (var i = 1; i < h.pts.length; i++) P.push([h.pts[i - 1], h.pts[i]]); }); return disBoy(Mi, P); }
   // çizilen hat daire dışına taşıyorsa aynı semboller, aynı linye olarak duvar içinden yeniden çekilir (motorun yolu daha az taşıyorsa)
   function icindenCek(pl, Mi, once, r) {
@@ -303,6 +311,6 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
       var s = dene(a, b); if (!s) s = dene(b, a); if (s === 1) say++; else if (!s) kalan++; }); return { say: say, kalan: kalan };
   }
   function egri(H) { var n = 0; H.forEach(function (h) { if (!h.lamba) for (var i = 1; i < h.pts.length; i++) if (Math.abs(h.pts[i][0] - h.pts[i - 1][0]) > 0.004 && Math.abs(h.pts[i][1] - h.pts[i - 1][1]) > 0.004) n++; }); return n; }
-  var api = { basamakSil: basamakSil, lampKir: lampKir, isikSira: isikSira, armYer: armYer, armOrtala: armOrtala, armatur: armatur, yabanci: yabanci, karsi: karsi, simetriOturt: simetriOturt, simetriHizala: simetriHizala, paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
+  var api = { onar: onar, basamakSil: basamakSil, lampKir: lampKir, isikSira: isikSira, armYer: armYer, armOrtala: armOrtala, armatur: armatur, yabanci: yabanci, karsi: karsi, simetriOturt: simetriOturt, simetriHizala: simetriHizala, paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
   if (nd) module.exports = api; else root.TuelsanLinyeDuzen = api;
 })(typeof window !== 'undefined' ? window : this);

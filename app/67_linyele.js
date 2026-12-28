@@ -9,10 +9,11 @@
   function linHtml(pl) {
     var b = function (k, ad, ip) { var s = linElle(pl) === (k === 'elle'); return '<button type="button" class="btn sm' + (s ? ' pri' : ' ikincil') + '" data-act="linMod" data-m="' + k + '" aria-pressed="' + String(s) + '" title="' + esc(ip) + '">' + ad + '</button>'; };
     return '<span class="lin-mod" role="group" aria-label="Linyeleme"><span class="note" style="margin:0">Linyeleme</span>' + b('oto', 'Otomatik', 'Sembol konunca linyesi verilir, hattı çizilir') + b('elle', 'Ben linyeleyeceğim', 'Konan ve yüklenen sembol linyesiz kalır; "Linyele" ya da "Hat çiz" ile siz bağlarsınız') + '</span>' +
-      '<button type="button" class="btn sm lin-say" id="linSay" data-act="linGoster" title="Linyesiz sembolleri seçer" hidden></button>';
+      '<button type="button" class="btn sm lin-say" id="linSay" data-act="linGoster" title="Linyesiz sembolleri seçer" hidden></button><button type="button" class="btn sm lin-say" id="linAyrik" data-act="linBagla" title="Panodan gelen linyesine değmeyen anahtar, priz ve armatürleri bağlar" hidden></button>';
   }
   function linTazele() {
     var pl = tpPlan(), b = $('#linSay'), n = linSay(pl); boyaYaz(); if (!b) return; b.hidden = !n || tpAkim() === 'zayif'; b.textContent = 'Linyesiz: ' + n;
+    var ba = $('#linAyrik'), na = 0; if (ba) { try { na = pl && tpAkim() !== 'zayif' ? linM().kopukSem(pl).length : 0; } catch (e) { console.error(e); } ba.hidden = !na; ba.textContent = 'Hattan ayrık: ' + na + ' · Bağla'; }
     var s = $('#tpLinyeSec'); if (s && s.options[0]) s.options[0].textContent = linElle(pl) ? 'Linyesiz (sonra bağlanır)' : 'Oto (türe göre)';
   }
   // yeni konan sembol: seçilen linye elle çizilmişse hatta da bağlanır
@@ -56,6 +57,12 @@
   }
   function linHatSil(pl, idler) { var C = cadM(); return idler.some(function (id) { var h = C.hatBul(pl, id); return h && h.linye && h.linye.kitap; }) ? linM().hatSil(pl, idler) : C.sil(pl, idler); }
 
+  // ---- v247: hattan ayrık sembolleri bağlar
+  function linBagla() {
+    var pl = tpPlan(); if (!pl) return; toast('Ayrık semboller bağlanıyor'); setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var o = null, r = linDene(pl, function () { o = ldM().onar(pl, tpMimari(pl), linSec()); return { ok: true }; }); if (!r.ok || !o) { toast('Bağlanamadı'); return; }
+      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; TPV.sec = null; toast(onarMetin(o)); tpDegisti(); hesapla(); }, 40);
+  }
+  function onarMetin(o) { return !o.once ? 'Ayrık sembol yok' : (o.once - o.son) + ' ayrık sembol linyesine bağlandı' + (o.yeni ? ', aydınlatma hatları yeniden çekildi' : '') + (o.son ? ' · ' + o.son + ' tanesi bağlanamadı: "Hat çiz" ile bağlayın' : '') + ' · Ctrl+Z geri alır'; }
   // ---- v245 (kullanıcı kararı): 9 armatüre kadar tek aydınlatma linyesi
   function aydSor(pl, fz) { pencere('<h3>Aydınlatma linyelerini topla</h3><p>' + fz.n + ' armatür ' + fz.var + ' linyeye bölünmüş, ' + fz.gerek + ' linye yeter (linye başına en çok 9 armatür' + (linSec() ? ', konutta en az iki aydınlatma linyesi' : '') + ').</p><p class="note">Aydınlatma linyeleri ve lamba hatları yeniden çekilir. Priz ve cihaz linyelerine dokunulmaz. Ctrl+Z geri alır.</p><div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat">Vazgeç</button><button type="button" class="btn pri" data-act="aydTopla" autofocus>Topla</button></div>'); }
   function aydTopla() {
@@ -65,10 +72,9 @@
   // ---- otomatik linyele: linyesiz varsa yalnız onlar; yoksa kullanıcının verdikleri korunur
   function linOto() {
     var pl = tpPlan(); if (!pl) return; var X = linM(), S1 = pl.semboller.filter(X.linyelenir), n0 = linSay(pl), el = S1.some(function (q) { return q.lel || (typeof q.l === 'number' && X.manuelMi(pl, q.l)); }); geriIzle(); V.kimlikVer(S.P);
-    var nK = X.kopukSem(pl).length ? X.kopukBagla(pl, tpMimari(pl)) : 0, fz = !n0 && el ? X.aydFazla(pl, linSec()) : null;
-    if (fz) { aydSor(pl, fz); if (nK) { kaydetPlanla(); render(); } return; } if (nK && !n0) { toast(nK + ' ayrık sembol linyesine bağlandı'); TPV.linye = 'oto'; kaydetPlanla(); render(); return; }
-    if (n0 && (n0 < S1.length || linElle(pl)) || el) { var n = X.otomatik(pl, tpMimari(pl), linSec(), !linElle(pl)); toast(n ? n + ' sembol linyelendi; sizin linyeledikleriniz aynı kaldı' : 'Linyesiz sembol yok'); }
+    var ms = [], n = 0, on = null; if (n0 && (n0 < S1.length || linElle(pl)) || el) { n = X.otomatik(pl, tpMimari(pl), linSec(), !linElle(pl)); if (n) ms.push(n + ' sembol linyelendi'); if (X.kopukSem(pl).length) { on = ldM().onar(pl, tpMimari(pl), linSec()); if (on.once) ms.push(onarMetin(on)); } if (!ms.length) ms.push('Linyesiz ya da ayrık sembol yok'); toast(ms.join(' · ')); }
     else if (linElle(pl)) toast('Linyesiz sembol yok'); else { tpOtoTamam(pl); tpOtoLinye(pl); }
+    var fz = el || linElle(pl) ? X.aydFazla(pl, linSec()) : null; if (fz) { TPV.linye = 'oto'; kaydetPlanla(); render(); aydSor(pl, fz); return; }
     TPV.linye = 'oto'; kaydetPlanla(); render();
   }
   // ---- çıktı öncesi: linyesiz sembol sessizce geçmesin

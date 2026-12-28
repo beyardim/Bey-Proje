@@ -72,7 +72,7 @@
       if (gr !== 'zayif' && typeof q.l !== 'number') ek(OM[no], 'linyesiz', 'eksik', adS(q) + ' linyesiz', q.x, q.y, { hedef: i }); });
     var L = K.linyeler(pl, {}, Mi).filter(function (l) { return S.some(function (q) { return q.l === l.no && g(q) && g(q) !== 'zayif'; }); });
     if (pl.cad && pl.cad.hatlar && pl.cad.hatlar.length) { var bag = {}; (pl.cad.baglar || []).forEach(function (b) { if (b.hedef.tip === 'sembol') bag[b.hedef.id] = 1; });
-      S.forEach(function (q, i) { if (typeof q.l !== 'number' || bag[q.id]) return; var l = L.filter(function (x) { return x.no === q.l; })[0]; if (!l || !l.manuel) return; ek(OM[O.length ? D.sortiOda(Mi, q) : -1], 'bagsiz', 'eksik', adS(q) + ' L' + q.l + ' hattına bağlı değil', q.x, q.y, { hedef: i, duzelt: 'bagla' }); });
+      Ln().kopukSem(pl).forEach(function (q) { var i = S.indexOf(q); ek(OM[O.length ? D.sortiOda(Mi, q) : -1], 'bagsiz', 'eksik', adS(q) + ' L' + q.l + ' hattına bağlı değil', q.x, q.y, { hedef: i, duzelt: 'bagla' }); });
       L.forEach(function (l) { if (!l.manuel || !l.dokum || !l.dokum.manuel || l.dokum.manuel.panoBagli) return; var q = S.filter(function (z) { return z.l === l.no; })[0]; ek(null, 'panosuz', 'eksik', 'L' + l.no + ' panoya bağlanmıyor', q.x, q.y); }); }
 
     // --- v245 (kullanıcı kararı): 9 armatüre kadar tek aydınlatma linyesi
