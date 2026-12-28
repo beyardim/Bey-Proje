@@ -127,7 +127,7 @@
         if (e.t === 'L' && e.lw) d.lwpoly(e.k, [[e.x1, e.y1], [e.x2, e.y2]], false, Object.assign({ gen: e.lw }, s));
         else if (e.t === 'L') d.cizgi(e.k, e.x1, e.y1, e.x2, e.y2, s);
         else if (e.t === 'F') d.dolu(e.k, e.p, s);
-        else if (e.t === 'R') d.dikdortgen(e.k, e.x, e.y, e.w, e.h, s);
+        else if (e.t === 'R') e.img || d.dikdortgen(e.k, e.x, e.y, e.w, e.h, s);
         else if (e.t === 'C') d.daire(e.k, e.x, e.y, e.r, s);
         else d.metin(e.k, e.x, e.y, e.h, e.s, { ci: s.ci, rot: e.rot, al: e.al, cx: e.cx, stil: (e.b || e.k === 'SEMA_BASLIK' || e.k === 'SEMA_TBASLIK') ? 'KALIN' : 'STANDARD' });
       });

@@ -405,6 +405,8 @@ body[data-agb="1"] nav.tabs button:is([data-tab="proje"], [data-tab="aboneler"],
 .tp-an > div { border: 1px solid var(--line, #d0d5dd); border-radius: 8px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px }
 .tp-an > div b { font-size: 14px } .tp-an > div span { font-size: 12px; opacity: .75 }
 .tp-an > div.uyar { border-color: #e8a33d; background: rgba(232,163,61,.08) }
+.foy .btn[data-act=pdfArac][aria-pressed=true] { background: var(--accent-soft); border-color: var(--focus); font-weight: 600 }
+.pdf-tuval { display: block; width: 100%; height: auto; border: 1px solid var(--line, #c9ced6); border-radius: 8px; background: #fff; cursor: crosshair; touch-action: none }
 .tp-katman { display: flex; flex-wrap: wrap; gap: 6px 16px; max-height: 180px; overflow: auto; font-size: 13px }
 .agb-arac { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
 /* v161: Basit / Uzman görünüm, kullanılmayan bölümler, uzun açıklamalar */
@@ -1359,6 +1361,7 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
 </script>
 <script type="text/plain" id="prtKaynak">%%PARATONER%%</script>
 <script type="text/plain" id="dwgKaynak">%%DWGOKU%%</script>
+<script type="text/plain" id="pdfKaynak">%%PDFOKU%%</script>
 <script>
 %%QRLIB%%
 </script>

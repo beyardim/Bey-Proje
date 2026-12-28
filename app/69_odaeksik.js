@@ -2,7 +2,7 @@
   function oeSy(v) { return (Math.round(v * 100) / 100).toFixed(2); }
   function oeListe(pl) {
     var Mi = tpMimari(pl), hd = pl.hedef, tek = !hd || (S.P.tplan.planlar || []).filter(function (x) { return x.hedef === hd; }).length < 2;
-    return window.TuelsanOdaEksik.liste(pl, Mi, { tekPlan: tek });
+    return window.TuelsanOdaEksik.liste(pl, Mi, { tekPlan: tek, ham: tpOrijinal(pl), sec: linSec() });
   }
   function oeHtml(pl, pi) {   // → { h, say }; say null: liste kurulamadı (eski satırlar görünür)
     var L; if (!(pl.semboller || []).length || !tpOdalar(pl).length) return { h: '', say: null }; try { L = oeListe(pl); } catch (e) { console.error(e); return { h: '', say: null }; }
@@ -25,7 +25,9 @@
       clearTimeout(S.oeSay); S.oeSay = setTimeout(function () { TPV.oeYer = null; if ($('#tpTuval')) tpCiz(); }, 6000); return;
     }
     var ne = b.dataset.ne, n = 0, Mi = tpMimari(pl); tpVeri().aktif = i; geriIzle(); V.kimlikVer(S.P); TPV.oeYer = null;
-    if (ne === 'numara') {   // tabloya aktarılmış satırların bağı da yeni numaraya geçer
+    if (ne === 'aydtopla') { var fz = linM().aydFazla(pl, linSec()); if (S.sekme !== 'tplan') alanaGit('tplan', ''); if (fz) aydSor(pl, fz); return; }
+    if (ne === 'bagla') { n = linM().kopukBagla(pl, Mi); toast(n ? n + ' ayrık sembol linyesine bağlandı · Ctrl+Z geri alır' : 'Bağlanamadı: "Hat çiz" ile bağlayın'); }
+    else if (ne === 'numara') {   // tabloya aktarılmış satırların bağı da yeni numaraya geçer
       n = window.TuelsanOdaEksik.numaraSirala(pl); var hd = tpHedef(pl); if (n && hd && pl.linyeHat) { var ters = {}; Object.keys(pl.linyeHat).forEach(function (k) { ters[pl.linyeHat[k]] = +k; }); (hd.o.hatlar || []).forEach(function (h) { if (h.plan === pl.id && ters[h.uid] != null) h.planLinye = ters[h.uid]; }); }
       TPV.linye = 'oto'; toast(n ? n + ' linyenin numarası düzeldi · Ctrl+Z geri alır' : 'Numaralar zaten sıralı');
     } else {

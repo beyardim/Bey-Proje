@@ -703,8 +703,11 @@
         main.querySelectorAll('#tpAlt [data-act=tpAltSekme]').forEach(function (x) { var on = x.dataset.s === TPV.altSekme; x.classList.toggle('pri', on); x.classList.toggle('ikincil', !on); x.setAttribute('aria-pressed', String(on)); }); pjSonuc(); return; }
       case 'tpPlanSec': document.body.classList.remove('tp-altacik'); tpVeri().aktif = +b.dataset.i; TPV.sec = null; TPV.secler = []; TPV.olc = null; S.tpSilOnay = false; if (b.dataset.git) { alanaGit('tplan', ''); return; }   // v152: denetimden plana git
         render(); return;
-      case 'tpYeniEkle': tpYeniEkle(); return;
+      case 'tpYeniEkle': if (TPV.yeni && TPV.yeni.pdf) pdfEkle(); else tpYeniEkle(); return;
       case 'tpAnahtarKapat': TPV.anahtarNot = null; render(); return;
+      case 'pdfArac': pdfArac(b.dataset.a); return;
+      case 'pdfAlanSil': pdfAlan(null); return;
+      case 'pdfOlcuTamam': pdfOlcuTamam(); return;
       case 'tpYeniIptal': TPV.yeni = null; render(); return;
       case 'tpPlanBos': { var tv = tpVeri(); tv.planlar.push({ id: 'p' + Date.now().toString(36), ad: 'Plan ' + (tv.planlar.length + 1), hedef: ((S.P.aboneler || [])[S.abSec || 0] || {}).uid || '', H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], profil: tpVarsayilanProfil() }); tv.aktif = tv.planlar.length - 1; TPV.arac = 'pano'; kaydetPlanla(); render(); return; }
       case 'tpKatmanHepsi': case 'tpKatmanKat': case 'tpKatmanIzole': {   // v154: katman yöneticisi
@@ -771,6 +774,7 @@
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
       case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
+      case 'aydTopla': aydTopla(); return;
       case 'parCiz': case 'hatDuzen': case 'linBoya': case 'linBoyaSec': case 'cogalt': case 'cogBirak': case 'karsiKoy': case 'simHizala': case 'armOrtala': case 'armOrtaAyar': ldAct(act, b); return;   // v239
       case 'linMod': case 'linGoster': case 'linBitir': case 'linTemizle': case 'linSecim': case 'linYine': linAct(act, b); return;   // v233
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;

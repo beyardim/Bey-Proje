@@ -2525,6 +2525,7 @@
       var c = 'k-' + e.k.toLowerCase() + (e.d ? ' kesik' : '');
       var rs = e.c ? 'stroke:' + e.c + ';' : '', rf = e.c ? 'fill:' + e.c + ';' : '';
       if (e.t === 'L') out.push('<line class="' + c + '"' + (e.lw || rs ? ' style="' + rs + (e.lw ? 'stroke-width:' + Math.max(1.5, e.lw * 4).toFixed(1) + 'px' : '') + '"' : '') + ' x1="' + X(e.x1) + '" y1="' + Y(e.y1) + '" x2="' + X(e.x2) + '" y2="' + Y(e.y2) + '"/>');
+      else if (e.t === 'R' && e.img) out.push('<image href="' + e.img + '" x="' + X(e.x) + '" y="' + Y(e.y + e.h) + '" width="' + e.w + '" height="' + e.h + '" preserveAspectRatio="none" opacity="0.75"/>');
       else if (e.t === 'R') out.push('<rect class="' + c + '"' + (rs ? ' style="' + rs + '"' : '') + ' x="' + X(e.x) + '" y="' + Y(e.y + e.h) + '" width="' + e.w + '" height="' + e.h + '"/>');
       else if (e.t === 'C') out.push('<circle class="' + c + '"' + (rs || e.f ? ' style="' + rs + (e.f ? rf : '') + '"' : '') + ' cx="' + X(e.x) + '" cy="' + Y(e.y) + '" r="' + e.r + '"/>');
       else if (e.t === 'F') out.push('<polygon class="' + c + ' dolu"' + (rf ? ' style="' + rf + '"' : '') + ' points="' + e.p.map(function (q) { return X(q[0]) + ',' + Y(q[1]); }).join(' ') + '"/>');
@@ -2601,7 +2602,7 @@
       }
       else if (e.t === 'L') cizgi(e.k, e.x1, e.y1, e.x2, e.y2, e.d);
       else if (e.t === 'F') { var q = e.p, q4 = q[3] || q[2]; G(0, 'SOLID'); G(8, e.k); RK(); G(10, N(q[0][0])); G(20, N(q[0][1])); G(30, '0.0'); G(11, N(q[1][0])); G(21, N(q[1][1])); G(31, '0.0'); G(12, N(q4[0])); G(22, N(q4[1])); G(32, '0.0'); G(13, N(q[2][0])); G(23, N(q[2][1])); G(33, '0.0'); }
-      else if (e.t === 'R') { cizgi(e.k, e.x, e.y, e.x + e.w, e.y); cizgi(e.k, e.x + e.w, e.y, e.x + e.w, e.y + e.h); cizgi(e.k, e.x + e.w, e.y + e.h, e.x, e.y + e.h); cizgi(e.k, e.x, e.y + e.h, e.x, e.y); }
+      else if (e.t === 'R') { if (e.img) return; cizgi(e.k, e.x, e.y, e.x + e.w, e.y); cizgi(e.k, e.x + e.w, e.y, e.x + e.w, e.y + e.h); cizgi(e.k, e.x + e.w, e.y + e.h, e.x, e.y + e.h); cizgi(e.k, e.x, e.y + e.h, e.x, e.y); }
       else if (e.t === 'C') { G(0, 'CIRCLE'); G(8, e.k); RK(); G(10, N(e.x)); G(20, N(e.y)); G(30, '0.0'); G(40, N(e.r)); }
       else { G(0, 'TEXT'); G(8, e.k); RK(); G(10, N(e.x)); G(20, N(e.y)); G(30, '0.0'); G(40, N(e.h)); G(1, dxfMetin(e.s)); G(7, e.b || e.k === 'SEMA_BASLIK' || e.k === 'SEMA_TBASLIK' ? 'KALIN' : 'STANDARD'); if (e.rot) G(50, N(e.rot)); if (e.al === 'c') { G(72, 1); G(11, N(e.cx)); G(21, N(e.y)); G(31, '0.0'); } }
     });

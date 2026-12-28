@@ -8,6 +8,7 @@
   function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
   function Ld() { return nd ? require('./linyeduzen.js') : root.TuelsanLinyeDuzen; }
   function Oe() { return nd ? require('./odaeksik.js') : root.TuelsanOdaEksik; }
+  function Tf() { return nd ? require('./tefris.js') : root.TuelsanTefris; }
   function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
   function r3(v) { return Math.round(v * 1000) / 1000; }
   var CIHAZ = [['firin', 'Fırın', 1], ['bulasik', 'Bulaşık makinesi', 1], ['suisitici', 'Su ısıtıcısı', 1], ['camasir', 'Çamaşır makinesi', 1], ['termosifon', 'Termosifon / şofben', 0], ['kombi', 'Kombi', 0]];
@@ -16,14 +17,14 @@
   function tur(ad) { ad = kucuk(ad); return /merdiven|asans|şaft|saft|sahanl|baca|kat hol|bina hol|ayd[ıi]nl[ıi]k|galeri bo/.test(ad) ? 'ortak' : /balkon|teras|veranda/.test(ad) ? 'balkon' : /mutfak/.test(ad) ? 'mutfak' : /banyo|duş/.test(ad) ? 'banyo' : /\bwc\b|tuvalet|hela|lavabo/.test(ad) ? 'wc' : /çamaşır/.test(ad) ? 'camasir' : /\bhol\b|hol[üu]|antre|koridor|giri[şs]/.test(ad) ? 'hol' : /salon|oturma|oda|yatak|çocuk|çalışma/.test(ad) ? 'oda' : 'diger'; }
 
   // odanın duvar yüzündeki uygun yerler, duvar duvar: [{ r, n, L: [{ x, y, t }] }]; kapı ve kanadının önü, köşe (25 cm) ve pencere altı (pen: işaretli) ayrılır
-  function yuzler(Mi, o) {
+  function yuzler(Mi, o, hepsi) {   // hepsi: önü tezgâh, küvet gibi çizgi dolu olan yerler de
     var K = Kt(), D = Dz(), KP = D.kapilar(Mi), pen = (Mi._aciklik || (Mi.an || {}).bosluk || []).filter(function (b) { return b.tip === 'pencere'; }), G = {}, gir = function (x, y) { return D.odaNo(Mi, x, y, 0) === o.i; };
     K.duvarlar(Mi).forEach(function (w) { var L = w[4], ux = (w[2] - w[0]) / L, uy = (w[3] - w[1]) / L; if (Math.min(Math.abs(ux), Math.abs(uy)) > 0.02 || Math.max(w[0], w[2]) < o.x1 - 0.3 || Math.min(w[0], w[2]) > o.x2 + 0.3 || Math.max(w[1], w[3]) < o.y1 - 0.3 || Math.min(w[1], w[3]) > o.y2 + 0.3) return;
       [1, -1].forEach(function (sg) { var n = [Math.round(-uy * sg), Math.round(ux * sg)], ek = n[0] ? 0 : 1; for (var s = 0.05; s < L; s += 0.1) { var x = w[0] + ux * s, y = w[1] + uy * s, t = ek ? x : y; if (!gir(x + n[0] * 0.15, y + n[1] * 0.15) || !gir(x + n[0] * 0.45, y + n[1] * 0.45) || gir(x - n[0] * 0.12, y - n[1] * 0.12)) continue;
         if (!gir(x + n[0] * 0.15 + ux * 0.25, y + n[1] * 0.15 + uy * 0.25) || !gir(x + n[0] * 0.15 - ux * 0.25, y + n[1] * 0.15 - uy * 0.25)) continue;
         if (KP.some(function (d) { var ds = (x - d.x) * d.ux + (y - d.y) * d.uy, dn = (x - d.x) * d.nx + (y - d.y) * d.ny; return Math.abs(dn) < d.t / 2 + 0.3 && Math.abs(ds) < d.w / 2 + 0.3 || d.kanatAlan && d.acilanOda === o.isim && Math.hypot(x - d.kanatAlan.c[0], y - d.kanatAlan.c[1]) < d.kanatAlan.r + 0.1; })) continue;
         if ((Mi._ozel || []).some(function (z) { return z.tip === 'kolon' && x > z.x1 - 0.05 && x < z.x2 + 0.05 && y > z.y1 - 0.05 && y < z.y2 + 0.05; })) continue;   // kolona priz konmaz
-        if (Oe().kalabalik(Mi, [x + n[0] * 0.5, y + n[1] * 0.5])) continue;   // önü merdiven, asansör, şaft
+        if (!hepsi && Oe().kalabalik(Mi, [x + n[0] * 0.5, y + n[1] * 0.5])) continue;   // önü merdiven, asansör, şaft
         var c = Math.round((ek ? y : x) * 100), k = n.join() + ':' + c, g = G[k] = G[k] || { n: n, r: Math.round(Math.atan2(n[1], n[0]) * 180 / Math.PI), L: [] }; g.L.push({ x: r3(ek ? x : c / 100), y: r3(ek ? c / 100 : y), t: t, n: n, r: g.r, pen: pen.some(function (b) { return Math.abs((x - b.x) * Math.cos(b.a) + (y - b.y) * Math.sin(b.a)) < b.w / 2 + 0.1 && Math.hypot(x - b.x, y - b.y) < b.w / 2 + 0.4; }) }); } }); });
     return Object.keys(G).sort().map(function (k) { var g = G[k]; g.L.sort(function (a, b) { return a.t - b.t; }); g.L = g.L.filter(function (p, i) { return !i || p.t - g.L[i - 1].t > 0.01; }); return g; }).filter(function (g) { return g.L.length; });
   }
@@ -52,14 +53,17 @@
     var say0 = S.length, yer0 = eski.map(function (z) { return z[0].buat; }), rk = D.anahtarTamamla(pl, Mi, true); S.slice(say0).forEach(function (q) { ek.push({ t: q.t, oda: (O.filter(function (x) { return x.i === D.sortiOda(Mi, q); })[0] || {}).isim || '' }); });
     eski.forEach(function (z, i) { var q = z[0]; if (q.x === z[1] && q.y === z[2] && q.r === z[3]) return; q.x = z[1]; q.y = z[2]; if (z[3] == null) delete q.r; else q.r = z[3]; if (q.buat && q.buat !== yer0[i]) { pl.buatlar = (pl.buatlar || []).filter(function (b) { return b.id !== q.buat; }); if (yer0[i]) q.buat = yer0[i]; else delete q.buat; not.push('Bir anahtar kapının ters yanında görünüyor; sizin koyduğunuz yerde bırakıldı'); } });
     Object.keys(YAZI).forEach(function (c) { if (!ist[c] || S.some(function (q) { return q.t === c && !yab[D.sortiOda(Mi, q)]; })) return; (Mi.yazilar || []).some(function (y) { if (!YAZI[c].test(String(y.s).trim().toLocaleUpperCase('tr'))) return false; var h = y.h || 0.12, q = { t: c, x: y.x + String(y.s).length * h * 0.37, y: y.y + h / 2 }, x = odalar.filter(function (o) { return o.i === D.odaNo(Mi, q.x, q.y, 2); })[0]; if (!x || !K.yasla(Mi, q, 0, 1) || !bos(q, 0.4) || D.sortiOda(Mi, q) !== x.i) return false; koy(c, q, x); return true; }); });
+    var TF = Tf().bul(o.ham, Mi);   // v245: tezgâh, evye, ocak, küvet, duş
     odalar.forEach(function (x) {
-      var t = tur(x.isim), ic = icte(x), Y = yuzler(Mi, x), P = parcala(Y, false), hep = [].concat.apply([], parcala(Y, true)), np = ic.filter(function (q) { return /^priz3?$/.test(g(q)); }).length; if (!hep.length) return;
+      var t = tur(x.isim), ic = icte(x), F = TF[x.i] || { tezgah: [], L: [] }, Y = yuzler(Mi, x, F.L.length > 0 || F.tezgah.length > 0), P = parcala(Y, false), hep = [].concat.apply([], parcala(Y, true)), np = ic.filter(function (q) { return /^priz3?$/.test(g(q)); }).length; if (!hep.length) return;
       var varMi = function (c) { return S.some(function (q) { return q.t === c && !yab[D.sortiOda(Mi, q)]; }); };
       if (t === 'mutfak') {   // tezgâh: en uzun kesintisiz duvar; priz, fırın, bulaşık, su ısıtıcısı, priz sırayla
-        var L = [], kisi = x === kitchen; if (np < 2) L.push('priz'); if (kisi) ['bulasik', 'suisitici', 'firin'].forEach(function (c) { if (ist[c] && !varMi(c)) L.push(c); }); if (np < 1) L.push('priz'); if (kisi && ist.kombi && !varMi('kombi')) L.push('kombi'); dizi(L, P, x); return; }
-      if (t === 'banyo') {
+        var L = [], kisi = x === kitchen; if (np < 2) L.push('priz'); if (kisi) ['bulasik', 'suisitici', 'firin'].forEach(function (c) { if (ist[c] && !varMi(c)) L.push(c); }); if (np < 1) L.push('priz'); if (kisi && ist.kombi && !varMi('kombi')) L.push('kombi'); if (F.tezgah.length) L = tezgahta(L, F, x); dizi(L, P, x); return; }
+      if (t === 'banyo') {   // EİTY md. 63: küvet ve duş teknesinin kenarından 60 cm içine priz konmaz
+        var once = hep.length; hep = hep.filter(function (p) { return !Tf().korumada(TF, x.i, p); }); if (once && !hep.length) { not.push(x.isim + ': küvet ve duştan 60 cm uzakta boş duvar yok, priz konmadı (EİTY md. 63)'); return; }
+        var acik = hep.filter(function (p) { return !F.L.some(function (k) { return k.t !== 'makine' && Tf().uzak(k, p) < 0.3; }); }), mak = F.L.filter(function (k) { return k.t === 'makine'; })[0];
         if (np < 1) { var ka = hep.filter(function (p) { return !p.pen && bos(p, 0.5); }).sort(function (a, b) { return kapiUz(x, a) - kapiUz(x, b) || a.x - b.x || a.y - b.y; })[0]; if (ka) koy('etanj', ka, x); }
-        if (x === banyo1) { var B = []; if (ist.camasir && !camOda && !varMi('camasir')) B.push('camasir'); if (ist.termosifon && !varMi('termosifon')) B.push('termosifon'); uzak(B, hep, x, 0.7); } return; }
+        if (x === banyo1) { var B = []; if (ist.camasir && !camOda && !varMi('camasir')) B.push('camasir'); if (ist.termosifon && !varMi('termosifon')) B.push('termosifon'); if (mak && B[0] === 'camasir') { var mp = hep.filter(function (p) { return Tf().uzak(mak, p) < 0.3 && bos(p, 0.4); }).sort(function (a, b) { return orta(mak, a) - orta(mak, b); })[0]; if (mp) koy(B.shift(), mp, x); } uzak(B, acik.length ? acik : hep, x, 0.7); } return; }
       if (t === 'camasir') { if (ist.camasir && !varMi('camasir')) uzak(['camasir'], hep, x, 0.6); if (np < 1) uzak(['etanj'], hep, x, 0.6); return; }
       if (t === 'hol') { if (np < 1 && x.A >= 5) uzak(['priz'], hep, x, 0.6); return; }
       if (t !== 'oda') return; var ger = Math.max(2, Math.min(5, Math.round(x.A / 5))), Z = []; for (var i = np; i < ger; i++) Z.push('priz'); uzak(Z, hep, x, 1.2);
@@ -67,9 +71,22 @@
     D.telTvEkle(pl, Mi).forEach(function (ad) { ek.push({ t: / TV$/.test(ad) ? 'tv' : 'tel', oda: ad.replace(/ (TV|telefon)$/, '') }); });
     // birbirinden ve var olanlardan en uzak yerler: prizler odaya yayılır, kapı arkasına ve pencereye gelmez
     function uzak(L, hep, x, ar) { L.forEach(function (c) { var en = null, var_ = icte(x).filter(function (q) { return /^(priz|priz3|cihaz)$/.test(g(q)); }); hep.forEach(function (p) { if (p.pen && c !== 'priz' || !bos(p, c === 'priz' || c === 'etanj' ? 0.6 : 0.7)) return; var u = var_.length ? Math.min.apply(null, var_.map(function (q) { return Math.hypot(q.x - p.x, q.y - p.y); })) : Math.min(kapiUz(x, p), 3), pu = u - (p.pen ? 0.8 : 0) ; if (var_.length && u < Math.min(ar, 0.7) ) return; if (!en || pu > en.u + 1e-9) en = { u: pu, p: p }; }); if (en) koy(c, en.p, x); else not.push(x.isim + ': ' + (K.TUR[c] || {}).ad + ' için boş duvar bulunamadı'); }); }
+    // plandan tanınan tezgâhta: fırın ocağın altında, bulaşık makinesi evyenin yanında; su ısıtıcısı ve prizler evyeden uzakta, aralıklı. Yer kalmayan cihaz döner
+    function orta(k, p) { return Math.hypot((k.x1 + k.x2) / 2 - p.x, (k.y1 + k.y2) / 2 - p.y); }
+    function tezgahta(L, F, x) {
+      var T = F.tezgah.filter(function (p) { return !p.pen; }), bulT = function (t) { return F.L.filter(function (k) { return k.t === t; })[0]; }, oc = bulT('ocak'), ev = bulT('evye'), kal = [], sec = function (A, f) { return A.sort(function (a, b) { return f(a) - f(b) || a.x - b.x || a.y - b.y; })[0]; };
+      L = L.slice().sort(function (a, b) { var s = { firin: 0, bulasik: 1 }; return (s[a] == null ? 2 : s[a]) - (s[b] == null ? 2 : s[b]); });
+      L.forEach(function (c) {
+        var A = T.filter(function (p) { return bos(p, 0.4); }), p = null;
+        if (c === 'firin' && oc) p = sec(F.tezgah.filter(function (q) { return bos(q, 0.3) && Tf().uzak(oc, q) < 0.35; }), function (q) { return orta(oc, q); });
+        else if (c === 'bulasik' && ev) p = sec(F.tezgah.filter(function (q) { return bos(q, 0.3) && Tf().uzak(ev, q) > 0.12 && Tf().uzak(ev, q) < 0.8 && (!oc || Tf().uzak(oc, q) > 0.3); }), function (q) { return Math.abs(Tf().uzak(ev, q) - 0.35); });
+        if (!p) { A = A.filter(function (q) { return (!ev || Tf().uzak(ev, q) >= 0.3) && (!oc || Tf().uzak(oc, q) >= 0.3); }); p = sec(A, function (q) { return -Math.min.apply(null, [3].concat(icte(x).filter(function (z) { return /^(priz|priz3|cihaz)$/.test(g(z)); }).map(function (z) { return Math.hypot(z.x - q.x, z.y - q.y); }), ev ? [Tf().uzak(ev, q)] : [])); }); }
+        if (p) koy(c, p, x); else kal.push(c); });
+      return kal;
+    }
     function dizi(L, P, x) { P.forEach(function (d) { if (!L.length) return; var B = d.filter(function (p) { return bos(p, 0.5); }), boy = B.length ? B[B.length - 1].t - B[0].t : 0; if (!B.length) return; var n = Math.min(L.length, Math.floor(boy / 0.55) + 1), ad = n > 1 ? Math.min(0.9, boy / (n - 1)) : 0, t0 = B[0].t + (boy - ad * (n - 1)) / 2;
       for (var i = 0; i < n; i++) { var h = t0 + ad * i, p = B.slice().sort(function (a, b) { return Math.abs(a.t - h) - Math.abs(b.t - h); })[0]; if (Math.abs(p.t - h) > 0.25 || !bos(p, 0.45)) continue; koy(L.shift(), p, x); } }); L.forEach(function (c) { not.push(x.isim + ': ' + (K.TUR[c] || {}).ad + ' için boş duvar bulunamadı'); }); }
-    return { ek: ek, pano: pano, not: not.filter(function (v, i, A) { return A.indexOf(v) === i; }) };
+    return { ek: ek, pano: pano, tefris: Tf().ozet(TF), not: not.filter(function (v, i, A) { return A.indexOf(v) === i; }) };
   }
   // odada hedefe en yakın, çizgi kalabalığı olmayan yer
   function tenha(Mi, o, h) { var D = Dz(), en = null; for (var x = o.x1 + 0.4; x <= o.x2 - 0.4; x += 0.1) for (var y = o.y1 + 0.4; y <= o.y2 - 0.4; y += 0.1) { var u = Math.hypot(x - h[0], y - h[1]); if (en && u >= en.u) continue; if ([[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(function (d) { return D.odaNo(Mi, x + d[0], y + d[1], 0) !== o.i; }) || Oe().kalabalik(Mi, [x, y])) continue; en = { u: u, p: [r3(x), r3(y)] }; } return en && en.p; }

@@ -543,10 +543,10 @@
     var hatIds = {}; H.forEach(function (h) { hatIds[h.id] = 1; });
     var dkn = c.dugumler.filter(function (d) { return hatIds[d.ana]; });
     H.forEach(function (h) {
-      r.yatay += uzunluk(h.pts); if (!c.dugumler.some(function (d) { return d.dallar.some(function (x) { return x.hat === h.id; }); }) || true) { }
+      r.yatay += uzunluk(h.pts) + belFark(h); if (!c.dugumler.some(function (d) { return d.dallar.some(function (x) { return x.hat === h.id; }); }) || true) { }
       // bu hattaki düğüm noktaları parça üstüne eklenir (T bağlantısı hattın uzunluğunu değiştirmez, yalnız grafı böler)
       var ek = dkn.filter(function (d) { return d.ana === h.id; }).map(function (d) { var y = polyYakin(h.pts, [d.x, d.y]); return { s: y.s, p: [d.x, d.y] }; });
-      var tum = [], cu = 0; h.pts.forEach(function (p, k) { if (k) cu += dist(h.pts[k - 1], p); tum.push({ s: cu, p: p }); }); ek.forEach(function (e) { tum.push(e); });
+      var tum = [], cu = 0; h.pts.forEach(function (p, k) { if (k) cu += dist(h.pts[k - 1], p) + (belParca(h) === k ? belFark(h) : 0); tum.push({ s: cu, p: p }); }); ek.forEach(function (e) { tum.push(e); });
       tum.sort(function (a, b) { return a.s - b.s; });
       for (var i = 1; i < tum.length; i++) kenar(dugum(tum[i - 1].p), dugum(tum[i].p), tum[i].s - tum[i - 1].s);
     });
@@ -614,6 +614,16 @@
     return RENK[(Math.max(1, L.no) - 1) % RENK.length];
   }
   // planE'ye eklenecek öğeler: hatlar (ELEKTRIK_LINYE), düğümler / bağlantı noktaları (ELEKTRIK_BAGLANTI), linye numarası etiketi, ek panolar
+  // v245: lamba hattının yayı. h.bel = kirişin ortasından yayın tepesine işaretli uzaklık (m; + : ilk uçtan sona bakınca sol). En uzun parçaya uygulanır; uçlar taşınınca yay da onlarla gider
+  function belParca(h) { if (!h || !h.lamba || !h.bel || h.pts.length < 2) return 0; var en = 1; for (var i = 2; i < h.pts.length; i++) if (dist(h.pts[i - 1], h.pts[i]) > dist(h.pts[en - 1], h.pts[en]) + 1e-9) en = i; return en; }
+  function belYay(a, b, s) {   // { c, r, a1, a2 (derece, saat yönünün tersine), ters: yay b'den a'ya mı }
+    var L = dist(a, b); if (!(L > 0.05) || !(Math.abs(s) > 0.005)) return null; s = Math.max(-L / 2, Math.min(L / 2, s)); var n = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L], R = (L * L / 4 + s * s) / (2 * Math.abs(s)), k = s - (s > 0 ? R : -R), m = [(a[0] + b[0]) / 2 + n[0] * k, (a[1] + b[1]) / 2 + n[1] * k];
+    var ac = function (p) { return Math.atan2(p[1] - m[1], p[0] - m[0]) * 180 / Math.PI; }, ters = s > 0, a1 = ac(ters ? b : a), a2 = ac(ters ? a : b); if (a2 <= a1) a2 += 360; return { c: m, r: R, a1: a1, a2: a2, ters: ters };
+  }
+  function belNok(a, b, s, n) { var y = belYay(a, b, s); if (!y) return [a, b]; n = n || Math.max(8, Math.ceil((y.a2 - y.a1) / 6)); var o = []; for (var i = 0; i <= n; i++) { var t = (y.a1 + (y.a2 - y.a1) * i / n) * Math.PI / 180; o.push([y.c[0] + y.r * Math.cos(t), y.c[1] + y.r * Math.sin(t)]); } if (y.ters) o.reverse(); o[0] = a.slice(); o[n] = b.slice(); return o; }
+  function gorPts(h, P) { P = P || h.pts; var k = belParca(h); if (!k) return P; return P.slice(0, k - 1).concat(belNok(P[k - 1], P[k], h.bel), P.slice(k + 1)); }   // ekranda görünen yol
+  function belFark(h) { var k = belParca(h), y = k && belYay(h.pts[k - 1], h.pts[k], h.bel); return y ? y.r * (y.a2 - y.a1) * Math.PI / 180 - dist(h.pts[k - 1], h.pts[k]) : 0; }   // yayın kirişten fazla boyu
+  function belE(E, a, b, s, e0) { var y = belYay(a, b, s); if (!y) return false; var P = belNok(a, b, s); if (y.ters) P.reverse(); for (var i = 1; i < P.length; i++) { var e = Object.assign({}, e0, { x1: P[i - 1][0], y1: P[i - 1][1], x2: P[i][0], y2: P[i][1], arkParca: true }); if (i === 1) e.ark = { a1: y.a1, a2: y.a2, n: P.length - 1 }; E.push(e); } return true; }
   function planE(E, pl, sz, opt, panoE) {   // katman kapatma: ayar.katmanKapali[katman] = 1 olanlar ekrana, PDF'e ve DXF'e girmez
     var n0 = E.length; planE0(E, pl, sz, opt, panoE); var kp = pl.cad && pl.cad.ayar && pl.cad.ayar.katmanKapali;
     if (kp) { var kalan = E.slice(n0).filter(function (e) { return !(e.dk && kp[e.dk]); }); E.length = n0; kalan.forEach(function (e) { E.push(e); }); }
@@ -636,7 +646,7 @@
       // hattan duvar sembolüne inen kısa uç çizilmez: sembolün ayağı zaten hattın üstünde
       var gz = GZ[h.id] || {};
       var hP = h.pts; if (kt && h.lamba && opt.kitapOfs) hP = h.pts.map(function (p, k) { var b = baglantiBul(pl, h.id, k), o = b && opt.kitapOfs[b.hedef.id], q; if (!o) (pl.semboller || []).some(function (w) { if (opt.kitapOfs[w.id] && Math.hypot(w.x - p[0], w.y - p[1]) < 0.005) { o = opt.kitapOfs[w.id]; return true; } return false; }); return o ? [p[0] + o[0], p[1] + o[1]] : p; });
-      for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue; if (hP !== h.pts) { E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: hP[i - 1][0], y1: hP[i - 1][1], x2: hP[i][0], y2: hP[i][1], c: r[0], ci: r[1], cad: h.id, ince: true }); continue; }
+      for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue; if (belParca(h) === i && belE(E, hP[i - 1], hP[i], h.bel, Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, c: r[0], ci: r[1], cad: h.id }, kt ? { ince: true } : null))) continue; if (hP !== h.pts) { E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: hP[i - 1][0], y1: hP[i - 1][1], x2: hP[i][0], y2: hP[i][1], c: r[0], ci: r[1], cad: h.id, ince: true }); continue; }
         var zincir = c.ayar && c.ayar.sicrama === false ? [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3);
         for (var zi = 1; zi < zincir.length; zi++) E.push(Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, x1: zincir[zi - 1][0], y1: zincir[zi - 1][1], x2: zincir[zi][0], y2: zincir[zi][1], c: r[0], ci: r[1], cad: h.id }, kt ? (h.lamba ? { ince: true } : { lw: opt.kitapLw }) : null));
       }
@@ -802,7 +812,7 @@
     return { ok: true, say: say };
   }
 
-  var api = { izle: izle, pencereSec: pencereSec,
+  var api = { belParca: belParca, belYay: belYay, belNok: belNok, gorPts: gorPts, belFark: belFark, izle: izle, pencereSec: pencereSec,
     VARSAYILAN_AYAR: VARSAYILAN_AYAR, KATMAN: KATMAN, RENK: RENK, PANO_W: PANO_W, PANO_H: PANO_H, OSNAP_AD: OSNAP_AD,
     veri: veri, varMi: varMi, ayar: ayar, ofsetM: ofsetM, hatBul: hatBul, sembolBul: sembolBul, sembolSira: sembolSira, panoBul: panoBul, panolar: panolar, panoGeo: panoGeo, sembolBP: sembolBP, hedefNokta: hedefNokta,
     uzunluk: uzunluk, polyYakin: polyYakin, segYakin: segYakin, segKesis: segKesis, kesisimler: kesisimler, kendiKesen: kendiKesen, ustUste: ustUste, aciDeg: aciDeg, sinir: sinir,

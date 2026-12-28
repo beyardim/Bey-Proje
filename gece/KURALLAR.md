@@ -57,6 +57,9 @@ Uygun fikir yoksa hiçbir şey eklenmez, bu da geçerli bir sonuçtur. Bulunanla
 - Kuvvetli ve zayıf akım planları ayrıdır.
 - Cihaz prizinin yanına F, BM, ÇM, KM yazılır. Araç şarjı daire panosundan beslenmez.
 - Semboller MEGEP "Elektrik Tesisat Projeleri" kitabındaki gibidir.
+- 9 armatüre kadar tek aydınlatma linyesi; konutta en az iki. Her armatüre ayrı linye açılmaz (28 Aralık 2026).
+- Aynı linyenin hatları birleşince, lamba hattı linyeye değince ve hat prizin ayağından geçince kırmızı nokta. Ayrı linyelerin kesişmesinde nokta yok.
+- Anahtar ya da priz numara alıp hatsız (ayrık) kalmaz.
 
 ## 4. Tesis Tek Hat
 - TEDAŞ sembolleri ve resmî antet. Gerilim düşümü varsayılanı İç Tesisler Yönetmeliği md. 57.

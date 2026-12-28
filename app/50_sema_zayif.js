@@ -110,6 +110,7 @@
       var c = e.c ? [parseInt(e.c.slice(1, 3), 16), parseInt(e.c.slice(3, 5), 16), parseInt(e.c.slice(5, 7), 16)] : (renk[e.k] || [0, 0, 0]); doc.setDrawColor(c[0], c[1], c[2]); doc.setTextColor(c[0], c[1], c[2]); doc.setFillColor(c[0], c[1], c[2]);
       doc.setLineDashPattern(e.d ? [1.6, 0.5, 0.2, 0.5] : [], 0);
       if (e.t === 'L') { if (e.lw) doc.setLineWidth(e.lw * sc); doc.line(X(e.x1), Y(e.y1), X(e.x2), Y(e.y2)); if (e.lw) doc.setLineWidth(0.2); }
+      else if (e.t === 'R' && e.img) doc.addImage(e.img, 'JPEG', X(e.x), Y(e.y + e.h), e.w * sc, e.h * sc, undefined, 'FAST');
       else if (e.t === 'R') doc.rect(X(e.x), Y(e.y + e.h), e.w * sc, e.h * sc);
       else if (e.t === 'C') doc.circle(X(e.x), Y(e.y), e.r * sc, e.f ? 'F' : 'S');
       else if (e.t === 'F') {

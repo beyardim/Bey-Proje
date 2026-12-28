@@ -331,6 +331,7 @@
   }
   function dwgDxf(B, u) { var p = [], d = B.DwgReader.readFromStream(u.buffer.slice(u.byteOffset, u.byteOffset + u.length), function () { }); B.DxfWriter.writeToStream({ write: function (s) { p.push(s); } }, d, false, undefined, function () { }); return new TextEncoder().encode(p.join('').replace(/(\$ACADVER\s*\r?\n\s*1\s*\r?\n\s*)AC10(09|1[0-9])/, '$1AC1021')); }   // metin UTF-8: eski sürüm kodu Türkçe harfi bozardı
   function tpDxfOku(dosya) {
+    if (pdfPlanMi(dosya.name)) { pdfPlanOku(dosya); return; }
     var r = new FileReader();
     r.onload = function () { dwgCoz(r.result, function (veri) {
       try {
@@ -345,7 +346,7 @@
   }
   // v199: sembolü alınacak bloklar çıkarılmış mimari (TPV.yeni.M) ve daire/sembol çözümü (TPV.yeni.co)
   function tpYeniHazirla() {
-    var Y = TPV.yeni, CS = window.TuelsanCizimSembol, m = Y.sem;
+    var Y = TPV.yeni, CS = window.TuelsanCizimSembol, m = Y.sem; if (Y.pdf) { pdfHazirla(Y); return; }
     Y.g2 = m.acik ? CS.ayikla(Y.g, m.esle, m.mod === 'sinir' ? m.daireKatman : '') : Y.g;
     if (!Y.g2.cizgiler.length) Y.g2 = Y.g;
     Y.M = window.TuelsanKat.mimariHazirla(Y.g2, Y.birim || undefined);
@@ -419,10 +420,10 @@
   }
   function tpPlanKur(M, ad, kaynak, hedef) {
     var gizli = M.katmanlar.filter(function (k) { return k.gizli; }).map(function (k) { return k.ad; });
-    var Z = window.TuelsanKat.sikistir(M, true), tum = true;
+    var Z = window.TuelsanKat.sikistir(M, true), tum = true; if (TPV.yeni && TPV.yeni.resim) Z.r = TPV.yeni.resim;
     if (Z.s.length > 700000) { Z = window.TuelsanKat.sikistir(M); tum = false; toast('Çizim çok büyük: kapalı katmanlar kaydedilmedi'); }
     var t = tpVeri(), id = 'p' + Date.now().toString(36) + (t.planlar.length || '');
-    var pl = { id: id, ad: ad || ('Plan ' + (t.planlar.length + 1)), hedef: hedef, H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', numara: 'sag', profil: tpVarsayilanProfil(), kaynak: kaynak + ' · ' + M.birim + ' · ' + Z.s.split(';').length + ' çizgi', temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } };
+    var pl = { id: id, ad: ad || ('Plan ' + (t.planlar.length + 1)), hedef: hedef, H: '', pay: '', isikW: '', olcek: '', pano: null, semboller: [], stil: 'proje', numara: 'sag', profil: tpVarsayilanProfil(), kaynak: kaynak + ' · ' + (Z.r ? 'resim altlık' : M.birim + ' · ' + Z.s.split(';').length + ' çizgi'), temiz: { mod: 'yok', gizli: tum ? gizli : [], duvar: true, aciklik: true, kat: tpKatmanKatVarsayilan(M) } };
     t.planlar.push(pl); t.aktif = t.planlar.length - 1; tpMimariKaydet(id, Z); return pl;
   }
   function tpYeniEkle() {
@@ -506,6 +507,7 @@
       var px = 4 * dpr / TPV.s, wx1 = (0 - TPV.ox) / TPV.s - px, wx2 = (c.width - TPV.ox) / TPV.s + px, wy1 = (TPV.oy - c.height) / TPV.s - px, wy2 = TPV.oy / TPV.s + px;
       var gor = function (x1, y1, x2, y2) { return !((x1 < wx1 && x2 < wx1) || (x1 > wx2 && x2 > wx2) || (y1 < wy1 && y2 < wy1) || (y1 > wy2 && y2 > wy2)); };
       var ox = TPV.ox, oy = TPV.oy, sc = TPV.s;
+      tpAltlikCiz(h, Mc, koyu);
       h.lineWidth = 1 * dpr; h.strokeStyle = koyu ? '#5b6472' : '#a7adb5'; h.beginPath();
       if (Mc) { var S0 = Mc.seg; for (var i = 0; i < S0.length; i += 5) { var x1 = S0[i], y1 = S0[i + 1], x2 = S0[i + 2], y2 = S0[i + 3]; if (!gor(x1, y1, x2, y2)) continue; h.moveTo(ox + x1 * sc, oy - y1 * sc); h.lineTo(ox + x2 * sc, oy - y2 * sc); } }
       h.stroke();
@@ -691,7 +693,7 @@
         if (bi < 0 || bi === pbi) { toast('Kat geçişi pano olmayan katta işaretlenir'); return; }
         geriIzle(); pl.gecis = Object.assign({}, pl.gecis); pl.gecis[bi] = { x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; TPV.hayal = null; tpDegisti(); tpArac('sec'); toast(window.TuelsanKat.bolgeler(Mg)[bi].ad + ': kat geçişi yerleştirildi'); return;
       }
-      if (TPV.arac === 'pano') { geriIzle(); var oPano = pl.pano && pl.pano.r != null ? pl.pano.r : null; pl.pano = { x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (cadPanoYasla(pl)) tpYasla(pl, pl.pano); else if (oPano != null) pl.pano.r = oPano; CAD.panoSec = 'ana'; TPV.hayal = null; tpDegisti(); tpArac('sec'); return; }
+      if (TPV.arac === 'pano') { geriIzle(); var oPano = pl.pano && pl.pano.r != null ? pl.pano.r : null; var eP9 = pl.pano || {}; pl.pano = { x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (eP9.sol) pl.pano.sol = eP9.sol; if (eP9.sag) pl.pano.sag = eP9.sag; if (cadPanoYasla(pl)) tpYasla(pl, pl.pano); else if (oPano != null) pl.pano.r = oPano; CAD.panoSec = 'ana'; TPV.hayal = null; tpDegisti(); tpArac('sec'); return; }
       if (K.TUR[TPV.arac]) { geriIzle(); var yq = { t: TPV.arac, x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (tpYasla(pl, yq) && !e.altKey) simOturt(pl, yq); TPV.simP = null; if (!e.altKey) armOturt(pl, yq); TPV.armP = null; if (K.TUR[TPV.arac].g !== 'zayif') yq.l = tpLinyeSec(pl, TPV.arac); pl.semboller.push(yq); linYeni(pl, yq); tpDegisti(); }
     });
     cv.addEventListener('pointermove', function (e) {
@@ -1025,10 +1027,10 @@
   }
   function renderTplan() {
     var t = tpVeri(), pl = tpPlan(), K = window.TuelsanKat, abs = S.P.aboneler || [];
-    var h = '<h2>Tesisat planı</h2><p class="lead">AutoCAD planınızı DXF olarak yükleyin: içindeki priz, armatür, anahtar, cihaz ve pano blokları alınır ya da sembolleri burada yerleştirirsiniz. Linyeler, sorti sayıları ve uzunluklar kendiliğinden çıkar, yükleme tablosuna aktarılır, tesisat planı paftaya girer.</p>';
+    var h = '<h2>Tesisat planı</h2><p class="lead">AutoCAD planınızı (DXF, DWG) ya da mimarın PDF’ini yükleyin. DXF ve DWG’de içindeki priz, armatür, anahtar, cihaz ve pano blokları alınır ya da sembolleri burada yerleştirirsiniz. Linyeler, sorti sayıları ve uzunluklar kendiliğinden çıkar, yükleme tablosuna aktarılır, tesisat planı paftaya girer.</p>';
     h += '<section class="panel"><div class="row" style="flex-wrap:wrap;gap:8px;align-items:center">' +
       t.planlar.map(function (p, i) { return '<button class="btn sm" data-act="tpPlanSec" data-i="' + i + '" aria-pressed="' + String(i === t.aktif) + '" type="button">' + esc(p.ad) + (tpAboneAd(p) ? ' · ' + esc(tpAboneAd(p)) : '') + '</button>'; }).join('') +
-      '<label class="btn sm pri" style="cursor:pointer">Plan yükle (DXF, DWG)<input type="file" accept=".dxf,.dwg" id="tpDosya" hidden></label>' +
+      '<label class="btn sm pri" style="cursor:pointer">Plan yükle (DXF, DWG, PDF)<input type="file" accept=".dxf,.dwg,.pdf,.png,.jpg,.jpeg" id="tpDosya" hidden></label>' +
       (pl ? '<button class="btn sm" data-act="tpPlanBos" type="button" title="Mimarisi olmayan boş bir plan">Boş plan</button><span class="spacer"></span><button class="btn sm dan" data-act="tpPlanSil" type="button">' + (S.tpSilOnay ? 'Planı silmeyi onayla' : 'Seçili planı sil') + '</button>' : '<button class="btn sm" data-act="tpPlanBos" type="button">Mimarisiz başla</button>') + '</div>';
     if (TPV.yeni) {
       var Y = TPV.yeni, M = Y.M;
@@ -1036,7 +1038,8 @@
       var kal0 = an0 && an0.kalinlik[0], kap0 = an0 ? an0.bosluk.filter(function (b) { return b.tip === 'kapi'; }).map(function (b) { return Math.round(b.w * 100); }).sort(function (a, b) { return a - b; }) : [];
       var olcuNot = (kal0 ? 'baskın duvar kalınlığı ' + kal0.cm + ' cm' : 'çift çizgili duvar bulunamadı') + (kap0.length ? ', kapı genişlikleri ' + kap0[0] + (kap0.length > 1 ? '–' + kap0[kap0.length - 1] : '') + ' cm' : '');
       var olcuSupheli = (kal0 && (kal0.cm < 7 || kal0.cm > 50)) || kap0.some(function (w) { return w < 50 || w > 260; }) || M.W > 500 || M.H > 500 || Math.max(M.W, M.H) < 2;
-      h += '<div class="foy" style="margin-top:12px"><p style="margin:0 0 6px"><b>' + esc(Y.ad) + '</b> · ' + sayi(M.W, 1) + ' x ' + sayi(M.H, 1) + ' m (birim: ' + M.birim + ', ' + esc(M.birimKaynak || '') + ')</p>' +
+      if (Y.pdf) h += '<div class="foy" style="margin-top:12px">' + pdfPanel(Y, olcuSupheli && Y.pdf.mod !== 'resim' ? 'Bu ölçekle ölçüler olağan dışı (' + esc(olcuNot) + '). Ölçeği kontrol edin.' : '') + '<div class="row" style="margin-top:10px;gap:8px"><button class="btn sm pri" data-act="tpYeniEkle" type="button">Planı ekle</button><button class="btn sm" data-act="tpYeniIptal" type="button">Vazgeç</button></div></div>';
+      else h += '<div class="foy" style="margin-top:12px"><p style="margin:0 0 6px"><b>' + esc(Y.ad) + '</b> · ' + sayi(M.W, 1) + ' x ' + sayi(M.H, 1) + ' m (birim: ' + M.birim + ', ' + esc(M.birimKaynak || '') + ')</p>' +
         '<p class="note" style="margin:0 0 6px">Ölçek denetimi: ' + esc(olcuNot) + '.</p>' +
         (M.olcekNot || olcuSupheli ? '<div class="banner warn" style="margin:0 0 8px">' + esc(M.olcekNot || '') + (olcuSupheli ? ' Bu birimle ölçüler olağan dışı görünüyor (duvar 7–50 cm, kapı 50–260 cm, plan 2–500 m beklenir): birimi kontrol edin.' : '') + '</div>' : '') +
         '<div class="fields">' + alanHam('Çizim birimi', '<select id="tpBirim"><option value="">Oto (' + (Y.birim ? 'seçim: ' : '') + M.birim + ')</option>' + ['mm', 'cm', 'm'].map(function (b) { return '<option value="' + b + '"' + (Y.birim === b ? ' selected' : '') + '>' + b + '</option>'; }).join('') + '</select>') + '</div>' +
@@ -1051,7 +1054,7 @@
       h += '<section class="panel" id="tpAnahtarNot" style="margin-top:12px"><div class="row"><b>Yüklemede yapılanlar</b><span class="spacer"></span><button class="btn sm" data-act="tpAnahtarKapat" type="button">Kapat</button></div><div class="note" style="margin-top:6px">' +
         aS('tasinan', 'Kapının açıldığı tarafın tersine taşındı') + aS('eklenen', 'Anahtar eklendi') + aS('tahmin', 'Kapı kanadı çizimde yok, açılma yönü tahmin edildi; kontrol edin') + aS('ters', 'Kapının kilit tarafında yer yok, menteşe tarafında kaldı; elle düzeltin') + aS('tur', 'Komütatöre çevrildi (iki lamba ya da avize)') + aS('telTv', 'Priz eklendi') + aS('banyo', 'Lambası olmayan yere etanj lamba kondu') + aS('girisDuvar', 'Giriş bölümü panoya en yakın dış duvara kondu; yerini kontrol edin') + aS('kitapGiris', 'Giriş bölümü çizilemedi') + aS('disarida', 'Binanın 3 m’den uzağındaki (lejant, detay) semboller alınmadı') + '</div></section>';
     }
-    if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>DXF ya da DWG</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
+    if (!pl) { main.innerHTML = h + '<section class="panel" style="margin-top:16px"><p class="note" style="margin:0">Henüz plan yok. Mimarın kat planını <b>DXF, DWG ya da PDF</b> olarak yükleyin (her kat ya da her daire için ayrı plan eklenebilir). Mimari yoksa "Mimarisiz başla" ile boş bir plan üzerinde de çalışabilirsiniz.</p></section>'; tpBagla(); return; }
     var i0 = t.aktif;
     var ayarH = '<section class="panel" style="margin-top:12px"><div class="fields">' + alan('Plan adı', 'tplan.planlar.' + i0 + '.ad') +
       alan('Bağlı pano', 'tplan.planlar.' + i0 + '.hedef', { secenek: [].concat.apply([], abs.map(function (a, i) { return [[a.uid, (a.ad || 'Abone ' + (i + 1)) + (a.kat ? ' · ' + a.kat : '')]].concat((a.altPanolar || []).map(function (al, k) { return [a.uid + '/' + al.uid, '   ↳ ' + (al.ad || 'alt pano') + ' (alt pano)']; })); })) }) +
@@ -1094,6 +1097,7 @@
     tamUygula(); tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); linTazele(); tpCizKare();
   }
   function tpBagla() {
+    pdfBagla();
     var fi = $('#tpDosya'); if (fi) fi.addEventListener('change', function () { if (fi.files[0]) tpDxfOku(fi.files[0]); fi.value = ''; });
     var bs = $('#tpBirim'); if (bs) bs.addEventListener('change', function () { tpYeniKatOku(); TPV.yeni.birim = bs.value; tpYeniHazirla(); render(); });
   }

@@ -7,6 +7,7 @@
   function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
   function Ln() { return nd ? require('./linyele.js') : root.TuelsanLinye; }
   function Ld() { return nd ? require('./linyeduzen.js') : root.TuelsanLinyeDuzen; }
+  function Tf() { return nd ? require('./tefris.js') : root.TuelsanTefris; }
   function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -58,6 +59,9 @@
       }
     });
 
+    // --- v245: küvet ve duşun kenarından 60 cm içinde priz ya da anahtar (EİTY md. 63). Küvet ve duş plandan tanınabildiyse bakılır
+    if (O.length) { var TF = Tf().bul(opt.ham, Mi); S.forEach(function (q, i) { if (!/^(priz|priz3|anahtar)$/.test(g(q)) && !/^(camasir|kurutma)$/.test(q.t)) return; var no = D.sortiOda(Mi, q), k = (icinde[no] || []).indexOf(q) >= 0 && (TF[no] || {}).L && Tf().korumada(TF, no, q); if (k) ek(OM[no], 'koruma', 'eksik', adS(q) + ' ' + (k.u < 0.05 ? k.t + ' içinde ya da bitişiğinde' : (k.t === 'duş' ? 'duşa ' : 'küvete ') + Math.round(k.u * 100) + ' cm') + ', en az 60 cm olmalı (EİTY md. 63)', q.x, q.y, { hedef: i }); }); }
+
     // --- aynı duvar yüzünde 40 cm'den yakın iki priz (sırt sırta olan başka yüzdedir, sayılmaz)
     var P = S.filter(function (q) { return /^priz3?$/.test(g(q)) && q.r != null && q.r !== ''; });
     P.forEach(function (a, i) { P.slice(i + 1).forEach(function (b) { var ra = a.r * Math.PI / 180, rb = b.r * Math.PI / 180; if (Math.cos(ra - rb) < 0.98) return; var dx = b.x - a.x, dy = b.y - a.y, dik = Math.abs(dx * Math.cos(ra) + dy * Math.sin(ra)), boy = Math.abs(-dx * Math.sin(ra) + dy * Math.cos(ra)); if (dik > 0.1 || boy > 0.395) return;
@@ -68,8 +72,11 @@
       if (gr !== 'zayif' && typeof q.l !== 'number') ek(OM[no], 'linyesiz', 'eksik', adS(q) + ' linyesiz', q.x, q.y, { hedef: i }); });
     var L = K.linyeler(pl, {}, Mi).filter(function (l) { return S.some(function (q) { return q.l === l.no && g(q) && g(q) !== 'zayif'; }); });
     if (pl.cad && pl.cad.hatlar && pl.cad.hatlar.length) { var bag = {}; (pl.cad.baglar || []).forEach(function (b) { if (b.hedef.tip === 'sembol') bag[b.hedef.id] = 1; });
-      S.forEach(function (q, i) { if (typeof q.l !== 'number' || bag[q.id]) return; var l = L.filter(function (x) { return x.no === q.l; })[0]; if (!l || !l.manuel) return; ek(OM[O.length ? D.sortiOda(Mi, q) : -1], 'bagsiz', 'eksik', adS(q) + ' L' + q.l + ' hattına bağlı değil', q.x, q.y, { hedef: i }); });
+      S.forEach(function (q, i) { if (typeof q.l !== 'number' || bag[q.id]) return; var l = L.filter(function (x) { return x.no === q.l; })[0]; if (!l || !l.manuel) return; ek(OM[O.length ? D.sortiOda(Mi, q) : -1], 'bagsiz', 'eksik', adS(q) + ' L' + q.l + ' hattına bağlı değil', q.x, q.y, { hedef: i, duzelt: 'bagla' }); });
       L.forEach(function (l) { if (!l.manuel || !l.dokum || !l.dokum.manuel || l.dokum.manuel.panoBagli) return; var q = S.filter(function (z) { return z.l === l.no; })[0]; ek(null, 'panosuz', 'eksik', 'L' + l.no + ' panoya bağlanmıyor', q.x, q.y); }); }
+
+    // --- v245 (kullanıcı kararı): 9 armatüre kadar tek aydınlatma linyesi
+    var fzA = Ln().aydFazla(pl, opt.sec); if (fzA) { var qA = S.filter(function (q) { return g(q) === 'isik' && typeof q.l === 'number'; })[0]; ek(null, 'aydlinye', 'öneri', fzA.n + ' armatür ' + fzA.var + ' linyeye bölünmüş, ' + fzA.gerek + ' linye yeter', qA.x, qA.y, { duzelt: 'aydtopla' }); }
 
     // --- linye numarası atlıyor
     var nos = L.map(function (l) { return l.no; }).sort(function (a, b) { return a - b; }), atl = []; if (nos.length) { for (var n = opt.tekPlan ? 1 : nos[0]; n < nos[nos.length - 1]; n++) if (nos.indexOf(n) < 0) atl.push(n); if (atl.length) { var q0 = S.filter(function (z) { return z.l === nos[nos.length - 1]; })[0]; ek(null, 'numara', 'eksik', 'Linye numarası atlıyor: ' + atl.slice(0, 8).join(', ') + ' yok', pl.pano ? pl.pano.x : q0.x, pl.pano ? pl.pano.y : q0.y, { duzelt: 'numara' }); } }
