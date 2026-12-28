@@ -1,0 +1,80 @@
+/* Tek tuşla daire tesisatı: oda adına göre priz, cihaz, armatür, anahtar, TV / telefon yerleştirir; panoyu yoksa önerir. Yeni kural koymaz: priz sayısının altı EİTY md. 52 c-viii
+   (Kontrol'deki "Oda başına priz sayısı" ile aynı), cihaz ve lamba düzeni MEGEP "Elektrik Tesisat Projeleri" örneklerindeki gibidir (kat.js kitap.* denetimleri). Kullanıcının koyduğu
+   sembol silinmez, oynatılmaz; yalnız eksik olan eklenir. DOM'suz; Node'da da çalışır. */
+(function (root) {
+  'use strict';
+  var nd = typeof module !== 'undefined' && module.exports;
+  function Kt() { return nd ? require('./kat.js') : root.TuelsanKat; }
+  function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
+  function Ld() { return nd ? require('./linyeduzen.js') : root.TuelsanLinyeDuzen; }
+  function Oe() { return nd ? require('./odaeksik.js') : root.TuelsanOdaEksik; }
+  function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
+  function r3(v) { return Math.round(v * 1000) / 1000; }
+  var CIHAZ = [['firin', 'Fırın', 1], ['bulasik', 'Bulaşık makinesi', 1], ['suisitici', 'Su ısıtıcısı', 1], ['camasir', 'Çamaşır makinesi', 1], ['termosifon', 'Termosifon / şofben', 0], ['kombi', 'Kombi', 0]];
+  // mimari çizimde cihazın yeri yazılıysa (F, BM, ÇM …) cihaz oraya konur
+  var YAZI = { firin: /^(F|FR|FIRIN)$/, bulasik: /^(BM|B\.M\.?|BULAŞIK( MAK(İNESİ|\.)?)?)$/, camasir: /^(ÇM|Ç\.M\.?|ÇAMAŞIR( MAK(İNESİ|\.)?)?)$/, suisitici: /^(SI|SU ISITICISI)$/, termosifon: /^(ŞB|ŞOFBEN|TERMOSİFON)$/, kombi: /^(KB|KOMBİ)$/ };
+  function tur(ad) { ad = kucuk(ad); return /merdiven|asans|şaft|saft|sahanl|baca|kat hol|bina hol|ayd[ıi]nl[ıi]k|galeri bo/.test(ad) ? 'ortak' : /balkon|teras|veranda/.test(ad) ? 'balkon' : /mutfak/.test(ad) ? 'mutfak' : /banyo|duş/.test(ad) ? 'banyo' : /\bwc\b|tuvalet|hela|lavabo/.test(ad) ? 'wc' : /çamaşır/.test(ad) ? 'camasir' : /\bhol\b|hol[üu]|antre|koridor|giri[şs]/.test(ad) ? 'hol' : /salon|oturma|oda|yatak|çocuk|çalışma/.test(ad) ? 'oda' : 'diger'; }
+
+  // odanın duvar yüzündeki uygun yerler, duvar duvar: [{ r, n, L: [{ x, y, t }] }]; kapı ve kanadının önü, köşe (25 cm) ve pencere altı (pen: işaretli) ayrılır
+  function yuzler(Mi, o) {
+    var K = Kt(), D = Dz(), KP = D.kapilar(Mi), pen = (Mi._aciklik || (Mi.an || {}).bosluk || []).filter(function (b) { return b.tip === 'pencere'; }), G = {}, gir = function (x, y) { return D.odaNo(Mi, x, y, 0) === o.i; };
+    K.duvarlar(Mi).forEach(function (w) { var L = w[4], ux = (w[2] - w[0]) / L, uy = (w[3] - w[1]) / L; if (Math.min(Math.abs(ux), Math.abs(uy)) > 0.02 || Math.max(w[0], w[2]) < o.x1 - 0.3 || Math.min(w[0], w[2]) > o.x2 + 0.3 || Math.max(w[1], w[3]) < o.y1 - 0.3 || Math.min(w[1], w[3]) > o.y2 + 0.3) return;
+      [1, -1].forEach(function (sg) { var n = [Math.round(-uy * sg), Math.round(ux * sg)], ek = n[0] ? 0 : 1; for (var s = 0.05; s < L; s += 0.1) { var x = w[0] + ux * s, y = w[1] + uy * s, t = ek ? x : y; if (!gir(x + n[0] * 0.15, y + n[1] * 0.15) || !gir(x + n[0] * 0.45, y + n[1] * 0.45) || gir(x - n[0] * 0.12, y - n[1] * 0.12)) continue;
+        if (!gir(x + n[0] * 0.15 + ux * 0.25, y + n[1] * 0.15 + uy * 0.25) || !gir(x + n[0] * 0.15 - ux * 0.25, y + n[1] * 0.15 - uy * 0.25)) continue;
+        if (KP.some(function (d) { var ds = (x - d.x) * d.ux + (y - d.y) * d.uy, dn = (x - d.x) * d.nx + (y - d.y) * d.ny; return Math.abs(dn) < d.t / 2 + 0.3 && Math.abs(ds) < d.w / 2 + 0.3 || d.kanatAlan && d.acilanOda === o.isim && Math.hypot(x - d.kanatAlan.c[0], y - d.kanatAlan.c[1]) < d.kanatAlan.r + 0.1; })) continue;
+        if ((Mi._ozel || []).some(function (z) { return z.tip === 'kolon' && x > z.x1 - 0.05 && x < z.x2 + 0.05 && y > z.y1 - 0.05 && y < z.y2 + 0.05; })) continue;   // kolona priz konmaz
+        if (Oe().kalabalik(Mi, [x + n[0] * 0.5, y + n[1] * 0.5])) continue;   // önü merdiven, asansör, şaft
+        var c = Math.round((ek ? y : x) * 100), k = n.join() + ':' + c, g = G[k] = G[k] || { n: n, r: Math.round(Math.atan2(n[1], n[0]) * 180 / Math.PI), L: [] }; g.L.push({ x: r3(ek ? x : c / 100), y: r3(ek ? c / 100 : y), t: t, n: n, r: g.r, pen: pen.some(function (b) { return Math.abs((x - b.x) * Math.cos(b.a) + (y - b.y) * Math.sin(b.a)) < b.w / 2 + 0.1 && Math.hypot(x - b.x, y - b.y) < b.w / 2 + 0.4; }) }); } }); });
+    return Object.keys(G).sort().map(function (k) { var g = G[k]; g.L.sort(function (a, b) { return a.t - b.t; }); g.L = g.L.filter(function (p, i) { return !i || p.t - g.L[i - 1].t > 0.01; }); return g; }).filter(function (g) { return g.L.length; });
+  }
+  // kesintisiz duvar parçaları (aralık 15 cm'yi aşmaz)
+  function parcala(Y, penOlur) { var out = []; Y.forEach(function (g) { var cur = null; g.L.forEach(function (p) { if (p.pen && !penOlur) { cur = null; return; } if (!cur || p.t - cur[cur.length - 1].t > 0.15) out.push(cur = []); cur.push(p); }); }); return out.sort(function (a, b) { return b.length - a.length; }); }
+
+  // o: { cihaz: { firin: true … } }. Dönüş: { ek: [{ t, oda }], pano: 'metin' | '', not: [metin] }
+  function yerlestir(pl, Mi, o) {
+    o = o || {}; var K = Kt(), D = Dz(), S = pl.semboller = pl.semboller || [], ek = [], not = [], ist = o.cihaz || {}; CIHAZ.forEach(function (c) { if (ist[c[0]] == null) ist[c[0]] = !!c[2]; });
+    var O = Mi ? K.odalar(Mi) : []; if (!O.length) return { hata: 'Planda oda bulunamadı. "Oda sınırı" aracıyla açık yerleri kapatın.' };
+    var g = function (q) { return (K.TUR[q.t] || {}).g || ''; }, eski = S.map(function (q) { return [q, q.x, q.y, q.r]; }), pano = '';
+    if (!pl.pano) { var sah = { profil: pl.profil, semboller: S.slice() }, en = null;   // önü merdiven gibi çizgi dolu olan yer atlanır: önerici o noktadan uzak tutulup yeniden sorulur
+      for (var k = 0; k < 14; k++) { var po = D.panoOner(sah, Mi), a = po.filter(function (q) { return /giriş/.test(q.neden); })[0] || po[0]; if (!a) break; if (!en) en = a; var ra = a.r * Math.PI / 180; if (!Oe().kalabalik(Mi, [a.x + Math.cos(ra) * 0.5, a.y + Math.sin(ra) * 0.5])) { en = a; break; } sah.semboller.push({ t: 'anahtar', x: a.x, y: a.y }); }
+      if (!en) return { hata: 'Pano yeri bulunamadı. Önce "Pano" aracıyla panoyu koyun, sonra yeniden deneyin.' }; pl.pano = { x: en.x, y: en.y, r: en.r }; pano = en.hol + ', ' + en.neden; }
+    var yab = K.yabanciOdalar(pl, Mi), odalar = O.filter(function (x) { return !yab[x.i] && x.A >= 1 && tur(x.isim) !== 'ortak'; }), camOda = odalar.some(function (x) { return tur(x.isim) === 'camasir'; }), banyo1 = null, kitchen = null;
+    odalar.forEach(function (x) { var t = tur(x.isim); if (t === 'banyo' && (!banyo1 || x.A > banyo1.A)) banyo1 = x; if (t === 'mutfak' && (!kitchen || x.A > kitchen.A)) kitchen = x; });
+    var icte = function (x) { return S.filter(function (q) { return D.sortiOda(Mi, q) === x.i; }); }, KP = D.kapilar(Mi), koy = function (t, p, x) { var q = { t: t, x: r3(p.x), y: r3(p.y), oto: 'daire' }; if (p.r != null) q.r = p.r; S.push(q); ek.push({ t: t, oda: x.isim }); return q; };
+    var bos = function (p, ar) { return !S.concat([pl.pano]).some(function (q, i, A) { return Math.hypot(q.x - p.x, q.y - p.y) < (i === A.length - 1 ? 0.8 : q.r === p.r ? ar : 0.3) && (q.r === p.r || i === A.length - 1 || Math.hypot(q.x - p.x, q.y - p.y) < 0.25 && g(q) === 'isik'); }); };
+    var kapiUz = function (x, p) { return KP.filter(function (d) { return d.oda.indexOf(x.i) >= 0; }).reduce(function (m, d) { return Math.min(m, Math.hypot(d.x - p.x, d.y - p.y)); }, 99); };
+    // önce armatür ve anahtar (anahtarın yeri kapıya bağlıdır), sonra priz ve cihaz boş kalan duvara
+    odalar.forEach(function (x) {
+      var t = tur(x.isim); if (icte(x).some(function (q) { return g(q) === 'isik' && q.t !== 'aplik'; })) return; if (t === 'banyo' || t === 'wc') return;   // bunları banyoLamba koyar
+      var n = x.A > 20 && t !== 'hol' && t !== 'balkon' ? 2 : 1, Y = Ld().armYer(Mi, x, n); Y.yer.slice(0, n).forEach(function (p) { if (Oe().kalabalik(Mi, p)) p = tenha(Mi, x, p) || p; koy(t === 'balkon' ? 'etanjL' : 'lamba', { x: p[0], y: p[1] }, x); });
+    });
+    D.banyoLamba(pl, Mi).forEach(function (ad) { ek.push({ t: 'etanjL', oda: ad }); }); D.yonDuzelt(Mi, pl.pano);
+    var say0 = S.length, yer0 = eski.map(function (z) { return z[0].buat; }), rk = D.anahtarTamamla(pl, Mi, true); S.slice(say0).forEach(function (q) { ek.push({ t: q.t, oda: (O.filter(function (x) { return x.i === D.sortiOda(Mi, q); })[0] || {}).isim || '' }); });
+    eski.forEach(function (z, i) { var q = z[0]; if (q.x === z[1] && q.y === z[2] && q.r === z[3]) return; q.x = z[1]; q.y = z[2]; if (z[3] == null) delete q.r; else q.r = z[3]; if (q.buat && q.buat !== yer0[i]) { pl.buatlar = (pl.buatlar || []).filter(function (b) { return b.id !== q.buat; }); if (yer0[i]) q.buat = yer0[i]; else delete q.buat; not.push('Bir anahtar kapının ters yanında görünüyor; sizin koyduğunuz yerde bırakıldı'); } });
+    Object.keys(YAZI).forEach(function (c) { if (!ist[c] || S.some(function (q) { return q.t === c && !yab[D.sortiOda(Mi, q)]; })) return; (Mi.yazilar || []).some(function (y) { if (!YAZI[c].test(String(y.s).trim().toLocaleUpperCase('tr'))) return false; var h = y.h || 0.12, q = { t: c, x: y.x + String(y.s).length * h * 0.37, y: y.y + h / 2 }, x = odalar.filter(function (o) { return o.i === D.odaNo(Mi, q.x, q.y, 2); })[0]; if (!x || !K.yasla(Mi, q, 0, 1) || !bos(q, 0.4) || D.sortiOda(Mi, q) !== x.i) return false; koy(c, q, x); return true; }); });
+    odalar.forEach(function (x) {
+      var t = tur(x.isim), ic = icte(x), Y = yuzler(Mi, x), P = parcala(Y, false), hep = [].concat.apply([], parcala(Y, true)), np = ic.filter(function (q) { return /^priz3?$/.test(g(q)); }).length; if (!hep.length) return;
+      var varMi = function (c) { return S.some(function (q) { return q.t === c && !yab[D.sortiOda(Mi, q)]; }); };
+      if (t === 'mutfak') {   // tezgâh: en uzun kesintisiz duvar; priz, fırın, bulaşık, su ısıtıcısı, priz sırayla
+        var L = [], kisi = x === kitchen; if (np < 2) L.push('priz'); if (kisi) ['bulasik', 'suisitici', 'firin'].forEach(function (c) { if (ist[c] && !varMi(c)) L.push(c); }); if (np < 1) L.push('priz'); if (kisi && ist.kombi && !varMi('kombi')) L.push('kombi'); dizi(L, P, x); return; }
+      if (t === 'banyo') {
+        if (np < 1) { var ka = hep.filter(function (p) { return !p.pen && bos(p, 0.5); }).sort(function (a, b) { return kapiUz(x, a) - kapiUz(x, b) || a.x - b.x || a.y - b.y; })[0]; if (ka) koy('etanj', ka, x); }
+        if (x === banyo1) { var B = []; if (ist.camasir && !camOda && !varMi('camasir')) B.push('camasir'); if (ist.termosifon && !varMi('termosifon')) B.push('termosifon'); uzak(B, hep, x, 0.7); } return; }
+      if (t === 'camasir') { if (ist.camasir && !varMi('camasir')) uzak(['camasir'], hep, x, 0.6); if (np < 1) uzak(['etanj'], hep, x, 0.6); return; }
+      if (t === 'hol') { if (np < 1 && x.A >= 5) uzak(['priz'], hep, x, 0.6); return; }
+      if (t !== 'oda') return; var ger = Math.max(2, Math.min(5, Math.round(x.A / 5))), Z = []; for (var i = np; i < ger; i++) Z.push('priz'); uzak(Z, hep, x, 1.2);
+    });
+    D.telTvEkle(pl, Mi).forEach(function (ad) { ek.push({ t: / TV$/.test(ad) ? 'tv' : 'tel', oda: ad.replace(/ (TV|telefon)$/, '') }); });
+    // birbirinden ve var olanlardan en uzak yerler: prizler odaya yayılır, kapı arkasına ve pencereye gelmez
+    function uzak(L, hep, x, ar) { L.forEach(function (c) { var en = null, var_ = icte(x).filter(function (q) { return /^(priz|priz3|cihaz)$/.test(g(q)); }); hep.forEach(function (p) { if (p.pen && c !== 'priz' || !bos(p, c === 'priz' || c === 'etanj' ? 0.6 : 0.7)) return; var u = var_.length ? Math.min.apply(null, var_.map(function (q) { return Math.hypot(q.x - p.x, q.y - p.y); })) : Math.min(kapiUz(x, p), 3), pu = u - (p.pen ? 0.8 : 0) ; if (var_.length && u < Math.min(ar, 0.7) ) return; if (!en || pu > en.u + 1e-9) en = { u: pu, p: p }; }); if (en) koy(c, en.p, x); else not.push(x.isim + ': ' + (K.TUR[c] || {}).ad + ' için boş duvar bulunamadı'); }); }
+    function dizi(L, P, x) { P.forEach(function (d) { if (!L.length) return; var B = d.filter(function (p) { return bos(p, 0.5); }), boy = B.length ? B[B.length - 1].t - B[0].t : 0; if (!B.length) return; var n = Math.min(L.length, Math.floor(boy / 0.55) + 1), ad = n > 1 ? Math.min(0.9, boy / (n - 1)) : 0, t0 = B[0].t + (boy - ad * (n - 1)) / 2;
+      for (var i = 0; i < n; i++) { var h = t0 + ad * i, p = B.slice().sort(function (a, b) { return Math.abs(a.t - h) - Math.abs(b.t - h); })[0]; if (Math.abs(p.t - h) > 0.25 || !bos(p, 0.45)) continue; koy(L.shift(), p, x); } }); L.forEach(function (c) { not.push(x.isim + ': ' + (K.TUR[c] || {}).ad + ' için boş duvar bulunamadı'); }); }
+    return { ek: ek, pano: pano, not: not.filter(function (v, i, A) { return A.indexOf(v) === i; }) };
+  }
+  // odada hedefe en yakın, çizgi kalabalığı olmayan yer
+  function tenha(Mi, o, h) { var D = Dz(), en = null; for (var x = o.x1 + 0.4; x <= o.x2 - 0.4; x += 0.1) for (var y = o.y1 + 0.4; y <= o.y2 - 0.4; y += 0.1) { var u = Math.hypot(x - h[0], y - h[1]); if (en && u >= en.u) continue; if ([[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(function (d) { return D.odaNo(Mi, x + d[0], y + d[1], 0) !== o.i; }) || Oe().kalabalik(Mi, [x, y])) continue; en = { u: u, p: [r3(x), r3(y)] }; } return en && en.p; }
+  // eklenenlerin özeti: "12 priz, 7 armatür, 6 anahtar, 4 cihaz, 5 TV / telefon"
+  function ozet(ek) { var K = Kt(), n = {}; ek.forEach(function (e) { var g = (K.TUR[e.t] || {}).g; g = g === 'priz3' ? 'priz' : g; n[g] = (n[g] || 0) + 1; }); return [['priz', 'priz'], ['cihaz', 'cihaz'], ['isik', 'armatür'], ['anahtar', 'anahtar'], ['zayif', 'TV / telefon']].filter(function (z) { return n[z[0]]; }).map(function (z) { return n[z[0]] + ' ' + z[1]; }).join(', '); }
+  var api = { yerlestir: yerlestir, CIHAZ: CIHAZ, tur: tur, ozet: ozet, yuzler: yuzler };
+  if (nd) module.exports = api; else root.TuelsanDaireKur = api;
+})(typeof window !== 'undefined' ? window : this);

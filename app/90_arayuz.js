@@ -767,6 +767,7 @@
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
       case 'tpSorunGit': { document.body.classList.remove('tp-altacik'); TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
       case 'okGit': okGit(+b.dataset.i); return;
+      case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
       case 'tpOto': linOto(); return;
       case 'parCiz': case 'hatDuzen': case 'linBoya': case 'linBoyaSec': case 'cogalt': case 'cogBirak': case 'karsiKoy': case 'simHizala': case 'armOrtala': case 'armOrtaAyar': ldAct(act, b); return;   // v239

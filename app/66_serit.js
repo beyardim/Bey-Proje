@@ -51,7 +51,8 @@
   }
   function srYerlestir(pl, ar) {
     return '<details class="acilir sr-yer"><summary class="btn sr-b" title="Kendiliğinden yerleştirme ve oda düzeltme">' + smResim('yer') + '<span>Yerleştir</span><b class="sr-ok">▾</b></summary><div class="acilir-ic">' +
-      (tpMimari(pl) ? '<button class="btn sm" data-act="armOrtala" data-hepsi="1" type="button" title="Her odadaki armatürleri, sayısını değiştirmeden odanın en verimli yerlerine taşır">Armatürleri ortala</button>' +
+      (tpMimari(pl) ? '<button class="btn sm pri" data-act="dkSor" type="button" title="Oda adına göre priz, cihaz, armatür, anahtar, TV ve telefon koyar, linyeler ve hatları düzenler. Koyduğunuz sembollere dokunmaz">Daire tesisatını kur</button>' +
+        '<button class="btn sm" data-act="armOrtala" data-hepsi="1" type="button" title="Her odadaki armatürleri, sayısını değiştirmeden odanın en verimli yerlerine taşır">Armatürleri ortala</button>' +
         '<button class="btn sm" data-act="armOrtaAyar" type="button" aria-pressed="' + String(pl.armOrta !== false) + '" title="Açıkken Hatları düzenle, hatlardan önce armatürleri odalarında ortalar">Düzenlerken ortala: ' + (pl.armOrta === false ? 'kapalı' : 'açık') + '</button>' +
         '<button class="btn sm" data-act="tpPanoOner" type="button" title="Pano holde, giriş kapısının (yoksa merdivenin) yanındaki uygun duvara; diğer katlarda kat geçişi merdiven yanına">Pano öner</button>' +
         '<button class="btn sm" data-act="tpTelTv" type="button" title="Telefon ya da TV prizi olmayan odalara, bir prizin yanına ekler">TV ve telefon prizi ekle</button>' +

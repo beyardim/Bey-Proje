@@ -25,6 +25,7 @@
 
   // armatürün gideceği yerde merdiven, şaft gibi çizgi kalabalığı var mı (80 x 80 cm içinden geçen en az üç çizgi): oraya taşımak önerilmez
   function kalabalik(Mi, p) {
+    if ((Mi._ozel || []).some(function (o) { return /^(merdiven|asansor|asansör|saft|şaft)$/.test(o.tip) && p[0] > o.x1 - 0.35 && p[0] < o.x2 + 0.35 && p[1] > o.y1 - 0.35 && p[1] < o.y2 + 0.35; })) return true;
     var s = Mi.seg || [], n = 0; for (var i = 0; i < s.length; i += 5) { var a = [s[i], s[i + 1]], b = [s[i + 2], s[i + 3]], t0 = 0, t1 = 1, ok = true; for (var k = 0; k < 2 && ok; k++) { var d = b[k] - a[k], lo = p[k] - 0.4, hi = p[k] + 0.4; if (Math.abs(d) < 1e-9) { if (a[k] < lo || a[k] > hi) ok = false; continue; } var u = (lo - a[k]) / d, v = (hi - a[k]) / d; t0 = Math.max(t0, Math.min(u, v)); t1 = Math.min(t1, Math.max(u, v)); if (t0 > t1) ok = false; } if (ok && ++n >= 3) return true; }
     return false;
   }

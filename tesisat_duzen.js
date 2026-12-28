@@ -988,7 +988,7 @@
     if (L0.length) {
       var Y = buatYerlestir({ semboller: L0, profil: pl.profil, pano: pl.pano }, Mi), odaAnah = {}; Object.keys(OM).forEach(function (k) { odaAnah[OM[k].anahtar] = +k; });
       var bosA = g0.A.filter(function (a) { return a.serbest && !a.lam.length && a.t !== 'vaviyen'; });
-      Y.buatlar.forEach(function (b) {
+      var ikinci = []; Y.buatlar.forEach(function (b) {
         if ((pl.buatlar || []).some(function (e) { return e.id === b.id; })) return; var kon = Y.anahtarlar.filter(function (a) { return a.buat === b.id; })[0]; if (!kon) return;
         var d = b.kapi && !b.balkon ? D.filter(function (k) { return Math.hypot(k.x - b.kapi.x, k.y - b.kapi.y) < 0.02; })[0] : null, c = null;
         if (d) bosA.forEach(function (a) { if (a.kul || d.oda.indexOf(a.oda) < 0) return; var u = Math.min(Math.hypot(a.x - d.E1[0], a.y - d.E1[1]), Math.hypot(a.x - d.E2[0], a.y - d.E2[1])); if (u <= 1.2 && (!c || u < c.u)) c = { u: u, a: a }; });
@@ -1001,8 +1001,10 @@
             var uzK = D.filter(function (k) { return k.oda.indexOf(oi) >= 0 && k !== d && Math.hypot(k.x - b.x, k.y - b.y) > 1.8; }).sort(function (p, q2) { return Math.hypot(q2.x - b.x, q2.y - b.y) - Math.hypot(p.x - b.x, p.y - b.y); });
             uzK.some(function (k) { var kn = kilitNoktasi(k, k.oda[0] === oi ? 1 : -1, pr), ra = kn.r * Math.PI / 180; if (odaNo(Mi, kn.buat[0] + Math.cos(ra) * 0.12, kn.buat[1] + Math.sin(ra) * 0.12, 1) !== oi || !K.enYakinDuvar(Mi, kn.buat[0], kn.buat[1], 0.08)) return false;
               if (S.some(function (q3) { return K.TUR[q3.t] && K.TUR[q3.t].g === 'anahtar' && Math.hypot(q3.x - kn.buat[0], q3.y - kn.buat[1]) < 0.3; })) return false;
-              kon.t = 'vaviyen'; S.push({ t: 'vaviyen', x: r3(kn.buat[0]), y: r3(kn.buat[1]), r: Math.round(kn.r * 10) / 10, oto: 'duzen', oda: b.oda }); return true; }); } }
+              kon.t = 'vaviyen'; S.push({ t: 'vaviyen', x: r3(kn.buat[0]), y: r3(kn.buat[1]), r: Math.round(kn.r * 10) / 10, oto: 'duzen', oda: b.oda }); ikinci.push([S[S.length - 1], k]); return true; }); } }
         if (b.kaynak === 'tahmin') rap.tahmin.push(b.odaAd); if (b.mentese) rap.ters.push(b.odaAd); });
+      // ikinci vaviyenin yanına sonradan banyo / WC anahtarı da geldiyse üst üste binmez: vaviyen kapıdan 30 cm öteye kayar
+      ikinci.forEach(function (z) { var q = z[0], k = z[1]; if (!S.some(function (w) { return w !== q && K.TUR[w.t] && K.TUR[w.t].g === 'anahtar' && w.r === q.r && Math.hypot(w.x - q.x, w.y - q.y) < 0.2; })) return; var yn = (q.x - k.x) * k.ux + (q.y - k.y) * k.uy > 0 ? 1 : -1, x = q.x + k.ux * yn * 0.3, y = q.y + k.uy * yn * 0.3, a = q.r * Math.PI / 180, w = K.enYakinDuvar(Mi, x + Math.cos(a) * 0.03, y + Math.sin(a) * 0.03, 0.06); if (w && odaNo(Mi, x + Math.cos(a) * 0.15, y + Math.sin(a) * 0.15, 1) === sortiOda(Mi, q)) { q.x = r3(x); q.y = r3(y); } });
     }
     // menteşe tarafındaki anahtar kilit tarafına
     S.forEach(function (q) { if (!K.TUR[q.t] || K.TUR[q.t].g !== 'anahtar' || q.buat || q.r == null) return; var o = sortiOda(Mi, q); if (!OM[o]) return;
