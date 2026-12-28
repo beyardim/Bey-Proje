@@ -2313,6 +2313,7 @@
   }
   function paftaCiz(P, R, M, ozel) {
     var bloklar = [], idler = [], ekle = function (id, bk) { bk.id = id; bloklar.push(bk); idler.push(id); };
+    var ekB = ozel && !ozel.bloklar ? ozel.ek || [] : []; if (ekB.length || ozel && !ozel.bloklar) ozel = null;   // v250: elektrik paftasına ek bloklar (tesisat planı)
     if (ozel) {
       bloklar = ozel.bloklar.map(blok);
       if (/TESİSAT PLANI$/.test(ozel.baslik || '')) { var Eadr = adresBlok(P || {}, R || {}); if (Eadr.length) bloklar.unshift(blok(Eadr)); }
@@ -2321,6 +2322,7 @@
     var Ekol = semaCiz(P, R), Eadr2 = adresBlok(P, R, 2.6);
     if (Eadr2.length) { var bK = sinir(Ekol), dy = bK.y2 + 6 + (Eadr2.length - 1) * 2.6 * 1.9; Eadr2.forEach(function (q) { q.x += bK.x1; q.y += dy; Ekol.push(q); }); }
     ekle('kolon', blok(Ekol));
+    ekB.forEach(function (q) { ekle(q.id, blok(q.E)); });
     ekle('hesap', blok(hesapCiz(P, R)));
     var Ei = []; icmalTablosu(Ei, 0, 0, R); ekle('icmal', blok(Ei));
     var Etp = []; if (talepTablosu(Etp, 0, 0, R)) ekle('talep', blok(Etp));
@@ -2410,11 +2412,11 @@
       bloklar = bloklar.map(function (bk, bi) {
         var f = Math.min(1, icHs / bk.h);
         if (f >= 1) return bk;
-        f = Math.floor(f * 1000) / 1000; kucult.push({ i: bi, f: f, w: bk.w, h: bk.h });
+        f = Math.floor(f * 1000) / 1000; kucult.push(ekB.length ? { i: bi, id: bk.id, f: f, w: bk.w, h: bk.h } : { i: bi, f: f, w: bk.w, h: bk.h });
         var nb = blok(olcekle(JSON.parse(JSON.stringify(bk.E)), f, bk.b.x1, bk.b.y1)); nb.id = bk.id; return nb;
       });
       // sıra, kullanıcının örnek projesindeki gibi: icmal / yükleme → hesaplar → kolon şeması → pano → temel detayı → boru → kablo → sembol listesi → antet
-      var SIRA = ['icmal', 'talep', 'aydin', 'yukleme', 'hesap', 'kolon', 'tekhat', 'pano', 'komp', 'temel', 'boru', 'kablo', 'sembol'];
+      var SIRA = ['icmal', 'talep', 'aydin', 'yukleme', 'hesap', 'kolon', 'tplan', 'tplejant', 'tekhat', 'pano', 'komp', 'temel', 'boru', 'kablo', 'sembol'];
       if (idler.length === bloklar.length) {
         var sx = bloklar.map(function (bk, ix) { var o = SIRA.indexOf(idler[ix]); return { bk: bk, o: o < 0 ? 99 : o, ix: ix }; }).sort(function (p1, p2) { return p1.o - p2.o || p1.ix - p2.ix; });
         bloklar = sx.map(function (q) { return q.bk; });
@@ -2467,7 +2469,7 @@
       bloklar = bloklar.map(function (bk, bi) {
         var s1 = Math.min(1, (icW0 - aW - 8) / bk.w, icH0 / bk.h), s2 = Math.min(1, icW0 / bk.w, (icH0 - aH - 6) / bk.h), f = Math.max(s1, s2);
         if (f >= 1) return bk;
-        f = Math.floor(f * 1000) / 1000; kucult.push({ i: bi, f: f, w: bk.w, h: bk.h });
+        f = Math.floor(f * 1000) / 1000; kucult.push(ekB.length ? { i: bi, id: bk.id, f: f, w: bk.w, h: bk.h } : { i: bi, f: f, w: bk.w, h: bk.h });
         return blok(olcekle(JSON.parse(JSON.stringify(bk.E)), f, bk.b.x1, bk.b.y1));
       });
       sec_ = { kagit: [secK[0], KW0, KH0], sayfalar: yerlestir(KW0, KH0) || [bloklar.map(function (bk) { return { bk: bk, x: 0, y: 0 }; })] };

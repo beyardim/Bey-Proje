@@ -102,3 +102,4 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - 28 Aralık 2026: bütün işler ve pano kapağı fikri onaylandı, v244 oldu. İki öneri de istendi (PDF altlık, tezgâh ve küveti plandan tanıma).
 - Priz ile armatür / anahtar asla aynı linyede olmaz (kullanıcı kararı, 28.12). `linyele.js` `sinif`, `linSinif`, `karisik`.
 - Hatta tıklanınca yalnız o hat seçilir ve kayar, linyenin öbür kolları gelmez (kullanıcı kararı, 28.12).
+- Anahtar ve armatür hattı ayrık kalmaz: "Hat çiz" bırakılınca kendiliğinden bağlanır; elle çizilen gövdeye dokunulmaz, dal eklenir (kullanıcı 28.12: "efsane"). Tesisat planı elektrik paftasında da görünür.

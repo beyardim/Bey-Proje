@@ -473,7 +473,7 @@
     geriIzle(); var T = tpTemiz(pl); T.odaCiz = (T.odaCiz || []).concat([{ t: sinir ? 'sinir' : 'bir', a: a, b: p }]); TPV.odaA = null; var n0 = O.length; tpTemizDegisti(); var n1 = tpOdalar(tpPlan()).length;
     toast(sinir ? (n1 > n0 ? 'Oda sınırı eklendi: ' + (n1 - n0) + ' yeni oda' : 'Sınır eklendi ama yeni oda oluşmadı: başka bir açıklık daha olabilir') : 'İki oda birleştirildi');
   }
-  function tpArac(a) { pncrOtoSil(); TPV.simP = null; TPV.armP = null; TPV.pncr = false; TPV.kutu = null; cadIzSil(); TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
+  function tpArac(a) { if (TPV.arac === 'cad_cizim' && a !== 'cad_cizim') setTimeout(function () { var p9 = tpPlan(); if (p9 && tpAkim() !== 'zayif') linOtoOnar(p9); }, 0); pncrOtoSil(); TPV.simP = null; TPV.armP = null; TPV.pncr = false; TPV.kutu = null; cadIzSil(); TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
     var k = $('#tpKomut'); if (!k) return;
     var T0 = window.TuelsanKat.TUR[TPV.arac];
@@ -951,11 +951,12 @@
   function tpAktarSerit() {
     var el = $('#tpAktarDurum'), pl = tpPlan(); if (!el) return; if (!pl || tpAkim() === 'zayif') { el.innerHTML = ''; return; } var D; try { D = tpAktarDurum(pl); } catch (e) { console.error(e); return; } var ad = esc(tpAboneAd(pl) || ''), ek = D.linyesiz ? ' <b>' + D.linyesiz + ' linyesiz sembol</b> tabloya girmez: "Otomatik linyele"ye basın.' : '';
     var dg = function (t) { return ' <button type="button" class="btn sm pri" data-act="tpAktarHemen">' + t + '</button>'; }, u = function (m) { return '<span class="chip warn">tabloda değil</span> ' + m; };
-    el.innerHTML = D.d === 'bos' ? 'Sembolleri koyup linyeleyince yükleme tablosu ve icmal kendiliğinden dolar.' : D.d === 'aboneyok' ? u('Çizim yükleme tablosuna geçmiyor: projede abone yok.' + dg('Abone ekle ve aktar')) :
+    var hs = 0, X9 = linM(); try { hs = X9.kopukSem(pl).length + X9.karisik(pl).length + X9.soluk(pl).length; } catch (e) { console.error(e); }
+    el.innerHTML = (hs ? '<div id="tpHatSorun" style="margin-bottom:6px"><span class="chip warn">hat sorunu</span> ' + hs + ' sembol linyesine bağlı değil ya da yanlış linyede. <button type="button" class="btn sm pri" data-act="linBagla">Hepsini düzelt</button></div>' : '') + (D.d === 'bos' ? 'Sembolleri koyup linyeleyince yükleme tablosu ve icmal kendiliğinden dolar.' : D.d === 'aboneyok' ? u('Çizim yükleme tablosuna geçmiyor: projede abone yok.' + dg('Abone ekle ve aktar')) :
       D.d === 'sor' ? u('Çizim henüz yükleme tablosunda değil. ' + (D.elle ? '<b>' + ad + '</b> tablosundaki ' + D.elle + ' satırın yerine plandaki ' + D.n + ' linye gelir.' : !pl.pano ? 'Pano yeri işaretlenmemiş, uzunluklar yaklaşık olur.' : '') + dg('Yükleme tablosuna aktar') + ek) :
       D.d === 'fark' ? '<span class="chip warn">farklı</span> <b>' + ad + '</b> yükleme tablosu çizimle aynı değil.' + dg('Tabloyu güncelle') + ek :
       D.d === 'kapali' ? 'Otomatik aktarım kapalı.' + dg('Aç ve aktar') :
-      '<span class="chip ok">güncel</span> ' + ad + ' yükleme tablosu ve icmal çizimle birlikte değişir (' + D.n + ' linye).' + ek + ' <button type="button" class="btn sm" data-act="tpTabloAc">Yükleme tablosunu aç</button>';
+      '<span class="chip ok">güncel</span> ' + ad + ' yükleme tablosu ve icmal çizimle birlikte değişir (' + D.n + ' linye).' + ek + ' <button type="button" class="btn sm" data-act="tpTabloAc">Yükleme tablosunu aç</button>');
   }
   function tpAktarHemen() {
     var pl = tpPlan(); if (!pl) return; geriIzle(); var yeniAb = !tpHedef(pl); if (yeniAb) { var abs = S.P.aboneler = S.P.aboneler || []; if (abs.length) pl.hedef = ''; else { var y = tipikDaire(pl.ad || 'Daire 1'); y.hatlar = []; abs.push(y); V.kimlikVer(S.P); pl.hedef = y.uid; } }
@@ -1116,7 +1117,7 @@
     main.querySelectorAll('[data-tpkat]').forEach(function (c) { c.addEventListener('change', function () { var T = tpTemiz(pl); geriIzle(); T.kat = Object.assign({}, T.kat); T.kat[c.dataset.tpkat] = c.value; tpTemizDegisti(); }); });
     // tuval bir sonraki karede çizilir (v132): sayfa yeni kurulduğunda tuval boyunu okumak tüm sayfanın yerleşimini erkenden hesaplatıyordu
     // (büyük planda ≈ 100 ms); karede bu hesap zaten yapılır. Aynı karede birden çok istek tek çizime iner; arada doğrudan tpCiz() çağrılırsa o geçerli olur.
-    tamUygula(); tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); linTazele(); tpCizKare();
+    tamUygula(); tpOlaylar(); TPV.s = 0; tpYan(); smYaz(); tpKomut(); tpSecPanel(); tpSecAracYenile(); linTazele(); (function () { var p9 = tpPlan(); TPV.acOnar = TPV.acOnar || {}; if (!p9 || TPV.acOnar[p9.id] || tpAkim() === 'zayif') return; TPV.acOnar[p9.id] = 1; linOtoOnar(p9); })(); tpCizKare();
   }
   function tpBagla() {
     pdfBagla();
@@ -1140,6 +1141,12 @@
       if (!(+pl.olcek) && (S.P.pafta || {}).kagit) { var son = null; for (var k = 0; k < 3; k++) { son = ciz([50, 100, 200][k]); if (!(son.kucult || []).some(function (q) { return q.i === 0; })) return son; } return son; }
       return ciz(+pl.olcek || 0);
     });
+  }
+  // v250 (kullanıcı isteği): kuvvetli akım tesisat planı ve lejantı elektrik paftasına da girer. Ayrı tesisat planı paftası (T) durur
+  function tpPaftaEk(ol) {
+    if (!window.TuelsanKat || (S.P.pafta || {}).tplan === 'yok') return []; var KT = window.TuelsanKat, out = [];
+    tpVeri().planlar.forEach(function (pl) { if (!pl.semboller.some(function (q) { return !tpZayifMi(q); })) return; var Mi = tpMimari(pl), pl2 = Object.assign({}, pl, { aboneAd: tpAboneAd(pl), _zkablo: tpZKablo(), _hatKesit: tpHatKesit(pl), _girisYazi: tpGirisYazi(pl), _panoAd: tpPanoAd(pl) }), B = KT.paftaBloklar(pl2, Mi, +pl.olcek || ol || 0, 'kuvvet'); out.push({ id: 'tplan', E: B[0] }); if (B[1] && B[1].length > 1) out.push({ id: 'tplejant', E: B[1] }); });
+    return out;
   }
   function tpPdf() {
     if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF kitaplığı yüklenemedi'); return; }

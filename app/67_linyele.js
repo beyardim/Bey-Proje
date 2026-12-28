@@ -13,8 +13,14 @@
   }
   function linTazele() {
     var pl = tpPlan(), b = $('#linSay'), n = linSay(pl); boyaYaz(); if (!b) return; b.hidden = !n || tpAkim() === 'zayif'; b.textContent = 'Linyesiz: ' + n;
-    var ba = $('#linAyrik'), na = 0; if (ba) { try { na = pl && tpAkim() !== 'zayif' ? linM().kopukSem(pl).length + linM().karisik(pl).length : 0; } catch (e) { console.error(e); } ba.hidden = !na; ba.textContent = 'Hat sorunu: ' + na + ' · Düzelt'; }
+    var ba = $('#linAyrik'), na = 0; if (ba) { try { if (pl && tpAkim() !== 'zayif') { na = linM().kopukSem(pl).length + linM().karisik(pl).length + linM().soluk(pl).length; } } catch (e) { console.error(e); } ba.hidden = !na; ba.textContent = 'Hat sorunu: ' + na + ' · Düzelt'; }
     var s = $('#tpLinyeSec'); if (s && s.options[0]) s.options[0].textContent = linElle(pl) ? 'Linyesiz (sonra bağlanır)' : 'Oto (türe göre)';
+  }
+  // v250 (kullanıcı kararı): "Hat çiz" bırakılınca ya da plan açılınca, panodan gelen aydınlatma hattına değmeyen anahtar ve armatürler kendiliğinden bağlanır. Çizilmiş hatlar değişmez, yalnız dal eklenir.
+  // Geri alınırsa aynı durum için yeniden yapılmaz; hat silinince de çalışmaz (yalnız uyarı çıkar)
+  function linOtoOnar(pl) {
+    if (TPV.arac === 'cad_cizim' || CAD.surukle || linOtoOnar.is) return; var X = linM(), A = X.otoAday(pl); if (!A.length || !tpMimari(pl)) return; var iz = pl.id + '|' + A.map(function (q) { return q.id + ':' + q.l; }).join(); TPV.otoOnar = TPV.otoOnar || {}; if (TPV.otoOnar[iz]) return; TPV.otoOnar[iz] = 1; linOtoOnar.is = 1;
+    setTimeout(function () { linOtoOnar.is = 0; if (tpPlan() !== pl || S.sekme !== 'tplan' || TPV.arac === 'cad_cizim' || CAD.surukle) { delete TPV.otoOnar[iz]; return; } geriIzle(); V.kimlikVer(S.P); var n = 0, r = linDene(pl, function () { var o = X.onar(pl, tpMimari(pl), linSec(), 1); n = o.once - o.son; if (n > 0) oeNumara(pl); return { ok: n > 0 }; }); if (!r.ok) return; CAD.sec = []; CAD.otoSec = null; CAD.tut = null; tpDegisti(); hesapla(); toast(n + ' ayrık anahtar / armatür linyesine bağlandı · Ctrl+Z geri alır'); }, 30);
   }
   // yeni konan sembol: seçilen linye elle çizilmişse hatta da bağlanır
   function linYeni(pl, q) { if (q.l == null) { delete q.l; return; } if (!linM().manuelMi(pl, q.l) || !(pl.cad.hatlar.some(function (h) { return h.linye && h.linye.no === q.l && h.linye.kitap; }))) return; var no = q.l; V.kimlikVer(S.P); linSonuc(linM().tikla(pl, tpMimari(pl), [q], no)); }
@@ -59,8 +65,8 @@
 
   // ---- v247: hattan ayrık sembolleri bağlar
   function linBagla() {
-    var pl = tpPlan(); if (!pl) return; toast('Ayrık semboller bağlanıyor'); setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var o = null, r = linDene(pl, function () { o = ldM().onar(pl, tpMimari(pl), linSec()); oeNumara(pl); return { ok: true }; }); if (!r.ok || !o) { toast('Bağlanamadı'); return; }
-      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; TPV.sec = null; toast(onarMetin(o)); tpDegisti(); hesapla(); }, 40);
+    var pl = tpPlan(); if (!pl) return; toast('Ayrık semboller bağlanıyor'); setTimeout(function () { geriIzle(); V.kimlikVer(S.P); var o = null, sk = null, r = linDene(pl, function () { o = ldM().onar(pl, tpMimari(pl), linSec()); if (linM().soluk(pl).length) sk = linM().solukTamam(pl, tpMimari(pl), linSec()); V.kimlikVer(S.P); oeNumara(pl); return { ok: true }; }); if (!r.ok || !o) { toast('Bağlanamadı'); return; }
+      CAD.sec = []; CAD.otoSec = null; CAD.tut = null; TPV.sec = null; var m9 = []; if (sk && sk.say) m9.push(sk.say + ' linyesiz armatür / anahtar bağlandı' + (sk.anahtar.length ? ' (' + sk.anahtar.join(', ') + ' için anahtar eklendi)' : '')); if (o.once || o.ayri || !m9.length) m9.push(onarMetin(o)); else m9.push('Ctrl+Z geri alır'); toast(m9.join(' · ')); tpDegisti(); hesapla(); }, 40);
   }
   function onarMetin(o) { var a = o.ayri ? o.ayri + ' sembol yanlış linyedeydi, ayrı linyeye alındı' : ''; return !o.once ? a ? a + ' · Ctrl+Z geri alır' : 'Hat sorunu yok' : (a ? a + ' · ' : '') + (o.once - o.son) + ' ayrık sembol linyesine bağlandı' + (o.yeni ? ', aydınlatma hatları yeniden çekildi' : '') + (o.son ? ' · ' + o.son + ' tanesi bağlanamadı: "Hat çiz" ile bağlayın' : '') + ' · Ctrl+Z geri alır'; }
   // ---- v245 (kullanıcı kararı): 9 armatüre kadar tek aydınlatma linyesi

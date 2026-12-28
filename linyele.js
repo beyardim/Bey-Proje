@@ -58,9 +58,44 @@
   // v247: armatürüne lamba hattıyla bağlı anahtar da, panodan gelen linyeye değmiyorsa ayrıktır (linye kesilmiş görünür). Vaviyen eşi yalnız lamba hattıyla beslenebilir
   function anaHat(pl, no) { return ((pl.cad || {}).hatlar || []).filter(function (h) { return h.linye && h.linye.no === no && !h.lamba; }); }
   function deger(pl, q, no) { return anaHat(pl, no == null ? q.l : no).some(function (h) { return Cd().polyYakin(h.pts, [q.x, q.y]).d < 0.006; }); }
+  function kopukTum(pl) { return kopukSem(pl); }
   function kopukSem(pl) {
     var D = {}; return (pl.semboller || []).filter(function (q) { if (!linyelenir(q) || !q.id || typeof q.l !== 'number' || !manuelMi(pl, q.l)) return false; if (deger(pl, q)) { if (D[q.l] == null) D[q.l] = panosuz(pl, q.l) ? 1 : 0; return !!D[q.l]; }
       if (g(q) === 'isik' || q.t === 'vaviyen') return !pl.cad.hatlar.some(function (h) { return h.linye && h.linye.no === q.l && Cd().polyYakin(h.pts, [q.x, q.y]).d < 0.006; }); return true; });
+  }
+  // v250: panodan gelen aydınlatma linyesi olan planda soluk kalmış armatür ve anahtarlar; anahtarı olmayan odanın armatürleri (anahtarsiz)
+  function aydGovde(pl) { return Object.keys(aydLinye(pl)).map(Number).filter(function (n) { return anaHat(pl, n).length && !panosuz(pl, n); }); }
+  function soluk(pl) { return aydGovde(pl).length ? (pl.semboller || []).filter(function (q) { return linyelenir(q) && sinif(q) === 'isik' && typeof q.l !== 'number'; }) : []; }
+  // anahtar ile armatür arasında duvar var mı (aynı oda sayılan salon ve hol gibi)
+  function duvarVar(Mi, a, L) { var n = nrm(a) || [0, 0], p = [a.x + n[0] * 0.12, a.y + n[1] * 0.12], W = Kt().duvarlar(Mi); return L.every(function (q) { return W.some(function (w) { return Cd().segKesis(p, [q.x, q.y], [w[0], w[1]], [w[2], w[3]]); }); }); }
+  function hatliMi(pl, q) { return ((pl.cad || {}).hatlar || []).some(function (h) { return h.lamba && [h.pts[0], h.pts[h.pts.length - 1]].some(function (p) { return dist([q.x, q.y], p) < 0.02; }); }); }
+  // Soluk armatürün odasında o odayı yakan anahtar yoksa kapı yanına bir anahtar konur; armatürler ona eşlenir ve hepsi dolmamış aydınlatma linyesine bağlanır. Çizilmiş hatlara dokunmaz
+  function solukTamam(pl, Mi, sec) {
+    var S = soluk(pl), D = Dz(), ek = [], oda = {}; if (!S.length) return { say: 0, anahtar: [] }; esKaydet(pl); var OD = D.odaHarita(Mi), no = function (q) { return D.sortiOda(Mi, q); }, L0 = S.slice();
+    S.filter(function (q) { return g(q) === 'isik'; }).forEach(function (q) { var o = no(q); if (OD[o]) (oda[o] = oda[o] || []).push(q); });
+    Object.keys(oda).forEach(function (o) {
+      var ic = pl.semboller.filter(function (q) { return g(q) === 'anahtar' && q.r != null && no(q) === +o; }), eslu = {}; pl.semboller.forEach(function (q) { if (q.anh && no(q) !== +o) eslu[q.anh] = 1; });
+      var an = ic.filter(function (q) { return !eslu[q.id]; }).sort(function (a, b) { return dist([a.x, a.y], [oda[o][0].x, oda[o][0].y]) - dist([b.x, b.y], [oda[o][0].x, oda[o][0].y]); })[0];
+      if (an && duvarVar(Mi, an, oda[o])) an = null;
+      var islak = D.islakMi((OD[o] || {}).isim);   // banyo, WC: anahtar kapının dışında
+      if (islak && !an) an = pl.semboller.filter(function (q) { return g(q) === 'anahtar' && pl.semboller.some(function (w) { return w.anh === q.id && no(w) === +o; }); })[0];
+      if (!an) {
+        var kp = Object.assign({}, pl, { semboller: JSON.parse(JSON.stringify(oda[o])), buatlar: [], cad: undefined }); kp.semboller.forEach(function (q) { delete q.anh; }); try { D.anahtarTamamla(kp, Mi, true); } catch (e) { return; }
+        an = kp.semboller.slice(oda[o].length).filter(function (q) { return g(q) === 'anahtar' && (islak || no(q) === +o && !duvarVar(Mi, q, oda[o])); })[0];
+        if (an && islak) { var y9 = pl.semboller.filter(function (q) { return g(q) === 'anahtar' && dist([q.x, q.y], [an.x, an.y]) < 0.6 && !hatliMi(pl, q) && !pl.semboller.some(function (w) { return w.anh === q.id; }); })[0]; if (y9) { oda[o].forEach(function (q) { q.anh = y9.id; }); return; } }
+        if (!an && !islak) { var yk = pl.semboller.filter(function (q) { return g(q) === 'anahtar' && q.r != null && no(q) === +o && !duvarVar(Mi, q, oda[o]); }).sort(function (a, b) { return dist([a.x, a.y], [oda[o][0].x, oda[o][0].y]) - dist([b.x, b.y], [oda[o][0].x, oda[o][0].y]); })[0]; if (!yk) return; an = { t: 'anahtar', x: yk.x, y: yk.y, r: yk.r }; } if (!an) return;   // aynı duvardaki anahtarın yanına delete an.l; delete an.lel; if (an.t === 'vaviyen' || oda[o].length < 2) an.t = 'anahtar';
+        var t = [-Math.sin(an.r * Math.PI / 180), Math.cos(an.r * Math.PI / 180)], oA = no(an), bos = function (x, y) { return pl.semboller.every(function (q) { return q.r == null || dist([q.x, q.y], [x, y]) > 0.25; }); }, x0 = an.x, y0 = an.y; [0, 0.3, -0.3, 0.6, -0.6].some(function (u) { var y = { t: an.t, x: x0 + t[0] * u, y: y0 + t[1] * u, r: an.r }; if (!bos(y.x, y.y) || no(y) !== oA) return false; an.x = r3(y.x); an.y = r3(y.y); return true; });
+        var i = pl.semboller.length; while (pl.semboller.some(function (q) { return q.id === 'as' + i; })) i++; an.id = 'as' + i; pl.semboller.push(an); ek.push((OD[o] || {}).isim || 'Oda'); L0.push(an);
+      }
+      if (an) oda[o].forEach(function (q) { q.anh = an.id; });
+    });
+    // her oda grubu, gövdesi en yakın ve yeri olan aydınlatma linyesine
+    var bek = L0.filter(function (q) { return typeof q.l !== 'number'; }), grup = {}; bek.forEach(function (q) { var k = no(q); (grup[k] = grup[k] || []).push(q); });
+    Object.keys(grup).forEach(function (k) { var G = grup[k], is = G.filter(function (q) { return g(q) === 'isik'; }).length, an = G.concat(pl.semboller.filter(function (q) { return G.some(function (w) { return w.anh === q.id; }); })).filter(function (q) { return g(q) === 'anahtar'; })[0] || G[0], A = aydLinye(pl);
+      if (typeof an.l === 'number' && A[an.l] && A[an.l].length + is <= AYD_EN) { tikla(pl, Mi, G, an.l); return; }
+      var hd = aydGovde(pl).filter(function (n) { return (A[n] || []).length + is <= AYD_EN; }).map(function (n) { return { n: n, d: Math.min.apply(null, anaHat(pl, n).map(function (h) { return Cd().polyYakin(h.pts, [an.x, an.y]).d; })) }; }).sort(function (a, b) { return a.d - b.d; })[0];
+      if (hd) { G.sort(function (a, b) { return (g(a) === 'anahtar' ? 0 : 1) - (g(b) === 'anahtar' ? 0 : 1); }); tikla(pl, Mi, G, hd.n); } });
+    if (soluk(pl).length) otomatik(pl, Mi, sec, false); if (kopukSem(pl).length) onar(pl, Mi, sec); return { say: L0.filter(function (q) { return typeof q.l === 'number'; }).length, anahtar: ek };
   }
   function panosuz(pl, no) { return !!pl.pano && !Cd().linyeOlcu(pl, no).panoBagli; }
   function kopukBagla(pl, Mi, sec) { var n0 = kopukSem(pl).length; if (!n0) return 0; onar(pl, Mi, sec); return Math.max(0, n0 - kopukSem(pl).length); }
@@ -98,8 +133,10 @@
   }
   // Ayrık anahtar, priz ve armatürü linyesine bağlar; çizilmiş hatlara dokunmaz. Gövdesi olmayan aydınlatma linyesi (yalnız anahtar ↔ armatür çizilmiş) dolmamış en yakın aydınlatma linyesine katılır;
   // öyle bir linye yoksa panodan çekilir. Sonunda boşta kalan uç son bağlantıya kadar kısalır. Dönüş: { once, son }
-  function onar(pl, Mi, sec) {
-    var once = kopukSem(pl), C = Cd(), nolar = {}; once.forEach(function (q) { nolar[q.l] = 1; });
+  // oto (v250): yalnız aydınlatma sembolleri, panodan gelen gövde varken; elle çizilmiş gövdelere dokunulmaz, yalnız dal eklenir
+  function otoAday(pl) { return aydGovde(pl).length ? kopukSem(pl).filter(function (q) { return sinif(q) === 'isik' && !(anaHat(pl, q.l).length && panosuz(pl, q.l)); }) : []; }
+  function onar(pl, Mi, sec, oto) {
+    var kopukSem = oto ? otoAday : kopukTum, once = kopukSem(pl), C = Cd(), nolar = {}; once.forEach(function (q) { nolar[q.l] = 1; });
     var yakin = function (no, q) { var en = 99; anaHat(pl, no).forEach(function (h) { en = Math.min(en, C.polyYakin(h.pts, [q.x, q.y]).d); }); return en; };
     Object.keys(nolar).map(Number).forEach(function (no) {
       var S = pl.semboller.filter(function (q) { return q.l === no; }), is = S.filter(function (q) { return g(q) === 'isik'; }); if (anaHat(pl, no).length && !panosuz(pl, no)) return;
@@ -473,6 +510,6 @@
   // imlece en yakın linye (otomatik ya da elle)
   function hatBul(pl, Mi, p, tol) { var C = Cd(), en = null; cizgiler(pl, Mi, null).forEach(function (s) { if (s.no == null) return; var y = C.segYakin(s.a, s.b, p); if (y.d <= tol && (!en || y.d < en.d)) en = { d: y.d, no: s.no }; }); return en ? en.no : null; }
 
-  var api = { sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
+  var api = { soluk: soluk, solukTamam: solukTamam, aydGovde: aydGovde, otoAday: otoAday, duvarVar: duvarVar, sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
   if (nd) module.exports = api; else root.TuelsanLinye = api;
 })(typeof window !== 'undefined' ? window : this);

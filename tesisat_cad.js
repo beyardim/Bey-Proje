@@ -546,6 +546,7 @@
       r.yatay += uzunluk(h.pts) + belFark(h); if (!c.dugumler.some(function (d) { return d.dallar.some(function (x) { return x.hat === h.id; }); }) || true) { }
       // bu hattaki düğüm noktaları parça üstüne eklenir (T bağlantısı hattın uzunluğunu değiştirmez, yalnız grafı böler)
       var ek = dkn.filter(function (d) { return d.ana === h.id; }).map(function (d) { var y = polyYakin(h.pts, [d.x, d.y]); return { s: y.s, p: [d.x, d.y] }; });
+      if (h.linye && h.linye.kitap && !h.lamba) H.forEach(function (x) { if (x !== h) [x.pts[0], x.pts[x.pts.length - 1]].forEach(function (p) { var y = polyYakin(h.pts, p); if (y.d < 0.006) ek.push({ s: y.s, p: p }); }); });   // v250: ucu bu hattın ortasına değen kol (sembolden geçen hat)
       var tum = [], cu = 0; h.pts.forEach(function (p, k) { if (k) cu += dist(h.pts[k - 1], p) + (belParca(h) === k ? belFark(h) : 0); tum.push({ s: cu, p: p }); }); ek.forEach(function (e) { tum.push(e); });
       tum.sort(function (a, b) { return a.s - b.s; });
       for (var i = 1; i < tum.length; i++) kenar(dugum(tum[i - 1].p), dugum(tum[i].p), tum[i].s - tum[i - 1].s);
