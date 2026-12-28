@@ -1686,7 +1686,7 @@
           if (pr) { var e1 = { t: 'L', k: 'TP_LINYE', x1: pr[0], y1: pr[1], x2: pt[0], y2: pt[1], c: c[0], ci: c[1], d: dd, arkParca: true }; if (dk) e1.dk = dk; if (k === 1) e1.ark = { a1: q.a1, a2: q.a2, n: n }; E.push(e1); } pr = pt; } };
       var etk = null;
       if (l.rota && l.rota.parca) {   // v138: proje stili (hol demeti); linye etiketi hat üstüne yazılmaz (numara pano çıkışında, aşama 5)
-        l.rota.parca.forEach(function (q) { if (q.t === 'L') Lp(q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]); else if (q.t === 'D') { var n5 = E.length; Lp(q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]); for (; n5 < E.length; n5++) { E[n5].ince = true; delete E[n5].lw; } } else if (q.t === 'Y') Ya(q); });
+        l.rota.parca.forEach(function (q) { if (q.sap) return; if (q.t === 'L') Lp(q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]); else if (q.t === 'D') { var n5 = E.length; Lp(q.p[0][0], q.p[0][1], q.p[1][0], q.p[1][1]); for (; n5 < E.length; n5++) { E[n5].ince = true; delete E[n5].lw; } } else if (q.t === 'Y') Ya(q); });
       } else if (l.rota) {   // duvar kenarından güzergâh
         l.rota.yollar.forEach(function (p) { for (var k = 1; k < p.length; k++) Lp(p[k - 1][0], p[k - 1][1], p[k][0], p[k][1]); });
         l.rota.dug.forEach(function (k) { Lp(k[0][0], k[0][1], k[1][0], k[0][1]); Lp(k[1][0], k[0][1], k[1][0], k[1][1]); });

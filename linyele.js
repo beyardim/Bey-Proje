@@ -55,19 +55,19 @@
   }
 
   // ------------------------------------------------------------------ otomatik linyenin güzergâhını elle hatta çevirme
-  function parcalar(l) {   // {a, b, d: lamba bağlantısı, sem}
+  function parcalar(l) {   // {a, b, d: lamba bağlantısı, sem, ara: anahtar sapının ucu (hat oradan döner)}
     var o = []; if (!l.rota) return o;
-    if (l.rota.parca) l.rota.parca.forEach(function (q) { if (q.p) o.push({ a: q.p[0], b: q.p[1], d: q.t === 'D', sem: q.sem }); });
+    if (l.rota.parca) l.rota.parca.forEach(function (q) { if (!q.p || q.sap) return; var s = q.kok && l.rota.parca.filter(function (z) { return z.sap && dist(z.p[1], q.p[0]) < 0.004; })[0]; o.push(s ? { a: s.p[0], b: q.p[1], d: true, sem: q.sem, ara: q.p[0] } : { a: q.p[0], b: q.p[1], d: q.t === 'D', sem: q.sem }); });
     else { l.rota.yollar.forEach(function (p) { for (var i = 1; i < p.length; i++) o.push({ a: p[i - 1], b: p[i] }); }); l.rota.dug.forEach(function (k) { var c = [k[1][0], k[0][1]]; o.push({ a: k[0], b: c }); o.push({ a: c, b: k[1] }); }); }
     return o;
   }
   function yolla(P, sabit) {   // parça listesi → dallanma noktalarında (ve verilen sabit noktalarda) bölünmüş kırık çizgiler
-    var C = Cd(), SB = {}, n = function (p) { return [r3(p[0]), r3(p[1])]; }, uc = []; P = P.map(function (s) { return { a: n(s.a), b: n(s.b), d: s.d, sem: s.sem }; }).filter(function (s) { return dist(s.a, s.b) > 0.0015; });
+    var C = Cd(), SB = {}, n = function (p) { return [r3(p[0]), r3(p[1])]; }, uc = []; P = P.map(function (s) { return { a: n(s.a), b: n(s.b), d: s.d, sem: s.sem, ara: s.ara && n(s.ara) }; }).filter(function (s) { return dist(s.a, s.b) > 0.0015; });
     P.forEach(function (s) { uc.push(s.a, s.b); }); var key = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }, E = {}, N = {}; (sabit || []).forEach(function (p) { SB[key(p)] = 1; });
     P.forEach(function (s) { var L = dist(s.a, s.b), ic = [{ t: 0, p: s.a }, { t: 1, p: s.b }]; if (!s.d) uc.forEach(function (p) { var y = C.segYakin(s.a, s.b, p); if (y.d < 0.002 && y.t * L > 0.002 && (1 - y.t) * L > 0.002) ic.push({ t: y.t, p: p }); }); ic.sort(function (x, y) { return x.t - y.t; });
-      for (var i = 1; i < ic.length; i++) { var k1 = key(ic[i - 1].p), k2 = key(ic[i].p); if (k1 === k2) continue; var k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; if (!E[k]) { E[k] = { u: k1, v: k2, d: s.d, sem: s.sem }; [[k1, ic[i - 1].p], [k2, ic[i].p]].forEach(function (z) { N[z[0]] = N[z[0]] || { p: z[1], e: [] }; N[z[0]].e.push(k); }); } } });
+      for (var i = 1; i < ic.length; i++) { var k1 = key(ic[i - 1].p), k2 = key(ic[i].p); if (k1 === k2) continue; var k = k1 < k2 ? k1 + '|' + k2 : k2 + '|' + k1; if (!E[k]) { E[k] = { u: k1, v: k2, d: s.d, sem: s.sem, ara: s.ara }; [[k1, ic[i - 1].p], [k2, ic[i].p]].forEach(function (z) { N[z[0]] = N[z[0]] || { p: z[1], e: [] }; N[z[0]].e.push(k); }); } } });
     var gor = {}, out = [], ara = function (k) { var e = N[k].e; return !SB[k] && e.length === 2 && !E[e[0]].d && !E[e[1]].d; };
-    var yuru = function (bas, ek) { var pts = [N[bas].p], k = bas, e = ek; for (;;) { gor[e] = 1; k = E[e].u === k ? E[e].v : E[e].u; pts.push(N[k].p); if (E[e].d || !ara(k)) break; var s = N[k].e.filter(function (x) { return !gor[x]; })[0]; if (!s) break; e = s; } return { pts: sadele(pts), d: E[ek].d, sem: E[ek].sem }; };
+    var yuru = function (bas, ek) { var pts = [N[bas].p], k = bas, e = ek; for (;;) { gor[e] = 1; k = E[e].u === k ? E[e].v : E[e].u; if (E[e].ara) pts.push(E[e].ara); pts.push(N[k].p); if (E[e].d || !ara(k)) break; var s = N[k].e.filter(function (x) { return !gor[x]; })[0]; if (!s) break; e = s; } return { pts: sadele(pts), d: E[ek].d, sem: E[ek].sem, ara: E[ek].ara }; };
     Object.keys(N).forEach(function (k) { if (ara(k)) return; N[k].e.forEach(function (e) { if (!gor[e]) out.push(yuru(k, e)); }); }); Object.keys(E).forEach(function (e) { if (!gor[e]) out.push(yuru(E[e].u, e)); });
     return out;
   }
@@ -87,7 +87,7 @@
     S.forEach(function (q) { var p = [q.x, q.y]; if (P.some(function (s) { return dist(s.a, p) < 0.003 || dist(s.b, p) < 0.003; })) { bag.push(q); return; } 
       var i0 = -1; P.forEach(function (s, i) { if (i0 < 0 && !s.d && C.segYakin(s.a, s.b, p).d < 0.003) i0 = i; }); if (i0 >= 0) { var s0 = P[i0]; P.splice(i0, 1, { a: s0.a, b: p, sem: s0.sem }, { a: p, b: s0.b, sem: s0.sem }); bag.push(q); return; }   // sembol hattın tam üstünde: hat orada bölünür
       var y = onY(q) || enY(p); if (y && y.d < 0.8) { P.push({ a: y.p, b: p }); bag.push(q); } });
-    var pb = pl.pano ? enY([pl.pano.x, pl.pano.y]) : null, H = yolla(P, bag.map(function (q) { return [q.x, q.y]; })).map(function (y) { var r = C.hatEkle(pl, y.pts); if (!r.ok) return null; r.hat.linye = ozellik(no, l.tur); if (y.d) r.hat.lamba = 1; return r.hat; }).filter(Boolean);
+    var pb = pl.pano ? enY([pl.pano.x, pl.pano.y]) : null, H = yolla(P, bag.map(function (q) { return [q.x, q.y]; })).map(function (y) { var r = C.hatEkle(pl, y.pts); if (!r.ok) return null; r.hat.linye = ozellik(no, l.tur); if (y.d) r.hat.lamba = 1; if (y.d && y.ara && r.hat.pts.length === 3) r.hat.sap = S.some(function (q) { return dist([q.x, q.y], r.hat.pts[0]) < 0.004; }) ? 2 : 1; return r.hat; }).filter(Boolean);
     // panonun ön yüzünden çıkan her uç panoya bağlanır (iki kollu linyede iki uç; pano önünde dolanan hatta en yakın nokta uç olmayabilir)
     var pn = pl.pano, nP = pn && nrm(pn), kac = 0; if (nP) { var yari = panoYari(pl) + 0.05, say = {}, ky = function (p) { return Math.round(p[0] * 1000) + ',' + Math.round(p[1] * 1000); }; H.forEach(function (h) { [0, h.pts.length - 1].forEach(function (k) { say[ky(h.pts[k])] = (say[ky(h.pts[k])] || 0) + 1; }); });
       H.forEach(function (h) { if (h.lamba) return; [0, h.pts.length - 1].forEach(function (k) { var p = h.pts[k], v = (p[0] - pn.x) * nP[0] + (p[1] - pn.y) * nP[1], u = Math.abs(-(p[0] - pn.x) * nP[1] + (p[1] - pn.y) * nP[0]); if (say[ky(p)] === 1 && v > 0.1 && v < 0.27 && u < yari && !S.some(function (q) { return dist([q.x, q.y], p) < 0.02; }) && panoBagla(pl, [h], p)) kac++; }); }); }
