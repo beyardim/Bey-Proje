@@ -1,0 +1,17 @@
+// gece 2026-12-29: çizilen lamba hatlarının öbür linyeleri kesmesi (kitap planı 8 → 4); hiçbir ölçü kötüleşmez, seçim planla saklanır, numara değişince güzergâh değişmez
+process.chdir(__dirname); const G = require('./gece/plan_ciz.js'), K = require('./kat.js'), D = require('./tesisat_duzen.js'), L = require('./linyele.js'), DN = require('./gece/cizim_denet.js'), iki = require('./gece/iki_yuz.js');
+let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); } };
+const olc = (pl, Mi) => { const t = D.topoloji(pl, Mi), x = { pl, Mi, T: t, L: K.linyeler(pl, {}, Mi) }, o = G.olc(x); o.ters = t.ters; o.iki = iki(K, Mi, t); return o; };
+const X = G.kur('kitap_sekil_2_17')[0], o = olc(X.pl, X.Mi);
+T('lamba hattı kesişmesi en çok 4 (önce 8)', o.lamba <= 4, o.lamba); T('linye kesişmesi, ters sıra, lamba üstü artmadı', o.kes <= 1 && o.ters <= 1 && o.ust <= 2, [o.kes, o.ters, o.ust]); T('oda ortasından giden boy ve iki yüz artmadı', o.orta <= 3.9 && o.iki <= 0.35, [o.orta, o.iki]); T('kablo uzamadı', o.boy <= 112.5, o.boy);
+// banyo lambasının hattı artık hiçbir linyeyi kesmez
+const S = X.pl.semboller, b = S.findIndex(q => q.t === 'etanjL' && D.odaHarita(X.Mi)[D.sortiOda(X.Mi, q)] && /banyo/i.test(D.odaHarita(X.Mi)[D.sortiOda(X.Mi, q)].isim)), hl = X.L.find(l => l.no === S[b].l).rota.parca.find(q => q.t === 'D' && q.sem === b), x3 = (p, q, r) => (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+T('banyo lambasının hattı var', !!hl); T('banyo lambasının hattı hiçbir linyeyi kesmez', !X.L.some(l => l.no !== S[b].l && l.rota && l.rota.parca.some(q => q.t === 'L' && x3(hl.p[0], hl.p[1], q.p[0]) * x3(hl.p[0], hl.p[1], q.p[1]) < -1e-9 && x3(q.p[0], q.p[1], hl.p[0]) * x3(q.p[0], q.p[1], hl.p[1]) < -1e-9)));
+const say = {}; S.forEach(q => { if (K.TUR[q.t].g === 'isik') say[q.l] = (say[q.l] || 0) + 1; }); T('aydınlatma linyesi en çok 9 armatür', Object.values(say).every(n => n <= 9) && Object.keys(say).length === 2, say);
+const p2 = JSON.parse(JSON.stringify(X.pl)), o2 = olc(p2, X.Mi); T('kaydedilip açılınca aynı çizim', p2.hatSecim && o2.lamba === o.lamba && o2.boy === o.boy, [o2.lamba, o2.boy]);
+const m = Math.max(...S.map(q => q.l || 0)); p2.semboller.forEach(q => { if (typeof q.l === 'number') q.l = m + 1 - q.l; }); const o3 = olc(p2, X.Mi); T('numara değişince güzergâh değişmez', o3.lamba === o.lamba && Math.abs(o3.boy - o.boy) < 0.11 && o3.kes === o.kes, [o3.lamba, o3.boy, o3.kes]);
+// "Hatları düzenle" görünümüne geçince çizim temiz
+const p4 = JSON.parse(JSON.stringify(X.pl)); p4.semboller.forEach((q, i) => { q.id = 's' + i; delete q.l; delete q.lel; }); delete p4.cad; delete p4.hatSecim; p4.linyeleme = 'elle'; L.otomatik(p4, X.Mi, { aydEnAz: 2 }, false); T('linyeleme penceresinden de seçilir', !!p4.hatSecim); L.hepsiniCevir(p4, X.Mi, -1); T('elle düzenlenir hâli temiz', !DN.bak(p4, X.Mi).length, DN.bak(p4, X.Mi));
+const p5 = JSON.parse(JSON.stringify(X.pl)); p5.semboller.forEach((q, i) => { q.id = 's' + i; if (K.TUR[q.t].g !== 'priz') delete q.l; }); delete p5.hatSecim; L.otomatik(p5, X.Mi, { aydEnAz: 2 }, false); T('linyelerin bir kısmı kullanıcınınsa seçim yapılmaz', !p5.hatSecim);
+const V = G.kur('v202_anahtar')[0]; T('kesişmesi olmayan planda seçim yapılmaz', !V.pl.hatSecim);
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);

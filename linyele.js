@@ -51,7 +51,7 @@
       var say0 = S.length; S = S.filter(function (q) { return typeof q.l !== 'number'; }); kat += say0 - S.length; if (!S.length) return kat; }
     var m = enBuyuk(pl), aydVar = (pl.semboller || []).some(function (q) { return g(q) === 'isik' && typeof q.l === 'number'; });
     var alt = Object.assign({}, pl, { id: (pl.id || '') + '_lin', semboller: S, cad: undefined, rotaNokta: undefined, rotaAlt: undefined });
-    K.otoLinye(alt, Mi, aydVar ? null : sec); S.forEach(function (q) { if (typeof q.l === 'number') q.l += m; delete q.lel; });
+    if (m) alt.hatSecimYok = 1; delete alt.hatSecim; K.otoLinye(alt, Mi, aydVar ? null : sec); if (!m) { if (alt.hatSecim) pl.hatSecim = alt.hatSecim; else delete pl.hatSecim; } S.forEach(function (q) { if (typeof q.l === 'number') q.l += m; delete q.lel; });
     anahtarEsle(pl, Mi, S); return S.length + kat;
   }
   // v245: linye numarası var ama hattı yok (önceki sürümde elle hat görünümünde sonradan konan anahtar böyle ayrık kalıyordu): en yakın yerden kendi linyesine bağlanır. Dönüş: bağlanan sayısı
