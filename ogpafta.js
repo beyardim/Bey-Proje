@@ -10,7 +10,9 @@
   var ICX = 22, ICY = 12, ICW = 272, ICH = 273, AX = 300, AW = 110;   // çizim alanı ve antet sütunu
   function f(n, d) { return Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d || 0, maximumFractionDigits: d || 0 }); }
   function gen(s, h) { return String(s).length * h * 0.69; }
-  function sar(s, h, w) { var o = [], c = ''; String(s).split(/\s+/).forEach(function (k) { var y = c ? c + ' ' + k : k; if (c && gen(y, h) > w) { o.push(c); c = k; } else c = y; }); if (c) o.push(c); return o; }
+  function sar(s, h, w) { var o = [], c = ''; String(s).split(/\s+/).forEach(function (k) { var y = c ? c + ' ' + k : k; if (c && gen(y, h) > w) { o.push(c); c = k; } else c = y; }); if (c) o.push(c);
+    // son satırda tek başına kalan bir iki harf ("5 t" biriminin t'si gibi) yalnız bırakılmaz: önceki satırın son kelimesi yanına iner, satır sayısı değişmez
+    var n = o.length, b = n > 1 && o[n - 1].length <= 2 ? o[n - 2].lastIndexOf(' ') : -1; if (b > 0 && gen(o[n - 2].slice(b + 1) + ' ' + o[n - 1], h) <= w) { o[n - 1] = o[n - 2].slice(b + 1) + ' ' + o[n - 1]; o[n - 2] = o[n - 2].slice(0, b); } return o; }
 
   // çizim yardımcısı: x' = ox + x·s (gerçek mm → kâğıt mm); yazı yükseklikleri her zaman kâğıt mm
   function Cz(E, ox, oy, s) {

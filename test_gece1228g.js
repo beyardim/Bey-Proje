@@ -1,0 +1,7 @@
+// gece 2026-12-28: Tesis Tek Hat açıklamalarında son harf tek başına alt satıra inmez
+process.chdir(__dirname); const TS = require('./tesis.js'), P = require('./tesispafta.js'), OP = require('./ogpafta.js');
+let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 500)); } };
+const sar = OP.ic.sar, gen = OP.ic.gen; T('Köprülü vinç 5 t', JSON.stringify(sar('Köprülü vinç 5 t', 1.45, 15)) === JSON.stringify(['Köprülü vinç', '5 t']), sar('Köprülü vinç 5 t', 1.45, 15));
+['Sirkülasyon pompası 2 A', 'Kompresör odası B', 'Hidrolik pres 40 t', 'Atölye fanı 3', 'Tek', 'a b', 'Soğutma kulesi fanı no 1'].forEach(s => [10, 12, 15, 18, 25].forEach(w => { const L = sar(s, 1.45, w), G = (() => { const o = []; let c = ''; s.split(/\s+/).forEach(k => { const y = c ? c + ' ' + k : k; if (c && gen(y, 1.45) > w) { o.push(c); c = k; } else c = y; }); if (c) o.push(c); return o; })(); T(s + ' ' + w + ': metin aynı, satır sayısı aynı, taşma yok', L.join(' ') === s && L.length === G.length && L.every((x, i) => gen(x, 1.45) <= w || !/ /.test(x)), [L, G]); }));
+const q = TS.ornek(), Y = P.takim(q, TS.hesapla(q), {}); T('örnek tesisin tek hattında tek harfli ad satırı yok', !Y.filter(f => f.tur === 'sema').some(f => f.E.some((e, i) => e.t === 'T' && e.s === 't')), 0); T('5 t birlikte', Y.some(f => f.tur === 'sema' && f.E.some(e => e.s === '5 t')));
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
