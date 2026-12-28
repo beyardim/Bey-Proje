@@ -100,3 +100,5 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - 28 Aralık 2026: "45 dk az, daha fazla iş yapabilirsin, yaklaşık 6 saat uyuyorum": gece tek işle bitmez, liste sırayla sürer.
 - 28 Aralık 2026: aydınlatma linyesi "en uzun hat duvar dibinde" sırasına girmez, en az kesildiği şeritte durur; lamba hattı üstünde atlama yayı istenmez. Pano çıkışı düzensiz, basamaklı olmaz; soldan gelen en soldaki, sağdan gelen en sağdaki boşluğa girer. Armatür odanın ortasına konur.
 - 28 Aralık 2026: bütün işler ve pano kapağı fikri onaylandı, v244 oldu. İki öneri de istendi (PDF altlık, tezgâh ve küveti plandan tanıma).
+- Priz ile armatür / anahtar asla aynı linyede olmaz (kullanıcı kararı, 28.12). `linyele.js` `sinif`, `linSinif`, `karisik`.
+- Hatta tıklanınca yalnız o hat seçilir ve kayar, linyenin öbür kolları gelmez (kullanıcı kararı, 28.12).

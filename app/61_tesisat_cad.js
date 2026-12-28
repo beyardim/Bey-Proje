@@ -103,7 +103,7 @@
       if (hy) { if (e.shiftKey) cadSecimId(hy.hat); else CAD.sec = [hy.hat.id]; CAD.panoSec = null; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpCiz(); return true; }
       if (sbSecSec(pl, w, e)) return true;   // v184: serbest çizim nesnesi seçimi
       if (CAD.sec.length || CAD.panoSec) { CAD.sec = []; CAD.panoSec = null; tpSecPanel(); }
-      if (!e.shiftKey && tpAkim() !== 'zayif') { var on = linM().hatBul(pl, tpMimari(pl), w, 6 * (window.devicePixelRatio || 1) / TPV.s); if (on != null) { CAD.otoSec = { plan: pl.id, no: on }; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpKomut('L' + on + ' seçildi · ortadaki mavi tutamacı sürükleyin'); tpCiz(); return true; } }
+      if (!e.shiftKey && tpAkim() !== 'zayif') { var on = linM().hatBul(pl, tpMimari(pl), w, 6 * (window.devicePixelRatio || 1) / TPV.s); if (on != null) { CAD.otoSec = { plan: pl.id, no: on, w: w.slice() }; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpKomut('L' + on + ' seçildi · ortadaki mavi tutamacı sürükleyin'); tpCiz(); return true; } }
       return false;
     }
     if (TPV.arac === 'cad_cizim') return cadCizimTik(pl, w, e);
