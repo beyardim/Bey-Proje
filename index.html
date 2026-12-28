@@ -14486,6 +14486,32 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   if (nd) module.exports = api; else root.TuelsanLinyeDuzen = api;
 })(typeof window !== 'undefined' ? window : this);
 
+/* Pano kapağı linye listesi ve etiketleri: hangi sigorta hangi odayı besliyor. Tesisat planındaki linyelerden çıkar; hesap yapmaz. DOM'suz; Node'da da çalışır. */
+(function (root) {
+  'use strict';
+  var nd = typeof module !== 'undefined' && module.exports;
+  function Kt() { return nd ? require('./kat.js') : root.TuelsanKat; }
+  function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
+  function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
+  function bas(s) { return kucuk(s).replace(/(^|[\s.(-])(\S)/g, function (m, a, b) { return a + b.toLocaleUpperCase('tr'); }).replace(/\bWc\b/g, 'WC').replace(/\bTv\b/g, 'TV'); }
+  // linyenin beslediği yerler: [{ no, tur: 'isik' | 'priz' | 'priz3' | 'cihaz', ne: 'Priz', oda: ['Salon', …], adet, rst }]; oda adları en çok sortisi olandan başlar
+  function linyeler(pl, Mi) {
+    var K = Kt(), D = Dz(), OM = {}, S = pl.semboller || []; if (Mi) K.odalar(Mi).forEach(function (o) { OM[o.i] = o; });
+    return K.linyeler(pl, {}, Mi).filter(function (l) { return l.tur !== 'bos'; }).map(function (l) {
+      var say = {}, ad = {}, cih = []; S.forEach(function (q) { var T = K.TUR[q.t] || {}; if (q.l !== l.no || T.g === 'anahtar' || T.g === 'zayif') return; if (T.g === 'cihaz' && cih.indexOf(T.ad) < 0) cih.push(T.ad); var i = Mi ? D.sortiOda(Mi, q) : -1, a = OM[i] ? bas(OM[i].isim) || 'Adsız mahal' : i >= 0 ? 'Adsız mahal' : l.tur === 'isik' && Mi ? 'Dış aydınlatma' : ''; if (!a) return; ad[a] = 1; say[a] = (say[a] || 0) + 1; });
+      return { no: l.no, tur: l.tur, ne: l.tur === 'isik' ? 'Aydınlatma' : l.tur === 'priz3' ? 'Trifaze priz' : cih.length ? cih.join(', ') : l.tur === 'cihaz' ? l.ac || 'Cihaz' : 'Priz', oda: Object.keys(ad).sort(function (a, b) { return say[b] - say[a] || a.localeCompare(b, 'tr'); }), adet: l.sorti, rst: l.tur === 'priz3' || l.faz === 'RST' };
+    }).sort(function (a, b) { return a.no - b.no; });
+  }
+  // etiket metni: dar etikete sığacak kısaltma. Dönüş: en çok n harflik satırlar, en çok 3 satır
+  function etiket(l, n) {
+    var K = { 'Bulaşık makinesi': 'Bulaşık', 'Çamaşır makinesi': 'Çamaşır', 'Kurutma makinesi': 'Kurutma', 'Su ısıtıcısı': 'Su ısıt.', 'Aydınlatma': 'Işık', 'Trifaze priz': '3~ priz' }, L = [K[l.ne] || l.ne], kis = function (s) { return s.replace(/ Odası/g, ' O.').replace(/Oturma/g, 'Oturma'); };
+    if (l.tur !== 'cihaz') { L.push(kis(l.oda[0] || '')); if (l.oda.length > 1) L.push(l.oda.length === 2 ? kis(l.oda[1]) : '+' + (l.oda.length - 1) + ' yer'); } else if (l.oda[0]) L.push(kis(l.oda[0]));
+    return L.filter(Boolean).slice(0, 3).map(function (s) { return s.length > n ? s.slice(0, n - 1) + '…' : s; });
+  }
+  var api = { linyeler: linyeler, etiket: etiket, bas: bas };
+  if (nd) module.exports = api; else root.TuelsanPanoKapak = api;
+})(typeof window !== 'undefined' ? window : this);
+
 </script>
 <script>
 // AutoCAD plan DXF'inden yükleme tablosu: blokları sayar, dairelere ve linyelere ayırır.
@@ -23310,6 +23336,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     h += '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Linye</th><th>Tür</th><th class="n">Sorti</th><th class="n">Güç (W)</th><th class="n" title="Panodan en uzak sortiye: gerilim düşümünde kullanılır">ΔU boyu (m)</th><th class="n" title="Linyenin toplam kablo uzunluğu (inişler ve %' + (pl.pay === '' || pl.pay == null ? 10 : pl.pay) + ' pay dahil)">Kablo (m)</th></tr></thead><tbody>' +
       L1.map(function (l) { return '<tr><td><b style="color:' + l.renk[0] + '">L' + l.no + '</b></td><td>' + esc(l.tur === 'cihaz' ? l.ac : l.tur === 'isik' ? 'Aydınlatma' : l.tur === 'priz3' ? 'Trifaze priz' : 'Priz') + '</td><td class="n">' + l.sorti + '</td><td class="n">' + (l.guc === '' ? sayi(l.sorti * 300) : sayi(l.guc)) + '</td><td class="n">' + sayi(l.Lu, 1) + '</td><td class="n">' + sayi(l.L, 1) + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
+    if (L1.some(function (l) { return l.tur !== 'bos'; })) h += '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="pkPdf" title="Hangi sigorta hangi odayı besliyor: pano kapağına yapıştırılacak liste ve kesilecek sigorta etiketleri">Pano kapağı listesi (PDF)</button></div>';
     if (uy.length) h += '<ul class="note" style="margin:8px 0 0;padding-left:18px">' + uy.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
     h += tpRotaPanel(pl, L1);
     var ZH = window.TuelsanKat.zayifHatlar(pl, tpMimari(pl), { kablo: tpZKablo() }), zuy = [];
@@ -25139,6 +25166,24 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     if ((e.key === 'k' || e.key === 'K') && TPV.arac === 'sec' && (TPV.sec != null || (TPV.secler || []).length)) { e.preventDefault(); e.stopPropagation(); karsiKoy(); return; }
     if ((e.key === 'p' || e.key === 'P') && (TPV.arac === 'cad_cizim' || TPV.arac === 'sec')) { e.preventDefault(); e.stopPropagation(); parCiz(); }
   }, true);
+  // ------------------------------------------------------------ Pano kapağı listesi (PDF): linye listesi ve kesilecek sigorta etiketleri. Veri panokapak.js'te.
+  function pkSatirlar(pl) {
+    var hd = tpHedef(pl), Rp = null, hat = []; if (hd && pl.linyeHat && S.R && S.R.aboneler && S.R.aboneler[hd.i]) { Rp = S.R.aboneler[hd.i]; if (hd.al) Rp = (Rp.altlar || [])[hd.k]; hat = hd.o.hatlar || []; }
+    return window.TuelsanPanoKapak.linyeler(pl, tpMimari(pl)).map(function (l) { var u = pl.linyeHat && pl.linyeHat[l.no], j = -1; hat.forEach(function (h, i) { if (u && h.uid === u) j = i; }); var r = Rp && j >= 0 ? (Rp.hatlar || [])[j] : null; l.sig = r && r.sigorta > 0 ? (r.egri || 'B') + r.sigorta : ''; if (r && (r.fazGirilen || r.faz) === 'RST') l.rst = true; return l; });
+  }
+  function pkPdf() {
+    if (!window.jspdf || !window.jspdf.jsPDF) { toast('PDF kitaplığı yüklenemedi'); return; }
+    var pl = tpPlan(), L = pl ? pkSatirlar(pl) : []; if (!L.length) { toast('Planda linye yok'); return; }
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: 'a4' }), pano = [tpPanoAd(pl), tpAboneAd(pl)].filter(Boolean).join(' · '), eks = L.some(function (l) { return !l.sig; });
+    doc.addFileToVFS('TS.ttf', FONT_REG); doc.addFont('TS.ttf', 'TS', 'normal'); doc.addFileToVFS('TSB.ttf', FONT_BOLD); doc.addFont('TSB.ttf', 'TS', 'bold');
+    var baslik = function () { doc.setTextColor(20); doc.setFont('TS', 'bold'); doc.setFontSize(14); doc.text('PANO LİNYE LİSTESİ', 15, 18); doc.setFontSize(11); doc.text(pano, 195, 18, { align: 'right' }); };
+    baslik(); doc.autoTable({ startY: 23, head: [['Linye', 'Sigorta', 'Ne besliyor', 'Nerede']], body: L.map(function (l) { return ['L' + l.no, l.sig || '', l.ne + (l.tur !== 'cihaz' && l.adet ? ' (' + l.adet + ')' : ''), l.oda.join(', ')]; }), theme: 'grid', styles: { font: 'TS', fontSize: 11, cellPadding: 1.8, lineColor: [150, 150, 150], lineWidth: 0.15, textColor: [20, 25, 35] }, headStyles: { font: 'TS', fontStyle: 'bold', fillColor: [235, 238, 243], textColor: 20 }, columnStyles: { 0: { cellWidth: 18, fontStyle: 'bold' }, 1: { cellWidth: 22 }, 2: { cellWidth: 56 } }, margin: { left: 15, right: 15 } });
+    var y = doc.lastAutoTable.finalY + 6; doc.setFont('TS', 'normal'); doc.setFontSize(9); if (eks) { doc.text('Sigorta sütunu, plan yükleme tablosuna aktarılınca dolar.', 15, y); y += 7; }
+    // etiketler gerçek ölçüde: tek kutup 18 mm (bir modül), üç kutup 54 mm
+    var H = 16, x = 15; if (y + 10 + H > 285) { doc.addPage(); baslik(); y = 28; } doc.setFont('TS', 'bold'); doc.setFontSize(10.5); doc.text('Sigorta etiketleri (kesmek için, %100 ölçekte yazdırın)', 15, y + 2); y += 6;
+    L.forEach(function (l) { var w = l.rst ? 54 : 18; if (x + w > 195.1) { x = 15; y += H + 3; } if (y + H > 287) { doc.addPage(); baslik(); y = 28; x = 15; } doc.setDrawColor(120); doc.setLineWidth(0.15); doc.rect(x, y, w, H); doc.setFont('TS', 'bold'); doc.setFontSize(10); doc.text('L' + l.no, x + w / 2, y + 4.4, { align: 'center' }); doc.setFont('TS', 'normal'); var T = window.TuelsanPanoKapak.etiket(l, l.rst ? 34 : 14); T.forEach(function (s, i) { var f = 7; doc.setFontSize(f); while (f > 5 && doc.getTextWidth(s) > w - 1.2) { f -= 0.25; doc.setFontSize(f); } doc.text(s, x + w / 2, y + 7.8 + i * 3, { align: 'center' }); }); x += w; });
+    dosyaKaydet(dosyaAdi('pdf').replace(/\.pdf$/, '') + '_Pano_Linye_Listesi_' + tpPanoAd(pl).replace(/[^\wğüşöçıİĞÜŞÖÇ-]+/g, '_') + '.pdf', doc.output('arraybuffer')); toast('Pano linye listesi hazır');
+  }
   // ------------------------------------------------------------ ÇATI GES sekmesi
   function gesAktif() { return !!(S.P && S.P.ges && S.P.ges.aktif === 'Evet'); }
   function gesG() { return window.TuelsanGes.gesHesap(S.P, S.R); }
@@ -28622,6 +28667,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       case 'tpDuzelt': { var pd = tpPlan(); if (!pd) return; geriIzle(); var Td = tpTemiz(pd); Td.duzelt = Object.assign({}, Td.duzelt || {}); Td.duzelt[b.dataset.k] = b.dataset.v; tpTemizDegisti(); toast('Düzeltme uygulandı'); return; }
       case 'tpDuzeltSifirla': { var pz = tpPlan(); if (!pz || !pz.temiz) return; geriIzle(); delete pz.temiz.duzelt; tpTemizDegisti(); toast('Elle düzeltmeler kaldırıldı'); return; }
       case 'tpSorunGit': { document.body.classList.remove('tp-altacik'); TPV.anGoster = true; TPV.sorunGit = TPV.odak = [+b.dataset.x, +b.dataset.y]; render(); var cv2 = document.getElementById('tpTuval'); if (cv2) cv2.scrollIntoView({ block: 'center' }); return; }
+      case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'parCiz': case 'hatDuzen': case 'linBoya': case 'linBoyaSec': case 'cogalt': case 'cogBirak': case 'karsiKoy': case 'simHizala': case 'armOrtala': case 'armOrtaAyar': ldAct(act, b); return;   // v239
       case 'linMod': case 'linGoster': case 'linBitir': case 'linTemizle': case 'linSecim': case 'linYine': linAct(act, b); return;   // v233

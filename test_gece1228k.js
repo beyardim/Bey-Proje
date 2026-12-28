@@ -1,0 +1,8 @@
+// gece 2026-12-28 (fikir): pano kapağı linye listesi (panokapak.js)
+process.chdir(__dirname); const P = require('./panokapak.js'), K = require('./kat.js'), D = require('./tesisat_duzen.js'), pc = require('./gece/plan_ciz.js');
+let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 600)); } };
+['kitap_sekil_2_17', 'villa_adli', 'v202_anahtar'].forEach(f => { const x = pc.kur(f)[0], s0 = JSON.stringify(x.pl.semboller), L = P.linyeler(x.pl, x.Mi), O = {}; K.odalar(x.Mi).forEach(o => { O[o.i] = P.bas(o.isim); }); T(f + ': her linye bir satır, sıralı', L.length === x.L.filter(l => l.tur !== 'bos').length && L.every((l, i) => !i || l.no > L[i - 1].no), L);
+  T(f + ': odalar planla aynı', L.every(l => { const v = new Set(x.pl.semboller.filter(q => q.l === l.no && !/anahtar|zayif/.test(K.TUR[q.t].g)).map(q => O[D.sortiOda(x.Mi, q)]).filter(Boolean)); return [...v].every(a => l.oda.includes(a)) && l.oda.every(a => v.has(a) || a === 'Dış aydınlatma'); }), L); T(f + ': plan değişmedi', JSON.stringify(x.pl.semboller) === s0);
+  T(f + ': etiket en çok 3 satır, 14 harf', L.every(l => { const e = P.etiket(l, 14); return e.length >= 1 && e.length <= 3 && e.every(s => s.length <= 14); }), L.map(l => P.etiket(l, 14))); if (f === 'villa_adli') T('fırın linyesi mutfakta', L.some(l => l.ne === 'Fırın' && l.oda.join() === 'Mutfak'), L); });
+T('ad yazımı', P.bas('YATAK ODASI') === 'Yatak Odası' && P.bas('WC') === 'WC' && P.bas('ÇIKIŞ HOLÜ') === 'Çıkış Holü', [P.bas('YATAK ODASI'), P.bas('ÇIKIŞ HOLÜ')]); T('boş plan', P.linyeler({ semboller: [] }, null).length === 0);
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
