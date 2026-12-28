@@ -78,6 +78,8 @@
     // --- v245 (kullanıcı kararı): 9 armatüre kadar tek aydınlatma linyesi
     var fzA = Ln().aydFazla(pl, opt.sec); if (fzA) { var qA = S.filter(function (q) { return g(q) === 'isik' && typeof q.l === 'number'; })[0]; ek(null, 'aydlinye', 'öneri', fzA.n + ' armatür ' + fzA.var + ' linyeye bölünmüş, ' + fzA.gerek + ' linye yeter', qA.x, qA.y, { duzelt: 'aydtopla' }); }
 
+    Ln().karisik(pl).forEach(function (q) { ek(OM[O.length ? D.sortiOda(Mi, q) : -1], 'karisik', 'eksik', adS(q) + ' L' + q.l + ' linyesinde başka sortilerle birlikte, ayrı linye olmalı', q.x, q.y, { hedef: S.indexOf(q), duzelt: 'bagla' }); });
+
     // --- linye numarası atlıyor
     var nos = L.map(function (l) { return l.no; }).sort(function (a, b) { return a - b; }), atl = []; if (nos.length) { for (var n = opt.tekPlan ? 1 : nos[0]; n < nos[nos.length - 1]; n++) if (nos.indexOf(n) < 0) atl.push(n); if (atl.length) { var q0 = S.filter(function (z) { return z.l === nos[nos.length - 1]; })[0]; ek(null, 'numara', 'eksik', 'Linye numarası atlıyor: ' + atl.slice(0, 8).join(', ') + ' yok', pl.pano ? pl.pano.x : q0.x, pl.pano ? pl.pano.y : q0.y, { duzelt: 'numara' }); } }
 

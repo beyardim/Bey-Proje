@@ -64,6 +64,11 @@
   }
   function panosuz(pl, no) { return !!pl.pano && !Cd().linyeOlcu(pl, no).panoBagli; }
   function kopukBagla(pl, Mi, sec) { var n0 = kopukSem(pl).length; if (!n0) return 0; onar(pl, Mi, sec); return Math.max(0, n0 - kopukSem(pl).length); }
+  // v248: başka sortiyle aynı linyede kalmış cihazlar (fırın, bulaşık, çamaşır … tek başına linye ister)
+  function karisik(pl) { var L = {}; (pl.semboller || []).forEach(function (q) { if (linyelenir(q) && typeof q.l === 'number') (L[q.l] = L[q.l] || []).push(q); }); var o = []; Object.keys(L).forEach(function (n) { var c = L[n].filter(function (q) { return g(q) === 'cihaz'; }); if (!c.length || L[n].length < 2) return; o = o.concat(c.length === L[n].length ? c.slice(1) : c); }); return o; }
+  function cihazAyir(pl, Mi) {
+    var A = karisik(pl); A.forEach(function (q) { var eski = q.l, elle = manuelMi(pl, eski), no = enBuyuk(pl) + 1; if (pl.cad && pl.cad.baglar) pl.cad.baglar = pl.cad.baglar.filter(function (b) { return !(b.hedef.tip === 'sembol' && b.hedef.id === q.id); }); q.l = no; delete q.lel; if (elle) { ucKis(pl); elleCevir(pl, Mi, no); } }); return A.length;
+  }
   // çizili lamba hatlarından anahtar ↔ armatür eşleri: hatlar yeniden çekilince de aynı kalır
   function esKaydet(pl) {
     var S = pl.semboller || [], sem = {}, H = ((pl.cad || {}).hatlar || []).filter(function (h) { return h.lamba && h.linye; }); S.forEach(function (q) { if (q.id) sem[q.id] = q; });
@@ -310,11 +315,11 @@
     dal.forEach(function (w) { var en = null; P2.forEach(function (s) { if (s.d) return; var y = C.segYakin(s.a, s.b, w.cik); if (!en || y.d < en.d - 1e-6) en = y; }); if (!en) return; var p = en.p, m = w.nor && Math.abs(w.nor[1]) > 0.9 ? [w.p[0], p[1]] : [p[0], w.p[1]]; if (!w.nor && Math.abs(p[0] - w.p[0]) > 0.004 && Math.abs(p[1] - w.p[1]) > 0.004) m = [w.p[0], p[1]]; P2.push({ a: p, b: m }); P2.push({ a: m, b: w.p }); });
     return { parca: P2, W: W, izle: izle, ceza: ceza };
   }
-  // v245 (kullanıcı kararı): çizilen hat bir prizin ya da cihazın ayağını kesiyorsa oraya tıklanmamış olsa da sembol hatta bağlanır (bağlantıda kırmızı nokta çıkar).
-  // Başka hatta bağlı sembole dokunulmaz.
+  // v245 (kullanıcı kararı): çizilen hat linyesiz bir prizin ayağını kesiyorsa oraya tıklanmamış olsa da priz hatta bağlanır (bağlantıda kırmızı nokta çıkar).
+  // v248: linyesi olan prize ve cihaza (fırın, bulaşık … ayrı linye ister) dokunulmaz; bulaşık makinesi üstünden geçen priz linyesine karışıyordu.
   function kesilen(pl, ham) {
     var C = Cd(), out = [ham[0]]; for (var i = 1; i < ham.length; i++) { var a = ham[i - 1], b = ham[i], K = [];
-      (pl.semboller || []).forEach(function (q) { var n = nrm(q); if (!n || !q.id || !/^(priz|priz3|cihaz)$/.test(g(q)) || !linyelenir(q) || bagliMi(pl, q) || ham.some(function (p) { return dist(p, [q.x, q.y]) < 0.3; })) return; var s1 = [q.x - n[0] * 0.05, q.y - n[1] * 0.05], s2 = [q.x + n[0] * 0.2, q.y + n[1] * 0.2], y = C.segKesis(a, b, s1, s2); if (y || C.segYakin(a, b, [q.x, q.y]).d < 0.03) K.push({ q: q, u: C.segYakin(a, b, [q.x, q.y]).t }); });
+      (pl.semboller || []).forEach(function (q) { var n = nrm(q); if (!n || !q.id || !/^priz3?$/.test(g(q)) || typeof q.l === 'number' || !linyelenir(q) || bagliMi(pl, q) || ham.some(function (p) { return dist(p, [q.x, q.y]) < 0.3; })) return; var s1 = [q.x - n[0] * 0.05, q.y - n[1] * 0.05], s2 = [q.x + n[0] * 0.2, q.y + n[1] * 0.2], y = C.segKesis(a, b, s1, s2); if (y || C.segYakin(a, b, [q.x, q.y]).d < 0.03) K.push({ q: q, u: C.segYakin(a, b, [q.x, q.y]).t }); });
       K.sort(function (x, y) { return x.u - y.u; }).forEach(function (k) { out.push([k.q.x, k.q.y]); }); out.push(b); }
     return out;
   }
@@ -412,6 +417,6 @@
   // imlece en yakın linye (otomatik ya da elle)
   function hatBul(pl, Mi, p, tol) { var C = Cd(), en = null; cizgiler(pl, Mi, null).forEach(function (s) { if (s.no == null) return; var y = C.segYakin(s.a, s.b, p); if (y.d <= tol && (!en || y.d < en.d)) en = { d: y.d, no: s.no }; }); return en ? en.no : null; }
 
-  var api = { kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
+  var api = { kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
   if (nd) module.exports = api; else root.TuelsanLinye = api;
 })(typeof window !== 'undefined' ? window : this);

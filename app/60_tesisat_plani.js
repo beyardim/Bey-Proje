@@ -733,7 +733,8 @@
     TPV.sec = null; CAD.panoSec = null; tpSecAracYenile(); tpSecPanel(); tpKomut(TPV.secler.length + ' sembol, ' + nh + ' hat seçildi' + (TPV.secler.length + nh ? ' · Delete: sil · Esc: bırak' : '')); tpCiz();
   }
   function pncrBitir() { pncrSec(false); }
-  function tpDegisti() { pncrOtoSil(); tpZayifYenile(); kaydetPlanla(); tpCiz(); tpYan(); tpSecPanel(); linTazele(); }
+  function tpDegisti() { pncrOtoSil(); var pL = tpPlan(); if (pL && pL.cad && pL.stil === 'proje' && tpAkim() !== 'zayif') try { if (pL.cad.hatlar.some(function (h) { return h.lamba && h.linye && h.linye.kitap; })) ldM().lampKir(pL, tpMimari(pL)); } catch (e) { console.error(e); }   // v248: lamba hattı her değişiklikte anahtar sapının ucundan çıkar, demeti kesmez
+    tpZayifYenile(); kaydetPlanla(); tpCiz(); tpYan(); tpSecPanel(); linTazele(); }
   // v155: çoklu seçim araçları (Shift + tıkla / Shift + sürükle ile seçilir)
   function tpSecAracYenile() {
     var el = $('#tpSecArac'); if (!el) return; var n = (TPV.secler || []).length, nh = (TPV.pncrOto || []).length; if (!n && nh) { el.innerHTML = '<span class="note" style="margin-right:6px">' + (nh + CAD.sec.length) + ' hat seçili</span><button type="button" class="btn sm dan" data-act="tpSecSil">Sil</button><button type="button" class="btn sm ikincil" data-act="tpSecBirak">Seçimi bırak</button>'; return; }

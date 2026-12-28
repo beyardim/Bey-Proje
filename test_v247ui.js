@@ -1,4 +1,4 @@
-// v247 ekran: "Hattan ayrık" düğmesi (gerçek tık)
+// v247, v248 ekran: "Hattan ayrık" düğmesi (gerçek tık)
 let pw; try { pw = require('playwright'); } catch (e) { console.log('playwright yok, atlandı'); process.exit(0); }
 process.chdir(__dirname); process.env.LC_ALL = process.env.LANG = 'C.UTF-8'; const fs = require('fs'), Q = process.env.BEY_SHOT || '/tmp/v247_';
 (async () => {
