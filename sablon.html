@@ -406,6 +406,11 @@ body[data-agb="1"] nav.tabs button:is([data-tab="proje"], [data-tab="aboneler"],
 .tp-an > div b { font-size: 14px } .tp-an > div span { font-size: 12px; opacity: .75 }
 .tp-an > div.uyar { border-color: #e8a33d; background: rgba(232,163,61,.08) }
 .foy .btn[data-act=pdfArac][aria-pressed=true] { background: var(--accent-soft); border-color: var(--focus); font-weight: 600 }
+.tp-aktar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-height: 32px; margin: 0 0 6px; font-size: 13px }
+.tp-aktar:empty { display: none }
+body.tp-tam .tp-aktar { position: absolute; right: 14px; bottom: 96px; z-index: 6; margin: 0; min-height: 0; max-width: min(620px, calc(100vw - 28px)); background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 5px 9px; pointer-events: none }
+body.tp-tam .tp-aktar button { pointer-events: auto }
+@media (max-width: 640px) { body.tp-tam .tp-aktar { bottom: 70px; font-size: 12px } }
 .pdf-tuval { display: block; width: 100%; height: auto; border: 1px solid var(--line, #c9ced6); border-radius: 8px; background: #fff; cursor: crosshair; touch-action: none }
 .tp-katman { display: flex; flex-wrap: wrap; gap: 6px 16px; max-height: 180px; overflow: auto; font-size: 13px }
 .agb-arac { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }

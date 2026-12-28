@@ -803,7 +803,9 @@
       case 'tpHizala': { var plh = tpPlan(); if (plh) { if (!tpMimari(plh)) { toast('Hizalama için mimari plan gerekli'); return; } geriIzle(); var nh = 0; plh.semboller.forEach(function (q) { if (tpYasla(plh, q)) nh++; }); if (plh.pano) tpYasla(plh, plh.pano); tpDegisti(); toast(nh + ' sembol duvara hizalandı'); } return; }
       case 'tpSecSil': { var pl1 = tpPlan(); if (pl1 && TPV.sec != null) { geriIzle(); tpSembolSil(pl1, TPV.sec); TPV.sec = null; tpDegisti(); } return; }
       case 'tpAktar': tpAktar(); return;
-      case 'tpOtoAktar': { var plo = tpPlan(); if (!plo) return; if (b.checked) plo.otoAktar = true; else delete plo.otoAktar; kaydetPlanla(); tpYan(); toast(b.checked ? 'Otomatik aktarım açık' : 'Otomatik aktarım kapalı'); return; }
+      case 'tpAktarHemen': tpAktarHemen(); return;
+      case 'tpTabloAc': { var pT = tpPlan(), hT = pT && tpHedef(pT); if (document.body.classList.contains('tp-tam')) { var tT = $('[data-act=tamEkran]'); if (tT) tT.click(); } if (hT) S.abSec = hT.i; alanaGit('aboneler', ''); return; }
+      case 'tpOtoAktar': { var plo = tpPlan(); if (!plo) return; if (b.checked) plo.otoAktar = true; else plo.otoAktar = false; kaydetPlanla(); tpYan(); toast(b.checked ? 'Otomatik aktarım açık' : 'Otomatik aktarım kapalı'); return; }
       case 'tpPdf': if (!linPaftaSor('tpPdf')) return; try { tpPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;
       case 'tpDxf': if (!linPaftaSor('tpDxf')) return; try { tpDxf(); } catch (er) { console.error(er); toast('DXF oluşturulamadı'); } return;
       case 'gesPdf': try { gesPdf(); } catch (er) { console.error(er); toast('PDF oluşturulamadı'); } return;

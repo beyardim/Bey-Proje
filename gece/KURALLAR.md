@@ -59,6 +59,8 @@ Uygun fikir yoksa hiçbir şey eklenmez, bu da geçerli bir sonuçtur. Bulunanla
 - Semboller MEGEP "Elektrik Tesisat Projeleri" kitabındaki gibidir.
 - 9 armatüre kadar tek aydınlatma linyesi; konutta en az iki. Her armatüre ayrı linye açılmaz (28 Aralık 2026).
 - Aynı linyenin hatları birleşince, lamba hattı linyeye değince ve hat prizin ayağından geçince kırmızı nokta. Ayrı linyelerin kesişmesinde nokta yok.
+- Anahtar priz gibi çizilir: kendi hattında nokta, kırmızı sap; sapta kemer yok.
+- Çizim yükleme tablosuna ve icmale kendiliğinden geçer; elle girilmiş tablo sorulmadan ezilmez.
 - Anahtar ya da priz numara alıp hatsız (ayrık) kalmaz.
 
 ## 4. Tesis Tek Hat
