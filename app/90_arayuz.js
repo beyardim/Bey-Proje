@@ -769,6 +769,7 @@
       case 'okGit': okGit(+b.dataset.i); return;
       case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
+      case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'parCiz': case 'hatDuzen': case 'linBoya': case 'linBoyaSec': case 'cogalt': case 'cogBirak': case 'karsiKoy': case 'simHizala': case 'armOrtala': case 'armOrtaAyar': ldAct(act, b); return;   // v239
       case 'linMod': case 'linGoster': case 'linBitir': case 'linTemizle': case 'linSecim': case 'linYine': linAct(act, b); return;   // v233

@@ -863,6 +863,7 @@
     h += '<div class="scroll" style="margin-top:10px"><table><thead><tr><th>Linye</th><th>Tür</th><th class="n">Sorti</th><th class="n">Güç (W)</th><th class="n" title="Panodan en uzak sortiye: gerilim düşümünde kullanılır">ΔU boyu (m)</th><th class="n" title="Linyenin toplam kablo uzunluğu (inişler ve %' + (pl.pay === '' || pl.pay == null ? 10 : pl.pay) + ' pay dahil)">Kablo (m)</th></tr></thead><tbody>' +
       L1.map(function (l) { return '<tr><td><b style="color:' + l.renk[0] + '">L' + l.no + '</b></td><td>' + esc(l.tur === 'cihaz' ? l.ac : l.tur === 'isik' ? 'Aydınlatma' : l.tur === 'priz3' ? 'Trifaze priz' : 'Priz') + '</td><td class="n">' + l.sorti + '</td><td class="n">' + (l.guc === '' ? sayi(l.sorti * 300) : sayi(l.guc)) + '</td><td class="n">' + sayi(l.Lu, 1) + '</td><td class="n">' + sayi(l.L, 1) + '</td></tr>'; }).join('') +
       '</tbody></table></div>';
+    if (L1.some(function (l) { return l.tur !== 'bos'; })) h += '<div class="row" style="margin-top:8px"><button type="button" class="btn sm" data-act="pkPdf" title="Hangi sigorta hangi odayı besliyor: pano kapağına yapıştırılacak liste ve kesilecek sigorta etiketleri">Pano kapağı listesi (PDF)</button></div>';
     if (uy.length) h += '<ul class="note" style="margin:8px 0 0;padding-left:18px">' + uy.map(function (u) { return '<li>' + esc(u) + '</li>'; }).join('') + '</ul>';
     h += tpRotaPanel(pl, L1);
     var ZH = window.TuelsanKat.zayifHatlar(pl, tpMimari(pl), { kablo: tpZKablo() }), zuy = [];
