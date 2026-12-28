@@ -634,15 +634,16 @@
     opt = opt || {}; var c = pl.cad; if (!c) return;
     // kısa uçlar önceden bulunur: çizilmez, üstünden geçen hatta atlama yayı da konmaz
     GZ = {}; if (opt.kitapPj) (c.hatlar || []).forEach(function (h) { var kt = h.linye && opt.kitapNo[h.linye.no];
-      var gz = {}; if (kt) (c.baglar || []).forEach(function (b) { if (b.hat !== h.id || b.hedef.tip !== 'sembol') return; var q = sembolBul(pl, b.hedef.id); if (!q || q.r == null) return; var ra = q.r * Math.PI / 180, on = [Math.cos(ra), Math.sin(ra)];
-        // yalnız önden inen uç gizlenir; hat buradan arkadaki sembole sürüyorsa (arka arkaya priz) hepsi çizilir
-        var arkaV = c.hatlar.some(function (x) { return !x.lamba && x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { return dist(p, [q.x, q.y]) < 0.03 && [m - 1, m + 1].some(function (j) { var z = x.pts[j]; return z && (z[0] - q.x) * on[0] + (z[1] - q.y) * on[1] < -0.01; }); }); }); if (arkaV) return;
-        [b.k, b.k + 1].forEach(function (j) { if (j > 0 && j < h.pts.length && (dist(h.pts[j - 1], h.pts[j]) <= 0.125 || opt.kitapOfs && opt.kitapOfs[q.id] && Math.abs(dist(h.pts[j - 1], h.pts[j]) - Math.hypot(opt.kitapOfs[q.id][0], opt.kitapOfs[q.id][1])) < 0.005)) gz[j] = 1; }); });
+      // v251: yalnız duvar ile sembolün kendi hattı arasında, sembolün önündeki dik parça gizlenir (orada kırmızı sap var). Hat duvarın arkasına da geçiyorsa (sırt sırta priz, duvarın öbür yanındaki cihaz) hepsi çizilir, arada boşluk kalmaz
+      var gz = {}; if (kt && !h.lamba) (pl.semboller || []).forEach(function (q) { if (q.l !== h.linye.no || q.r == null || !q.id) return; var ra = q.r * Math.PI / 180, on = [Math.cos(ra), Math.sin(ra)], v0 = opt.kitapOfs && opt.kitapOfs[q.id] ? Math.hypot(opt.kitapOfs[q.id][0], opt.kitapOfs[q.id][1]) : 0; if (!(v0 > 0.004)) return;
+        var yer = function (p) { var dx = p[0] - q.x, dy = p[1] - q.y; return { v: dx * on[0] + dy * on[1], u: Math.abs(-dx * on[1] + dy * on[0]) }; };
+        if (c.hatlar.some(function (x) { return !x.lamba && x.linye && x.linye.no === h.linye.no && x.pts.some(function (p, m) { if (!m) return false; var a = yer(x.pts[m - 1]), b = yer(p); return a.u < 0.04 && b.u < 0.04 && Math.min(a.v, b.v) < -0.02 && Math.max(a.v, b.v) > -0.03 || Math.abs(a.v) < 0.02 && Math.abs(b.v) < 0.02 && Math.min(a.u, b.u) < 0.01 && Math.max(a.u, b.u) > 0.04; }); })) return;
+        for (var j = 1; j < h.pts.length; j++) { var a = yer(h.pts[j - 1]), b = yer(h.pts[j]); if (a.u < 0.03 && b.u < 0.03 && Math.abs(a.v - b.v) > 0.004 && Math.min(a.v, b.v) > -0.015) { if (Math.max(a.v, b.v) < v0 + 0.008) gz[j] = 1; else if (Math.min(a.v, b.v) < v0 - 0.008) { var kp = [q.x + on[0] * v0, q.y + on[1] * v0]; (gz.kes = gz.kes || {})[j] = a.v < b.v ? [kp, h.pts[j]] : [h.pts[j - 1], kp]; } } } });   // gövdenin ötesinden gelen kol sembolün hattında biter, duvara kadar uzamaz
       // v246 (kullanıcı kararı): anahtar da priz gibi: lamba hattının anahtar sapı üstündeki parçası çizilmez (orada kırmızı sap var), öbür linyeler sapın üstünden yaysız düz geçer
       if (kt && h.lamba && h.pts.length > 2) [[0, 1, 1], [h.pts.length - 1, h.pts.length - 2, h.pts.length - 1]].forEach(function (u) { var a = h.pts[u[0]], b = h.pts[u[1]]; if ((pl.semboller || []).some(function (q) { if (q.r == null || !/^(anahtar|komutator|vaviyen)/.test(q.t)) return false; var ra = q.r * Math.PI / 180, n = [Math.cos(ra), Math.sin(ra)]; return [a, b].every(function (p) { var dx = p[0] - q.x, dy = p[1] - q.y, v = dx * n[0] + dy * n[1]; return Math.abs(-dx * n[1] + dy * n[0]) < 0.012 && v > -0.02 && v < 0.95; }); })) gz[u[2]] = 1; });
       GZ[h.id] = gz; });
     (c.hatlar || []).forEach(function (h) {
-      var kt = opt.kitapPj && h.linye && opt.kitapNo[h.linye.no] ? (h.linye.tur === 'isik' ? 'isik' : h.linye.tur === 'cihaz' ? 'ozel' : 'priz') : null;   // v233: çizerek bağlanan linye pafta görünümünde otomatik linyeyle aynı
+      var kt = opt.kitapPj && h.linye && opt.kitapNo[h.linye.no] ? (function (t) { return t === 'isik' ? 'isik' : t === 'cihaz' ? 'ozel' : 'priz'; })(opt.kitapTur && opt.kitapTur[h.linye.no] || h.linye.tur) : null;   // v233: çizerek bağlanan linye pafta görünümünde otomatik linyeyle aynı
       if (opt.yalnizNo && !(h.linye && opt.yalnizNo[h.linye.no])) return;
       var r = kt && !h.linye.renk ? opt.kitapPj.renk[kt] : hatRenk(pl, h), dk = h.katman || (kt ? opt.kitapPj.katman[kt] : KATMAN.linye);
       var hi = c.hatlar.indexOf(h);
@@ -650,7 +651,7 @@
       var gz = GZ[h.id] || {};
       var hP = h.pts; if (kt && h.lamba && opt.kitapOfs) hP = h.pts.map(function (p, k) { var b = baglantiBul(pl, h.id, k), o = b && opt.kitapOfs[b.hedef.id], q; if (!o) (pl.semboller || []).some(function (w) { if (opt.kitapOfs[w.id] && Math.hypot(w.x - p[0], w.y - p[1]) < 0.005) { o = opt.kitapOfs[w.id]; return true; } return false; }); return o ? [p[0] + o[0], p[1] + o[1]] : p; });
       for (var i = 1; i < h.pts.length; i++) { if (gz[i]) continue; if (belParca(h) === i && belE(E, hP[i - 1], hP[i], h.bel, Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, c: r[0], ci: r[1], cad: h.id }, kt ? { ince: true } : null))) continue; if (hP !== h.pts) { E.push({ t: 'L', k: 'TP_LINYE', dk: dk, x1: hP[i - 1][0], y1: hP[i - 1][1], x2: hP[i][0], y2: hP[i][1], c: r[0], ci: r[1], cad: h.id, ince: true }); continue; }
-        var zincir = c.ayar && c.ayar.sicrama === false ? [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3);
+        var zincir = c.ayar && c.ayar.sicrama === false ? gz.kes && gz.kes[i] || [h.pts[i - 1], h.pts[i]] : sicramaZinciri(pl, hi, i - 1, sz * 0.3, gz.kes && gz.kes[i]);
         for (var zi = 1; zi < zincir.length; zi++) E.push(Object.assign({ t: 'L', k: 'TP_LINYE', dk: dk, x1: zincir[zi - 1][0], y1: zincir[zi - 1][1], x2: zincir[zi][0], y2: zincir[zi][1], c: r[0], ci: r[1], cad: h.id }, kt ? (h.lamba ? { ince: true } : { lw: opt.kitapLw }) : null));
       }
       if (h.linye && !kt && opt.etiket !== false && !opt.hizli) { var yk = enUzunParca(h.pts), ml = [(yk[0][0] + yk[1][0]) / 2, (yk[0][1] + yk[1][1]) / 2], yatay = Math.abs(yk[1][1] - yk[0][1]) <= Math.abs(yk[1][0] - yk[0][0]);
@@ -768,10 +769,10 @@
     return o;
   }
   // --- 8) sıçrama: ekranda / çıktıda, daha sonra çizilen hat önceki hattı kesen yerde küçük yayla atlar (elektriksel bağlantı yok)
-  function sicramaZinciri(pl, hi, si, r) {
-    var H = pl.cad.hatlar, h = H[hi], a = h.pts[si], b = h.pts[si + 1], L = dist(a, b), kes = [];
+  function sicramaZinciri(pl, hi, si, r, ab) {   // ab: parçanın çizilen kısmı (verilmezse tamamı)
+    var H = pl.cad.hatlar, h = H[hi], a = ab ? ab[0] : h.pts[si], b = ab ? ab[1] : h.pts[si + 1], L = dist(a, b), kes = [];
     if (!(r > 0) || L < 4 * r) return [a, b];
-    for (var j = 0; j < hi; j++) { var o = H[j]; if (!o) continue; if (o.linye && h.linye && o.linye.no === h.linye.no) continue; var oB = belParca(o), oP = oB ? gorPts(o) : o.pts; for (var m = 1; m < oP.length; m++) { if (!oB && GZ[o.id] && GZ[o.id][m]) continue; var k = segKesis(a, b, oP[m - 1], oP[m]); if (!k) continue;   // v248: yay yapılmış lamba hattında kesişme kirişte değil yayda aranır
+    for (var j = 0; j < hi; j++) { var o = H[j]; if (!o) continue; if (o.linye && h.linye && o.linye.no === h.linye.no) continue; var oB = belParca(o), oP = oB ? gorPts(o) : o.pts; for (var m = 1; m < oP.length; m++) { if (!oB && GZ[o.id] && GZ[o.id][m]) continue; var oK = !oB && GZ[o.id] && GZ[o.id].kes && GZ[o.id].kes[m], k = segKesis(a, b, oK ? oK[0] : oP[m - 1], oK ? oK[1] : oP[m]); if (!k) continue;   // v248: yay yapılmış lamba hattında kesişme kirişte değil yayda aranır
      
       var t = dist(a, k.p) / L; if (t * L < 2 * r || (1 - t) * L < 2 * r) continue; if (dist(k.p, oP[m - 1]) < 1e-6 || dist(k.p, oP[m]) < 1e-6) continue; if (!oB && dugumBul(pl, o.id, m - 1) || dugumBul(pl, h.id, si)) continue; kes.push({ t: t * L, p: k.p }); } }
     if (!kes.length) return [a, b]; kes.sort(function (x, y) { return x.t - y.t; });

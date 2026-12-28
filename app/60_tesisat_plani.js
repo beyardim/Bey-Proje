@@ -733,7 +733,7 @@
     TPV.sec = null; CAD.panoSec = null; tpSecAracYenile(); tpSecPanel(); tpKomut(TPV.secler.length + ' sembol, ' + nh + ' hat seçildi' + (TPV.secler.length + nh ? ' · Delete: sil · Esc: bırak' : '')); tpCiz();
   }
   function pncrBitir() { pncrSec(false); }
-  function tpDegisti() { pncrOtoSil(); var pL = tpPlan(); if (pL && pL.cad && pL.stil === 'proje' && tpAkim() !== 'zayif') try { if (pL.cad.hatlar.some(function (h) { return h.lamba && h.linye && h.linye.kitap; })) ldM().lampKir(pL, tpMimari(pL)); } catch (e) { console.error(e); }   // v248: lamba hattı her değişiklikte anahtar sapının ucundan çıkar, demeti kesmez
+  function tpDegisti() { pncrOtoSil(); var pL = tpPlan(); if (pL && pL.cad && pL.stil === 'proje' && tpAkim() !== 'zayif') try { if (!CAD.surukle) linM().toparla(pL, tpMimari(pL)); if (pL.cad.hatlar.some(function (h) { return h.lamba && h.linye && h.linye.kitap; })) ldM().lampKir(pL, tpMimari(pL)); } catch (e) { console.error(e); }   // v248: lamba hattı her değişiklikte anahtar sapının ucundan çıkar, demeti kesmez
     tpZayifYenile(); kaydetPlanla(); tpCiz(); tpYan(); tpSecPanel(); linTazele(); }
   // v155: çoklu seçim araçları (Shift + tıkla / Shift + sürükle ile seçilir)
   function tpSecAracYenile() {

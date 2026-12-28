@@ -211,7 +211,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     if (en.eski) { var O2 = kop(O); if (panoSirala(O2, Mi).degisen) en = { p: O2, k: kusur(O2, Mi), yeni: false }; }
     var is = kop(en.p); if (isikSira(is, Mi)) { var ki = kusur(is, Mi); en = { p: is, k: ki, yeni: en.yeni }; }
     var lk = kop(en.p), ln = lampKir(lk, Mi); if (ln) en = { p: lk, k: kusur(lk, Mi), yeni: en.yeni };
-    if (en.eski) return { ok: true, degisen: 0, once: kO, sonra: kO, yeni: false }; var sec = en.p, iz = function (p, n) { return JSON.stringify(p.cad.hatlar.filter(function (h) { return h.linye && h.linye.no === n; }).map(function (h) { return h.pts; })); }, no = {}; [O, sec].forEach(function (p) { p.cad.hatlar.forEach(function (h) { if (h.linye) no[h.linye.no] = 1; }); }); var dg = Object.keys(no).filter(function (n) { return iz(O, +n) !== iz(sec, +n); }).length;
+    if (en.eski) return { ok: true, degisen: 0, once: kO, sonra: kO, yeni: false }; X.toparla(en.p, Mi, 1); var sec = en.p, iz = function (p, n) { return JSON.stringify(p.cad.hatlar.filter(function (h) { return h.linye && h.linye.no === n; }).map(function (h) { return h.pts; })); }, no = {}; [O, sec].forEach(function (p) { p.cad.hatlar.forEach(function (h) { if (h.linye) no[h.linye.no] = 1; }); }); var dg = Object.keys(no).filter(function (n) { return iz(O, +n) !== iz(sec, +n); }).length;
     pl.cad = sec.cad; if (sec.pano) pl.pano = sec.pano; (pl.semboller || []).forEach(function (q, i) { var y = sec.semboller[i]; Object.keys(q).forEach(function (a) { if (!(a in y)) delete q[a]; }); Object.assign(q, y); });
     return { ok: true, degisen: dg, once: kO, sonra: en.k, yeni: en.yeni };
   }

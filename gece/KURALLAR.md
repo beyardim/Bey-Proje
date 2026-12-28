@@ -103,3 +103,4 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - Priz ile armatür / anahtar asla aynı linyede olmaz (kullanıcı kararı, 28.12). `linyele.js` `sinif`, `linSinif`, `karisik`.
 - Hatta tıklanınca yalnız o hat seçilir ve kayar, linyenin öbür kolları gelmez (kullanıcı kararı, 28.12).
 - Anahtar ve armatür hattı ayrık kalmaz: "Hat çiz" bırakılınca kendiliğinden bağlanır; elle çizilen gövdeye dokunulmaz, dal eklenir (kullanıcı 28.12: "efsane"). Tesisat planı elektrik paftasında da görünür.
+- Çizim değişikliğinden sonra `gece/cizim_denet.js` temiz çıkmalı: her linye panodan sembole kesintisiz, boş uç, yanlış kırmızı nokta, bayat bağ, yanlış renk yok (kullanıcı 28.12).
