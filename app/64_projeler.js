@@ -95,6 +95,6 @@
   }
   function pjTik(act, b) {
     var pl = tpPlan(); if (act === 'pjAcilOner') { if (!pl) return; var y = pjI().acilOner(window.TuelsanKat, tpMimari(pl), pl, pjAcil(pl)); if (!y.length) { toast('Önerilecek yeni acil armatür yok'); return; } TPV.yanOneri = { plan: pl.id, y: y }; tpAkimSec('zayif', true); tpYan(); var t = document.getElementById('tpTuval'); if (t) t.scrollIntoView({ block: 'center' }); toast(y.length + ' acil armatür önerildi; "Plana ekle" ile onaylayın'); return; }
-    if (act === 'pjSis' || act === 'pjMat') { geriIzle(); var Y = S.P.yanginP = S.P.yanginP || {}, o = act === 'pjSis' ? 'sis' : 'mat'; Y[o] = Object.assign({}, Y[o]); Y[o][b.dataset.k] = b.checked ? 1 : 0; kaydetPlanla(); pjSonuc(); return; }
+    if (act === 'pjSis' || act === 'pjMat') { geriAdim(); var Y = S.P.yanginP = S.P.yanginP || {}, o = act === 'pjSis' ? 'sis' : 'mat'; Y[o] = Object.assign({}, Y[o]); Y[o][b.dataset.k] = b.checked ? 1 : 0; kaydetPlanla(); pjSonuc(); return; }
     var ayd = /^pjAyd/.test(act), L = []; try { L = ayd ? pjAydPaftalar() : pjYanPaftalar(); } catch (e) { console.error(e); toast('Pafta çizilemedi'); return; } if (!L.length) { toast(ayd ? 'Planda armatür yok' : 'Planlarda yangın cihazı yok'); return; } (/Pdf$/.test(act) ? pjPdf : pjDxf)(L, ayd ? '_Aydinlatma_Projesi' : '_Yangin_Algilama_Projesi');
   }

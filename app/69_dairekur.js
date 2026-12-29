@@ -21,7 +21,7 @@
   function dkKur(iy) {
     var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda ' + (iy ? 'bir dakika' : '20 saniye') + ' kadar sürebilir');
     setTimeout(function () {
-      geriIzle(); V.kimlikVer(S.P); var Mi = tpMimari(pl), X = linM(), h = tpHedef(pl), once = JSON.stringify(pl), onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), r;
+      geriAdim(); V.kimlikVer(S.P); var Mi = tpMimari(pl), X = linM(), h = tpHedef(pl), once = JSON.stringify(pl), onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), r;
       try {
         r = window.TuelsanDaireKur.yerlestir(pl, Mi, { cihaz: ist, ham: tpOrijinal(pl), isyeri: iy, satisM2: sy.satisM2, ofisM2: sy.ofisM2 }); if (iy && !r.hata) pl.semboller.slice(onceN).forEach(function (q) { if ((q.t === 'kasa' || q.t === 'tabela') && sy[q.t]) q.W = sy[q.t]; }); if (!r.hata) { V.kimlikVer(S.P); TPV.anahtarNot = null;
           if (eskiL || linElle(pl)) X.otomatik(pl, Mi, linSec(), false); else tpOtoLinye(pl);

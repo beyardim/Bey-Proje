@@ -19,9 +19,9 @@
   }
   function smTik(act) {
     var pl = tpPlan(); if (!pl) return; if (act === 'smKapat') { TPV.sim = null; smYaz(); return; } if (act === 'smSonKapat') { TPV.simSon = null; smYaz(); return; }
-    if (act === 'smYabSil') { var N = TPV.simSon, kp = N && tpVeri().planlar.filter(function (p) { return p.id === N.kay; })[0]; if (kp) { geriIzle(); var m = kp.semboller.length; kp.semboller = kp.semboller.filter(function (q) { return N.yab.indexOf(q.id) < 0; }); toast((m - kp.semboller.length) + ' sembol ' + kp.ad + ' planından silindi'); N.yab = null; hesapla(); kaydetPlanla(); smYaz(); } return; }
+    if (act === 'smYabSil') { var N = TPV.simSon, kp = N && tpVeri().planlar.filter(function (p) { return p.id === N.kay; })[0]; if (kp) { geriAdim(); var m = kp.semboller.length; kp.semboller = kp.semboller.filter(function (q) { return N.yab.indexOf(q.id) < 0; }); toast((m - kp.semboller.length) + ' sembol ' + kp.ad + ' planından silindi'); N.yab = null; hesapla(); kaydetPlanla(); smYaz(); } return; }
     if (act === 'smAc') { if (!pl.semboller.length) { toast('Önce bu dairenin sembollerini yerleştirin'); return; } TPV.sim = { plan: pl.id, h: '' }; TPV.simSon = null; var dt = document.querySelector('[data-act=smAc]'); dt = dt && dt.closest('details'); if (dt) dt.open = false; smYaz(); return; }
-    var B = smBul(pl, TPV.sim.h); if (!B.E) return; geriIzle(); var R = window.TuelsanSimetri.aktar(window.TuelsanKat, B.MB, pl, B.E, V.kimlik), h = B.pb;
+    var B = smBul(pl, TPV.sim.h); if (!B.E) return; geriAdim(); var R = window.TuelsanSimetri.aktar(window.TuelsanKat, B.MB, pl, B.E, V.kimlik), h = B.pb;
     if (!h) {
       var a = (S.P.aboneler || []).filter(function (q) { return q.uid === B.uid; })[0], id = V.kimlik('p'); h = Object.assign({}, JSON.parse(JSON.stringify(Object.assign({}, pl, { semboller: [], buatlar: undefined, cad: undefined }))), { id: id, ad: a ? a.ad : pl.ad + ' (simetrik)', hedef: B.uid }); ['linyeHat', 'aktarIz', 'otoAktar', 'rotaAlt', 'rotaNokta', 'gecis', 'panoAd'].forEach(function (k) { delete h[k]; });
       tpVeri().planlar.push(h); tpMimariKaydet(id, JSON.parse(JSON.stringify(S.mimari[pl.id])));
