@@ -772,6 +772,7 @@
       case 'okGit': okGit(+b.dataset.i); return;
       case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
+      case 'pfAc': pfAct(b); return;
       case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'aydTopla': aydTopla(); return;
