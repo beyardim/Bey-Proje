@@ -8,13 +8,13 @@
       '<div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat">Vazgeç</button><button type="button" class="btn pri" data-act="dkKur" autofocus>Kur</button></div>');
   }
   function dkKur() {
-    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda 10 saniye kadar sürebilir');
+    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda 20 saniye kadar sürebilir');
     setTimeout(function () {
       geriIzle(); V.kimlikVer(S.P); var Mi = tpMimari(pl), X = linM(), h = tpHedef(pl), once = JSON.stringify(pl), eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), r;
       try {
         r = window.TuelsanDaireKur.yerlestir(pl, Mi, { cihaz: ist, ham: tpOrijinal(pl) }); if (!r.hata) { V.kimlikVer(S.P); TPV.anahtarNot = null;
           if (eskiL || linElle(pl)) X.otomatik(pl, Mi, linSec(), false); else tpOtoLinye(pl);
-          linDene(pl, function () { return ldM().duzenle(pl, Mi); }); }
+          linDene(pl, function () { return ldM().kurDuzenle(pl, Mi); }); }
       } catch (e) { console.error(e); r = { hata: 'Tesisat kurulamadı' }; }
       if (r.hata) { var y = JSON.parse(once); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); toast(r.hata); render(); return; }
       var oz = window.TuelsanDaireKur.ozet(r.ek); TPV.sec = null; TPV.secler = []; CAD.sec = []; TPV.linye = 'oto'; TPV.arac = 'sec'; TPV.altSekme = 'denetim';

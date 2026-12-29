@@ -1,0 +1,15 @@
+// gece 2026-12-29: "Daire tesisatını kur" sonrası kesişmeler (v200_alti_oda 8 → 3), hiçbir kusur artmaz; pencere altından giden hat dışarıda sayılmaz, şafta taşan sayılır
+process.chdir(__dirname); const pc = require('./gece/plan_ciz.js'), K = require('./kat.js'), D = require('./tesisat_duzen.js'), X = require('./linyele.js'), Ld = require('./linyeduzen.js'), DK = require('./dairekur.js'), DN = require('./gece/cizim_denet.js');
+let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); } };
+const kur = (f, w) => { const Mi = pc.kur(f)[0].Mi, pl = { id: f, ad: f, stil: 'proje', numara: 'sag', H: 2.8, pay: 10, semboller: [], pano: null }; DK.yerlestir(pl, Mi, {}); pl.semboller.forEach((q, j) => { q.id = q.id || 's' + j; }); K.otoLinye(pl, Mi, { aydEnAz: 2 }); D.anahtarTamamla(pl, Mi, false); K.numaraSag(pl, Mi, true); const yer = JSON.stringify(pl.semboller.map(q => [q.t, q.x, q.y, q.r])), r = Ld[w](pl, Mi, { sure: 60000 }); X.toparla(pl, Mi); Ld.lampKir(pl, Mi); return { pl, Mi, r, k: Ld.kusur(pl, Mi), yer }; };
+const A = kur('v200_alti_oda', 'duzenle'), B = kur('v200_alti_oda', 'kurDuzenle');
+T('kesişme en çok 4 (önce 8)', B.r.ok && B.k.kesisme <= 4, B.k); T('kesişme ve lamba kesişmesi azaldı', B.k.kesisme + B.k.lam < A.k.kesisme + A.k.lam, [A.k, B.k]);
+['lam', 'ters', 'binme', 'govde', 'kirik', 'dis', 'islak'].forEach(n => T(n + ' artmadı', B.k[n] <= A.k[n] + 0.01, [A.k[n], B.k[n]])); T('kuru artmadı, kablo en çok %15 uzadı', B.k.kuru <= A.k.kuru + 0.1 && B.k.boy <= A.k.boy * 1.15, [A.k, B.k]);
+T('semboller yerinde kaldı', JSON.stringify(B.pl.semboller.map(q => [q.t, q.x, q.y, q.r])) === B.yer); T('seçim planla saklandı', !!B.pl.hatSecim); T('çizim temiz: kopuk, boş uç, yanlış nokta yok', !DN.bak(B.pl, B.Mi).length, DN.bak(B.pl, B.Mi)); T('ayrık sembol yok', !X.kopukSem(B.pl).length);
+// daire dışı ölçüsü
+const M = B.Mi, w = M._aciklik.find(b => b.tip === 'pencere' && Math.abs(Math.cos(b.a)) > 0.9 && b.y > 9), sf = M._ozel.find(o => o.tip === 'saft'), bos = { cad: { hatlar: [] } }, olc = pts => Ld.kusur({ ...JSON.parse(JSON.stringify(B.pl)), cad: { hatlar: [{ id: 'h1', pts, linye: { no: 1, tur: 'priz', kitap: 1 } }], baglar: [], dugumler: [] } }, M).dis;
+T('pencerenin altından içeriden giden hat dışarıda sayılmaz', olc([[w.x - 0.5, 9.3], [w.x + 0.5, 9.3]]) === 0, olc([[w.x - 0.5, 9.3], [w.x + 0.5, 9.3]])); T('evin dışından giden hat sayılır', olc([[w.x - 0.5, 10.4], [w.x + 0.5, 10.4]]) > 0.8, olc([[w.x - 0.5, 10.4], [w.x + 0.5, 10.4]])); T('şaftın içine taşan hat sayılır', olc([[sf.x1 - 0.5, sf.y], [sf.x2 + 0.5, sf.y]]) > 0.4);
+// kullanıcının çizdiği hat varken arama yapılmaz
+const c = JSON.parse(JSON.stringify(B.pl)), h0 = JSON.stringify(c.hatSecim); Ld.kurDuzenle(c, M); T('çizilmiş planda güzergâh baştan aranmaz', JSON.stringify(c.hatSecim) === h0);
+const V = kur('v199_iki_daire', 'kurDuzenle'); T('kesişmesi az planda olağan sonuç kalır', !V.pl.hatSecim);
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
