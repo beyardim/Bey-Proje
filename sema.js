@@ -650,7 +650,7 @@
         { s: 'Besleme kablosu ' + String(kablo).replace(/^(\S+)/, '$1 mm²') + ' seçilmiştir', etiket: true }]);
       kutu(x2, y, W2, y0 - y); y -= 3;
     };
-    if (a.beslemeVar && a.kesit && (!secAK.length || secAK.indexOf('AT') >= 0)) akim('AT', a.talep, false, A.U3, A.cosKullan ? a.cos : 1, a.I, a.Iz, a.kabloYazi, a.sigortaAkim);
+    if (a.beslemeVar && a.kesit && (!secAK.length || secAK.indexOf('AT') >= 0)) akim('AT', a.talep, false, A.U3, A.cosKullan ? a.cos : 1, a.I, a.Iz, a.kabloYazi, a.sigortaVar !== false && a.sigorta || a.sigortaAkim);   // gece 2026-12-29: kutuda kolon şemasındaki ana sigorta yazar (seçicilik için büyütülmüşse o); önce yalnız akıma yeten kademe yazıyordu
     (secAK.length ? R.icmal.filter(function (o) { return (secAK.indexOf(o.ad) >= 0 || gaMi(o)) && o.I != null; })
       : (function (en) { return en.concat(R.icmal.filter(function (o) { return gaMi(o) && o.I != null && en.indexOf(o) < 0; })); })(R.icmal.slice().sort(function (p1, p2) { return p2.I - p1.I; }).slice(0, 2))).forEach(function (o) {
       akim(o.ad, o.talep, o.faz === 'Monofaze', o.U, o.cos, o.I, o.Iz, o.kabloYazi, o.sigorta);
