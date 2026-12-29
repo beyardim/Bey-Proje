@@ -368,6 +368,8 @@
     var l = [];
     if (!agbMi() && S.R) S.R.kontrol.forEach(function (k) { if (k.seviye === 'KRİTİK') l.push(['Kritik', k.ad + (k.deger ? ': ' + k.deger : '')]); });
     if (!agbMi() && !sntMi()) ((S.P.tplan && S.P.tplan.planlar) || []).forEach(function (p) { var n = linSay(p); if (n) l.push(['Eksik', 'Tesisat planı "' + p.ad + '": ' + n + ' linyesiz sembol']); });   // v233
+    // gece 2026-12-29: şantiye ve AG hattında hesap uygun değilse nedeniyle birlikte yazılır (Kontrol sekmesi olmadığı için hiç söylenmiyordu)
+    if (agbMi() && S.R) { var hs = sntMi() ? S.R.snt : S.R.agb, yz = function (v) { return '%' + (+v).toFixed(2).replace('.', ','); }, Lk = []; if (hs) { if (hs.Iz != null && !hs.IOk) Lk.push('Akım kontrolü uygun değil: ' + (+hs.I).toFixed(1).replace('.', ',') + ' A > ' + hs.Iz + ' A'); if (sntMi()) { if (hs.du1 != null && !hs.du1Ok) Lk.push('Besleme hattı gerilim düşümü sınırı aşıyor: ' + yz(hs.du1)); if (hs.du1 != null && !hs.duTopOk) Lk.push('Toplam gerilim düşümü sınırı aşıyor: ' + yz(hs.duTop)); } else { if (hs.du != null && !hs.duOk) Lk.push('Gerilim düşümü sınırı aşıyor: ' + yz(hs.du)); } (hs.uyari || []).forEach(function (u) { if (/büyük|küçük|aş/.test(u)) Lk.push(u); }); Lk.filter(function (u, i) { return Lk.indexOf(u) === i; }).forEach(function (u) { l.push(['Kritik', u]); }); } }
     hazirlikAdimlari().forEach(function (a) { if (!a.ok && a.sekme !== 'kontrol' && !/uygun/i.test(a.ad)) l.push(['Eksik', a.ad]); });
     return l;
   }
