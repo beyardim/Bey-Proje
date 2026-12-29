@@ -15129,6 +15129,54 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   if (nd) module.exports = api; else root.TuelsanDaireKur = api;
 })(typeof window !== 'undefined' ? window : this);
 
+/* Yenilenen çizimi önceki planla karşılaştırır: AutoCAD'de değiştirip yeniden yüklenen planda eklenen, kalkan, taşınan, türü değişen sembolleri ve değişen odaları yeriyle listeler.
+   İki çizimin başlangıç noktası ayrı olabilir: ortak kayma, aynı adlı odalardan ve aynı tür sembollerden oylamayla bulunur. Planlara dokunmaz, hesap yapmaz. DOM'suz; Node'da da çalışır. */
+(function (root) {
+  'use strict';
+  var nd = typeof module !== 'undefined' && module.exports;
+  function Kt() { return nd ? require('./kat.js') : root.TuelsanKat; }
+  function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
+  var AYNI = 0.15, YAKIN = 1.5;   // m: bu kadar oynayan sembol aynı yerde, bu kadar uzağa giden aynı odadaysa taşınmış sayılır
+  function kucuk(s) { return String(s || '').toLocaleLowerCase('tr').trim(); }
+  function vir(v, n) { return (+v).toFixed(n == null ? 1 : n).replace('.', ','); }
+  // karşılaştırmada aynı sayılan türler: anahtarın çeşidi değişince "türü değişti" denir
+  function aile(t) { var T = Kt().TUR[t], g = T ? T.g : ''; return g === 'anahtar' || g === 'isik' || g === 'priz' || g === 'priz3' ? (g === 'priz3' ? 'priz' : g) : t; }
+  function odalar(Mi) { return Mi ? Kt().odalar(Mi).filter(function (o) { return !/^mahal \d/i.test(o.isim || ''); }) : []; }
+  function orta(o) { return [(o.x1 + o.x2) / 2, (o.y1 + o.y2) / 2]; }
+
+  // eski → yeni ortak kayma [dx, dy]; bulunamazsa null
+  function kayma(eS, yS, eO, yO) {
+    var oy = [], ek = function (a, b, w) { oy.push([b[0] - a[0], b[1] - a[1], w]); };
+    eO.forEach(function (a) { yO.forEach(function (b) { if (kucuk(a.isim) === kucuk(b.isim)) ek([a.x1, a.y1], [b.x1, b.y1], 2), ek([a.x2, a.y2], [b.x2, b.y2], 2); }); });
+    eS.forEach(function (a) { yS.forEach(function (b) { if (a.t === b.t) ek([a.x, a.y], [b.x, b.y], 1); }); });
+    var en = null; oy.forEach(function (v) { var w = 0, x = 0, y = 0; oy.forEach(function (u) { if (Math.abs(u[0] - v[0]) < 0.06 && Math.abs(u[1] - v[1]) < 0.06) { w += u[2]; x += u[0] * u[2]; y += u[1] * u[2]; } }); if (!en || w > en.w) en = { w: w, k: [x / w, y / w] }; });
+    return en && en.w >= Math.max(3, Math.min(eS.length, yS.length) * 0.3) ? en.k : null;
+  }
+
+  // → { hata } | { kayma, ayni: sayı, L: [{ tur: 'eklendi' | 'kalktı' | 'taşındı' | 'türü değişti' | 'oda', mesaj, oda, x, y }] }; x, y yeni planın koordinatıdır
+  function fark(eski, yeni, eMi, yMi) {
+    var K = Kt(), D = Dz(), sem = function (pl) { return (pl.semboller || []).filter(function (q) { return K.TUR[q.t]; }).concat(pl.pano ? [{ t: 'pano', x: pl.pano.x, y: pl.pano.y, r: pl.pano.r }] : []); };
+    var eS = sem(eski), yS = sem(yeni), eO = odalar(eMi), yO = odalar(yMi); if (!eS.length || !yS.length) return { hata: 'Karşılaştırmak için iki planda da sembol olmalı' };
+    var k = kayma(eS, yS, eO, yO); if (!k) return { hata: 'İki çizim birbirine oturtulamadı: ortak oda adı ya da yerinde duran yeterli sembol yok' };
+    var A = eS.map(function (q) { return { q: q, x: q.x + k[0], y: q.y + k[1], a: q.t === 'pano' ? 'pano' : aile(q.t) }; }), B = yS.map(function (q) { return { q: q, x: q.x, y: q.y, a: q.t === 'pano' ? 'pano' : aile(q.t) }; }), L = [], ayni = 0;
+    var ad = function (t) { return t === 'pano' ? 'Pano' : (K.TUR[t] || {}).ad || t; }, odaAd = function (x, y, r) { if (!yMi) return ''; var i = D.sortiOda(yMi, { x: x, y: y, r: r }), o = K.odalar(yMi).filter(function (z) { return z.i === i; })[0]; return o ? o.isim : 'Daire dışı'; };
+    // en yakın çift önce: önce aynı yer, sonra aynı odada yakın yer
+    var cift = function (kosul, yap) { var C = []; A.forEach(function (a, i) { if (a.es) return; B.forEach(function (b, j) { if (b.es || a.a !== b.a) return; var u = Math.hypot(a.x - b.x, a.y - b.y); if (kosul(a, b, u)) C.push([u + (a.q.t === b.q.t ? 0 : 0.05), i, j, u]); }); }); C.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1] || p[2] - q[2]; }).forEach(function (c) { var a = A[c[1]], b = B[c[2]]; if (a.es || b.es) return; a.es = b.es = 1; yap(a, b, c[3]); }); };
+    cift(function (a, b, u) { return u <= AYNI; }, function (a, b) { if (a.q.t === b.q.t) { ayni++; return; } L.push({ tur: 'türü değişti', mesaj: ad(a.q.t) + ' → ' + ad(b.q.t), oda: odaAd(b.x, b.y, b.q.r), x: b.x, y: b.y }); });
+    cift(function (a, b, u) { return a.a === 'pano' || u <= YAKIN && odaAd(a.x, a.y, a.q.r) === odaAd(b.x, b.y, b.q.r); }, function (a, b, u) { L.push({ tur: 'taşındı', mesaj: ad(b.q.t) + ' ' + vir(u) + ' m taşındı' + (a.q.t !== b.q.t ? ', türü de değişti (' + ad(a.q.t) + ' idi)' : ''), oda: odaAd(b.x, b.y, b.q.r), x: b.x, y: b.y }); });
+    B.forEach(function (b) { if (!b.es) L.push({ tur: 'eklendi', mesaj: ad(b.q.t) + ' eklendi', oda: odaAd(b.x, b.y, b.q.r), x: b.x, y: b.y }); });
+    A.forEach(function (a) { if (!a.es) L.push({ tur: 'kalktı', mesaj: ad(a.q.t) + ' yeni çizimde yok', oda: odaAd(a.x, a.y, a.q.r), x: a.x, y: a.y }); });
+    // odalar: aynı addakiler en yakın merkeze göre eşlenir; alanı %3'ten ve 0,3 m²'den çok değişen yazılır
+    var bul = {}; eO.forEach(function (o) { var c = orta(o), en = null; yO.forEach(function (z, i) { if (bul[i] || kucuk(z.isim) !== kucuk(o.isim)) return; var d = orta(z), u = Math.hypot(c[0] + k[0] - d[0], c[1] + k[1] - d[1]); if (!en || u < en.u) en = { u: u, i: i }; }); if (!en) { L.push({ tur: 'oda', mesaj: 'Bu adla oda yeni çizimde yok', oda: o.isim, x: c[0] + k[0], y: c[1] + k[1] }); return; }
+      bul[en.i] = 1; var z = yO[en.i], d9 = orta(z); if (Math.abs(z.A - o.A) > Math.max(0.3, o.A * 0.03)) L.push({ tur: 'oda', mesaj: 'Alanı ' + vir(o.A) + ' m² iken ' + vir(z.A) + ' m² oldu', oda: z.isim, x: d9[0], y: d9[1] }); });
+    yO.forEach(function (z, i) { if (bul[i]) return; var d9 = orta(z); L.push({ tur: 'oda', mesaj: 'Yeni oda (' + vir(z.A) + ' m²)', oda: z.isim, x: d9[0], y: d9[1] }); });
+    L.sort(function (p, q) { return p.oda.localeCompare(q.oda, 'tr'); });
+    return { kayma: k, ayni: ayni, L: L };
+  }
+  var api = { fark: fark, kayma: kayma };
+  if (nd) module.exports = api; else root.TuelsanPlanFark = api;
+})(typeof window !== 'undefined' ? window : this);
+
 /* Tefriş tanıma (v245): mutfakta tezgâh, evye, ocak; banyoda küvet, duş ve öbür vitrifiye. Önce blok adı (DXF / DWG), sonra çizim biçimi. Bulunan yerler dairekur.js'te cihaz ve priz
    yerine, odaeksik.js'te EİTY md. 63 denetimine (küvet ve duş teknesinin kenarından 60 cm içinde priz ve anahtar olmaz) girer. DOM'suz; Node'da da çalışır. */
 (function (root) {
@@ -24561,7 +24609,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       var oe = oeHtml(pl, pi); if (oe.say != null) D = D.filter(function (d) { return d.seviye === 'UYGUN' || !/^(oda\.isik|oda\.priz|plan\.linyesiz)$/.test(d.kod); });   // bu üçünü oda oda liste yeriyle birlikte söyler
       D = D.slice().sort(function (a, b) { return SR[a.seviye] - SR[b.seviye]; });
       var say = function (sv) { return D.filter(function (d) { return d.seviye === sv; }).length; };
-      return '<details class="panel" style="margin-top:10px" data-denetim="' + pi + '"' + (say('KRİTİK') || say('UYARI') || oe.say ? ' open' : '') + '><summary><b>' + esc(pl.ad || ('Plan ' + (pi + 1))) + '</b> <span class="note">' + [['KRİTİK', 'kritik'], ['UYARI', 'uyarı'], ['BİLGİ', 'bilgi']].map(function (x) { return say(x[0]) ? say(x[0]) + ' ' + x[1] : ''; }).filter(Boolean).join(' · ') + (say('KRİTİK') + say('UYARI') + say('BİLGİ') ? '' : 'hepsi uygun') + '</span></summary>' + oe.h + '<div class="kl" style="margin-top:8px">' +
+      return '<details class="panel" style="margin-top:10px" data-denetim="' + pi + '"' + (say('KRİTİK') || say('UYARI') || oe.say || TPV.fark && TPV.fark.plan === pl.id ? ' open' : '') + '><summary><b>' + esc(pl.ad || ('Plan ' + (pi + 1))) + '</b> <span class="note">' + [['KRİTİK', 'kritik'], ['UYARI', 'uyarı'], ['BİLGİ', 'bilgi']].map(function (x) { return say(x[0]) ? say(x[0]) + ' ' + x[1] : ''; }).filter(Boolean).join(' · ') + (say('KRİTİK') + say('UYARI') + say('BİLGİ') ? '' : 'hepsi uygun') + '</span></summary>' + oe.h + pfHtml(pl, pi) + '<div class="kl" style="margin-top:8px">' +
         (function () { var dS = function (d) { return '<div class="k ' + d.seviye + '"><span class="g">' + esc(d.grup) + '</span><span class="t">' + esc(d.ad) + '</span><span class="v"><span class="chip ' + REN[d.seviye] + '">' + esc(d.deger) + '</span></span>' +
           (d.aciklama ? '<span class="d">' + esc(d.aciklama) + '</span>' : '') + (d.yer ? '<span class="d">' + d.yer.map(function (y) { return '<button type="button" class="btn sm" data-act="oeGit" data-i="' + pi + '" data-x="' + oeSy(y.x) + '" data-y="' + oeSy(y.y) + '" title="Planda göster">' + esc(y.ad) + ' →</button>'; }).join(' ') + '</span>' : '') + '<span class="d note">' + (d.tur === 'mevzuat' ? 'Mevzuat: ' + esc(d.kaynak) : d.tur === 'uygulama' ? 'Uygulama (mevzuat şartı değil)' : 'Proje tutarlılığı') + '</span>' +
           (!d.yer && (d.seviye === 'KRİTİK' || d.seviye === 'UYARI') ? '<button type="button" class="btn sm k-git" data-act="tpPlanSec" data-i="' + pi + '" data-git="1">Plana git →</button>' : '') + '</div>'; };
@@ -26440,6 +26488,17 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     L.forEach(function (l) { var w = l.rst ? 54 : 18; if (x + w > 195.1) { x = 15; y += H + 3; } if (y + H > 287) { doc.addPage(); baslik(); y = 28; x = 15; } doc.setDrawColor(120); doc.setLineWidth(0.15); doc.rect(x, y, w, H); doc.setFont('TS', 'bold'); doc.setFontSize(10); doc.text('L' + l.no, x + w / 2, y + 4.4, { align: 'center' }); doc.setFont('TS', 'normal'); var T = window.TuelsanPanoKapak.etiket(l, l.rst ? 34 : 14); T.forEach(function (s, i) { var f = 7; doc.setFontSize(f); while (f > 5 && doc.getTextWidth(s) > w - 1.2) { f -= 0.25; doc.setFontSize(f); } doc.text(s, x + w / 2, y + 7.8 + i * 3, { align: 'center' }); }); x += w; });
     dosyaKaydet(dosyaAdi('pdf').replace(/\.pdf$/, '') + '_Pano_Linye_Listesi_' + tpPanoAd(pl).replace(/[^\wğüşöçıİĞÜŞÖÇ-]+/g, '_') + '.pdf', doc.output('arraybuffer')); toast('Pano linye listesi hazır');
   }
+  // ------------------------------------------------------------ Yenilenen çizim: aynı abonenin iki planı arasındaki farklar, Denetim'in içinde. Karşılaştırma planfark.js'te; planlara dokunmaz.
+  function pfAdaylar(pl) { return !pl.hedef ? [] : (S.P.tplan.planlar || []).filter(function (x) { return x !== pl && x.hedef === pl.hedef && (x.semboller || []).length; }).slice(-3).reverse(); }
+  function pfHtml(pl, pi) {
+    var A = (pl.semboller || []).length ? pfAdaylar(pl) : []; if (!A.length) return ''; var sec = TPV.fark && TPV.fark.plan === pl.id ? A.filter(function (x) { return x.id === TPV.fark.eski; })[0] : null;
+    var h = '<div class="oe pf"><p class="oe-ust"><b>Önceki planla karşılaştır</b> ' + (sec ? '' : '<span class="note">Bu abonenin başka planı da var: yeni çizimde ne değişti?</span> ') + A.map(function (x) { return '<button type="button" class="btn sm' + (x === sec ? ' pri' : '') + '" data-act="pfAc" data-i="' + pi + '" data-e="' + esc(x.id) + '" aria-pressed="' + String(x === sec) + '">' + esc(x.ad || 'Plan') + '</button>'; }).join(' ') + '</p>';
+    if (!sec) return h + '</div>'; var r; try { r = window.TuelsanPlanFark.fark(sec, pl, tpMimari(sec), tpMimari(pl)); } catch (e) { console.error(e); r = { hata: 'Karşılaştırma yapılamadı' }; }
+    if (r.hata) return h + '<p class="note" style="margin:0">' + esc(r.hata) + '</p></div>'; if (!r.L.length) return h + '<p class="note" style="margin:0">Fark yok: ' + r.ayni + ' sembol ve odalar aynı.</p></div>';
+    var G = [], M = {}, C = { 'eklendi': 'ok', 'kalktı': 'bad', 'taşındı': 'warn', 'türü değişti': 'warn', 'oda': 'info' }; r.L.forEach(function (o) { if (!M[o.oda]) G.push(M[o.oda] = { ad: o.oda, L: [] }); M[o.oda].L.push(o); });
+    return h + '<p class="note" style="margin:0 0 4px">' + r.L.length + ' fark, ' + r.ayni + ' sembol aynı. Satıra tıklayın, planda o yer açılır.</p>' + G.map(function (g) { return '<div class="oe-oda"><b class="oe-ad">' + esc(g.ad) + '</b><div class="oe-l">' + g.L.map(function (o) { return '<div class="oe-s"><button type="button" class="oe-git" data-act="oeGit" data-i="' + pi + '" data-x="' + oeSy(o.x) + '" data-y="' + oeSy(o.y) + '" title="Planda göster"><span class="chip ' + C[o.tur] + '">' + o.tur + '</span> ' + esc(o.mesaj) + '</button></div>'; }).join('') + '</div></div>'; }).join('') + '</div>';
+  }
+  function pfAct(b) { var pl = (S.P.tplan.planlar || [])[+b.dataset.i]; if (!pl) return; TPV.fark = TPV.fark && TPV.fark.plan === pl.id && TPV.fark.eski === b.dataset.e ? null : { plan: pl.id, eski: b.dataset.e }; if (S.sekme === 'tplan') oeTazele(); else render(); }
   // ------------------------------------------------------------ ÇATI GES sekmesi
   function gesAktif() { return !!(S.P && S.P.ges && S.P.ges.aktif === 'Evet'); }
   function gesG() { return window.TuelsanGes.gesHesap(S.P, S.R); }
@@ -29935,6 +29994,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       case 'okGit': okGit(+b.dataset.i); return;
       case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return; case 'dkSorIs': dkSorIs(); return; case 'dkKurIs': dkKur(true); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
+      case 'pfAc': pfAct(b); return;
       case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'aydTopla': aydTopla(); return;
