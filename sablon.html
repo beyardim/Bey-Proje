@@ -484,8 +484,16 @@ body.tp-tam .shell { z-index: 60 } body.tp-tam main, body.tp-tam .shell { transf
 body.tp-tam #tpCizim { position: fixed; inset: 0; z-index: 5; margin: 0 !important; border: 0; border-radius: 0; padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); display: flex; flex-direction: column; background: var(--surface) }
 body.tp-tam #tpCizim > .row:first-child { margin-bottom: 5px !important } body.tp-tam #tpCizim select#tamPlan { width: auto; max-width: 240px; padding: 4px 26px 4px 9px; font-size: 13px }
 body.tp-tam .tp-tuval { flex: 1 1 0; height: auto; min-height: 0; margin-top: 6px; border-radius: 4px }
-body.tp-tam .tp-yuzen { position: relative; z-index: 6; height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; top: 14px; left: 8px }
-body.tp-tam .tp-yuzen > div:not(:empty) { flex: none; max-width: min(860px, calc(100vw - 32px)); max-height: 42vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; margin: 0 !important; box-shadow: 0 6px 22px rgba(0, 16, 50, .22) } body.tp-tam .tp-yuzen > div:empty { display: none }
+body.tp-tam .tp-tuval { order: 1 } body.tp-tam .agb-komut { order: 2 } body.tp-tam #cadDurum { order: 3 }   /* panel, tuvalden önce sıfır yükseklikle durur */
+body.tp-tam .tp-yuzen { position: relative; z-index: 6; height: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; top: 14px; left: 8px; pointer-events: none }
+body.tp-tam .tp-yuzen > div:not(:empty) { flex: none; max-width: min(860px, calc(100vw - 32px)); max-height: 42vh; overflow: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; pointer-events: auto; margin: 0 !important; box-shadow: 0 6px 22px rgba(0, 16, 50, .22) } body.tp-tam .tp-yuzen > div:empty { display: none }
+body.tp-tam .tp-yuzen.alt { height: auto; margin: 0; position: absolute; top: auto; left: 16px; bottom: 100px }
+@media (min-width: 1100px) {   /* sağda bilgi sütunu: plan "Sığdır" ile bunun soluna yerleşir */
+  body.tp-tam .tp-yuzen, body.tp-tam .tp-yuzen.sol { align-items: stretch; width: 264px; left: auto; align-self: flex-end; right: 8px } body.tp-tam .tp-yuzen.sol { align-self: flex-start; right: auto; left: 8px }
+  body.tp-tam .tp-yuzen > div:not(:empty) { max-width: 264px; max-height: calc(100vh - 420px) } body.tp-tam .tp-yuzen select { max-width: 100%; min-width: 0 } body.tp-tam .tp-yuzen .agb-opak { max-width: 100%; flex-wrap: wrap } body.tp-tam .tp-yuzen .cad-panel { border: 0 !important; padding: 0 !important; margin: 0 !important } body.tp-tam .tp-yuzen .row { flex-wrap: wrap }
+  body.tp-tam .tp-aktar { max-width: 264px; font-size: 12.5px }
+}
+body.tp-tam.tp-cizer .tp-aktar .btn { display: none }   /* çizerken kart yalnız bilgi verir, sayfa değiştirmez */
 body.tp-tam #tpAlt { display: none } body.tp-tam.tp-altacik #tpAlt { display: block; position: fixed; top: 0; right: 0; bottom: 0; width: min(620px, 94vw); z-index: 100; margin: 0 !important; border-radius: 0; overflow: auto; box-shadow: -10px 0 34px rgba(0, 16, 50, .3) } .tp-altkapa { float: right }
 body.tp-tam .agb-komut { flex-wrap: nowrap; flex: none; min-height: 30px } body.tp-tam #tpKomut { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap } body.tp-tam #tpKoord { flex: none; min-width: 17ch; text-align: right; white-space: nowrap }   /* tek satır: imleç gezince tuval boyu oynamaz */
 @media (max-width: 640px) { body.tp-tam #cadDurum { display: none } body.tp-tam #tpKoord { display: none } }

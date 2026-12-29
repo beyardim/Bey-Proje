@@ -475,7 +475,7 @@
     geriAdim(); var T = tpTemiz(pl); T.odaCiz = (T.odaCiz || []).concat([{ t: sinir ? 'sinir' : 'bir', a: a, b: p }]); TPV.odaA = null; var n0 = O.length; tpTemizDegisti(); var n1 = tpOdalar(tpPlan()).length;
     toast(sinir ? (n1 > n0 ? 'Oda sınırı eklendi: ' + (n1 - n0) + ' yeni oda' : 'Sınır eklendi ama yeni oda oluşmadı: başka bir açıklık daha olabilir') : 'İki oda birleştirildi');
   }
-  function tpArac(a) { var tk9 = TK_ARAC[a] ? tkSecim() : null; if (TPV.arac === 'cad_cizim' && a !== 'cad_cizim') setTimeout(function () { var p9 = tpPlan(); if (p9 && tpAkim() !== 'zayif') linOtoOnar(p9); }, 0); pncrOtoSil(); TPV.simP = null; TPV.armP = null; TPV.pncr = false; TPV.kutu = null; cadIzSil(); TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; CAD.hareket = null; TPV.hayalL = null; if (tk9) tkBasla(tk9); var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); if (tk9 && tkVar()) tkSecYaz(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
+  function tpArac(a) { var tk9 = TK_ARAC[a] ? tkSecim() : null; if (TPV.arac === 'cad_cizim' && a !== 'cad_cizim') setTimeout(function () { var p9 = tpPlan(); if (p9 && tpAkim() !== 'zayif') linOtoOnar(p9); }, 0); pncrOtoSil(); TPV.simP = null; TPV.armP = null; TPV.pncr = false; TPV.kutu = null; cadIzSil(); TPV.odaA = null; TPV.lin = null; if (TPV.cog) TPV.cog.id = null; CAD.par = null; CAD.otoSec = null; CAD.tut = null; TPV.arac = a; TPV.sec = null; CAD.hareket = null; TPV.hayalL = null; if (tk9) tkBasla(tk9); tpCizer(a); var Ta = window.TuelsanKat.TUR[a]; if (Ta) tpAkimSec(Ta.g === 'zayif' ? 'zayif' : 'kuvvet'); main.querySelectorAll('[data-act=tpArac]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.a === a)); }); tpKomut(); if (tk9 && tkVar()) tkSecYaz(); tpCiz(); tpSecPanel(); }   // v184: araç değişince panel (serbest çizim ayarları) hemen gelir
   function tpKomut(m) {
     var k = $('#tpKomut'); if (!k) return;
     var T0 = window.TuelsanKat.TUR[TPV.arac];
@@ -487,11 +487,21 @@
   window.__tpHedefHat = function () { var pl = tpPlan(), hd = pl && tpHedef(pl); return hd && hd.o ? JSON.parse(JSON.stringify(hd.o.hatlar || [])) : null; };   // v163: otomatik testler için salt okunur kopya
   window.__tpEkr = function (x, y) { var p = tpEk(x, y), d = window.devicePixelRatio || 1; return [p[0] / d, p[1] / d]; };   // otomatik testler: plan koordinatı → tuval pikseli
   function tpDun(px, py) { return [(px - TPV.ox) / TPV.s, (TPV.oy - py) / TPV.s]; }
+  // tam ekranda bilgi paneli ve yükleme tablosu kartı sağdaki dar sütunda durur (genişliği, px). Dar ekranda sütun yoktur, panel üstte ya da altta açılır
+  function tpSutun() { return document.body.classList.contains('tp-tam') && window.innerWidth >= 1100 ? 280 : 0; }
+  // seçilen nesne panelin altında kalıyorsa panel karşı yana geçer
+  function tpPanelYer(pl) {
+    var y = main.querySelector('.tp-yuzen'), cv = $('#tpTuval'); if (!y || !cv || !document.body.classList.contains('tp-tam') || TPV.surukle || CAD.surukle) return; var q = TPV.sec != null ? pl.semboller[TPV.sec] : (TPV.secler || []).length === 1 ? pl.semboller[TPV.secler[0]] : CAD.panoSec === 'ana' ? pl.pano : null; if (!q) return;
+    var p = tpEk(q.x, q.y), d = window.devicePixelRatio || 1; y.classList.toggle('sol', !!tpSutun() && p[0] > cv.width - (tpSutun() + 10) * d); y.classList.toggle('alt', !tpSutun() && p[1] < cv.height / 2);
+  }
+  // çizim ve yerleştirme aracı açıkken seçim bilgisi kapanır, karttaki düğme gizlenir
+  function tpCizer(a) { var c = a !== 'sec' && !TK_ARAC[a]; document.body.classList.toggle('tp-cizer', c); if (a !== 'sec') CAD.panoSec = null; if (c && a !== 'linyele' && a !== 'cogalt' && (window.TuelsanKat.TUR[a] || /^(pano|sil|olcu|cad_cizim|rota|gecis|odaSinir|odaBir)$/.test(a))) { TPV.secler = []; CAD.sec = []; tpSecAracYenile(); } }
   function tpSigdir(cv, Mi, pl) {
     var W = Mi ? Mi.W : 10, H = Mi ? Mi.H : 8, kn = pl && pl.giris && pl.stil === 'proje' ? 1.9 : 0;   // v203: giriş bölümü bina dışına taşar
     if (!Mi && pl && pl.semboller.length) { pl.semboller.forEach(function (q) { W = Math.max(W, q.x + 1); H = Math.max(H, q.y + 1); }); }
-    TPV.s = Math.min((cv.width - 40) / Math.max(W + 2 * kn, 1), (cv.height - 40) / Math.max(H + (kn ? 1 : 0), 1));
-    TPV.ox = (cv.width - W * TPV.s) / 2; TPV.oy = cv.height - (cv.height - H * TPV.s) / 2;
+    var su = tpSutun() * (window.devicePixelRatio || 1), cw = cv.width, pw = Math.max(W + 2 * kn, 1), sh = (cv.height - 40) / Math.max(H + (kn ? 1 : 0), 1);
+    TPV.s = Math.min((cw - 40) / pw, sh); if (su && (cw - pw * TPV.s) / 2 < su) { cw -= su; TPV.s = Math.min((cw - 40) / pw, sh); }   // tam ekranda sağdaki bilgi sütunu planın üstüne gelmez
+    TPV.ox = (cw - W * TPV.s) / 2; TPV.oy = cv.height - (cv.height - H * TPV.s) / 2;
   }
   // mimari katman (v132): çizgiler, yazılar, duvar vurgusu ayrı bir tuvale çizilir ve görünüm (ölçek, kaydırma, boyut, tema, çizim) değişmedikçe
   // yeniden kullanılır: sembol eklerken, yazarken, seçerken 36.000 çizgilik planı her seferinde yeniden çizmez. Görünür alanın dışındaki çizgiler atlanır.
@@ -574,7 +584,7 @@
     yolBit();
     g.setLineDash([]); g.globalAlpha = 1;
     tpRotaEkCiz(g, pl, dpr);
-    cadCiz(g, pl, dpr); linCiz(g, pl, dpr); tutCiz(g, pl, dpr); ldCiz(g, pl, dpr);
+    tpPanelYer(pl); cadCiz(g, pl, dpr); linCiz(g, pl, dpr); tutCiz(g, pl, dpr); ldCiz(g, pl, dpr);
     if (TPV.sec != null && pl.semboller[TPV.sec]) { var q = pl.semboller[TPV.sec], p3 = tpEk(q.x, q.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(p3[0], p3[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); }
     // v155: çoklu seçim, seçim kutusu ve ölçü
     (TPV.secler || []).forEach(function (i) { var q2 = pl.semboller[i]; if (!q2) return; var p4 = tpEk(q2.x, q2.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.beginPath(); g.arc(p4[0], p4[1], 13 * dpr, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); });
@@ -1102,7 +1112,7 @@
     var akB = function (k, ad) { return '<button type="button" class="btn sm' + (tpAkim() === k ? ' pri' : ' ikincil') + '" data-act="tpAkim" data-a="' + k + '" aria-pressed="' + String(tpAkim() === k) + '">' + ad + '</button>'; };
     h += '<section class="panel" id="tpCizim" style="margin-top:16px"><div class="row" style="gap:6px;margin-bottom:8px;flex-wrap:wrap;align-items:center" role="group" aria-label="Gösterilen plan">' + akB('kuvvet', 'Kuvvetli akım planı') + akB('zayif', 'Zayıf akım planı') + '<span style="flex:1"></span><label class="agb-opak' + (pl.stil === 'proje' && (!TPV.linye || TPV.linye === 'oto') ? ' uzman' : '') + '">Yeni sembolün linyesi <select id="tpLinyeSec"><option value="oto">Oto (türe göre)</option>' + L1.map(function (l) { return '<option value="' + l.no + '"' + (String(TPV.linye) === String(l.no) ? ' selected' : '') + '>L' + l.no + '</option>'; }).join('') + '<option value="' + (enb + 1) + '">Yeni: L' + (enb + 1) + '</option></select></label>' + (tpAkim() === 'zayif' ? '' : linHtml(pl)) + tamHtml(pl) + '</div><div id="tpAktarDurum" class="tp-aktar"></div>' + srHtml(pl, ar) +
       (TPV.duzenNot && TPV.duzenNot.plan === pl.id ? '<p class="note" style="margin:6px 0 0" id="tpDuzenNot">' + esc(TPV.duzenNot.m) + '</p>' : '') +
-      '<div class="tp-yuzen"><div id="linBoya"></div><div id="tpSim"></div><div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div></div><canvas id="tpTuval" class="tp-tuval"></canvas><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
+      '<canvas id="tpTuval" class="tp-tuval"></canvas><div class="tp-yuzen"><div id="linBoya"></div><div id="tpSim"></div><div id="tpSecArac" class="agb-arac" style="margin-top:6px"></div><div id="tpSecim"></div></div><div class="agb-komut" aria-live="polite"><span id="tpKomut"></span><span id="tpKoord"></span></div>' + cadDurumHtml(pl) + '</section>';
     // v160: çizimin altında sekmeli panel (Linyeler / Denetim / Pafta); ayarlar, profil, mimari temizleme ve odalar kapalı "Plan ayarları" çekmecesinde
     var sk = TPV.altSekme || 'linye', sb = function (k, ad) { return '<button type="button" class="btn sm' + (sk === k ? ' pri' : ' ikincil') + '" data-act="tpAltSekme" data-s="' + k + '" aria-pressed="' + String(sk === k) + '">' + ad + '</button>'; };
     h += '<section class="panel" style="margin-top:12px" id="tpAlt"><button type="button" class="btn sm tp-tamda tp-altkapa" data-act="tamAlt">Kapat</button><div class="row" style="gap:6px;margin-bottom:10px;flex-wrap:wrap" role="tablist">' + sb('linye', 'Linyeler') + sb('ayd', 'Aydınlatma') + sb('yangin', 'Yangın algılama') + sb('denetim', 'Denetim') + sb('pafta', 'Pafta') + '</div>' +
