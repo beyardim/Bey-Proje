@@ -1,6 +1,7 @@
 <title>Bey Proje</title>
 <meta name="bey-surum" content="v254">
 <script>window.BEY_SURUM="v254";document.documentElement.lang="tr";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
@@ -1227,6 +1228,17 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
 .ana-dis { grid-column: 1 / -1 }
 .ana-not { font-size: 12px; color: var(--yazi-3); text-align: left; margin: 10px 2px 0; line-height: 1.5 }
 @media (max-width: 560px) { .ana-kart { padding: 58px 18px 28px } .ana-bas { font-size: 24px } .ana-sec { min-height: 210px } }
+/* gece 2026-12-30: sayfa telefonda telefon genişliğinde açılır (viewport). Önceden 980 piksele küçüldüğü için görünmeyen sıkışmalar */
+.scroll:has(> table[data-kartsiz]) { overflow-x: auto }   /* İcmal ana tablosu kart olmaz (v185), kendi kutusunda kayar; sağdaki sütunlar kesik kalıyordu */
+@media (max-width: 600px) {
+  .bar-in .brand, #anaSayfaDugme .uzun, .bar-in #geriAl:disabled, .bar-in #yinele:disabled { display: none } header.bar .bar-in .proj { flex-wrap: nowrap } header.bar .bar-in .proj select { flex: 1 1 auto; padding-left: 12px; text-overflow: ellipsis }
+  #tpKatmanTablo thead { display: none } #tpKatmanTablo tr { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; padding: 6px 0; border-bottom: 1px solid var(--line) } #tpKatmanTablo td { display: block; border: 0; padding: 0 } #tpKatmanTablo td:nth-child(2) { flex: 1 1 55%; overflow-wrap: anywhere } #tpKatmanTablo td:nth-child(4)::before { content: "Çizgi " } #tpKatmanTablo td:nth-child(5)::before { content: "Duvar oranı " }
+  main .panel > .row > p.note[style*="flex:1"] { flex: 1 1 100% !important }
+  .ts-bar { position: relative } .ts-bar .ts-dm { position: static } .ts-bar .ts-dm .acilir-ic { top: auto; left: 0; right: 0 } .ts-arac .og-sekme { flex-wrap: wrap; overflow-x: visible; flex-basis: 100% }
+  table.kart.ayd-tablo td[colspan]:only-child { position: static; grid-column: 1 / -1; font: inherit } table.kart.ayd-tablo td[colspan]:only-child::before { display: none !important }
+  .km-t th, .km-t td { padding: 6px 4px } .km-cizim.sema { overflow-x: visible } .km-cizim.sema svg { width: 100% !important; min-width: 0 !important; height: auto }
+}
+@media (max-width: 380px) { .bar-in { gap: 4px } .bar-in .btn.sm { padding-inline: 8px } header.bar .bar-in .proj { gap: 4px } header.bar .bar-in .proj select { padding-inline: 10px 22px; background-position: right 8px center } }
 </style>
 
 <header class="bar">
@@ -1239,7 +1251,7 @@ dialog.ts-menu { position: fixed; margin: 0; right: auto; bottom: auto; width: m
   </svg>
   <div class="wrap bar-in">
     <div class="brand"><svg class="marka" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="18" fill="#fff"/><path transform="translate(5.93,39.53)" d="M11.13 0.23C14.64 0.23 17.47 -2.53 17.47 -7.9C17.47 -13.45 14.49 -16.03 11.16 -16.03C8.64 -16.03 7.28 -14.54 6.68 -13.11H6.57V-21.1H1.63V0H6.51V-2.56H6.68C7.31 -1.13 8.71 0.23 11.13 0.23ZM9.44 -3.62C7.56 -3.62 6.46 -5.31 6.46 -7.9C6.46 -10.52 7.56 -12.16 9.44 -12.16C11.36 -12.16 12.39 -10.48 12.39 -7.9C12.39 -5.32 11.34 -3.62 9.44 -3.62Z M25.99 0.3C29.83 0.3 32.42 -1.44 33.21 -4.19L28.81 -4.91C28.41 -3.85 27.41 -3.29 26.08 -3.29C24.21 -3.29 22.95 -4.42 22.86 -6.71H33.44V-7.96C33.44 -13.18 30.25 -16.03 25.81 -16.03C21.05 -16.03 18 -12.74 18 -7.86C18 -2.79 21.02 0.3 25.99 0.3ZM22.89 -9.59C23.07 -11.33 24.11 -12.45 25.85 -12.45C27.58 -12.45 28.55 -11.38 28.75 -9.59Z M34.48 5.55C35.22 5.83 36.41 6.03 37.62 6.03C41.18 6.03 42.91 4.23 43.87 1.67L50.51 -15.83H45.36L42.82 -8.09C42.4 -6.74 42.04 -5.4 41.72 -3.96C41.45 -5.4 41.19 -6.73 40.78 -8.09L38.42 -15.83H33.21L39.11 0.03L39.12 0.69C39.2 1.98 37.99 2.59 36.21 2.11L35.58 1.94Z" fill="#0f172a"/></svg><span>BEY PROJE</span></div>
-    <button type="button" class="btn sm" id="anaSayfaDugme" title="Ana sayfaya dön" aria-label="Ana sayfa">⌂ Ana sayfa</button>
+    <button type="button" class="btn sm" id="anaSayfaDugme" title="Ana sayfaya dön" aria-label="Ana sayfa">⌂<span class="uzun"> Ana sayfa</span></button>
     <div class="proj">
       <label for="projSec" class="note" style="white-space:nowrap">Proje</label>
       <select id="projSec" aria-label="Proje seç"></select>
