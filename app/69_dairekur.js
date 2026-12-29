@@ -19,7 +19,7 @@
       '<div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat">Vazgeç</button><button type="button" class="btn pri" data-act="dkKurIs" autofocus>Kur</button></div>');
   }
   function dkKur(iy) {
-    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda 20 saniye kadar sürebilir');
+    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda ' + (iy ? 'bir dakika' : '20 saniye') + ' kadar sürebilir');
     setTimeout(function () {
       geriIzle(); V.kimlikVer(S.P); var Mi = tpMimari(pl), X = linM(), h = tpHedef(pl), once = JSON.stringify(pl), onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), r;
       try {
