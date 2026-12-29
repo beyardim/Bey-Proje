@@ -56,7 +56,7 @@
       alan('Bağlantı noktası (direk / trafo no)', 'agb.baglantiNoktasi', { ph: 'TR1093A26' }) +
       alan('Kablo kesiti', 'agb.kesit', { secenek: H.AGB_KESIT.map(function (k) { return [k, k + ' mm²']; }) }) + alan('Kablo tipi', 'agb.kablo', { secenek: [['', 'NYY (bakır)'], ['NAYY', 'NAYY (alüminyum)']] }) +
       alan('Besleme hattı uzunluğu (m)', 'agb.parselDisi', { num: 1, ph: 'ör. 120' }) +
-      alan('Giriş sigortası (AOS)', 'snt.girisSig', { ph: T.girisYazi || '3x40' }) + alan('Sayaç', 'snt.sayac', { ph: '3x5(100) A' }) + alan('Çıkış sigortası (AOS)', 'snt.cikisSig', { ph: T.cikisYazi || '3x32' }) +
+      alan('Giriş sigortası (AOS)', 'snt.girisSig', { ph: T.girisYazi || '3x40' }) + alan('Sayaç', 'snt.sayac', { ph: T.sayacYazi || '3x5(100) A' }) + alan('Çıkış sigortası (AOS)', 'snt.cikisSig', { ph: T.cikisYazi || '3x32' }) +
       alan('Kaçak akım rölesi', 'snt.kakr', { ph: T.kakrYazi || '4x32A' }) +
       alan('Besleyen trafo gücü (kVA)', 'ayar.trafoKVA', { num: 1, ph: '—', not: 'kısa devre hesabı için', liste: ['50', '100', '160', '250', '400', '630', '800', '1000', '1250', '1600'] }) + alan('Şebeke Ik3 (kA)', 'ayar.ik3', { num: 1, ph: '—', not: 'SEDAŞ bildirdiyse; trafo yerine' }) +
       alan('Sigorta kesme kapasitesi (kA)', 'snt.kA', { ph: T.kA || 'oto', not: 'boşsa hesaplanır; en az 10 kA' }) + '</div>' +

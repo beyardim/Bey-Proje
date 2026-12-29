@@ -520,7 +520,8 @@
     var gA = !bos(Sn.girisSig) ? sigCoz(Sn.girisSig).A : ust(o.I * 1.25, 40), cA = !bos(Sn.cikisSig) ? sigCoz(Sn.cikisSig).A : ust(o.I * 1.25, 32);
     o.girisA = gA; o.girisYazi = '3x' + gA; o.cikisA = cA; o.cikisYazi = '3x' + cA; o.anaYazi = o.girisYazi;
     o.kakrYazi = !bos(Sn.kakr) ? String(Sn.kakr) : '4x' + Math.max(cA, 32) + 'A'; o.kakrMa = !bos(Sn.kakrMa) ? num(Sn.kakrMa) : 30;
-    o.sayacYazi = !bos(Sn.sayac) ? String(Sn.sayac) : '3x5(100) A';
+    var x5s = gA > (A.direktSinir || 100); o.sayacYazi = !bos(Sn.sayac) ? String(Sn.sayac) : x5s ? '3x5 A (X5)' : '3x5(100) A';   // gece 2026-12-29: giriş sigortası direkt sayaç sınırını aşınca akım trafolu (X5), abone hesabındaki kuralla aynı
+    var sayI = /\((\d+)\)/.exec(o.sayacYazi); o.sayacOk = !(sayI && gA > +sayI[1]);
     // topraklama: Rk = 50 V / Ia (TT sistemi, RA·IΔn ≤ 50 V); tek çubuk Re1 = ρ / (2π·Le) · ln(4·Le / d); n çubuk paralel → Re = Re1 / n
     var tp = { Ia: (o.kakrMa > 0 ? o.kakrMa : 30) / 1000 };
     tp.UL = num(Sn.UL) > 0 ? num(Sn.UL) : 50;   // v195: şantiye / tarım için 25 V seçilebilir
@@ -539,6 +540,7 @@
     if (o.Iz == null) o.uyari.push(o.kesitYazi + ' mm² için Vatan akım değeri yok');
     if (o.Iz != null && gA > o.Iz) o.uyari.push('Giriş sigortası (' + gA + ' A) kablonun taşıma kapasitesinden (' + o.Iz + ' A) büyük');
     if (o.I > gA) o.uyari.push('Hat akımı giriş sigortasından büyük');
+    if (!o.sayacOk) o.uyari.push('Giriş sigortası (' + gA + ' A) direkt sayacın en büyük akımından (' + sayI[1] + ' A) büyük: akım trafolu (X5) sayaç gerekir');
     o.linyeler.forEach(function (l) { if (!l.sigOk) o.uyari.push(l.no + '. linye akımı (' + l.I.toFixed(1) + ' A) sigortasından büyük'); });
     if (!tp.ok) o.uyari.push('Topraklama direnci (' + tp.Re.toFixed(2).replace('.', ',') + ' Ω) sınırdan (' + tp.Rk.toFixed(1).replace('.', ',') + ' Ω) büyük');
     o.uygun = o.IOk && o.du1Ok && o.duTopOk && tp.ok && o.kAOk;
