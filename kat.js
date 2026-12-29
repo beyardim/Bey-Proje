@@ -26,6 +26,8 @@
     kombi: { ad: 'Kombi', g: 'cihaz', h: 1.5, ac: 'Kombi', kisa: 'KB', w: 200 },
     termosifon: { ad: 'Termosifon', g: 'cihaz', h: 1.8, ac: 'Termosifon', kisa: 'T', w: 2000 },
     suisitici: { ad: 'Su ısıtıcısı', g: 'cihaz', h: 0.4, ac: 'Su Isıtıcısı', kisa: 'SI', w: 2000 },   // v203: MEGEP 2.1.3, mutfakta bağımsız linye
+    // gece 2026-12-29: ticarethane çıkışları. Güçler öneridir (yönetmelik değeri değil), sembol seçilince "Güç (W)" alanından değişir. ac: yükleme tablosunda priz / aydınlatma satırı kuralları geçerli olsun diye böyle adlandırıldı
+    kasa: { ad: 'Kasa (yazarkasa) çıkışı', g: 'cihaz', h: 0.4, ac: 'Kasa Prizi', kisa: 'KS', w: 500 }, tabela: { ad: 'Tabela çıkışı', g: 'cihaz', h: 2.5, ac: 'Tabela Aydınlatması', kisa: 'TB', w: 300 },
     // zayıf akım (g: 'zayif', sis: sistem). Linyeye girmez, güç almaz; bağlantı hatları sistemine göre kutusuna kurulur.
     data: { ad: 'Data prizi (RJ45)', g: 'zayif', sis: 'data', h: 0.4, kisa: 'D' },
     tel: { ad: 'Telefon prizi', g: 'zayif', sis: 'telefon', h: 0.4, kisa: 'T' },
@@ -590,7 +592,7 @@
   function linyeTur(pl, no, s0) {   // s0: linyenin sembolleri önceden ayrıldıysa (aynı liste, aynı sıra)
     var s = s0 || (pl.semboller || []).filter(function (q) { return q.l === no; });
     var cz = s.filter(function (q) { return TUR[q.t] && TUR[q.t].g === 'cihaz'; })[0];
-    if (cz) return { tur: 'cihaz', ac: TUR[cz.t].ac, egri: TUR[cz.t].egri || '', w: TUR[cz.t].w };
+    if (cz) return { tur: 'cihaz', ac: TUR[cz.t].ac, egri: TUR[cz.t].egri || '', w: +cz.W > 0 ? +cz.W : TUR[cz.t].w };
     if (s.some(function (q) { return q.t === 'priz3'; })) return { tur: 'priz3', ac: 'Priz', faz: 'RST' };
     if (s.some(function (q) { return TUR[q.t] && TUR[q.t].g === 'priz'; })) return { tur: 'priz', ac: 'Priz' };
     if (s.some(function (q) { return TUR[q.t] && (TUR[q.t].g === 'isik' || TUR[q.t].g === 'anahtar'); })) return { tur: 'isik', ac: 'Aydınlatma' };
@@ -633,7 +635,7 @@
     en.nx = nx; en.ny = ny;
     return en;
   }
-  var DUVAR_TUR = { priz: 1, etanj: 1, priz3: 1, anahtar: 1, komutator: 1, vaviyen: 1, suisitici: 1, aplik: 1, firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1, pano: 1,
+  var DUVAR_TUR = { priz: 1, etanj: 1, priz3: 1, anahtar: 1, komutator: 1, vaviyen: 1, suisitici: 1, kasa: 1, tabela: 1, aplik: 1, firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1, pano: 1,
     data: 1, tel: 1, tv: 1, fo: 1, diafon: 1, diafonbtn: 1, zil: 1, zilbtn: 1, yanbtn: 1, siren: 1, cikis: 1, zpano: 1, ktk: 1, btk: 1, telkutu: 1, tvkutu: 1, yanpanel: 1, zkolon: 1 };
   // sembolü duvara yasla: konum duvar yüzünde (+ montaj ofseti), r = odaya bakan normalin açısı (derece)
   function yasla(Mi, q, ofs, maxD) {

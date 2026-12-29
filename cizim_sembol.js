@@ -5,9 +5,9 @@
   'use strict';
   var TURLER = [['', '— alınmaz —'], ['pano', 'Pano'], ['priz', 'Priz'], ['etanj', 'Etanj priz'], ['priz3', 'Trifaze priz'], ['lamba', 'Tavan armatürü'], ['aplik', 'Aplik'], ['etanjL', 'Etanj armatür'], ['spot', 'Spot'], ['avize', 'Avize'],
     ['anahtar', 'Anahtar'], ['komutator', 'Komütatör'], ['vaviyen', 'Vaviyen'], ['firin', 'Fırın'], ['ocak', 'Ocak'], ['bulasik', 'Bulaşık makinesi'], ['camasir', 'Çamaşır makinesi'], ['kurutma', 'Kurutma makinesi'],
-    ['klima', 'Klima'], ['kombi', 'Kombi'], ['termosifon', 'Termosifon'], ['suisitici', 'Su ısıtıcısı'], ['data', 'Data prizi'], ['tel', 'Telefon prizi'], ['tv', 'TV prizi'], ['zil', 'Zil'], ['zilbtn', 'Zil butonu'], ['ktk', 'KTK (telefon)']];
+    ['klima', 'Klima'], ['kombi', 'Kombi'], ['termosifon', 'Termosifon'], ['suisitici', 'Su ısıtıcısı'], ['kasa', 'Kasa çıkışı'], ['tabela', 'Tabela çıkışı'], ['data', 'Data prizi'], ['tel', 'Telefon prizi'], ['tv', 'TV prizi'], ['zil', 'Zil'], ['zilbtn', 'Zil butonu'], ['ktk', 'KTK (telefon)']];
   var AD = {}; TURLER.forEach(function (t) { AD[t[0]] = t[1]; });
-  var CIHAZ = { firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1, suisitici: 1 }, PRIZ = { priz: 1, etanj: 1, priz3: 1 };
+  var CIHAZ = { firin: 1, ocak: 1, bulasik: 1, camasir: 1, kurutma: 1, klima: 1, kombi: 1, termosifon: 1, suisitici: 1, kasa: 1, tabela: 1 }, PRIZ = { priz: 1, etanj: 1, priz3: 1 };
   function sade(s) { return String(s == null ? '' : s).replace(/[İIı]/g, 'i').toLowerCase().replace(/ş/g, 's').replace(/ç/g, 'c').replace(/ğ/g, 'g').replace(/ü/g, 'u').replace(/ö/g, 'o').replace(/i̇/g, 'i'); }
 
   function adTur(ad) {   // null: tanınmadı, '': bilerek alınmaz
