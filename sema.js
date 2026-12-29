@@ -1602,14 +1602,14 @@
     };
     var topr = function (x, y1, y2) { L(x, y1, x, y2, 'AG_PARSEL'); [[2.2, 0], [1.4, 0.9], [0.6, 1.8]].forEach(function (q) { L(x - q[0], y2 - q[1], x + q[0], y2 - q[1], 'AG_PARSEL'); }); };
     E.push({ t: 'C', k: 'SEMA_KORUMA', x: 695, y: yb, r: 0.9 }); L(695, yb, busX, yb, 'AG_KABLO');
-    Y(692, yb + 8.5, 2.2, kes); topr(696.5, yb, yb - 11); Y(698, yb - 9.5, 2, '1x6 mm² NYY');
+    Y(692, yb + 8.5, 2.2, kes); topr(696.5, yb, yb - 11); Y(698, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY');
     sig(712, yb, T.girisYazi + 'A', 'AOS'); if (T.kA) Y(712, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
     B(721, yb - 5, 737, yb + 9, 'AG_PARSEL'); B(726, yb - 3, 732, yb + 4, 'SEMA_KORUMA'); Y(729, yb - 0.5, 2, 'kWh', { c: 1 }); Y(729, yb + 5.6, 1.9, T.sayacYazi, { c: 1, w: 15 });
     sig(747, yb, T.cikisYazi + 'A', 'AOS'); if (T.kA) Y(747, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
     // kaçak akım koruma rölesi: açık kontak
     E.push({ t: 'C', k: 'SEMA_KORUMA', x: 762, y: yb, r: 0.6 }); E.push({ t: 'C', k: 'SEMA_KORUMA', x: 768, y: yb, r: 0.6 }); L(762.5, yb + 0.4, 768.5, yb + 3, 'SEMA_KORUMA');
     Y(765, yb + 11.5, 2.1, 'KAKR', { c: 1 }); Y(765, yb + 8.4, 2.1, T.kakrYazi, { c: 1 }); Y(765, yb + 5.3, 2.1, T.kakrMa + ' mA', { c: 1 });
-    topr(772, yb, yb - 11); Y(758, yb - 9.5, 2, '1x6 mm² NYY', { r: 1 });
+    topr(772, yb, yb - 11); Y(758, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY', { r: 1 });
     Y(776, yb - 4.5, 2.6, 'RST', { r: 1 });
     // bara (ST)
     E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 1.6, yUst + 2], [busX + 0.4, yAlt - 3]] }); E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 0.4, yAlt - 3], [busX - 0.6, yAlt - 3]] });

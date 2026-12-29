@@ -56,7 +56,9 @@
     var ust = function (v) { for (var i = 0; i < STD.length; i++) if (STD[i] > v + 1e-9) return STD[i]; return null; };
     var hs = 0, altS = 0; (r && r.hatlar || []).forEach(function (h) { var s = +h.sigorta || 0; if (h.altPano || h.barali) altS = Math.max(altS, s); else hs = Math.max(hs, s); });
     var q = sec(SIGORTA, roundup(I)), sg = q == null ? null : SIGORTA[q];
-    var alt = Math.max(hs ? ust(ust(hs)) || 0 : 0, altS ? ust(altS) || 0 : 0);
+    // v252 (kullanıcı onayı): daire panosu girişi de yük akımından küçük olamaz (I_B ≤ I_n, TS HD 60364-4-43 md. 433.1); sayaç önü ondan bir kademe büyüktür (EİTY md. 18)
+    var pG = num(I) > 0 ? ust(num(I) - 2e-9) : null;
+    var alt = Math.max(hs ? ust(ust(hs)) || 0 : 0, altS ? ust(altS) || 0 : 0, pG ? ust(pG) || 0 : 0);
     if (sg != null && alt > sg) { var q2 = sec(SIGORTA, alt); sg = q2 == null ? sg : SIGORTA[q2]; }
     return sg;
   }
@@ -518,6 +520,9 @@
     o.icP = !bos(Sn.icGuc) ? num(Sn.icGuc) : o.linyeler.reduce(function (a, l) { return Math.max(a, l.guc); }, 0);
     o.du2 = o.icS ? 0.0124 * o.icL * (o.icP / 1000) / o.icS : 0; o.duTop = (o.du1 || 0) + o.du2; o.duTopOk = o.du1 != null && o.duTop <= 3;
     var gA = !bos(Sn.girisSig) ? sigCoz(Sn.girisSig).A : ust(o.I * 1.25, 40), cA = !bos(Sn.cikisSig) ? sigCoz(Sn.cikisSig).A : ust(o.I * 1.25, 32);
+    // v252 (kullanıcı onayı): topraklama / koruma iletkeni besleme kesitine göre (HD 60364-5-54 Çizelge 54.2: S ≤ 16 → S, 16–35 → 16, > 35 → S/2); örnek paftadaki 6 mm²'den küçük olmaz
+    var peH = o.S > 35 ? o.S / 2 : o.S > 16 ? 16 : o.S || 0;
+    o.peS = num(Sn.peKesit) > 0 ? num(Sn.peKesit) : [6, 10, 16, 25, 35, 50, 70, 95, 120].filter(function (q) { return q >= Math.max(6, peH) - 1e-9; })[0] || 120; o.peEn = Math.max(6, peH); o.peOk = o.peS >= o.peEn - 1e-9; o.peYazi = '1x' + String(o.peS).replace('.', ',') + ' mm² NYY';
     o.girisA = gA; o.girisYazi = '3x' + gA; o.cikisA = cA; o.cikisYazi = '3x' + cA; o.anaYazi = o.girisYazi;
     o.kakrYazi = !bos(Sn.kakr) ? String(Sn.kakr) : '4x' + Math.max(cA, 32) + 'A'; o.kakrMa = !bos(Sn.kakrMa) ? num(Sn.kakrMa) : 30;
     var x5s = gA > (A.direktSinir || 100); o.sayacYazi = !bos(Sn.sayac) ? String(Sn.sayac) : x5s ? '3x5 A (X5)' : '3x5(100) A';   // gece 2026-12-29: giriş sigortası direkt sayaç sınırını aşınca akım trafolu (X5), abone hesabındaki kuralla aynı
@@ -540,6 +545,7 @@
     if (o.Iz == null) o.uyari.push(o.kesitYazi + ' mm² için Vatan akım değeri yok');
     if (o.Iz != null && gA > o.Iz) o.uyari.push('Giriş sigortası (' + gA + ' A) kablonun taşıma kapasitesinden (' + o.Iz + ' A) büyük');
     if (o.I > gA) o.uyari.push('Hat akımı giriş sigortasından büyük');
+    if (!o.peOk) o.uyari.push('Topraklama iletkeni (' + o.peS + ' mm²) besleme kesitine göre küçük: en az ' + o.peEn + ' mm² (HD 60364-5-54 Çizelge 54.2)');
     if (!o.sayacOk) o.uyari.push('Giriş sigortası (' + gA + ' A) direkt sayacın en büyük akımından (' + sayI[1] + ' A) büyük: akım trafolu (X5) sayaç gerekir');
     o.linyeler.forEach(function (l) { if (!l.sigOk) o.uyari.push(l.no + '. linye akımı (' + l.I.toFixed(1) + ' A) sigortasından büyük'); });
     if (!tp.ok) o.uyari.push('Topraklama direnci (' + tp.Re.toFixed(2).replace('.', ',') + ' Ω) sınırdan (' + tp.Rk.toFixed(1).replace('.', ',') + ' Ω) büyük');
@@ -1083,11 +1089,11 @@
         var hs = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano || h.barali ? m : Math.max(m, +h.sigorta || 0); }, 0);
         var barS = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.barali ? Math.max(m, +h.sigorta || 0) : m; }, 0);   // baralı panodaki şarj çıkışı
         var altS = (abs[i] ? abs[i].hatlar : []).reduce(function (m, h) { return h.altPano && !h.barali ? Math.max(m, +h.sigorta || 0) : m; }, 0);
-        var sig = o.sigorta || 0, pano = sig ? Math.min(sig, Math.max(alti(sig), hs ? ustu(hs + 1) : 0, altS)) : 0;
+        var sig = o.sigorta || 0, yukI = abs[i] ? +o.I || 0 : 0, pano = sig ? Math.min(sig, Math.max(alti(sig), hs ? ustu(hs + 1) : 0, altS, yukI ? ustu(yukI) : 0)) : 0;   // v252: pano girişi ≥ yük akımı (mevcut abonenin panosu tasarlanmaz, eskisi gibi)
         var zincir = [anaS, sig || null, pano || null, hs || null].filter(function (q) { return q != null; });
         var sorun = [];
         if (anaS && sig) { if (sig > anaS) sorun.push('sayaç sigortası (' + sig + ' A) ana sigortadan (' + anaS + ' A) büyük'); else if (sig === anaS) sorun.push('sayaç sigortası ana sigortaya eşit (' + sig + ' A)'); }
-        if (sig && pano) { if (pano >= sig) sorun.push('daire panosu girişi (' + pano + ' A) sayaç sigortasından küçük değil'); }
+        if (sig && pano) { if (pano >= sig) sorun.push('daire panosu girişi (' + pano + ' A) sayaç sigortasından küçük değil' + (yukI > alti(sig) ? '; yük akımı ' + yukI.toFixed(1).replace('.', ',') + ' A olduğu için daha küçük seçilemez, sayaç önü sigortasını büyütün' : '')); }
         if (pano && hs) { if (hs > pano) sorun.push('linye sigortası (' + hs + ' A) daire panosu girişinden (' + pano + ' A) büyük'); else if (hs === pano) sorun.push('linye sigortası daire panosu girişine eşit (' + hs + ' A)'); }
         if (sig && barS && barS >= sig) sorun.push('baralı panodaki şarj çıkışı (' + barS + ' A) sayaç sigortasından (' + sig + ' A) küçük değil');
         var kritik = sorun.length > 0;   // v195: EİTY md. 18 seçicilik zorunlu, eşit kademe de seçici değildir
