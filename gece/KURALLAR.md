@@ -105,3 +105,4 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - Anahtar ve armatür hattı ayrık kalmaz: "Hat çiz" bırakılınca kendiliğinden bağlanır; elle çizilen gövdeye dokunulmaz, dal eklenir (kullanıcı 28.12: "efsane"). Tesisat planı elektrik paftasında da görünür.
 - Çizim değişikliğinden sonra `gece/cizim_denet.js` temiz çıkmalı: her linye panodan sembole kesintisiz, boş uç, yanlış kırmızı nokta, bayat bağ, yanlış renk yok (kullanıcı 28.12).
 - İki linye arasına hat çizilince birleşir (biri panosuzsa); "Linye birleştir" düğmesi ikisi de panoluyken de birleştirir (kullanıcı 29.12). `linyele.js` `linyeBirlestir`.
+- Pano imlecin tarafındaki duvar çizgisine oturur, önizleme ile konan yer aynıdır (kullanıcı 29.12). `kat.js` `panoOturt`.

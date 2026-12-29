@@ -148,6 +148,7 @@
     if (!h) { X.hepsiniCevir(pl, Mi, g.no); pl.cad.hatlar.some(function (x) { if (!x.linye || x.linye.no !== g.no || x.lamba) return false; for (var m = 0; m < x.pts.length; m++) { if (g.tip === 'kose' && m && m < x.pts.length - 1 && Math.hypot(x.pts[m][0] - g.p[0], x.pts[m][1] - g.p[1]) < 0.01) { h = x; j = m; return true; } if (g.tip === 'orta' && m && Math.abs(x.pts[m][g.k] - g.c) < 0.006 && Math.abs(x.pts[m - 1][g.k] - g.c) < 0.006 && Math.min(x.pts[m][1 - g.k], x.pts[m - 1][1 - g.k]) >= g.lo - 0.02 && Math.max(x.pts[m][1 - g.k], x.pts[m - 1][1 - g.k]) <= g.hi + 0.02) { h = x; i = m; return true; } } return false; }); }
     if (!h) return { ok: false, msg: 'Parça bulunamadı' }; var r = g.tip === 'orta' ? X.parcaTasi(pl, h.id, i, v, 1) : X.koseTasi(pl, h.id, j, v, 1); r.hat = h.id; return r;
   }
+  window.__tpHayal = function () { return TPV.hayal; };   // test
   window.__tutSay = function () { var o = {}; tutListe(tpPlan()).forEach(function (z) { o[z.hat] = 1; }); return Object.keys(o); }; window.__tutOrta = function () { return tutListe(tpPlan()).filter(function (z) { return z.tip === 'orta'; }).map(function (z) { return z.p; }); };   // test
   function tutBas(pl, w) {
     var d = 9 * (window.devicePixelRatio || 1) / TPV.s, en = null; tutListe(pl).forEach(function (g) { var u = Math.hypot(g.p[0] - w[0], g.p[1] - w[1]); if (u <= d && (!en || u < en.u)) en = { u: u, g: g }; }); if (!en) return false;
