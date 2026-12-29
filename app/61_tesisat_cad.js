@@ -12,8 +12,8 @@
     cad_offset: 'OFFSET: paralel kopyalanacak hatlara tıklayın (Shift: çoklu), sağdaki panelden mesafe ve tarafı seçip Uygula',
     cad_bagla: 'BAĞLANTI: hattın bir köşesine (ya da hat üzerine) tıklayın, sonra priz / anahtar / armatür / pano bağlantı noktasına tıklayın (ters sırada da olur)',
     cad_t: 'T BAĞLANTISI: ana hat üzerinde dalın çıkacağı noktaya tıklayın, dal köşelerini tıklayıp Enter ile bitirin',
-    cad_move: 'MOVE: hat(lar) seçin (Shift: çoklu), taban noktasına, sonra hedef noktaya tıklayın',
-    cad_copy: 'COPY: hat(lar) seçin, taban noktasına, sonra hedef noktaya tıklayın (kopya yeni geometridir; linye bilgisi isteğe bağlı)',
+    cad_move: 'Taşı: sembole ya da hatta tıklayın (Shift: birden çok), sonra taban noktasına ve hedefe',
+    cad_copy: 'Kopyala: sembole ya da hatta tıklayın (Shift: birden çok), sonra taban noktasına ve hedeflere; her tıklama bir kopya, Esc bitirir',
     cad_grip: 'GRIP: hattı seçin; köşeyi sürükleyin, orta noktaya tıklayıp köşe ekleyin, köşeye sağ tık / Delete ile köşeyi silin',
     cad_linbir: 'Linye birleştir: kalacak linyenin hattına, sonra ona katılacak linyenin hattına tıklayın. Aynı numaralı tek linye olurlar',
     cad_join: 'JOIN: birleştirilecek iki hatta sırayla tıklayın (uçları aynı noktada olmalı)',
@@ -111,7 +111,7 @@
     if (TPV.arac === 'cad_offset') { var ho = cadHatYakin(pl, w); if (!ho) { if (!e.shiftKey) CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (e.shiftKey) cadSecimId(ho.hat); else CAD.sec = [ho.hat.id]; tpSecPanel(); tpCiz(); return true; }
     if (TPV.arac === 'cad_bagla') return cadBaglaTik(pl, w);
     if (TPV.arac === 'cad_t') return cadTTik(pl, w, e);
-    if (TPV.arac === 'cad_move' || TPV.arac === 'cad_copy') return cadHareketTik(pl, w, e);
+    if (TK_ARAC[TPV.arac]) return tkTik(pl, w, e);
     if (TPV.arac === 'cad_grip') return cadGripBas(pl, w, e);
     if (TPV.arac === 'cad_linbir') { linBirTik(pl, w); return true; }
     if (TPV.arac === 'cad_join') {
@@ -144,7 +144,7 @@
     if (CAD.surukle && CAD.surukle.tip === 'grip') {
       var G = CAD.surukle, h = C.hatBul(pl, G.hat); if (!h) return true; var im = cadImlec(pl, w, h.pts[G.k - 1] || h.pts[G.k + 1] || null, { haric: [h.id] }); G.p = im.p; CAD.imlec = im; tpCiz(); return true; }
     if (!cadAcik()) return false;
-    var ref = cadRef(pl), im2 = cadImlec(pl, w, ref); CAD.imlec = im2; cadDurumYenile(); return false;   // false: mevcut koordinat / çizim akışı da çalışsın
+    var ref = cadRef(pl), im2 = cadImlec(pl, w, ref); CAD.imlec = im2; if (TK_ARAC[TPV.arac]) tkOnizle(pl, w, im2, e.altKey); cadDurumYenile(); return false;   // false: mevcut koordinat / çizim akışı da çalışsın
   }
   function cadBirak(pl) {
     var C = cadM(), G = CAD.surukle; if (!G) return false; CAD.surukle = null;
@@ -225,22 +225,6 @@
     CAD.sec = [r.dal.id]; CAD.t = null; cadBilgi('T bağlantısı kuruldu: dal ' + cadFmt(C.uzunluk(r.dal.pts)) + ' m'); cadDeg();
   }
 
-  // ---- MOVE / COPY
-  function cadHareketTik(pl, w, e) {
-    var C = cadM(), hy = cadHatYakin(pl, w), H = CAD.hareket;
-    if (!H || !H.a) {
-      if (hy && !H) { if (e.shiftKey) cadSecimId(hy.hat); else if (CAD.sec.indexOf(hy.hat.id) < 0) CAD.sec = [hy.hat.id]; tpSecPanel(); tpCiz(); return true; }
-      if (!CAD.sec.length) { cadBilgi('Önce hat seçin', true); return true; }
-      var im = cadImlec(pl, w, null); CAD.hareket = { a: im.p, b: im.p }; cadBilgi((TPV.arac === 'cad_move' ? 'MOVE' : 'COPY') + ': hedef noktaya tıklayın'); tpCiz(); return true;
-    }
-    var im2 = cadImlec(pl, w, H.a), dx = im2.p[0] - H.a[0], dy = im2.p[1] - H.a[1];
-    if (Math.hypot(dx, dy) < 1e-6) { CAD.hareket = null; tpCiz(); return true; }
-    geriAdim();
-    if (TPV.arac === 'cad_move') { var r = C.tasi(pl, { hatlar: CAD.sec.slice() }, dx, dy); if (!cadSonuc(r, 'Taşındı: ' + cadFmt(Math.hypot(dx, dy)) + ' m')) { CAD.hareket = null; return true; } (r.mesaj || []).forEach(function (m) { toast(m); }); }
-    else { var el = !!(cadAyar(pl).kopyaElektrik), yeni = []; CAD.sec.forEach(function (id) { var r2 = C.kopyala(pl, id, dx, dy, el); if (r2.ok) yeni.push(r2.hat.id); }); CAD.sec = yeni; toast(yeni.length + ' hat kopyalandı' + (el ? ' (linye bilgisiyle)' : ' (yeni geometri, elektriksel bilgi kopyalanmadı)')); }
-    CAD.hareket = null; cadDeg(); return true;
-  }
-
   // ---- GRIP
   function cadGripBas(pl, w, e) {
     var C = cadM(), tol = 12 * (window.devicePixelRatio || 1) / TPV.s;
@@ -277,6 +261,7 @@
     if (yaz) return false;
     if (sbTus(e, pl)) return true;   // v184: serbest çizim klavye (Enter, Backspace, Delete)
     if (e.key === 'Escape' && CAD.par) { parBirak(); e.stopImmediatePropagation(); return true; }
+    if (e.key === 'Escape' && TK_ARAC[TPV.arac]) { tpArac('sec'); return true; }
     if (e.key === 'Escape') { if (CAD.surukle && CAD.surukle.tip === 'tut') { CAD.surukle = null; tpKomut(); tpCiz(); return true; } if (CAD.otoSec || CAD.tut) { CAD.otoSec = null; CAD.tut = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
     if (e.key === 'Delete' && !cadAcik() && (TPV.pncrOto || CAD.sec.length && (TPV.secler || []).length)) { pncrSil(pl); return true; }
     if (!cadAcik() && !CAD.sec.length) return false;
@@ -322,11 +307,7 @@
       var pr = C.offsetPlan(pl, CAD.sec, cadOfsOpt(pl)); g.setLineDash([7 * dpr, 4 * dpr]); g.lineWidth = 2 * dpr; g.strokeStyle = pr.ok ? '#e8590c' : '#e03131';
       pr.yeni.forEach(function (y) { g.beginPath(); yol(y.pts); g.stroke(); }); g.setLineDash([]);
     }
-    // MOVE / COPY önizleme
-    if ((TPV.arac === 'cad_move' || TPV.arac === 'cad_copy') && CAD.hareket && CAD.hareket.a && im) {
-      var dx = im.p[0] - CAD.hareket.a[0], dy = im.p[1] - CAD.hareket.a[1]; g.setLineDash([7 * dpr, 4 * dpr]); g.strokeStyle = '#e8590c'; g.lineWidth = 2 * dpr;
-      cadSecHatlar(pl).forEach(function (h) { g.beginPath(); yol(h.pts.map(function (q) { return [q[0] + dx, q[1] + dy]; })); g.stroke(); }); g.setLineDash([]);
-    }
+    tkCiz(g, pl, dpr, yol, im);
     // STRETCH penceresi
     if (CAD.pen && CAD.pen.a) { var pb = CAD.pen.b || (im && im.p), a1 = tpEk(CAD.pen.a[0], CAD.pen.a[1]); if (pb) { var b1 = tpEk(pb[0], pb[1]); g.strokeStyle = '#2f6fed'; g.fillStyle = 'rgba(47,111,237,.10)'; g.lineWidth = 1.2 * dpr; g.setLineDash([5 * dpr, 3 * dpr]); g.fillRect(Math.min(a1[0], b1[0]), Math.min(a1[1], b1[1]), Math.abs(b1[0] - a1[0]), Math.abs(b1[1] - a1[1])); g.strokeRect(Math.min(a1[0], b1[0]), Math.min(a1[1], b1[1]), Math.abs(b1[0] - a1[0]), Math.abs(b1[1] - a1[1])); g.setLineDash([]); } }
     // v240: izleme noktaları ve yeşil kesik hiza çizgisi

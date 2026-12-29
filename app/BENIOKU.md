@@ -12,6 +12,7 @@ Bu dosyalar derlemede (build.py) dosya adı sırasıyla art arda eklenip **tek b
 | 50_sema_zayif.js | Kolon şeması ve zayıf akım sekmeleri |
 | 61_tesisat_cad.js | Tesisat planı manuel linye çizimi, OFFSET, OSNAP, GRIP, T ve cihaz bağlantısı arayüzü (veri / hesap: ../tesisat_cad.js) |
 | 60_tesisat_plani.js | Tesisat planı: mimari DXF, analiz/temizleme, odalar ve aydınlatma, semboller, linyeler, zayıf akım hatları, pafta |
+| 68_tasikopya.js | Taşı ve Kopyala: sembolde ve hatta aynı komut (hesap: ../tasikopya.js) |
 | 70_ges.js | Çatı GES sekmesi |
 | 75_agb.js | AG bağlantı hattı ve şantiye projesi |
 | 80_ciktilar.js | Çıktılar: teslim dosyası, pafta, ortak metinler, Word evrakları, SEDAŞ portalı, onay dosyası, Excel'den aktarma |

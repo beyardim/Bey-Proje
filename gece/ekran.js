@@ -13,6 +13,7 @@ exports.ac = async o => {
   await p.evaluate(() => { const L = [...document.querySelectorAll('button')].filter(e => e.innerText.trim() === 'Aç'); (L.find(e => { let k = e; while (k && !/abone/.test(k.innerText)) k = k.parentElement; return k && /Gece deneme/.test(k.innerText); }) || L[0]).click(); }); await X.bek(700);
   await p.$eval('#tabs [data-tab=' + (o.sekme || 'tplan') + ']', e => e.click()); await X.bek(500);
   if (o.plan) { await p.setInputFiles('#tpDosya', path.resolve(R, o.plan)); await p.waitForSelector('[data-act=tpYeniEkle]', { timeout: 60000 }); await p.click('[data-act=tpYeniEkle]'); await p.waitForSelector('.tp-serit', { timeout: 90000 }); await X.bek(2000); }
+  if (o.tam) { await p.click('[data-act=tamEkran]'); await X.bek(600); }
   X.pl = () => p.evaluate(() => window.__cadPlan());
   X.ekr = (x, y) => p.evaluate(([x, y]) => { const e = window.__tpEkr(x, y), r = document.querySelector('#tpTuval').getBoundingClientRect(); return [r.left + e[0], r.top + e[1]]; }, [x, y]);   // plan metresi → sayfa pikseli
   X.gor = async () => { const a = await X.ekr(0, 0), c = await X.ekr(1, 0); return { s: +(c[0] - a[0]).toFixed(2), x: +a[0].toFixed(1), y: +a[1].toFixed(1) }; };   // yakınlık ve kaydırma
