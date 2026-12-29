@@ -650,7 +650,7 @@
         { s: 'Besleme kablosu ' + String(kablo).replace(/^(\S+)/, '$1 mm²') + ' seçilmiştir', etiket: true }]);
       kutu(x2, y, W2, y0 - y); y -= 3;
     };
-    if (a.beslemeVar && a.kesit && (!secAK.length || secAK.indexOf('AT') >= 0)) akim('AT', a.talep, false, A.U3, A.cosKullan ? a.cos : 1, a.I, a.Iz, a.kabloYazi, a.sigortaAkim);
+    if (a.beslemeVar && a.kesit && (!secAK.length || secAK.indexOf('AT') >= 0)) akim('AT', a.talep, false, A.U3, A.cosKullan ? a.cos : 1, a.I, a.Iz, a.kabloYazi, a.sigortaVar !== false && a.sigorta || a.sigortaAkim);   // gece 2026-12-29: kutuda kolon şemasındaki ana sigorta yazar (seçicilik için büyütülmüşse o); önce yalnız akıma yeten kademe yazıyordu
     (secAK.length ? R.icmal.filter(function (o) { return (secAK.indexOf(o.ad) >= 0 || gaMi(o)) && o.I != null; })
       : (function (en) { return en.concat(R.icmal.filter(function (o) { return gaMi(o) && o.I != null && en.indexOf(o) < 0; })); })(R.icmal.slice().sort(function (p1, p2) { return p2.I - p1.I; }).slice(0, 2))).forEach(function (o) {
       akim(o.ad, o.talep, o.faz === 'Monofaze', o.U, o.cos, o.I, o.Iz, o.kabloYazi, o.sigorta);
@@ -1602,14 +1602,14 @@
     };
     var topr = function (x, y1, y2) { L(x, y1, x, y2, 'AG_PARSEL'); [[2.2, 0], [1.4, 0.9], [0.6, 1.8]].forEach(function (q) { L(x - q[0], y2 - q[1], x + q[0], y2 - q[1], 'AG_PARSEL'); }); };
     E.push({ t: 'C', k: 'SEMA_KORUMA', x: 695, y: yb, r: 0.9 }); L(695, yb, busX, yb, 'AG_KABLO');
-    Y(692, yb + 8.5, 2.2, kes); topr(696.5, yb, yb - 11); Y(698, yb - 9.5, 2, '1x6 mm² NYY');
+    Y(692, yb + 8.5, 2.2, kes); topr(696.5, yb, yb - 11); Y(698, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY');
     sig(712, yb, T.girisYazi + 'A', 'AOS'); if (T.kA) Y(712, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
     B(721, yb - 5, 737, yb + 9, 'AG_PARSEL'); B(726, yb - 3, 732, yb + 4, 'SEMA_KORUMA'); Y(729, yb - 0.5, 2, 'kWh', { c: 1 }); Y(729, yb + 5.6, 1.9, T.sayacYazi, { c: 1, w: 15 });
     sig(747, yb, T.cikisYazi + 'A', 'AOS'); if (T.kA) Y(747, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
     // kaçak akım koruma rölesi: açık kontak
     E.push({ t: 'C', k: 'SEMA_KORUMA', x: 762, y: yb, r: 0.6 }); E.push({ t: 'C', k: 'SEMA_KORUMA', x: 768, y: yb, r: 0.6 }); L(762.5, yb + 0.4, 768.5, yb + 3, 'SEMA_KORUMA');
     Y(765, yb + 11.5, 2.1, 'KAKR', { c: 1 }); Y(765, yb + 8.4, 2.1, T.kakrYazi, { c: 1 }); Y(765, yb + 5.3, 2.1, T.kakrMa + ' mA', { c: 1 });
-    topr(772, yb, yb - 11); Y(758, yb - 9.5, 2, '1x6 mm² NYY', { r: 1 });
+    topr(772, yb, yb - 11); Y(758, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY', { r: 1 });
     Y(776, yb - 4.5, 2.6, 'RST', { r: 1 });
     // bara (ST)
     E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 1.6, yUst + 2], [busX + 0.4, yAlt - 3]] }); E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 0.4, yAlt - 3], [busX - 0.6, yAlt - 3]] });

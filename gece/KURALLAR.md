@@ -106,3 +106,5 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - Çizim değişikliğinden sonra `gece/cizim_denet.js` temiz çıkmalı: her linye panodan sembole kesintisiz, boş uç, yanlış kırmızı nokta, bayat bağ, yanlış renk yok (kullanıcı 28.12).
 - İki linye arasına hat çizilince birleşir (biri panosuzsa); "Linye birleştir" düğmesi ikisi de panoluyken de birleştirir (kullanıcı 29.12). `linyele.js` `linyeBirlestir`.
 - Pano imlecin tarafındaki duvar çizgisine oturur, önizleme ile konan yer aynıdır (kullanıcı 29.12). `kat.js` `panoOturt`.
+- 29 Aralık 2026: bütün gece işleri, önceki planla karşılaştırma fikri ve deneme bulguları onaylandı, v252 oldu. Karar: daire panosu girişi yük akımından küçük seçilmez; şantiyede topraklama iletkeni besleme kesitine göre.
+- 29 Aralık 2026: çizim denemesinden çıkan altı iş (Geri al, Taşı / Kopyala, panel ve kart, Benzerini seç, klavye, telefon genişliği) onaylandı. Onay bu işlerin gece yapılması içindir; sonuç yine sabah onayına sunulur.

@@ -25,6 +25,8 @@
     kombi: '<rect class="a" x="7" y="2" width="18" height="22" rx="2"/><path class="r" d="M16 7c3 3 4 5 4 7a4 4 0 01-8 0c0-2 2-3 4-7z"/><path class="l" d="M11 24v6M16 24v6M21 24v6"/>',
     termosifon: '<rect class="a" x="8" y="2" width="16" height="22" rx="6"/><path class="k" d="M12 17h8v3h-8z"/><path class="r" d="M12 17h4v3h-4z"/><path class="m" d="M12 24v6"/><path class="s" d="M20 24v6"/>',
     suisitici: '<rect class="a" x="8" y="3" width="16" height="17" rx="2"/><circle class="k" cx="16" cy="10" r="3.5"/><path class="r" d="M15.3 7h1.5v3.5h-1.5z"/><path class="c" d="M16 21c2.5 3 3.5 4.300 3.500 5.700a3.500 3.500 0 01-7 0c0-1.400 1-2.700 3.500-5.700z"/>',
+    kasa: '<path class="b" d="M3 17h26v11H3z"/><path class="a" d="M7 8h14l3 9H5z"/><rect class="c" x="9" y="10" width="9" height="4"/><path class="k" d="M6 21h20v1.500H6zM14 24h4v2h-4z"/><path class="l" d="M23 4v8M20 4h6"/>',
+    tabela: '<path class="l" d="M9 3v5M23 3v5"/><rect class="b" x="2" y="8" width="28" height="14" rx="2"/><rect class="y" x="4" y="10" width="24" height="10"/><path class="k" d="M8 14h16v2H8z"/><path class="n" d="M8 25v4M16 25v4M24 25v4"/>',
     data: '<rect class="b" x="4" y="4" width="24" height="24" rx="4"/><path class="k" d="M8 23V13h4V9h8v4h4v10z"/><path class="y" d="M11 19h1.500v4H11zM14 19h1.500v4H14zM17 19h1.500v4H17zM20 19h1.500v4H20z"/>',
     tel: '<path class="a" d="M7 3l5 1 2 7-4 3c1.500 3.500 4.500 6.500 8 8l3-4 7 2 1 5c0 3-3 4-6 4C13 28 4 19 3 9c0-3 1-6 4-6z"/><path class="m" d="M20 5a8 8 0 017 7M19 10a4 4 0 013 3"/>',
     tv: '<rect class="b" x="2" y="5" width="28" height="18" rx="2"/><rect class="c" x="4" y="7" width="24" height="14"/><path class="a" d="M10 26h12v2H10z"/><path class="l" d="M16 23v3"/>',

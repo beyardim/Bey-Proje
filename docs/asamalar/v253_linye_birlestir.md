@@ -1,4 +1,4 @@
-# v252: linye birleştir
+# v253: linye birleştir
 
 - "Hat çiz" ile iki ayrı linye arasına hat çekilince, biri panodan ayrı duruyorsa ikisi tek linye olur. Panodan gelenin numarası kalır.
 - Üst panelde "Linye birleştir" düğmesi: kalacak linyenin hattına, sonra ona katılacak linyenin hattına tıklanır. İkisi de panodan geliyorsa ikincinin pano hattı kalkar, arası bağlanır.

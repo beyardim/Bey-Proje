@@ -102,9 +102,19 @@ kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
 [ -f test_v250.js ] && kos test_v250 node test_v250.js
 [ -f test_v250ui.js ] && kos test_v250ui node test_v250ui.js
 [ -f test_v251.js ] && kos test_v251 node test_v251.js
+[ -f test_gece1229.js ] && kos test_gece1229 node test_gece1229.js
+[ -f test_gece1229b.js ] && kos test_gece1229b node test_gece1229b.js
+[ -f test_gece1229c.js ] && kos test_gece1229c node test_gece1229c.js
+[ -f test_gece1229d.js ] && kos test_gece1229d node test_gece1229d.js
+[ -f test_gece1229dui.js ] && kos test_gece1229dui node test_gece1229dui.js
+[ -f test_gece1229e.js ] && kos test_gece1229e node test_gece1229e.js
+[ -f test_gece1229eui.js ] && kos test_gece1229eui node test_gece1229eui.js
+[ -f test_gece1229f.js ] && kos test_gece1229f node test_gece1229f.js
+[ -f test_gece1229fui.js ] && kos test_gece1229fui node test_gece1229fui.js
 [ -f test_v252.js ] && kos test_v252 node test_v252.js
-[ -f test_v252ui.js ] && kos test_v252ui node test_v252ui.js
+[ -f test_v253.js ] && kos test_v253 node test_v253.js
 [ -f test_v253ui.js ] && kos test_v253ui node test_v253ui.js
+[ -f test_v254ui.js ] && kos test_v254ui node test_v254ui.js
 [ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'
 [ -f tpparsel.js ] && kos tpparsel node tpparsel.js
 [ -f test_derleme.js ] && kos test_derleme bash -c 'node test_derleme.js | tail -1 | grep -q " 0 hata"'

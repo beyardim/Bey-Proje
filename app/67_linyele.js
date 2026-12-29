@@ -55,7 +55,7 @@
     if (TPV.arac !== 'linyele') return; linSecili(pl).forEach(function (q, i) { var p = tpEk(q.x, q.y); g.strokeStyle = '#e8590c'; g.fillStyle = '#e8590c'; g.lineWidth = 2.4 * dpr; g.beginPath(); g.arc(p[0], p[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); g.font = '600 ' + (11 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(String(i + 1), p[0] + 13 * dpr, p[1] - 11 * dpr); });
   }
 
-  // ---- v252: linye birleştir (düğme: iki hatta tıkla; ya da seçili hattın panelinden)
+  // ---- v253: linye birleştir (düğme: iki hatta tıkla; ya da seçili hattın panelinden)
   function linBirTik(pl, w) {
     var X = linM(), no = X.hatBul(pl, tpMimari(pl), w, linTol() / 2); if (no == null) { tpKomut('Bir linye hattına tıklayın'); return; }
     if (!CAD.linBir || CAD.linBir.plan !== pl.id || !tpLinyeler(pl).some(function (l) { return l.no === CAD.linBir.no; })) { CAD.linBir = { plan: pl.id, no: no }; CAD.sec = []; CAD.otoSec = { plan: pl.id, no: no, w: w.slice() }; tpKomut(X.linAd(pl, no) + ' seçildi: şimdi ona katılacak linyenin hattına tıklayın · Esc: bırak'); tpCiz(); return; }
