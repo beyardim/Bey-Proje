@@ -24,7 +24,7 @@
   }
   // yeni konan sembol: seçilen linye elle çizilmişse hatta da bağlanır
   function linYeni(pl, q) { if (q.l == null) { delete q.l; return; } if (!linM().manuelMi(pl, q.l) || !(pl.cad.hatlar.some(function (h) { return h.linye && h.linye.no === q.l && h.linye.kitap; }))) return; var no = q.l; V.kimlikVer(S.P); linSonuc(linM().tikla(pl, tpMimari(pl), [q], no)); }
-  function linSonuc(r) { toast((r.ok ? 'L' + r.no + (r.yeni ? ' oluşturuldu' : '') + (r.say ? ': ' + r.say + ' sembol' + (r.ek ? ' ve ' + r.ek + ' anahtar' : '') : r.sembol ? ': ' + r.sembol + ' sembol bağlandı' : ' hattı eklendi') : r.msg) + ((r.uyari || []).length ? ' · Dikkat: ' + r.uyari.join('; ') : '')); }
+  function linSonuc(r) { toast((r.ok ? 'L' + r.no + (r.yeni ? ' oluşturuldu' : '') + (r.birlesti ? ' ile L' + r.birlesti + ' birleşti' : '') + (r.say ? ': ' + r.say + ' sembol' + (r.ek ? ' ve ' + r.ek + ' anahtar' : '') : r.sembol ? ': ' + r.sembol + ' sembol bağlandı' : ' hattı eklendi') : r.msg) + ((r.uyari || []).length ? ' · Dikkat: ' + r.uyari.join('; ') : '')); }
   // işlem yarıda kalırsa plan ilk hâline döner
   function linDene(pl, f) { var y = JSON.stringify([pl.semboller, pl.cad || null, pl.pano || null]), r; try { r = f(); } catch (e) { console.error(e); r = { ok: false, msg: 'Linye oluşturulamadı' }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; } return r; }
 
@@ -54,6 +54,22 @@
   function linCiz(g, pl, dpr) {
     if (TPV.arac !== 'linyele') return; linSecili(pl).forEach(function (q, i) { var p = tpEk(q.x, q.y); g.strokeStyle = '#e8590c'; g.fillStyle = '#e8590c'; g.lineWidth = 2.4 * dpr; g.beginPath(); g.arc(p[0], p[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); g.font = '600 ' + (11 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(String(i + 1), p[0] + 13 * dpr, p[1] - 11 * dpr); });
   }
+
+  // ---- v252: linye birleştir (düğme: iki hatta tıkla; ya da seçili hattın panelinden)
+  function linBirTik(pl, w) {
+    var X = linM(), no = X.hatBul(pl, tpMimari(pl), w, linTol() / 2); if (no == null) { tpKomut('Bir linye hattına tıklayın'); return; }
+    if (!CAD.linBir || CAD.linBir.plan !== pl.id || !tpLinyeler(pl).some(function (l) { return l.no === CAD.linBir.no; })) { CAD.linBir = { plan: pl.id, no: no }; CAD.sec = []; CAD.otoSec = { plan: pl.id, no: no, w: w.slice() }; tpKomut(X.linAd(pl, no) + ' seçildi: şimdi ona katılacak linyenin hattına tıklayın · Esc: bırak'); tpCiz(); return; }
+    if (CAD.linBir.no === no) { tpKomut('Bu da L' + no + ' hattı: başka bir linyenin hattına tıklayın'); return; } var a = CAD.linBir.no; if (linBirYap(pl, a, no)) CAD.linBir = null;
+  }
+  function linBirYap(pl, a, b) {
+    geriIzle(); V.kimlikVer(S.P); var r = linDene(pl, function () { return linM().linyeBirlestir(pl, tpMimari(pl), a, b); }); if (!r.ok) { toast(r.msg); tpKomut(r.msg); return false; }
+    CAD.sec = []; CAD.otoSec = null; CAD.tut = null; TPV.sec = null; toast('L' + r.eski + ' ile L' + r.no + ' birleşti: L' + r.no + ', ' + r.say + ' sembol' + (r.uyari.length ? ' · Dikkat: ' + r.uyari.join('; ') : '') + ' · Ctrl+Z geri alır'); cadDeg(); hesapla(); tpSecPanel(); tpKomut(); return true;
+  }
+  function linBirSec(pl, no) {   // seçili linyenin panelindeki satır
+    var X = linM(), N = tpLinyeler(pl).filter(function (l) { return l.tur !== 'bos' && !X.birlesir(pl, l.no, no); }); if (!N.length) return '';
+    return '<div class="agb-arac" id="linBirSatir" data-no="' + no + '" style="margin-top:6px"><label class="agb-opak" style="white-space:nowrap">Başka linyeyle birleştir <select id="linBirNo">' + N.map(function (l) { return '<option value="' + l.no + '">L' + l.no + ' · ' + esc(l.ac) + ' (' + l.sorti + ')</option>'; }).join('') + '</select></label><button type="button" class="btn sm" data-act="linBirlestir" title="Bu linyenin sembolleri ve hatları seçtiğiniz linyeye geçer, arası bağlanır">Birleştir</button></div>';
+  }
+  function linBirPanel() { var pl = tpPlan(), e = $('#linBirSatir'), s = $('#linBirNo'); if (pl && e && s) linBirYap(pl, +s.value, +e.dataset.no); }
 
   // ---- "Hat çiz" bitince: çizgi düzeltilir, değdiği semboller, pano ve hatla birleştirilir. false: olduğu gibi çizim olarak eklenir
   function linDuzelt(pl) { return pl.hatDuzelt !== false && tpAkim() !== 'zayif'; }
@@ -153,7 +169,7 @@
     if (D && D.on) { g.save(); g.strokeStyle = '#e8590c'; g.lineWidth = 2.2 * dpr; g.setLineDash([7 * dpr, 4 * dpr]); D.on.forEach(function (h) { g.beginPath(); cadM().gorPts(h).forEach(function (p, i) { var e = tpEk(p[0], p[1]); if (i) g.lineTo(e[0], e[1]); else g.moveTo(e[0], e[1]); }); g.stroke(); }); g.restore(); return; }
     L.forEach(function (z) { var e = tpEk(z.p[0], z.p[1]), s = CAD.tut && z.tip === CAD.tut.tip && Math.hypot(z.p[0] - CAD.tut.p[0], z.p[1] - CAD.tut.p[1]) < 0.006; if (z.tip === 'bel') { g.fillStyle = s ? '#e8590c' : '#1c7ed6'; g.strokeStyle = '#fff'; g.lineWidth = 1.5 * dpr; g.beginPath(); g.arc(e[0], e[1], 6 * dpr, 0, 7); g.fill(); g.stroke(); return; } var w = z.tip === 'orta' ? (z.k ? [9, 3.5] : [3.5, 9]) : [4.5, 4.5]; g.fillStyle = s ? '#e8590c' : '#1c7ed6'; g.strokeStyle = '#fff'; g.lineWidth = 1 * dpr; g.beginPath(); g.rect(e[0] - w[0] * dpr, e[1] - w[1] * dpr, 2 * w[0] * dpr, 2 * w[1] * dpr); g.fill(); g.stroke(); });
   }
-  function tutPanel(pl) { var no = tutKimlik(pl); return no == null ? '' : '<div class="agb-arac" style="margin-top:8px"><b>Linye L' + no + '</b><span class="note" style="margin:0">Ortadaki mavi tutamacı sürükleyin: parça paralel kayar. Köşedeki tutamaç köşeyi taşır. Lamba hattının ortasındaki noktayı yana çekin: hat yay olur.</span></div>' + linBilgiHtml(pl, no); }
+  function tutPanel(pl) { var no = tutKimlik(pl); return no == null ? '' : '<div class="agb-arac" style="margin-top:8px"><b>Linye L' + no + '</b><span class="note" style="margin:0">Ortadaki mavi tutamacı sürükleyin: parça paralel kayar. Köşedeki tutamaç köşeyi taşır. Lamba hattının ortasındaki noktayı yana çekin: hat yay olur.</span></div>' + linBirSec(pl, no) + linBilgiHtml(pl, no); }
   document.addEventListener('keydown', function (e) {
     if (S.sekme !== 'tplan' || TPV.arac !== 'sec' || !CAD.tut || CAD.tut.tip !== 'orta' || e.ctrlKey || e.metaKey || !/^Arrow/.test(e.key) || /INPUT|SELECT|TEXTAREA/.test((e.target || {}).tagName || '')) return; var pl = tpPlan(), g = CAD.tut, yon = { ArrowUp: [1, 1], ArrowDown: [1, -1], ArrowRight: [0, 1], ArrowLeft: [0, -1] }[e.key];
     if (!pl || yon[0] !== g.k || !tutListe(pl).some(function (z) { return z.tip === 'orta' && Math.hypot(z.p[0] - g.p[0], z.p[1] - g.p[1]) < 0.006; })) return; e.preventDefault(); e.stopPropagation(); tutKoy(pl, g, Math.round((g.c + yon[1] * (e.shiftKey ? 0.01 : 0.05)) * 1000) / 1000);

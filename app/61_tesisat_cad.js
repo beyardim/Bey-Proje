@@ -5,8 +5,8 @@
   // elektriksel bağlantı yalnız BAĞLANTI / T BAĞLANTISI araçlarıyla kurulur. Geri alma: projenin genel anlık görüntüsü.
   // ================================================================================================================
   var CAD = { cizim: null, imlec: null, sec: [], panoSec: null, grip: null, surukle: null, ofs: { taraf: 'sol', adet: 1 }, bagla: null, t: null, hareket: null, birle: null, pen: null, silOnay: null, ipucu: '' };
-  var CADARAC = ['cad_cizim', 'cad_offset', 'cad_bagla', 'cad_t', 'cad_move', 'cad_copy', 'cad_grip', 'cad_join', 'cad_trim', 'cad_extend', 'cad_sil', 'cad_kir', 'cad_gerdir'];
-  var CAD_AD = { cad_cizim: 'Linye çiz', cad_offset: 'OFFSET', cad_bagla: 'Bağlantı', cad_t: 'T bağlantısı', cad_move: 'MOVE', cad_copy: 'COPY', cad_grip: 'GRIP', cad_join: 'JOIN', cad_trim: 'TRIM', cad_extend: 'EXTEND', cad_sil: 'DELETE', cad_kir: 'BREAK', cad_gerdir: 'STRETCH' };
+  var CADARAC = ['cad_cizim', 'cad_offset', 'cad_bagla', 'cad_t', 'cad_move', 'cad_copy', 'cad_grip', 'cad_join', 'cad_linbir', 'cad_trim', 'cad_extend', 'cad_sil', 'cad_kir', 'cad_gerdir'];
+  var CAD_AD = { cad_cizim: 'Linye çiz', cad_offset: 'OFFSET', cad_bagla: 'Bağlantı', cad_t: 'T bağlantısı', cad_move: 'MOVE', cad_copy: 'COPY', cad_grip: 'GRIP', cad_join: 'JOIN', cad_linbir: 'Linye birleştir', cad_trim: 'TRIM', cad_extend: 'EXTEND', cad_sil: 'DELETE', cad_kir: 'BREAK', cad_gerdir: 'STRETCH' };
   var CAD_IP = {
     cad_cizim: 'Hat çiz: panodan sembollere kabaca tıklayın; bitince düzeltilir ve değdiği sembollere bağlanır. Enter / çift tık: bitir · Esc: iptal · Backspace: son noktayı geri al · sayı yazıp Enter: uzunluk (2,5) veya uzunluk<açı (2,5<45)',
     cad_offset: 'OFFSET: paralel kopyalanacak hatlara tıklayın (Shift: çoklu), sağdaki panelden mesafe ve tarafı seçip Uygula',
@@ -15,6 +15,7 @@
     cad_move: 'MOVE: hat(lar) seçin (Shift: çoklu), taban noktasına, sonra hedef noktaya tıklayın',
     cad_copy: 'COPY: hat(lar) seçin, taban noktasına, sonra hedef noktaya tıklayın (kopya yeni geometridir; linye bilgisi isteğe bağlı)',
     cad_grip: 'GRIP: hattı seçin; köşeyi sürükleyin, orta noktaya tıklayıp köşe ekleyin, köşeye sağ tık / Delete ile köşeyi silin',
+    cad_linbir: 'Linye birleştir: kalacak linyenin hattına, sonra ona katılacak linyenin hattına tıklayın. Aynı numaralı tek linye olurlar',
     cad_join: 'JOIN: birleştirilecek iki hatta sırayla tıklayın (uçları aynı noktada olmalı)',
     cad_trim: 'TRIM: kesen hatlar arasında kalan parçaya tıklayın; parça silinir',
     cad_extend: 'EXTEND: uzatılacak hattın ucuna yakın tıklayın; doğrultusunda ilk kesen hatta uzar',
@@ -112,6 +113,7 @@
     if (TPV.arac === 'cad_t') return cadTTik(pl, w, e);
     if (TPV.arac === 'cad_move' || TPV.arac === 'cad_copy') return cadHareketTik(pl, w, e);
     if (TPV.arac === 'cad_grip') return cadGripBas(pl, w, e);
+    if (TPV.arac === 'cad_linbir') { linBirTik(pl, w); return true; }
     if (TPV.arac === 'cad_join') {
       var hj = cadHatYakin(pl, w); if (!hj) { CAD.birle = null; cadBilgi('Bir hatta tıklayın'); tpCiz(); return true; }
       if (!CAD.birle) { CAD.birle = hj.hat.id; CAD.sec = [hj.hat.id]; cadBilgi('JOIN: birleştirilecek ikinci hatta tıklayın'); tpCiz(); return true; }
@@ -425,7 +427,7 @@
       '<button class="btn sm" data-cadkom="linyeKaldir" type="button" title="Hat geometri olarak kalır, linye bilgisi silinir">Linyeden çıkar</button></div>';
     if (cak) s += '<span class="note" style="margin:0;color:#e03131">L' + L.no + ' numarası başka bir hatta da kayıtlı; aynı numaralı hatlar tek linye sayılır.</span>';
     if (ol && hl) s += '<span class="note" style="margin:0">Geometrik uzunluk ' + cadFmt(ol.yatay) + ' m (' + ol.hatSayisi + ' hat' + (ol.dallar.length ? ', ' + ol.dallar.length + ' dal' : '') + ') · malzeme (pay, düşey dahil) ' + cadFmt(hl.L) + ' m · gerilim düşümü boyu ' + cadFmt(hl.Lu) + ' m · bağlı cihaz ' + ol.bagliSembol.length + (ol.panoBagli ? ' · panoya bağlı' : ' · panoya bağlı DEĞİL') + '</span>';
-    s += cadEkUyariHtml(pl, h) + '</div>'; return L.kitap ? linBilgiHtml(pl, L.no).replace('class="lin-bilgi"', 'class="lin-bilgi" id="linBilgi"') + '<details class="lin-oz" style="margin-top:8px"><summary><b>Linye L' + L.no + '</b> <span class="note">Mavi tutamacı sürükleyin · Delete: sil · Özellikler ▾</span></summary>' + s + '</details>' : s;
+    s += cadEkUyariHtml(pl, h) + '</div>'; return L.kitap ? linBirSec(pl, L.no) + linBilgiHtml(pl, L.no).replace('class="lin-bilgi"', 'class="lin-bilgi" id="linBilgi"') + '<details class="lin-oz" style="margin-top:8px"><summary><b>Linye L' + L.no + '</b> <span class="note">Mavi tutamacı sürükleyin · Delete: sil · Özellikler ▾</span></summary>' + s + '</details>' : s;
   }
   function cadPanelBagla(el, pl) {
     var C = cadM(); cadEkBagla(el, pl); sbBagla(el, pl);
