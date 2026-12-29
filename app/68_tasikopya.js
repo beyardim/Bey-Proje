@@ -44,7 +44,7 @@
   }
   function tkKopya(pl, H, Y, dx, dy) {
     var n = 0, at = 0, nh = 0; H.S.forEach(function (q0, i) {
-      var q = tkYaz(JSON.parse(JSON.stringify(q0)), Y[i]); ['id', 'buat', 'anh', 'oto', 'l', 'lel'].forEach(function (k) { delete q[k]; }); if (pl.semboller.some(function (z) { return Math.hypot(z.x - q.x, z.y - q.y) < 0.05; })) { at++; return; }
+      var q = tkYaz(JSON.parse(JSON.stringify(q0)), Y[i]); ['id', 'buat', 'anh', 'oto', 'l', 'lel', 'cizimYazi', 'kutu', 'bp'].forEach(function (k) { delete q[k]; }); if (pl.semboller.some(function (z) { return Math.hypot(z.x - q.x, z.y - q.y) < 0.05; })) { at++; return; }
       if (window.TuelsanKat.TUR[q.t].g !== 'zayif') q.l = tpLinyeSec(pl, q.t); pl.semboller.push(q); linYeni(pl, q); n++; });
     if (!H.S.length) { var el = !!cadAyar(pl).kopyaElektrik; if (H.hat.length) H.hat.forEach(function (id) { if (cadM().kopyala(pl, id, dx, dy, el).ok) nh++; }); if (H.oto || H.pn) H.yol.slice(H.hat.length).forEach(function (P) { if (cadM().hatEkle(pl, P.map(function (p) { return [p[0] + dx, p[1] + dy]; })).ok) nh++; }); }
     cadDeg(); toast(n || nh ? (n ? n + ' sembol' : nh + ' hat') + ' kopyalandı' + (at ? ' · ' + at + ' tanesinin yerinde zaten sembol var' : '') + ' · yeni kopya için tıklayın, Esc bitirir' : at ? 'Orada zaten sembol var' : 'Kopyalanamadı'); tkOnizleYaz();

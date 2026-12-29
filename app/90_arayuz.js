@@ -727,6 +727,7 @@
         else anK.katmanlar.forEach(function (k) { if (k.ad === b.dataset.k) delete gz[k.ad]; else gz[k.ad] = 1; });
         TK.gizli = Object.keys(gz); tpTemizDegisti(); return; }
       case 'tpKatmanHatirla': { var plH = tpPlan(); if (!plH) return; var kat = (plH.temiz || {}).kat || {}; S.M = S.M || {}; S.M.katmanKat = Object.assign({}, S.M.katmanKat || {}, kat); muellifKaydetPlanla(); toast(Object.keys(kat).length + ' katman kategorisi hatırlandı; aynı adlı katmanlar yeni planlarda böyle tanınır'); render(); return; }
+      case 'tpBenzer': tpBenzer(); return;
       case 'tpSecKopya': case 'tpSecHizaY': case 'tpSecHizaX': case 'tpSecEsit': case 'tpSecSil': case 'tpSecBirak': tpSecIslem(act); return;   // v155
       case 'dokAc': dokAc(b.dataset.id); return;
       case 'dokSil': dokSil(b.dataset.id); return;
