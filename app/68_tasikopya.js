@@ -25,8 +25,8 @@
   function tkYerler(pl, w, p, alt) { var H = CAD.hareket, o = tkOfs(pl, alt), Mi = tpMimari(pl); return H.S.map(function (q) { return tkM().kondur(Mi, q, [q.x + p[0] - H.a[0], q.y + p[1] - H.a[1]], Object.assign({ yan: [q.x + w[0] - H.a[0], q.y + w[1] - H.a[1]] }, o)); }); }
   function tkYaz(q, y) { q.x = y.x; q.y = y.y; if (y.r == null) delete q.r; else q.r = y.r; return q; }
   function tkOnizle(pl, w, im, alt) { var H = CAD.hareket; TPV.hayalL = null; if (!H || !H.a) return; TPV.hayalL = tkYerler(pl, w, im.p, alt).map(function (y, i) { return tkYaz(Object.assign({}, H.S[i]), y); }); }
-  function tkUygula(pl, w, alt) {
-    var H = CAD.hareket, im = cadImlec(pl, w, H.a), dx = im.p[0] - H.a[0], dy = im.p[1] - H.a[1], Mi = tpMimari(pl), tasi = TPV.arac === 'cad_move'; if (Math.hypot(dx, dy) < 0.004) { cadBilgi(tkAd() + ': hedef, taban noktasıyla aynı'); return; }
+  function tkUygula(pl, w, alt, tam) {   // tam: yazılan uzunlukla bulunan nokta (yakalama yok)
+    var H = CAD.hareket, im = tam ? { p: tam } : cadImlec(pl, w, H.a), dx = im.p[0] - H.a[0], dy = im.p[1] - H.a[1], Mi = tpMimari(pl), tasi = TPV.arac === 'cad_move'; if (Math.hypot(dx, dy) < 0.004) { cadBilgi(tkAd() + ': hedef, taban noktasıyla aynı'); return; }
     var Y = tkYerler(pl, w, im.p, alt); geriAdim(); if (tasi) tkTasi(pl, Mi, H, Y, dx, dy); else tkKopya(pl, H, Y, dx, dy);
   }
   // otomatik linyenin seçilen hattı, taşınmadan hemen önce çizilmiş hatta döner

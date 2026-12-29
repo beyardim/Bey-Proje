@@ -18,7 +18,7 @@
   function agbEleman() { return sntMi() ? window.TuelsanSema.sntCiz(S.P, S.R, S.M || {}) : window.TuelsanSema.agbCiz(S.P, S.R, agbMuellif()); }
   function agbVazHtml() {
     return '<section class="panel" style="margin-top:16px" id="agbVazPanel"><h3>Vaziyet planı</h3><p class="note" style="margin:0 0 10px">Parsel dosyasını (GeoJSON / KML) buraya sürükleyin, yapıştırın (Ctrl+V) ya da Parsel dosyası düğmesiyle yükleyin; ya da belediye parsel sorgu ekranının görüntüsünü yükleyin ya da kopyalayıp bu sayfaya yapıştırın (Ctrl+V), sonra üzerine çizin. Görsel yalnızca altlıktır, çıktıya girmez; çizim sayfadaki vaziyet alanına sığdırılır.</p>' +
-      '<div class="agb-arac" role="toolbar" aria-label="Vaziyet çizim araçları">' + AGB_ARAC.map(function (a) { return '<button type="button" class="btn sm" data-act="agbArac" data-a="' + a[0] + '" aria-pressed="' + String(AGB.arac === a[0]) + '" title="' + esc(a[2]) + '">' + esc(a[1]) + '</button>'; }).join('') +
+      '<div class="agb-arac" role="toolbar" aria-label="Vaziyet çizim araçları">' + AGB_ARAC.map(function (a) { return '<button type="button" class="btn sm" data-act="agbArac" data-a="' + a[0] + '" aria-pressed="' + String(AGB.arac === a[0]) + '" title="' + esc(a[2] + kyIpucu(KY_AGB, a[0])) + '">' + esc(a[1]) + '</button>'; }).join('') +
       '<input id="agbSokakAd" placeholder="Sokak adı (ör. Firdevs Sk.)" aria-label="Sokak adı" autocomplete="off"' + (AGB.arac === 'sokak' ? '' : ' hidden') + '>' +
       '<span class="agb-ayrac"></span><button type="button" class="btn sm" data-act="agbBitir">Bitir</button><button type="button" class="btn sm" data-act="agbGeri">Geri al</button><button type="button" class="btn sm dan" data-act="agbSil">Seçili aracı temizle</button></div>' +
       '<div class="agb-arac" style="margin-top:8px"><button type="button" class="btn sm agb-mod" data-act="agbOrtho" aria-pressed="' + AGB.ortho + '" title="Yalnız yatay / dikey çizim (F8, ya da Shift basılı tutun)">ORTHO <kbd>F8</kbd></button>' +
@@ -509,7 +509,7 @@
     if (AGB.arac === 'sec' || AGB.arac === 'kirp') { agbTikla(ham); return; }
     var y = agbYakala(ham); agbTikla(y.q);
   });
-  main.addEventListener('contextmenu', function (e) { if (S.sekme === 'agb' && e.target.closest && e.target.closest('#agbSvg')) { e.preventDefault(); if (AGB.silgiSon && Date.now() - AGB.silgiSon < 500) return; if (AGB.arac === 'kirp') { agbAracSec('sec'); return; } if (AGB.yazim) agbUzunlukGir(); else agbBitir(); } });
+  main.addEventListener('contextmenu', function (e) { if (S.sekme === 'agb' && e.target.closest && e.target.closest('#agbSvg')) { e.preventDefault(); if (AGB.silgiSon && Date.now() - AGB.silgiSon < 500) return; if (AGB.arac === 'kirp') { agbAracSec('sec'); return; } if (AGB.yazim) agbUzunlukGir(); else if (AGB.arac === 'sec' && !AGB.kutu && KY.agbSon) agbAracSec(KY.agbSon); else agbBitir(); } });
   main.addEventListener('wheel', function (e) {
     if (S.sekme !== 'agb' || !(e.target.closest && e.target.closest('#agbSvg'))) return;
     e.preventDefault(); var q = agbNokta(e); agbYakinlastir(e.deltaY > 0 ? 1.18 : 1 / 1.18, q); agbTuvalCiz();
@@ -517,7 +517,7 @@
   main.addEventListener('dblclick', function (e) { if (S.sekme === 'agb' && e.target.closest && e.target.closest('#agbSvg')) e.preventDefault(); });
   document.addEventListener('keydown', function (e) {
     if (S.sekme !== 'agb' || /INPUT|SELECT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) return;
-    var k = e.key;
+    var k = e.key; if (kyAgbTus(e)) return;
     if (k === 'F8') { e.preventDefault(); AGB.ortho = !AGB.ortho; var b1 = main.querySelector('[data-act=agbOrtho]'); if (b1) b1.setAttribute('aria-pressed', AGB.ortho); toast('Ortho ' + (AGB.ortho ? 'açık' : 'kapalı')); return; }
     if (k === 'F3') { e.preventDefault(); AGB.osnap = !AGB.osnap; var b2 = main.querySelector('[data-act=agbOsnap]'); if (b2) b2.setAttribute('aria-pressed', AGB.osnap); toast('Yakalama ' + (AGB.osnap ? 'açık' : 'kapalı')); return; }
     if ((e.ctrlKey || e.metaKey) && (k === 'z' || k === 'Z')) { e.preventDefault(); agbGeriAl(); return; }
@@ -529,7 +529,6 @@
     if (k === 'u' || k === 'U' || k === 'Backspace') { e.preventDefault(); agbSonNoktaSil(); return; }
     if ((k === 'k' || k === 'K' || k === 'c' || k === 'C') && (AGB.aktif === 'parsel' || AGB.aktif === 'bina')) { e.preventDefault(); agbBitir(); return; }
     if (k === 'Delete' && AGB.secim.length) { e.preventDefault(); agbSeciliSil(); return; }
-    if (k === 'z' || k === 'Z') { e.preventDefault(); agbSigdir(); agbTuvalCiz(); return; }
   });
   document.addEventListener('keyup', function (e) { if (e.key === 'Shift') AGB.shift = false; });
   main.addEventListener('keydown', function (e) {   // Ctrl+D: bulunulan hat satırını kopyalar

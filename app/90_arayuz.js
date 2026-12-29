@@ -888,7 +888,7 @@
       case 'kuAc': if (b.dataset.id !== S.aktif) { if (S.kirli) { clearTimeout(kayitZamanlayici); kaydet(); } projeAc(b.dataset.id); } S.sekme = 'proje'; render(); window.scrollTo(0, 0); return;
       case 'kuBenzer': kuBenzer(b.dataset.id); return;
       case 'kuYeniAg': yeniProjeAc(sablondanProje('agb')); return;
-      case 'agbArac': if (AGB.aktif) agbBitir(); if (!agbCadMi(b.dataset.a)) AGB.secim = []; AGB.olcekP = null; AGB.yazim = ''; AGB.arac = b.dataset.a; main.querySelectorAll('[data-act=agbArac]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.a === AGB.arac)); }); agbCadBasla(); agbTuvalCiz(); { var sa = $('#agbSokakAd'); if (sa) { sa.hidden = AGB.arac !== 'sokak'; if (!sa.hidden && !sa.value) sa.focus(); } } return;
+      case 'agbArac': if (AGB.aktif) agbBitir(); if (!agbCadMi(b.dataset.a)) AGB.secim = []; AGB.olcekP = null; AGB.yazim = ''; AGB.arac = b.dataset.a; KY.yazi = ''; if (AGB.arac !== 'sec') KY.agbSon = AGB.arac; if (document.activeElement === b && !b.matches(':focus-visible')) b.blur(); main.querySelectorAll('[data-act=agbArac]').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.a === AGB.arac)); }); agbCadBasla(); agbTuvalCiz(); { var sa = $('#agbSokakAd'); if (sa) { sa.hidden = AGB.arac !== 'sokak'; if (!sa.hidden && !sa.value) sa.focus(); } } return;
       case 'agbBitir': if (AGB.yazim) agbUzunlukGir(); else agbBitir(); return;
       case 'agbOrtho': AGB.ortho = !AGB.ortho; b.setAttribute('aria-pressed', AGB.ortho); return;
       case 'agbOsnap': AGB.osnap = !AGB.osnap; b.setAttribute('aria-pressed', AGB.osnap); return;

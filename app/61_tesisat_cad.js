@@ -8,7 +8,7 @@
   var CADARAC = ['cad_cizim', 'cad_offset', 'cad_bagla', 'cad_t', 'cad_move', 'cad_copy', 'cad_grip', 'cad_join', 'cad_linbir', 'cad_trim', 'cad_extend', 'cad_sil', 'cad_kir', 'cad_gerdir'];
   var CAD_AD = { cad_cizim: 'Linye çiz', cad_offset: 'OFFSET', cad_bagla: 'Bağlantı', cad_t: 'T bağlantısı', cad_move: 'MOVE', cad_copy: 'COPY', cad_grip: 'GRIP', cad_join: 'JOIN', cad_linbir: 'Linye birleştir', cad_trim: 'TRIM', cad_extend: 'EXTEND', cad_sil: 'DELETE', cad_kir: 'BREAK', cad_gerdir: 'STRETCH' };
   var CAD_IP = {
-    cad_cizim: 'Hat çiz: panodan sembollere kabaca tıklayın; bitince düzeltilir ve değdiği sembollere bağlanır. Enter / çift tık: bitir · Esc: iptal · Backspace: son noktayı geri al · sayı yazıp Enter: uzunluk (2,5) veya uzunluk<açı (2,5<45)',
+    cad_cizim: 'Hat çiz: panodan sembollere kabaca tıklayın; bitince düzeltilir ve değdiği sembollere bağlanır. Enter, sağ tık ya da çift tık: bitir · Esc: iptal · sayı yazıp Enter: uzunluk (2,5 ya da 2,5<45) · Backspace: son noktayı geri al',
     cad_offset: 'OFFSET: paralel kopyalanacak hatlara tıklayın (Shift: çoklu), sağdaki panelden mesafe ve tarafı seçip Uygula',
     cad_bagla: 'BAĞLANTI: hattın bir köşesine (ya da hat üzerine) tıklayın, sonra priz / anahtar / armatür / pano bağlantı noktasına tıklayın (ters sırada da olur)',
     cad_t: 'T BAĞLANTISI: ana hat üzerinde dalın çıkacağı noktaya tıklayın, dal köşelerini tıklayıp Enter ile bitirin',
@@ -124,16 +124,19 @@
     if (TPV.arac === 'cad_trim') { var ht = cadHatYakin(pl, w); if (!ht) return true; geriAdim(); var rt = C.trim(pl, ht.hat.id, w); if (cadSonuc(rt, 'Parça silindi')) cadDeg(); return true; }
     if (TPV.arac === 'cad_extend') { var he = cadHatYakin(pl, w, 24 * (window.devicePixelRatio || 1)); if (!he) return true; geriAdim(); var re = C.uzat(pl, he.hat.id, w); if (cadSonuc(re, 'Hat ' + cadFmt(re.uzunluk || 0) + ' m uzatıldı')) cadDeg(); return true; }
     if (TPV.arac === 'cad_kir') { var hk = cadHatYakin(pl, w); if (!hk) return true; geriAdim(); var rk = C.kir(pl, hk.hat.id, cadImlec(pl, w, null).p); if (cadSonuc(rk, 'Hat iki parçaya bölündü')) cadDeg(); return true; }
-    if (TPV.arac === 'cad_sil') {
-      var hs = cadHatYakin(pl, w); if (!hs) return true;
-      var bagN = pl.cad.baglar.filter(function (b) { return b.hat === hs.hat.id; }).length + pl.cad.dugumler.filter(function (d) { return d.dallar.some(function (x) { return x.hat === hs.hat.id; }); }).length;
-      if (bagN && CAD.silOnay !== hs.hat.id) { CAD.silOnay = hs.hat.id; CAD.sec = [hs.hat.id]; cadBilgi('Bu hattın ' + bagN + ' bağlantısı var; silinirse kopar. Silmek için hatta tekrar tıklayın', true); tpCiz(); return true; }
-      geriAdim(); var rs = linHatSil(pl, [hs.hat.id]); CAD.silOnay = null; CAD.sec = []; if (cadSonuc(rs)) { toast('Hat silindi' + (rs.linyesiz ? ' · ' + rs.linyesiz + ' sembol linyesiz kaldı' : rs.kayip && rs.kayip.length ? ' · ' + rs.kayip.join('; ') : '')); cadDeg(); } return true;
-    }
+    if (TPV.arac === 'cad_sil') return cadSilTik(pl, w);
     if (TPV.arac === 'cad_gerdir') return cadGerdirTik(pl, w);
     if (sbAraci(TPV.arac)) return sbTik(pl, w, e);   // v184: serbest çizim araçları
     if (cadEkAraci(TPV.arac)) return cadEkTik(pl, w, e);
     return false;
+  }
+  function cadSilTik(pl, w) {   // Hat sil aracı; Sembol sil aracında hatta tıklayınca da çalışır
+    {
+      var C = cadM(), hs = cadHatYakin(pl, w); if (!hs) return true;
+      var bagN = pl.cad.baglar.filter(function (b) { return b.hat === hs.hat.id; }).length + pl.cad.dugumler.filter(function (d) { return d.dallar.some(function (x) { return x.hat === hs.hat.id; }); }).length;
+      if (bagN && CAD.silOnay !== hs.hat.id) { CAD.silOnay = hs.hat.id; CAD.sec = [hs.hat.id]; cadBilgi('Bu hattın ' + bagN + ' bağlantısı var; silinirse kopar. Silmek için hatta tekrar tıklayın', true); tpCiz(); return true; }
+      geriAdim(); var rs = linHatSil(pl, [hs.hat.id]); CAD.silOnay = null; CAD.sec = []; if (cadSonuc(rs)) { toast('Hat silindi' + (rs.linyesiz ? ' · ' + rs.linyesiz + ' sembol linyesiz kaldı' : rs.kayip && rs.kayip.length ? ' · ' + rs.kayip.join('; ') : '')); cadDeg(); } return true;
+    }
   }
   function cadHareket(e, pl, w, p) {
     var C = cadM(); if (!C || !pl) return false;
@@ -259,9 +262,9 @@
     if (e.key === 'F8') { e.preventDefault(); cadSwitch('ortho'); return true; }
     if (e.key === 'F10') { e.preventDefault(); cadSwitch('polar'); return true; }
     if (yaz) return false;
+    if (S.sekme === 'tplan' && kyTus(e, pl)) return true;   // komut harfleri, uzunluk, Esc, Enter
     if (sbTus(e, pl)) return true;   // v184: serbest çizim klavye (Enter, Backspace, Delete)
     if (e.key === 'Escape' && CAD.par) { parBirak(); e.stopImmediatePropagation(); return true; }
-    if (e.key === 'Escape' && TK_ARAC[TPV.arac]) { tpArac('sec'); return true; }
     if (e.key === 'Escape') { if (CAD.surukle && CAD.surukle.tip === 'tut') { CAD.surukle = null; tpKomut(); tpCiz(); return true; } if (CAD.otoSec || CAD.tut) { CAD.otoSec = null; CAD.tut = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; } if (cadAcik() || CAD.sec.length || SB.sec.length || SB.imp) { cadCizimIptal(); CAD.sec = []; CAD.grip = null; tpSecPanel(); return true; } return false; }
     if (e.key === 'Delete' && !cadAcik() && (TPV.pncrOto || CAD.sec.length && (TPV.secler || []).length)) { pncrSil(pl); return true; }
     if (!cadAcik() && !CAD.sec.length) return false;
@@ -326,7 +329,7 @@
       else { g.moveTo(es[0] - r, es[1] - r); g.lineTo(es[0] + r, es[1] - r); g.lineTo(es[0] - r, es[1] + r); g.lineTo(es[0] + r, es[1] + r); }
       g.stroke(); g.fillStyle = '#12a150'; g.font = '600 ' + (10 * dpr) + 'px Inter, system-ui, sans-serif'; g.textAlign = 'left'; g.fillText(sn.ad || sn.tip, es[0] + 10 * dpr, es[1] - 10 * dpr);
     }
-    sbCiz(g, pl, dpr);   // v184: serbest çizim seçimi, lastik bant ve önizlemeler
+    kyCiz(g, dpr); sbCiz(g, pl, dpr);   // v184: serbest çizim seçimi, lastik bant ve önizlemeler
     cadEkCiz(g, pl, dpr);
     g.restore();
   }
@@ -341,7 +344,7 @@
       kk.map(function (k) { return '<label class="agb-opak" style="margin:0"><input type="checkbox" data-cados="' + k + '"' + (A.osnap[k] ? ' checked' : '') + '> ' + esc(os[k] || (k === 'mimari' ? 'Mimari (duvar uçları)' : k)) + '</label>'; }).join('') + '</div></details>' +
       '<label class="agb-opak" title="POLAR açıları, virgülle (derece)">Açılar <input id="cadPolarAci" class="num" style="width:11em" value="' + esc((A.polarAci || []).join(',')) + '"></label>' +
       '<label class="agb-opak" title="OFFSET varsayılanı: merkez çizgiden merkez çizgiye gerçek mesafe">OFFSET <input id="cadOfsMm" class="num" style="width:4em" inputmode="decimal" value="' + esc(A.ofsetMm) + '"> mm</label>' +
-      '<label class="agb-opak" title="Sayısal giriş (Linye çiz): 2,5 · 2,5<45 · @1,2 — Enter">Giriş <input id="cadGirdi" class="num" style="width:7em" placeholder="2,5<45" autocomplete="off"></label>' +
+      '<label class="agb-opak ky-giris" title="Dokunmatik ekranda sayısal giriş (Hat çiz): 2,5 · 2,5<45 · @1,2 — Enter">Giriş <input id="cadGirdi" class="num" style="width:7em" placeholder="2,5<45" autocomplete="off"></label>' +
       '<span class="note" id="cadOlcu" style="margin:0"></span><span class="note" style="margin:0">Birim: m</span><label class="agb-opak" title="Kapalıyken çizgi olduğu gibi kalır, bağlantıyı siz kurarsınız"><input type="checkbox" id="linDuzelt"' + (pl.hatDuzelt !== false ? ' checked' : '') + '> Çizdiğim hattı düzelt ve bağla</label></div>';
   }
   function cadDurumYenile() {
@@ -465,9 +468,4 @@
     if (e.target && e.target.id === 'cadGirdi' && e.key === 'Enter') { e.preventDefault(); var m = e.target.value.trim(); e.target.value = ''; if (m) cadGirdi(m); else if (CAD.cizim) cadCizimBitir(tpPlan()); }
   });
   document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) || e.altKey) return; if (cadTus(e)) e.stopPropagation(); }, true);
-  main.addEventListener('contextmenu', function (e) {
-    if (!e.target || e.target.id !== 'tpTuval' || !cadAcik()) return; var pl = tpPlan(); if (!pl) return;
-    if (TPV.arac === 'cad_grip' && CAD.grip) { e.preventDefault(); cadGripSil(); }
-    else if (TPV.arac === 'cad_cizim' && CAD.cizim) { e.preventDefault(); cadCizimBitir(pl); }
-  });
   window.__cadPlan = function () { var pl = tpPlan(); return pl ? JSON.parse(JSON.stringify(pl)) : null; };   // v176: tarayıcı testleri için salt okunur kopya
