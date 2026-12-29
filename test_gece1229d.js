@@ -1,0 +1,12 @@
+// gece 2026-12-29: deneme çalışmasında bulunan hatalar (ana sigorta kutusu, şantiye / AG hattı uyarısı, şantiye sayacı, avize gücü)
+process.chdir(__dirname); const fs = require('fs'), H = require('./calc.js'), S = require('./sema.js'), K = require('./kat.js'), kop = o => JSON.parse(JSON.stringify(o));
+let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 700)); } };
+// 1) akım kontrolü (AT) kutusundaki In, seçilen ana sigortadır
+['01_ornek', '02_buyuk_apartman', '03_villa', '04_guc_artisi'].forEach(f => { const j = JSON.parse(fs.readFileSync('altin/projeler/' + f + '.json')), P = j.proje || j, R = H.hesapla(P), y = S.semaCiz(P, R).filter(e => e.t === 'T').map(e => e.s), i = y.findIndex(s => /AKIM KONTROLÜ \(AT\)/.test(s)); if (i < 0) return; const s = y.slice(i).find(s => /In = /.test(s)); T(f + ': kutuda ana sigorta', s && s.includes('In = ' + R.ana.sigorta + ' A'), [s, R.ana.sigorta]); });
+// 2) şantiye sayacı ve uyarısı
+const snt = (kw, sayac) => H.hesapla({ tur: H.SNT_TUR, aboneler: [], agb: { kesit: '4x95', parselDisi: 20 }, snt: { linyeler: [{ ad: 'Kule vinç', guc: kw * 1000, faz: 'RST' }], sayac } }).snt; const b = snt(96), k = snt(20), e = snt(96, '3x5(100) A');
+T('büyük şantiyede X5 sayaç', b.girisA > 100 && /X5/.test(b.sayacYazi) && !b.uyari.some(u => /sayaç/.test(u)), [b.girisA, b.sayacYazi, b.uyari]); T('küçük şantiyede direkt sayaç değişmedi', k.sayacYazi === '3x5(100) A' && !k.uyari.some(u => /sayaç/.test(u)), k); T('elle girilen direkt sayaç uyarılır', e.uyari.some(u => /akım trafolu/.test(u)), e.uyari);
+// 3) avize: plan yazısı ile linye gücü aynı
+const pl = a => ({ stil: 'proje', H: 2.8, pay: 10, isikW: 100, pano: { x: 0, y: 0, r: 0 }, semboller: [{ t: 'avize', x: 2, y: 2, l: 1, ...a }, { t: 'lamba', x: 3, y: 2, l: 1 }] }), g = a => K.linyeler(pl(a), {}, null).find(l => l.no === 1).guc, y = a => K.planE(pl(a), null, { sz: 0.2 }).filter(q => q.t === 'T').map(q => q.s).join(' ');
+T('avize 2 x 100 W', g({}) === 300 && /2x100W/.test(y({})), [g({}), y({})]); T('girilen adet geçerli', g({ adet: 3 }) === 400 && g({ adet: 1 }) === 200, [g({ adet: 3 }), g({ adet: 1 })]); T('metrajda da aynı', K.metraj(pl({}), null, {}).some(r => /2×100 W/.test(r.tanim)), K.metraj(pl({}), null, {}).map(r => r.tanim));
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
