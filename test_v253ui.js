@@ -18,6 +18,10 @@ process.chdir(__dirname); process.env.LC_ALL = process.env.LANG = 'C.UTF-8'; con
   let r = await koy(X0, dis - 0.1); T('dış çizginin altına oturur, önü dışarı', yak(r.p.y, dis) && r.p.r === -90, r); T('önizleme ile konan yer aynı (dış)', ayni(r), r); await p.screenshot({ path: Q + '1_dis.png' });
   r = await koy(X0, ic1 + 0.1); T('iç çizginin üstüne oturur, önü oda', yak(r.p.y, ic1) && r.p.r === 90, r); T('önizleme aynı (iç)', ayni(r), r);
   r = await koy(X0, dis - 0.8); T('duvardan uzakta serbest', yak(r.p.y, dis - 0.8, 0.02), r); T('önizleme aynı (serbest)', ayni(r), r); r = await koy(X0, dis - 0.1, 1); T('Alt ile tam imlecin yeri', yak(r.p.y, dis - 0.1, 0.02), r);
+  // kapının üstü: boşlukta duvar hizasına oturur, iki yüzüne de
+  const kp = K.boslukCizgi(Mi).filter(g => Math.abs(g.uy) < 0.01 && g.b - g.a < 1.3); T('kapı boşlukları bulundu', kp.length >= 4, kp.length); const k1 = kp[0], kx = (k1.a + k1.b) / 2;
+  for (const [ad, x] of [['ortası', kx], ['kasa dibi', k1.a + 0.06], ['öbür kasa dibi', k1.b - 0.06]]) for (const y of [1, -1]) { r = await koy(x, k1.c + 0.07 * y); T('kapı üstü ' + ad + ' ' + y, yak(r.p.y, k1.c) && yak(r.p.x, x, 0.02) && r.p.r === 90 * y && ayni(r), [k1, r]); } await p.screenshot({ path: Q + '2_kapi.png' });
+  r = await koy(X0, dis - 0.1);
   // sürükleyerek
   await p.click('[data-act=tpArac][data-a=sec]'); let pl = await pln(), e = await yer(pl.pano.x, pl.pano.y - 0.04); await p.mouse.down(); for (const d of [0.3, 0.6, 1]) { await yer(X0 + d, dis - 0.12); await bek(60); } await p.mouse.up(); await bek(500); pl = await pln(); T('sürükleyince de dış çizgiye oturur', yak(pl.pano.y, dis) && pl.pano.r === -90 && pl.pano.x > X0 + 0.5, pl.pano);
   T('JS hatası yok', !er.length, er); await b.close(); console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
