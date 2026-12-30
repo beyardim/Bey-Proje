@@ -784,6 +784,7 @@
       case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return; case 'dkSorIs': dkSorIs(); return; case 'dkKurIs': dkKur(true); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
       case 'pfAc': pfAct(b); return;
+      case 'osAc': case 'osGor': case 'osKopya': osAct(act, b); return;
       case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'aydTopla': aydTopla(); return;

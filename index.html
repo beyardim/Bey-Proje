@@ -869,6 +869,9 @@ table.hat td.islem .icon { transition: color .15s, background-color .15s }
 .oe { margin-top: 10px } .oe-ust { margin: 8px 0; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px } .oe-tamam { color: var(--ok) }
 .oe-oda { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 0 12px; padding: 4px 0; border-top: 1px solid var(--line) } .oe-ad { padding: 7px 0; font-size: 13px; overflow-wrap: anywhere }
 .oe-s { display: flex; align-items: center; gap: 8px } .oe-git { flex: 1 1 auto; min-width: 0; text-align: left; background: none; border: 0; padding: 7px 8px; font: inherit; color: inherit; cursor: pointer; border-radius: var(--r) } .oe-git:hover, .oe-git:focus-visible { background: var(--surface-2) } .oe-s .btn { flex: none }
+/* gece 2026-12-30: oda oda sembol sayımı */
+.os-kay { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--r) } .os-kay table { min-width: 100% } .os-kay th { font-size: 12px; vertical-align: bottom; white-space: normal; max-width: 96px } .os-kay th:first-child, .os-kay td:first-child { position: sticky; left: 0; background: var(--surface); min-width: 110px; z-index: 1 }
+.os-yok { opacity: .45 } .os-s { min-width: 34px; min-height: 30px; padding: 2px 8px; font: inherit; color: inherit; background: none; border: 1px solid transparent; border-radius: var(--r); cursor: pointer; text-decoration: underline; text-underline-offset: 3px } .os-s:hover { border-color: var(--line) } .os-s.sec { border-color: #e8590c; background: rgba(232, 89, 12, .12) }
 @media (max-width: 600px) { .oe-oda { grid-template-columns: minmax(0, 1fr) } .oe-ad { padding: 6px 8px 0 } }
 .bos-durum { text-align: center; padding: 44px 22px } .bos-durum p { margin: 0 0 8px } .bos-durum .note { max-width: 52ch; margin: 0 auto 18px }
 
@@ -7438,6 +7441,31 @@ window.TR_IL_ILCE = {"Adana":["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu"
 
   var api = { DEPO_SINIR: DEPO_SINIR, bayt: bayt, ozetAl: ozetAl, gzVar: gzVar, sikistirStr: sikistirStr, acStr: acStr, parcala: parcala, belgeHazirla: belgeHazirla, belgeAc: belgeAc, projeDenetle: projeDenetle };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanDepo = api;
+})(typeof window !== 'undefined' ? window : this);
+
+/* Oda oda sembol sayımı (gece 2026-12-30, fikir): plandaki her sembol bir odaya yazılır; satır toplamı, sütun toplamı ve plan toplamı birbirini tutar. Hesap ve sınır içermez,
+   planı değiştirmez. Odalar kat.js'ten, sembolün odası (duvardaki sembol baktığı odaya) tesisat_duzen.js'ten okunur. DOM'suz; Node'da da çalışır. */
+(function (root) {
+  'use strict';
+  var nd = typeof module !== 'undefined' && module.exports;
+  function Kt() { return nd ? require('./kat.js') : root.TuelsanKat; }
+  function Dz() { return nd ? require('./tesisat_duzen.js') : root.TuelsanDuzen; }
+  // { tur: [{ t, ad, n }], oda: [{ ad, A, n, say: { t: [sembol sırası…] } }], n }; "Oda dışı" satırı yalnız oraya düşen sembol varsa, en sonda
+  function say(pl, Mi) {
+    var K = Kt(), S = (pl && pl.semboller) || [], O = Mi ? K.odalar(Mi) : [], sira = Object.keys(K.TUR), M = {}, T = {}, dis = { ad: 'Oda dışı', A: null, n: 0, say: {} }, cok = K.bolgeler && Mi ? K.bolgeler(Mi).length > 1 : false;
+    var oda = O.map(function (o) { return M[o.i] = { ad: (cok && o.kat ? o.kat + ' · ' : '') + o.isim, A: o.A, n: 0, say: {} }; });
+    S.forEach(function (q, i) { if (!K.TUR[q.t]) return; var no = Mi ? Dz().sortiOda(Mi, q) : -1, r = M[no] || dis; (r.say[q.t] = r.say[q.t] || []).push(i); r.n++; T[q.t] = (T[q.t] || 0) + 1; });
+    if (dis.n) oda.push(dis);
+    var tur = Object.keys(T).sort(function (a, b) { return sira.indexOf(a) - sira.indexOf(b); }).map(function (t) { return { t: t, ad: K.TUR[t].ad, n: T[t], zayif: K.TUR[t].g === 'zayif' }; });
+    return { tur: tur, oda: oda, n: tur.reduce(function (t, x) { return t + x.n; }, 0) };
+  }
+  // Excel'e yapıştırılacak sekmeli metin
+  function metin(r) {
+    var hc = function (s) { return String(s == null ? '' : s).replace(/[\t\r\n]+/g, ' '); };
+    return [['Oda', 'Alan (m²)'].concat(r.tur.map(function (x) { return hc(x.ad); }), 'Toplam')].concat(r.oda.map(function (o) { return [hc(o.ad), o.A == null ? '' : (Math.round(o.A * 100) / 100).toFixed(2).replace('.', ',')].concat(r.tur.map(function (x) { return (o.say[x.t] || []).length || ''; }), o.n); }), [['Toplam', ''].concat(r.tur.map(function (x) { return x.n; }), r.n)]).map(function (L) { return L.join('\t'); }).join('\n');
+  }
+  var api = { say: say, metin: metin };
+  if (nd) module.exports = api; else root.TuelsanOdaSayim = api;
 })(typeof window !== 'undefined' ? window : this);
 
 </script>
@@ -24500,6 +24528,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     (TPV.secler || []).forEach(function (i) { var q2 = pl.semboller[i]; if (!q2) return; var p4 = tpEk(q2.x, q2.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.beginPath(); g.arc(p4[0], p4[1], 13 * dpr, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); });
     if (TPV.simP) simCiz(g, dpr);
     if (TPV.oeYer && TPV.oeYer.plan === pl.id) oeIsaret(g, dpr);
+    if (TPV.say && TPV.say.plan === pl.id) osIsaret(g, pl, dpr);
     if (TPV.armP) armCiz(g, dpr);
     if (TPV.pncrOto) { g.strokeStyle = '#2f6fed'; g.lineWidth = 6 * dpr; g.globalAlpha = 0.35; TPV.pncrOto.forEach(function (h) { g.beginPath(); h.pts.forEach(function (q, i) { var e = tpEk(q[0], q[1]); if (i) g.lineTo(e[0], e[1]); else g.moveTo(e[0], e[1]); }); g.stroke(); }); g.globalAlpha = 1; }
     if (TPV.kutu) { var ka = tpEk(TPV.kutu.a[0], TPV.kutu.a[1]), kb = tpEk(TPV.kutu.b[0], TPV.kutu.b[1]); var kY = TPV.kutu.b[0] < TPV.kutu.a[0]; g.strokeStyle = kY ? '#12803c' : '#1f4fd1'; g.fillStyle = kY ? 'rgba(24,160,70,.22)' : 'rgba(47,111,237,.20)'; g.lineWidth = 1.2 * dpr; if (kY) g.setLineDash([5 * dpr, 4 * dpr]); g.fillRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); g.strokeRect(Math.min(ka[0], kb[0]), Math.min(ka[1], kb[1]), Math.abs(kb[0] - ka[0]), Math.abs(kb[1] - ka[1])); g.setLineDash([]);
@@ -24931,7 +24960,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       var oe = oeHtml(pl, pi); if (oe.say != null) D = D.filter(function (d) { return d.seviye === 'UYGUN' || !/^(oda\.isik|oda\.priz|plan\.linyesiz)$/.test(d.kod); });   // bu üçünü oda oda liste yeriyle birlikte söyler
       D = D.slice().sort(function (a, b) { return SR[a.seviye] - SR[b.seviye]; });
       var say = function (sv) { return D.filter(function (d) { return d.seviye === sv; }).length; };
-      return '<details class="panel" style="margin-top:10px" data-denetim="' + pi + '"' + (say('KRİTİK') || say('UYARI') || oe.say || TPV.fark && TPV.fark.plan === pl.id ? ' open' : '') + '><summary><b>' + esc(pl.ad || ('Plan ' + (pi + 1))) + '</b> <span class="note">' + [['KRİTİK', 'kritik'], ['UYARI', 'uyarı'], ['BİLGİ', 'bilgi']].map(function (x) { return say(x[0]) ? say(x[0]) + ' ' + x[1] : ''; }).filter(Boolean).join(' · ') + (say('KRİTİK') + say('UYARI') + say('BİLGİ') ? '' : 'hepsi uygun') + '</span></summary>' + oe.h + pfHtml(pl, pi) + '<div class="kl" style="margin-top:8px">' +
+      return '<details class="panel" style="margin-top:10px" data-denetim="' + pi + '"' + (say('KRİTİK') || say('UYARI') || oe.say || TPV.fark && TPV.fark.plan === pl.id || TPV.say && TPV.say.plan === pl.id ? ' open' : '') + '><summary><b>' + esc(pl.ad || ('Plan ' + (pi + 1))) + '</b> <span class="note">' + [['KRİTİK', 'kritik'], ['UYARI', 'uyarı'], ['BİLGİ', 'bilgi']].map(function (x) { return say(x[0]) ? say(x[0]) + ' ' + x[1] : ''; }).filter(Boolean).join(' · ') + (say('KRİTİK') + say('UYARI') + say('BİLGİ') ? '' : 'hepsi uygun') + '</span></summary>' + oe.h + osHtml(pl, pi) + pfHtml(pl, pi) + '<div class="kl" style="margin-top:8px">' +
         (function () { var dS = function (d) { return '<div class="k ' + d.seviye + '"><span class="g">' + esc(d.grup) + '</span><span class="t">' + esc(d.ad) + '</span><span class="v"><span class="chip ' + REN[d.seviye] + '">' + esc(d.deger) + '</span></span>' +
           (d.aciklama ? '<span class="d">' + esc(d.aciklama) + '</span>' : '') + (d.yer ? '<span class="d">' + d.yer.map(function (y) { return '<button type="button" class="btn sm" data-act="oeGit" data-i="' + pi + '" data-x="' + oeSy(y.x) + '" data-y="' + oeSy(y.y) + '" title="Planda göster">' + esc(y.ad) + ' →</button>'; }).join(' ') + '</span>' : '') + '<span class="d note">' + (d.tur === 'mevzuat' ? 'Mevzuat: ' + esc(d.kaynak) : d.tur === 'uygulama' ? 'Uygulama (mevzuat şartı değil)' : 'Proje tutarlılığı') + '</span>' +
           (!d.yer && (d.seviye === 'KRİTİK' || d.seviye === 'UYARI') ? '<button type="button" class="btn sm k-git" data-act="tpPlanSec" data-i="' + pi + '" data-git="1">Plana git →</button>' : '') + '</div>'; };
@@ -26925,6 +26954,31 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       n = ldM().armOrtala(pl, Mi, hedef.filter(Boolean)); toast(n ? n + ' armatür yerine taşındı · Ctrl+Z geri alır' : 'Armatür zaten yerinde');
     }
     tpDegisti(); hesapla(); if (S.sekme === 'tplan') oeTazele(); else render();
+  }
+  // ------------------------------------------------------------ Oda oda sembol sayımı: Denetim'in içinde, kapalı gelir. Sayım odasayim.js'te; planı değiştirmez. Sayıya basınca o semboller planda halkalanır.
+  function osHtml(pl, pi) {
+    if (!(pl.semboller || []).length || !tpMimari(pl)) return ''; var ac = TPV.say && TPV.say.plan === pl.id;
+    var h = '<div class="oe os"><p class="oe-ust"><b>Oda oda sembol sayısı</b> <button type="button" class="btn sm' + (ac ? ' pri' : '') + '" data-act="osAc" data-i="' + pi + '" aria-expanded="' + String(!!ac) + '">' + (ac ? 'Kapat' : 'Tabloyu aç') + '</button>'; if (!ac) return h + '</p></div>';
+    var r; try { r = window.TuelsanOdaSayim.say(pl, tpMimari(pl)); } catch (e) { console.error(e); return h + '</p><p class="note" style="margin:0">Sayım yapılamadı</p></div>'; }
+    var dis = r.oda[r.oda.length - 1], hc = function (o, t, n, b) { if (!n) return '<td class="n"><span class="os-yok">–</span></td>'; var sc = ac && TPV.say.o === o && TPV.say.t === t; return '<td class="n"><button type="button" class="os-s' + (sc ? ' sec' : '') + '" data-act="osGor" data-i="' + pi + '" data-o="' + o + '" data-t="' + t + '" aria-pressed="' + String(sc) + '" title="Planda göster">' + (b ? '<b>' + n + '</b>' : n) + '</button></td>'; };
+    return h + ' <button type="button" class="btn sm" data-act="osKopya" data-i="' + pi + '">Excel için kopyala</button> <span class="note">Sayıya basın, semboller planda işaretlenir.</span></p>' +
+      (dis && dis.A == null ? '<p class="note os-dis" style="margin:0 0 6px">' + dis.n + ' sembol hiçbir odaya düşmüyor; en alttaki satırdan bakın.</p>' : '') +
+      '<div class="os-kay"><table><thead><tr><th>Oda</th><th class="n">Toplam</th>' + r.tur.map(function (x) { return '<th class="n">' + esc(x.ad) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      r.oda.map(function (o, i) { return '<tr><td>' + esc(o.ad) + '</td>' + hc(i, '', o.n, 1) + r.tur.map(function (x) { return hc(i, x.t, (o.say[x.t] || []).length); }).join('') + '</tr>'; }).join('') +
+      '<tr class="os-top"><td><b>Toplam</b></td>' + hc(-1, '', r.n, 1) + r.tur.map(function (x) { return hc(-1, x.t, x.n, 1); }).join('') + '</tr></tbody></table></div></div>';
+  }
+  function osIsaret(g, pl, dpr) {   // yalnız ekranda; pafta ve çıktılara girmez
+    g.save(); g.setLineDash([]); g.globalAlpha = 1; g.strokeStyle = '#e8590c'; g.lineWidth = 3 * dpr; TPV.say.L.forEach(function (i) { var q = pl.semboller[i]; if (!q || !tpGorunur(q)) return; var a = q.r != null ? q.r * Math.PI / 180 : null, e = tpEk(q.x + (a != null ? Math.cos(a) * 0.12 : 0), q.y + (a != null ? Math.sin(a) * 0.12 : 0)); g.beginPath(); g.arc(e[0], e[1], Math.max(13 * dpr, 0.2 * TPV.s), 0, 6.3); g.stroke(); }); g.restore();
+  }
+  function osAct(act, b) {
+    var pi = +b.dataset.i, pl = (S.P.tplan.planlar || [])[pi]; if (!pl) return; var yaz = function () { if (S.sekme === 'tplan') oeTazele(); else render(); };
+    if (act === 'osAc') { TPV.say = TPV.say && TPV.say.plan === pl.id ? null : { plan: pl.id, o: null, t: null, L: [] }; yaz(); if ($('#tpTuval')) tpCiz(); return; }
+    var r = window.TuelsanOdaSayim.say(pl, tpMimari(pl)); if (act === 'osKopya') { panoyaKopyala(window.TuelsanOdaSayim.metin(r), 'Tablo kopyalandı, Excel\'e yapıştırın'); return; }
+    var o = +b.dataset.o, t = b.dataset.t, L = []; r.oda.forEach(function (x, i) { if (o >= 0 && i !== o) return; Object.keys(x.say).forEach(function (k) { if (!t || k === t) L = L.concat(x.say[k]); }); });
+    if (TPV.say && TPV.say.plan === pl.id && TPV.say.o === o && TPV.say.t === t) { TPV.say = { plan: pl.id, o: null, t: null, L: [] }; yaz(); if ($('#tpTuval')) tpCiz(); return; }   // yeniden basınca işaret kalkar
+    var ayri = S.sekme !== 'tplan' || tpVeri().aktif !== pi; tpVeri().aktif = pi; TPV.say = { plan: pl.id, o: o, t: t, L: L }; if (ayri) alanaGit('tplan', '');
+    if (L.length && !L.some(function (i) { return tpGorunur(pl.semboller[i]); })) tpAkimSec(tpAkim() === 'zayif' ? 'kuvvet' : 'zayif', 1);   // hepsi öbür plandaysa o plana geçilir
+    document.body.classList.remove('tp-altacik'); TPV.s = 0; oeTazele(); tpCiz(); var cv = $('#tpTuval'); if (cv) cv.scrollIntoView({ block: 'center' });
   }
   // ------------------------------------------------------------ Pano kapağı listesi (PDF): linye listesi ve kesilecek sigorta etiketleri. Veri panokapak.js'te.
   function pkSatirlar(pl) {
@@ -30459,6 +30513,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       case 'dkSor': dkSor(); return; case 'dkKur': dkKur(); return; case 'dkSorIs': dkSorIs(); return; case 'dkKurIs': dkKur(true); return;
       case 'oeGit': case 'oeDuzelt': oeAct(act, b); return;
       case 'pfAc': pfAct(b); return;
+      case 'osAc': case 'osGor': case 'osKopya': osAct(act, b); return;
       case 'pkPdf': pkPdf(); return;
       case 'tpOto': linOto(); return;
       case 'aydTopla': aydTopla(); return;
