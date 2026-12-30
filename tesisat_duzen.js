@@ -774,7 +774,7 @@
   //  - demet sırası (v201, kullanıcı kuralı): önce biten linye duvardan en uzakta, en uzağa giden duvarın dibinde; biten linyenin sorti ucu devam edenlerin üstünden duvara iner
   //  - lamba: anahtarın buatından yayla (en kısa) bağlanır; anahtarsız lambaya hat doğrudan gider
   // Linyeler ortak bir güzergâh ağacını paylaşır, böylece ortak duvarda demet olurlar. Birkaç linye sırası denenir; kablosu en az, kesişmesi az olan seçilir.
-  var KISA = { duvar: 4, orta: 10, derinOrta: 60, bant2: 1.8, yari: 6, ikiz: 3, donus: 3, islak: 20, kapali: 60, derin: 0.12, kapi: 2, kasa: 2, lamba: 2, kesL: 0.4, ters: 1 };   // kapi (v214): kapı açıklığının önünden geçen hat hücresi; yakında başka duvar varsa oradan gidilir. lamba: tavan armatürünün üstünden geçen hücreye ek; kesL: lamba hattının başka linyeyi her kesişi (linye–linye kesişmesi 1)   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
+  var KISA = { gecit: 5, gecitL: 30, duvar: 4, orta: 10, derinOrta: 60, bant2: 1.8, yari: 6, ikiz: 3, donus: 3, islak: 20, kapali: 60, derin: 0.12, kapi: 2, kasa: 2, lamba: 2, kesL: 0.4, ters: 1 };   // kapi (v214): kapı açıklığının önünden geçen hat hücresi; yakında başka duvar varsa oradan gidilir. lamba: tavan armatürünün üstünden geçen hücreye ek; kesL: lamba hattının başka linyeyi her kesişi (linye–linye kesişmesi 1)   // derin: panodan uzak yere eklenmenin küçük bedeli (gerilim düşümü)
   // v204: çizimde adı olmayan küçük mahalde etanj priz ya da termosifon varsa ıslak hacim sayılır: hat içinden geçirilmez, anahtarı dışarı konur
   function islakIsaret(pl, Mi, tam) {   // tam: bütün semboller verildi (etanj priz silindiyse ad geri alınır)
     if (!Mi) return; var OM = odaHarita(Mi), var_ = {}, deg = false; (pl.semboller || []).forEach(function (q) { if (q.t === 'etanj' || q.t === 'termosifon') var_[sortiOda(Mi, q)] = 1; });
@@ -823,6 +823,13 @@
     // v218: duvarın içinde boyuna yürünmez: her duvar hücresinde, duvarı enine geçen doğrultu (bit 1: yatay, bit 2: düşey) serbest, öbürü pahalı
     var enine = new Uint8Array(N); for (c = 0; c < N; c++) { if (!sinif[c]) { enine[c] = 3; continue; } [[1, 1], [iz.nx, 2]].forEach(function (z) { var a = 9, b = 9; for (var k = 1; k <= 5; k++) { if (a > 8 && c + z[0] * k < N && !sinif[c + z[0] * k]) a = k; if (b > 8 && c - z[0] * k >= 0 && !sinif[c - z[0] * k]) b = k; } if (a + b <= 6) enine[c] |= z[1]; }); }
     onb = { iz: iz, m: m, sinif: sinif, enine: enine, yari: yariC, wet: wetN ? { o: wetO, L: wetL, m0: m } : null }; gizliYaz(Mi, '_dzKisaM', onb); return onb;
+  }
+  // gece 2026-12-30: dar ve uzun koridorun (en 1,6 m'ye kadar, boyu eninin en az 3 katı) duvardan uzak hücreleri. Plan pl.koridor ile işaretliyse demet koridoru buradan dik geçer:
+  // karşı duvardaki sortilere giden bütün hatlar koridorun sonuna kadar gidip dönüyordu. Ortadan boyuna yürümek yine duvar dibinden pahalıdır
+  function koridorOrta(Mi, iz) {
+    var onb = Mi._dzKorid; if (onb && onb.iz === iz) return onb.L; var L = [], N = iz.N, nx = iz.nx, uz = function (c, dv) { var t = 0; [dv, -dv].forEach(function (e) { for (var q = c + e, k = 0; q >= 0 && q < N && k < 90 && iz.dist[q] !== 0; q += e, k++) t++; }); return (t + 1) * iz.res; }; Kt().odalar(Mi);
+    for (var c = 0; c < N; c++) { if (iz.dist[c] < 3 || iz.dist[c] > 8) continue; var p = iz.xy(c), a, b; if (odaNo(Mi, p[0], p[1], 0) < 0) continue; a = uz(c, 1); b = uz(c, nx); if (Math.min(a, b) <= 1.6 && Math.max(a, b) >= 3 * Math.min(a, b)) L.push(c); }
+    gizliYaz(Mi, '_dzKorid', { iz: iz, L: L }); return L;
   }
   // v218: çok kaynaklı Dijkstra. AR: diziler (g, on, kap, gs, hed, yığın), damga ile ayrılır (her aramada sıfırlanmaz). bas: [hücre, başlangıç bedeli, geliş yönü]…
   function enYakinHedef(AR, N, nx, mm, sf, enn, ikiz, ikB, agacH, bas, hedL) {
@@ -1050,7 +1057,7 @@
   function panoGenislik(n) { return Math.min(0.9, Math.max(0.5, (n || 0) * 0.05 + 0.1)); }
   // v245: panonun merkezden sola ve sağa payı (m). Kullanıcı kenarından çekip boyunu değiştirdiyse pano.sol / pano.sag; yoksa linye sayısına göre
   function panoEn(pano, n) { var g = panoGenislik(n) / 2; return { sol: pano && pano.sol > 0 ? pano.sol : g, sag: pano && pano.sag > 0 ? pano.sag : g }; }
-  function panoMaliyet(Mi, iz, pano, der, gen) {
+  function panoMaliyet(Mi, iz, pano, der, gen, kor) {   // kor: koridor dik geçilebilir (pl.koridor)
     var M = kisaMaliyet(Mi, iz); if (!pano || pano.r == null) return M;
     var m = new Float32Array(M.m), a = pano.r * Math.PI / 180, n = [Math.cos(a), Math.sin(a)];
     var uK = Mi._kapiDuz ? 0.95 : 0.45, vK0 = Mi._kapiDuz ? -0.7 : -0.4;   // v242: panonun önünden çıkıp hemen yanından arkasına dönülmez
@@ -1059,6 +1066,7 @@
     if (der) for (var u1 = -(gen || 0.5) / 2; u1 <= (gen || 0.5) / 2 + 1e-9; u1 += iz.res * 0.4) for (var v1 = 0.02; v1 <= der + 0.12; v1 += iz.res * 0.4) { var c1 = iz.hc(pano.x - n[1] * u1 + n[0] * v1, pano.y + n[0] * u1 + n[1] * v1); if (c1 >= 0 && m[c1] < KISA.kapali && vMer(c1) < vK - iz.res * 0.5) m[c1] += KISA.kapali; }
     // v218: pano önündeki sıra gövdenin iki ucundan da çıkabilsin (yanında kapı varsa sıra "oda ortası" sayılıp demet panonun altından öbür yüze dolanıyordu)
     if (der && ck >= 0) { var p9 = iz.xy(ck), uM = (gen || 0.5) / 2 + 0.3; for (var u2 = -uM; u2 <= uM + 1e-9; u2 += iz.res * 0.5) { var c2 = iz.hc(p9[0] - n[1] * u2, p9[1] + n[0] * u2); if (c2 >= 0 && !M.sinif[c2] && M.m[c2] === KISA.derinOrta) m[c2] = KISA.orta; } }
+    if (kor) koridorOrta(Mi, iz).forEach(function (c) { if (m[c] > KISA.gecit && m[c] <= KISA.derinOrta) m[c] = KISA.gecit; });
     return { iz: iz, m: m, sinif: M.sinif, enine: M.enine, yari: M.yari, wet: M.wet };
   }
   // panonun önündeki kök hücresi
@@ -1066,7 +1074,7 @@
   // v200: linyelere bölme, güzergâh sırasıyla. Sortiler önce tek bir en kısa ağaca bağlanır, ağaç soldan sağa gezilir; ardışık sortiler en çok mx'lik
   // linyelere bölünür. Bölme yerleri toplam kablo en az olacak biçimde seçilir (dinamik programlama). Böylece bir linyenin sortileri aynı yönde kalır, linyeler kesişmez.
   function guzergahBol(pl, Mi, pr, T, mx, enAz, fazla) {   // T: [{ x, y, r, n: sorti, q: [semboller] }] → [[T...]] ya da null
-    var iz = Kt().izgara(Mi), M = panoMaliyet(Mi, iz, pl.pano, pr.panoDer, 0.5), c0 = panoKok(iz, pl.pano, pr); if (c0 < 0 || !T.length) return null;
+    var iz = Kt().izgara(Mi), M = panoMaliyet(Mi, iz, pl.pano, pr.panoDer, 0.5, pl.koridor), c0 = panoKok(iz, pl.pano, pr); if (c0 < 0 || !T.length) return null;
     hedefHucre(iz, M, T, pr); M = arkaGecis(iz, M, T); T.forEach(function (h) { h.no = 1; });
     var A = kisaAgac(iz, M, c0, T, [1]), om = agacIndir(iz, A.agacH, A.ata, c0, A.uc, null); if (!om || A.uc.some(function (c) { return c < 0; })) return null;
     var at = {}, sira = []; T.forEach(function (h, i) { (at[A.uc[i]] = at[A.uc[i]] || []).push(h); });
@@ -1089,7 +1097,18 @@
     return null;
   }
   // v218: iki arama düzeyi denenir (ekleme sırası düz / karışık); bitmiş güzergâhı daha iyi olan alınır: kablo boyu, kesişme, sıra kuralı
-  function kisaLinye(pl, Mi, sec, pr) { delete pl.hatSecim; var no = kisaLinyeSec(pl, Mi, sec, pr); if (no != null && !pl.zayif && !pl.hatSecimYok) lambaKesAzalt(pl, Mi, pr); return no; }
+  function kisaLinye(pl, Mi, sec, pr) {
+    var ara = function () { delete pl.hatSecim; var no = kisaLinyeSec(pl, Mi, sec, pr); if (no != null && !pl.zayif && !pl.hatSecimYok) lambaKesAzalt(pl, Mi, pr); return no; }; delete pl.koridor; var no0 = ara(), S = pl.semboller || [];
+    // gece 2026-12-30: dar uzun koridor varsa güzergâh bir kez de koridor dik geçilerek aranır; hiçbir ölçü kötüleşmeden kablo en az beşte bir kısalıyorsa kalır (pl.koridor, planla saklanır)
+    if (no0 == null || pl.zayif || pl.hatSecimYok || !pl.pano || pl.pano.r == null || S.length > 80 || !koridorOrta(Mi, Kt().izgara(Mi)).length) return no0;
+    var olc = function () { var T = topolojiKisa(pl, Mi, pr), v = planOlcu(pl, Mi, T, true); v.esik = esikSay(Mi, T); return v; }, v0 = olc(), h0 = pl.hatSecim, L0 = S.map(function (q) { return q.l; }), geri = function () { delete pl.koridor; if (h0) pl.hatSecim = h0; else delete pl.hatSecim; S.forEach(function (q, i) { if (L0[i] === undefined) delete q.l; else q.l = L0[i]; }); return no0; };
+    pl.koridor = 1; if (olc().boy > v0.boy * 0.9) return geri(); var no1 = ara(); if (no1 == null) return geri(); var v1 = olc();
+    if (v1.boy > v0.boy * 0.8 || v1.kes + v1.lam > v0.kes + v0.lam || ['ters', 'kol', 'ust', 'ikiz', 'orta', 'esik'].some(function (k) { return v1[k] > v0[k] + 0.01; })) return geri(); return no1;
+  }
+  // kapının açıklığından (kasadan değil, ortasından) geçen hat sayısı
+  function esikSay(Mi, T) {
+    var g = {}; kapilar(Mi).forEach(function (d, j) { Object.keys(T.linye).forEach(function (no) { T.linye[no].parca.forEach(function (c) { if (c.t !== 'L') return; var a = c.p[0], b = c.p[1], n = Math.max(1, Math.round(Math.hypot(a[0] - b[0], a[1] - b[1]) / 0.04)); for (var i = 0; i <= n; i++) { var x = a[0] + (b[0] - a[0]) * i / n - d.x, y = a[1] + (b[1] - a[1]) * i / n - d.y; if (Math.abs(x * d.nx + y * d.ny) < d.t / 2 && Math.abs(x * d.ux + y * d.uy) < d.w / 2 - 0.12) { g[no + ':' + j] = 1; return; } } }); }); }); return Object.keys(g).length;
+  }
   // gece 2026-12-29: çizilen lamba hatları öbür linyeleri çok kesiyorsa (3 ve fazlası) güzergâh bir kez de aydınlatma gözetilerek aranır (pl.hatSecim; planla saklanır,
   // çizim her açılışta aynı çıkar): aydınlatma linyesi "en uzağa giden duvarın dibinde" sırasına girmez (kullanıcı kararı, 28.12.2026), en az kestiği şeritte durur; en çok kesilen
   // lambanın anahtarı öbür aydınlatma linyesinde de denenir. Ancak hiçbir ölçü kötüleşmiyor ve kesişme azalıyorsa alınır; yoksa plan olduğu gibi kalır.
@@ -1270,12 +1289,12 @@
   }
   function topolojiKisa(pl, Mi, pr) { islakIsaret(pl, Mi);
     var K = Kt(), S = pl.semboller || [], hS = secimi(pl), isikH = function (h) { return h.lam.length > 0 || (K.TUR[(S[h.sem[0]] || {}).t] || {}).g === 'isik'; };
-    var anah = 'k' + (pl._sig ? 's' + (pl._sigK || 0) + '_' + (pl._sigL || 0) : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat, q.anh]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null, pl.giris || null, hS]);
+    var anah = 'k' + (pl._sig ? 's' + (pl._sigK || 0) + '_' + (pl._sigL || 0) : '') + JSON.stringify([pl.pano, S.map(function (q) { return [q.t, q.x, q.y, q.r, q.l, q.buat, q.anh]; }), pl.buatlar || [], pl.gecis || null, pl.katH || '', Mi.W, Mi.H, (Mi.seg || []).length, Mi.imza || '', pr, pl.anaPano || null, pl.giris || null, hS, pl.koridor || 0]);
     var onb = Mi._dzTopo || []; for (var oi = 0; oi < onb.length; oi++) if (onb[oi].a === anah) return onb[oi].v;
     var iz = K.izgara(Mi), bl = K.bolgeler(Mi); K.odalar(Mi);
     var nLin = {}; S.forEach(function (q) { if (typeof q.l === 'number') nLin[q.l] = 1; });
     var pDer = pl.zayif ? 0 : pr.panoDer, kolSg = kolonYani(pl, Mi);
-    var M = panoMaliyet(Mi, iz, pl.pano, pDer, panoGenislik(Object.keys(nLin).length) + Object.keys(nLin).length * pr.demet), out = { linye: {}, omurga: [], uyari: [], kesisme: 0, kacinilmaz: 0, ofs: {}, dot: [], sap: [] }, sapU = {}, uclar = [], yaySay = 0; 
+    var M = panoMaliyet(Mi, iz, pl.pano, pDer, panoGenislik(Object.keys(nLin).length) + Object.keys(nLin).length * pr.demet, !pl.zayif && pl.koridor), out = { linye: {}, omurga: [], uyari: [], kesisme: 0, kacinilmaz: 0, ofs: {}, dot: [], sap: [] }, sapU = {}, uclar = [], yaySay = 0; 
     // v214: hat tavan armatürünün üstünden geçmez; zayıf akım hattı elektrik panosunun ve linye çıkışlarının üstünden geçmez (pl.anaPano)
     var lmb = pl.zayif ? [] : S.filter(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik' && q.t !== 'aplik'; }), aP = pl.zayif && pl.anaPano && pl.anaPano.r != null ? pl.anaPano : null;
     var Dg0 = hS.k ? anahtarDagit(pl, Mi) : null;
@@ -1285,8 +1304,10 @@
       if (hS.k) (Mi._ozel || []).forEach(function (o, oi) { if (!/^(saft|asansor|baca)$/.test(o.tip)) return; var gir = function (c) { if (gL['s' + oi + c]) return; gL['s' + oi + c] = 1; if (M.sinif[c] || iz.dist[c] <= 1) mL[c] += KISA.kapali; }; diz(o.x1 + 0.05, o.y1 - 0.3, o.x2 - 0.05, o.y1, gir); diz(o.x1 + 0.05, o.y2, o.x2 - 0.05, o.y2 + 0.3, gir); diz(o.x1 - 0.3, o.y1 + 0.05, o.x1, o.y2 - 0.05, gir); diz(o.x2, o.y1 + 0.05, o.x2 + 0.3, o.y2 - 0.05, gir); });
       if (hS.k) S.forEach(function (q, qi) { if (q.t === 'aplik' && Dg0.lam[qi]) diz(q.x - 0.15, q.y - 0.15, q.x + 0.15, q.y + 0.15, function (c, p) { if (gL['a' + c] || M.sinif[c] && !(M.yari && M.yari[c])) return; if (q.r != null && (p[0] - q.x) * Math.cos(q.r * Math.PI / 180) + (p[1] - q.y) * Math.sin(q.r * Math.PI / 180) < -0.12) return; gL['a' + c] = 1; mL[c] += KISA.lamba * 2; }); });
       if (aP) { var aA = aP.r * Math.PI / 180, nA = [Math.cos(aA), Math.sin(aA)], gA = (aP.gen || 0.5) / 2 + 0.12; diz(aP.x - 1, aP.y - 1, aP.x + 1, aP.y + 1, function (c, p) { var v = (p[0] - aP.x) * nA[0] + (p[1] - aP.y) * nA[1], u = Math.abs(-(p[0] - aP.x) * nA[1] + (p[1] - aP.y) * nA[0]); if (gL['p' + c] || u > gA || v < -0.45 || v > 0.3) return; gL['p' + c] = 1; mL[c] += KISA.kapali * 4; }); }
+      // koridordaki lamba ile anahtarları (vaviyen çifti dahil) arasındaki hat: demet koridoru bu hattın dışından geçer
+      if (pl.koridor && !pl.zayif) { var DgK = Dg0 || anahtarDagit(pl, Mi); DgK.A.forEach(function (a) { a.lam.forEach(function (i) { var q = S[i], cL = iz.hc(q.x, q.y); if (cL < 0) return; [[a.x, a.y]].concat((a.es || []).map(function (e) { return [e.x, e.y]; })).forEach(function (w) { var L9 = Math.hypot(q.x - w[0], q.y - w[1]), n9 = Math.ceil(L9 / (iz.res * 0.4)); for (var k = 0; k <= n9; k++) { var c = iz.hc(w[0] + (q.x - w[0]) * k / n9, w[1] + (q.y - w[1]) * k / n9); if (c < 0) continue; [c, c + iz.nx, c + 1].forEach(function (z) { if (z < iz.N && M.m[z] === KISA.gecit && !gL['h' + z]) { gL['h' + z] = 1; mL[z] += KISA.gecitL; } }); } }); }); }); }
       M = { iz: iz, m: mL, sinif: M.sinif, enine: M.enine, yari: M.yari, wet: M.wet }; }
-    M.anah = pl.pano ? [lmb.map(function (q) { return q.x + ',' + q.y; }).join('_'), aP ? aP.x + ',' + aP.y : '', pl.pano.x, pl.pano.y, pl.pano.r, pDer, Object.keys(nLin).length, pr.demet, hS.k ? 'aplik' : ''].join(';') : '';
+    M.anah = pl.pano ? [lmb.map(function (q) { return q.x + ',' + q.y; }).join('_'), aP ? aP.x + ',' + aP.y : '', pl.pano.x, pl.pano.y, pl.pano.r, pDer, Object.keys(nLin).length, pr.demet, hS.k ? 'aplik' : '', !pl.zayif && pl.koridor ? 'kor' : ''].join(';') : '';
     var L = function (no) { return out.linye[no] = out.linye[no] || { parca: [], yatay: 0, uz: {}, ek: 0, gecisler: [] }; };
     var seg = function (no, a, b, tur) { var u = Math.hypot(a[0] - b[0], a[1] - b[1]); if (u < 1e-6) return 0; L(no).parca.push({ t: 'L', p: [a, b], tur: tur || '' }); return u; };
     // zil: pano ile giriş arasında kısa hat (MEGEP Şekil 2.17-b): holün ortasından geçebilir, duvar boyunca dolaşmaz
