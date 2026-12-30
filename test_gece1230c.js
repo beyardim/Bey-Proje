@@ -1,0 +1,20 @@
+// gece 2026-12-30, iş 3 ekran: tam ekranda bilgi paneli ve durum kartı planın üstünde durmaz, çizerken tıklama yutmaz (gerçek tık)
+require('./gece/ekran.js').kos({ plan: 'altin/uydurma/ofis.dxf', tam: true }, async X => {
+  const { T, p } = X, ad = process.env.AD || 'sonra', say = async () => (await X.pl()).semboller.length, kt = s => p.$$eval(s, L => L.map(e => { const r = e.getBoundingClientRect(); return { id: e.id, x: r.left, y: r.top, x2: r.right, y2: r.bottom, w: r.width, h: r.height }; }).filter(r => r.w && r.h));
+  const PANEL = '.tp-yuzen > div:not(:empty), #tpAktarDurum', plan = async () => { const a = await X.ekr(0, 0), b = await X.ekr(14, 10); return { x: a[0], y: b[1], x2: b[0], y2: a[1] }; }, biner = (r, k) => r.x < k.x2 - 2 && r.x2 > k.x + 2 && r.y < k.y2 - 2 && r.y2 > k.y + 2, usten = async a => { const k = await plan(), L = (await kt(PANEL)).filter(r => biner(r, k)); T(a + ': plan üstünde panel yok', !L.length, L); };
+  const tuv = (await kt('#tpTuval'))[0]; await usten('açılış'); await X.arac('pano'); await X.tik(7.5, 5.6, { bek: 500 }); let pl = await X.pl(); T('pano kondu', !!pl.pano); T('pano bilgisi görünür', /pano/i.test(await p.innerText('#tpSecim'))); await usten('pano seçili'); await X.png('g3_' + ad + '_pano');
+  T('tuval oynamadı', JSON.stringify(tuv) === JSON.stringify((await kt('#tpTuval'))[0]));
+  // panodan hemen sonra on yere priz ve armatür: hepsi konur
+  await X.arac('priz'); await usten('priz aracı'); const Y = [[1, 9.75], [3.5, 9.75], [5.2, 9.75], [0.3, 9], [13.75, 9.2], [13.75, 0.6], [10, 0.25], [12.6, 0.25], [3, 0.25], [0.3, 5]]; let n = await say(); for (const y of Y) { const o = n; await X.tik(y[0], y[1], { bek: 350 }); n = await say(); T('priz kondu ' + y, n === o + 1, [o, n]); } await X.png('g3_' + ad + '_priz');
+  T('hâlâ Tesisat planı tam ekranda', await p.evaluate(() => document.body.classList.contains('tp-tam')));
+  // sağ alttaki kartın yerine tıklamak çizerken sayfa değiştirmez
+  const k = (await kt('#tpAktarDurum'))[0]; if (k) { for (const y of [0.2, 0.5, 0.8]) for (const x of [0.15, 0.5, 0.85]) { await p.mouse.click(k.x + k.w * x, k.y + k.h * y); await X.bek(120); } } T('kart üstüne tıklayınca sayfa değişmedi', await p.evaluate(() => document.body.classList.contains('tp-tam') && !!document.querySelector('#tpTuval')));
+  // sembol, çoklu seçim ve hat seçiliyken de plan açık
+  await X.arac('sec'); pl = await X.pl(); const q = pl.semboller.filter(z => z.t === 'priz'); await X.tik(q[1].x, q[1].y); T('sembol bilgisi', (await p.innerText('#tpSecim')).length > 5); await usten('sembol seçili'); await X.tus('Escape'); await X.tik(q[1].x, q[1].y, { shift: 1 }); await X.tik(q[2].x, q[2].y, { shift: 1 }); await usten('çoklu seçim'); await X.tus('Escape');
+  // yakınlaşınca sağ kenardaki sembol seçilirse panel sola geçer
+  const sag = q.filter(z => z.x > 13)[0]; await X.yakin(7, 5, 3); await X.tik(sag.x, sag.y); if (await p.$eval('#tpSecim', e => e.innerText.length > 5)) { const s = await X.ekr(sag.x, sag.y), L = (await kt('.tp-yuzen > div:not(:empty)')); T('panel seçilen sembolü örtmez', !L.some(r => s[0] > r.x && s[0] < r.x2 && s[1] > r.y && s[1] < r.y2), [s, L]); }
+  // normal sayfa: seçim tuvali aşağı itmez
+  await p.click('[data-act=tamEkran]'); await X.bek(600); await p.$eval('#tpTuval', e => e.scrollIntoView({ block: 'center' })); await X.bek(300); const t0 = (await kt('#tpTuval'))[0]; await X.tik(q[1].x, q[1].y); const t1 = (await kt('#tpTuval'))[0]; T('normal görünümde tuval yerinde', Math.abs(t0.y - t1.y) < 1, [t0.y, t1.y]);
+  // telefon: panel seçilen sembolün karşı yanında
+  await p.setViewportSize({ width: 390, height: 844 }); await X.bek(400); await p.click('[data-act=tamEkran]'); await X.bek(700); for (const z of [q[1], q[8]]) { await X.tus('Escape'); await X.tik(z.x, z.y, { bek: 400 }); const s = await X.ekr(z.x, z.y), L = await kt('.tp-yuzen > div:not(:empty)'); T('telefonda panel sembolü örtmez', L.length && !L.some(r => s[0] > r.x && s[0] < r.x2 && s[1] > r.y - 4 && s[1] < r.y2 + 4), [s, L]); } await X.png('g3_' + ad + '_tel');
+});

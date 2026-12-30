@@ -51,7 +51,7 @@
       var say0 = S.length; S = S.filter(function (q) { return typeof q.l !== 'number'; }); kat += say0 - S.length; if (!S.length) return kat; }
     var m = enBuyuk(pl), aydVar = (pl.semboller || []).some(function (q) { return g(q) === 'isik' && typeof q.l === 'number'; });
     var alt = Object.assign({}, pl, { id: (pl.id || '') + '_lin', semboller: S, cad: undefined, rotaNokta: undefined, rotaAlt: undefined });
-    if (m) alt.hatSecimYok = 1; delete alt.hatSecim; K.otoLinye(alt, Mi, aydVar ? null : sec); if (!m) { if (alt.hatSecim) pl.hatSecim = alt.hatSecim; else delete pl.hatSecim; } S.forEach(function (q) { if (typeof q.l === 'number') q.l += m; delete q.lel; });
+    if (m) alt.hatSecimYok = 1; delete alt.hatSecim; delete alt.koridor; K.otoLinye(alt, Mi, aydVar ? null : sec); if (!m) { if (alt.hatSecim) pl.hatSecim = alt.hatSecim; else delete pl.hatSecim; if (alt.koridor) pl.koridor = 1; else delete pl.koridor; } S.forEach(function (q) { if (typeof q.l === 'number') q.l += m; delete q.lel; });
     anahtarEsle(pl, Mi, S); return S.length + kat;
   }
   // v245: linye numarası var ama hattı yok (önceki sürümde elle hat görünümünde sonradan konan anahtar böyle ayrık kalıyordu): en yakın yerden kendi linyesine bağlanır. Dönüş: bağlanan sayısı
@@ -125,6 +125,15 @@
   function uyar(pl, q, no) { var k = linSinif(pl, no, [q]), s = sinif(q); return !k || k === s && s !== 'cihaz'; }   // sembol bu linyeye girebilir mi
   var TUR_AD = { isik: 'aydınlatma', priz: 'priz', priz3: 'üç fazlı priz', cihaz: 'cihaz' };
   function uymaz(pl, q, no) { var k = linSinif(pl, no, [q]); return (Kt().TUR[q.t] || {}).ad + ' L' + no + ' linyesine girmez: ' + (k === 'cihaz' || sinif(q) === 'cihaz' ? 'cihaz tek başına linye ister' : TUR_AD[k] + ' linyesi'); }
+  // gece 2026-12-30: seçilen sembollerin türü değişir. Yer, yön, linye ve hat bağı aynı kalır; linye kuralı bozulacaksa hiçbiri değişmez. Dönüş: { ok, say, msg }
+  var TUR_ES = [['priz', 'etanj', 'priz3'], ['lamba', 'ledpanel', 'lineer', 'avize', 'etanjL', 'spot'], ['anahtar', 'komutator', 'vaviyen']];   // aynı yere konabilen türler (aplik duvarda, tavan armatürleri tavanda)
+  function turler(L) { return L.length ? TUR_ES.filter(function (E) { return L.every(function (q) { return E.indexOf(q.t) >= 0; }); })[0] || [] : []; }
+  function turDegis(pl, L, t) {
+    if (turler(L).indexOf(t) < 0) return { ok: false, msg: 'Bu semboller aynı türden değil' }; var D = L.filter(function (q) { return q.t !== t; }); if (!D.length) return { ok: true, say: 0 };
+    var nos = {}; D.forEach(function (q) { if (typeof q.l === 'number') nos[q.l] = 1; }); var U = function () { return Object.keys(nos).reduce(function (o, n) { return o.concat(uyarilar(pl, +n)); }, []); }, k0 = karisik(pl).length, u0 = U(), eski = D.map(function (q) { return q.t; }); D.forEach(function (q) { q.t = t; });
+    var u1 = U().filter(function (x) { return u0.indexOf(x) < 0; }), kar = karisik(pl).length > k0; if (kar || u1.length > 0 && U().length > u0.length) { D.forEach(function (q, i) { q.t = eski[i]; }); return { ok: false, msg: 'Tür değişmedi. ' + (u1[0] || 'Linye karışık olur') + '. Önce sembolleri ayrı linyeye alın' }; }
+    D.forEach(function (q) { delete q.cizimYazi; }); return { ok: true, say: D.length };
+  }
   // yanlış linyede kalmış semboller: azınlıkta kalan tür (priz linyesindeki anahtar, aydınlatma linyesindeki priz), prizle ya da armatürle aynı linyedeki cihaz, ikinci cihaz
   function karisik(pl) {
     var L = {}; (pl.semboller || []).forEach(function (q) { if (linyelenir(q) && typeof q.l === 'number') (L[q.l] = L[q.l] || []).push(q); }); var o = [];
@@ -353,7 +362,7 @@
     if (ters) o.reverse(); return sadele(o.map(G));
   }
   // parçanın pano gövdesinden geçip geçmediği (seçenek puanı)
-  function govdeden(pl, a, b) { var pn = pl.pano; if (!pn || pn.r == null || pl.stil !== 'proje') return false; var n = nrm({ r: pn.r }), t = [n[1], -n[0]], Y = panoYari(pl) - 0.02, on = Dz().PROFIL.panoDer - 0.02, L = function (p) { return [(p[0] - pn.x) * t[0] + (p[1] - pn.y) * t[1], (p[0] - pn.x) * n[0] + (p[1] - pn.y) * n[1]]; }; a = L(a); b = L(b); return Math.min(a[0], b[0]) < Y && Math.max(a[0], b[0]) > -Y && Math.min(a[1], b[1]) < on && Math.max(a[1], b[1]) > 0.02; }
+  function govdeden(pl, a, b, Yh) { var pn = pl.pano; if (!pn || pn.r == null || pl.stil !== 'proje') return false; var n = nrm({ r: pn.r }), t = [n[1], -n[0]], Y = Yh || panoYari(pl) - 0.02, on = Dz().PROFIL.panoDer - 0.02, L = function (p) { return [(p[0] - pn.x) * t[0] + (p[1] - pn.y) * t[1], (p[0] - pn.x) * n[0] + (p[1] - pn.y) * n[1]]; }; a = L(a); b = L(b); return Math.min(a[0], b[0]) < Y && Math.max(a[0], b[0]) > -Y && Math.min(a[1], b[1]) < on && Math.max(a[1], b[1]) > 0.02; }
   function panoCikis(pl, pn, hedef, dolu, kac) { kac = kac || 0;   // pano önünde boş çıkış yeri
     var C = Cd(), G = C.panoGeo(pn), D = Dz(), pj = pl.stil === 'proje' && D && pn.r != null, v = pj ? D.PROFIL.panoDer : C.PANO_H, n = G.n, t = G.t, gen = pj ? panoYari(pl) - 0.04 : 0.25, s0 = (hedef[0] - pn.x) * t[0] + (hedef[1] - pn.y) * t[1] < 0 ? -1 : 1, P = function (u) { return [pn.x + t[0] * u + n[0] * (G.v0 + v), pn.y + t[1] * u + n[1] * (G.v0 + v)]; };
     for (var i = 0; i * SERIT <= gen + (pj ? 0.001 : 0.2); i++) for (var k = 0; k < (i ? 2 : 1); k++) { var u = i * SERIT * (k ? -s0 : s0) + 0, p = P(u); if (!dolu.some(function (s) { return C.segYakin(s.a, s.b, p).d < SERIT * 0.7; }) && !kac--) return { p: [r3(p[0]), r3(p[1])], n: n }; } var p0 = P(0); return { p: [r3(p0[0]), r3(p0[1])], n: n };
@@ -632,6 +641,6 @@
   // imlece en yakın linye (otomatik ya da elle)
   function hatBul(pl, Mi, p, tol) { var C = Cd(), en = null; cizgiler(pl, Mi, null).forEach(function (s) { if (s.no == null) return; var y = C.segYakin(s.a, s.b, p); if (y.d <= tol && (!en || y.d < en.d)) en = { d: y.d, no: s.no }; }); return en ? en.no : null; }
 
-  var api = { linyeBirlestir: linyeBirlestir, birlesir: birlesir, linAd: linAd, soluk: soluk, solukTamam: solukTamam, aydGovde: aydGovde, toparla: toparla, solukPriz: solukPriz, otoAday: otoAday, duvarVar: duvarVar, sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
+  var api = { turler: turler, turDegis: turDegis, linyeBirlestir: linyeBirlestir, birlesir: birlesir, linAd: linAd, soluk: soluk, solukTamam: solukTamam, aydGovde: aydGovde, toparla: toparla, solukPriz: solukPriz, otoAday: otoAday, duvarVar: duvarVar, sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
   if (nd) module.exports = api; else root.TuelsanLinye = api;
 })(typeof window !== 'undefined' ? window : this);

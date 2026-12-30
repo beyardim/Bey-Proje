@@ -26,7 +26,7 @@
       TPV.oeYer = { plan: pl.id, p: p }; if (ayri) alanaGit('tplan', ''); TPV.odak = p; tpCiz(); tpSecPanel(); var cv = $('#tpTuval'); if (cv) cv.scrollIntoView({ block: 'center' });
       clearTimeout(S.oeSay); S.oeSay = setTimeout(function () { TPV.oeYer = null; if ($('#tpTuval')) tpCiz(); }, 6000); return;
     }
-    var ne = b.dataset.ne, n = 0, Mi = tpMimari(pl); tpVeri().aktif = i; geriIzle(); V.kimlikVer(S.P); TPV.oeYer = null;
+    var ne = b.dataset.ne, n = 0, Mi = tpMimari(pl); tpVeri().aktif = i; geriAdim(); V.kimlikVer(S.P); TPV.oeYer = null;
     if (ne === 'aydtopla') { var fz = linM().aydFazla(pl, linSec()); if (S.sekme !== 'tplan') alanaGit('tplan', ''); if (fz) aydSor(pl, fz); return; }
     if (ne === 'bagla') { var oB = ldM().onar(pl, Mi, linSec()); oeNumara(pl); toast(onarMetin(oB)); }
     else if (ne === 'numara') {   // tabloya aktarılmış satırların bağı da yeni numaraya geçer

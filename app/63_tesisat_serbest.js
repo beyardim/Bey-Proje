@@ -47,7 +47,7 @@
     if (SB.sec.length) { SB.sec = []; return true; } SB.imp = null; return false;
   }
   function sbYeni(pl, o) {
-    o.katman = SB.katman; o.ci = SB.ci; if (SB.d) o.d = true; geriIzle(); var r = sbM().ekle(pl, o);
+    o.katman = SB.katman; o.ci = SB.ci; if (SB.d) o.d = true; geriAdim(); var r = sbM().ekle(pl, o);
     if (!cadSonuc(r)) return null; sbKatListeYenile(pl); return r.n;
   }
   function sbKatListeYenile(pl) { var el = $('#cadKatListe'); if (el && pl) el.innerHTML = cadEkKatSatirlari(pl); }   // yeni katman adı menüde hemen görünür
@@ -123,7 +123,7 @@
     if (a === 'cad_sb_tasi' || a === 'cad_sb_kopya') {
       if (!sbSecVar(pl)) return true;
       if (!SB.islem) { SB.islem = { a: p }; cadBilgi((a === 'cad_sb_tasi' ? 'TAŞI' : 'KOPYALA') + ': hedef noktaya tıklayın'); tpCiz(); return true; }
-      var dx = p[0] - SB.islem.a[0], dy = p[1] - SB.islem.a[1]; geriIzle(); var rt = S.tasi(pl, SB.sec.slice(), dx, dy, a === 'cad_sb_kopya');
+      var dx = p[0] - SB.islem.a[0], dy = p[1] - SB.islem.a[1]; geriAdim(); var rt = S.tasi(pl, SB.sec.slice(), dx, dy, a === 'cad_sb_kopya');
       if (!cadSonuc(rt)) return true; if (a === 'cad_sb_tasi') SB.islem = null; cadBilgi(rt.say + ' nesne ' + (a === 'cad_sb_tasi' ? 'taşındı' : 'kopyalandı')); cadDeg(); return true;
     }
     if (a === 'cad_sb_dondur') {
@@ -134,7 +134,7 @@
     if (a === 'cad_sb_yansit') {
       if (!sbSecVar(pl)) return true;
       if (!SB.p.length) { SB.p = [p]; cadBilgi('YANSIT: eksenin ikinci noktasına tıklayın'); tpCiz(); return true; }
-      geriIzle(); var ry = S.yansit(pl, SB.sec.slice(), SB.p[0], p, SB.yansit.koru); SB.p = []; if (!cadSonuc(ry)) return true;
+      geriAdim(); var ry = S.yansit(pl, SB.sec.slice(), SB.p[0], p, SB.yansit.koru); SB.p = []; if (!cadSonuc(ry)) return true;
       if (SB.yansit.koru && ry.idler) SB.sec = ry.idler.slice(); cadBilgi('Yansıtıldı'); cadDeg(); return true;
     }
     if (a === 'cad_sb_olcek') {
@@ -143,7 +143,7 @@
     if (a === 'cad_sb_dizi') { cadBilgi('DİZİ: önce Seç ile nesneleri seçin, değerleri panelden girip "Uygula"'); return true; }
     if (a === 'cad_sb_blok') {
       if (!sbSecVar(pl)) return true; if (!String(SB.blok.ad || '').trim()) { toast('Önce panelden blok adını girin'); var gb = main.querySelector('[data-sb="blok.ad"]'); if (gb) gb.focus(); return true; }
-      geriIzle(); var rb = S.blokTanimla(pl, SB.blok.ad, SB.sec.slice(), p, true); if (!cadSonuc(rb)) return true;
+      geriAdim(); var rb = S.blokTanimla(pl, SB.blok.ad, SB.sec.slice(), p, true); if (!cadSonuc(rb)) return true;
       SB.sec = rb.n ? [rb.n.id] : []; SB.ekle.ad = rb.ad; SB.blok.ad = ''; cadBilgi('Blok tanımlandı: ' + rb.ad); cadDeg(); return true;
     }
     if (a === 'cad_sb_ekle') {
@@ -159,7 +159,7 @@
   }
   function sbDondurUygula(pl, ac) {
     var S = sbM(); if (!SB.islem || !SB.islem.a) { toast('Önce dönme merkezine tıklayın'); return true; }
-    geriIzle(); var r = S.dondur(pl, SB.sec.slice(), SB.islem.a, ac, false); SB.islem = null; if (!cadSonuc(r)) return true; cadBilgi(r.say + ' nesne ' + cadFmt(ac, 1) + '° döndürüldü'); cadDeg(); return true;
+    geriAdim(); var r = S.dondur(pl, SB.sec.slice(), SB.islem.a, ac, false); SB.islem = null; if (!cadSonuc(r)) return true; cadBilgi(r.say + ' nesne ' + cadFmt(ac, 1) + '° döndürüldü'); cadDeg(); return true;
   }
   // kapalı serbest nesnenin sınır çokgeni (tarama için)
   function sbKapaliSinir(pl, w) {
@@ -228,18 +228,18 @@
   // ---------------------------------------------------------------- komutlar (panel / menü düğmeleri: data-cadkom="sb:...")
   function sbKomut(k) {
     var pl = tpPlan(), S = sbM(); if (!pl || !S) return;
-    if (k === 'sil') { sbSecTemizle(pl); if (!SB.sec.length) return; geriIzle(); var r = S.sil(pl, SB.sec.slice()); SB.sec = []; toast(r.say + ' nesne silindi'); cadDeg(); return; }
+    if (k === 'sil') { sbSecTemizle(pl); if (!SB.sec.length) return; geriAdim(); var r = S.sil(pl, SB.sec.slice()); SB.sec = []; toast(r.say + ' nesne silindi'); cadDeg(); return; }
     if (k === 'secBirak') { SB.sec = []; SB.p = []; SB.islem = null; tpSecPanel(); tpCiz(); return; }
     if (k === 'tumunu') { SB.sec = pl.cad && pl.cad.serbest ? pl.cad.serbest.n.filter(function (n) { var A = cadAyar(pl); return !(A.katmanKilitli && A.katmanKilitli[n.katman]) && !(A.katmanKapali && A.katmanKapali[n.katman]); }).map(function (n) { return n.id; }) : []; CAD.sec = []; tpSecPanel(); tpCiz(); return; }
     if (k === 'plKapat') { if (SB.p.length >= 3) sbPlBitir(pl, true); else toast('Kapatmak için en az üç nokta gerekir'); return; }
-    if (k === 'patlat') { sbSecTemizle(pl); var ids = SB.sec.slice(), say = 0, yeni = []; geriIzle(); ids.forEach(function (id) { var n = S.bul(pl, id); if (n && n.t === 'ekle') { var q = S.blokPatlat(pl, id); if (q.ok) { say++; q.idler.forEach(function (x) { yeni.push(x); }); } } });
+    if (k === 'patlat') { sbSecTemizle(pl); var ids = SB.sec.slice(), say = 0, yeni = []; geriAdim(); ids.forEach(function (id) { var n = S.bul(pl, id); if (n && n.t === 'ekle') { var q = S.blokPatlat(pl, id); if (q.ok) { say++; q.idler.forEach(function (x) { yeni.push(x); }); } } });
       if (!say) { toast('Seçimde blok yok'); return; } SB.sec = yeni; toast(say + ' blok parçalandı'); cadDeg(); return; }
-    if (k === 'diziUygula') { if (!sbSecVar(pl)) return; geriIzle(); var rd = S.dizi(pl, SB.sec.slice(), SB.dizi); if (cadSonuc(rd, rd.ok ? rd.say + ' kopya oluşturuldu' : '')) cadDeg(); return; }
+    if (k === 'diziUygula') { if (!sbSecVar(pl)) return; geriAdim(); var rd = S.dizi(pl, SB.sec.slice(), SB.dizi); if (cadSonuc(rd, rd.ok ? rd.say + ' kopya oluşturuldu' : '')) cadDeg(); return; }
     if (k === 'olcekUygula') {
       if (!sbSecVar(pl)) return; if (!SB.islem || !SB.islem.a) { toast('Önce taban noktasına tıklayın'); return; } if (!(SB.olcek.k > 0)) { toast('Çarpan sıfırdan büyük olmalı'); return; }
-      geriIzle(); var ro = S.olcekle(pl, SB.sec.slice(), SB.islem.a, SB.olcek.k, false); SB.islem = null; if (cadSonuc(ro, ro.ok ? ro.say + ' nesne ölçeklendi' : '')) cadDeg(); return; }
+      geriAdim(); var ro = S.olcekle(pl, SB.sec.slice(), SB.islem.a, SB.olcek.k, false); SB.islem = null; if (cadSonuc(ro, ro.ok ? ro.say + ' nesne ölçeklendi' : '')) cadDeg(); return; }
     if (k.indexOf('blokSil:') === 0) { var ad = k.slice(8), kul = pl.cad.serbest.n.some(function (n) { return n.t === 'ekle' && n.blok === ad; }) || Object.keys(pl.cad.serbest.bloklar).some(function (b) { return b !== ad && pl.cad.serbest.bloklar[b].n.some(function (n) { return n.t === 'ekle' && n.blok === ad; }); });
-      if (kul) { toast('Blok çizimde kullanılıyor; önce yerleşimlerini silin ya da patlatın'); return; } geriIzle(); delete pl.cad.serbest.bloklar[ad]; if (SB.ekle.ad === ad) SB.ekle.ad = ''; cadDeg(); return; }
+      if (kul) { toast('Blok çizimde kullanılıyor; önce yerleşimlerini silin ya da patlatın'); return; } geriAdim(); delete pl.cad.serbest.bloklar[ad]; if (SB.ekle.ad === ad) SB.ekle.ad = ''; cadDeg(); return; }
     if (k === 'taramaBitir') { sbTaramaBitir(pl); return; }
     if (k === 'impIptal') { SB.imp = null; tpSecPanel(); return; }
     if (k === 'impUygula') { sbImpUygula(pl); return; }
@@ -261,7 +261,7 @@
   }
   function sbImpUygula(pl) {
     var S = sbM(), I = SB.imp; if (!I) return; if (!Object.keys(I.secim).some(function (k) { return I.secim[k] !== 'atla'; })) { toast('Aktarılacak en az bir katman seçin'); return; }
-    geriIzle(); var rap = S.dxfAl(pl, I.ham, { katmanlar: I.secim, donusum: I.ank ? I.ank.f : null, carp: I.carp, yerineKoy: I.yerineKoy });
+    geriAdim(); var rap = S.dxfAl(pl, I.ham, { katmanlar: I.secim, donusum: I.ank ? I.ank.f : null, carp: I.carp, yerineKoy: I.yerineKoy });
     SB.imp = null; SB.sec = []; sbKatListeYenile(pl); toast(S.raporMetni(rap)); cadBilgi(S.raporMetni(rap)); cadDeg();
   }
   main.addEventListener('change', function (e) {
@@ -376,7 +376,7 @@
         sbSecTemizle(pl); if (!SB.sec.length) return; var o = {}, a = k.slice(4);
         if (a === 'katman') { if (!String(v).trim()) return; o.katman = v; } else if (a === 'ci') o.ci = +v; else if (a === 'd') o.d = !!v; else if (a === 's') { if (!String(v).length) { toast('Yazı boş olamaz'); tpSecPanel(); return; } o.s = String(v); }
         else if (a === 'metin') o.metin = String(v); else if (a === 'capraz') o.capraz = !!v; else if (a === 'sinir') o.sinir = !!v; else { if (a === 'ofs' || a === 'aci' || a === 'rot') o[a] = sayi; else o[a] = sayi; if ((a === 'h' || a === 'r' || a === 'aralik') && !(sayi > 0)) { toast('Değer sıfırdan büyük olmalı'); tpSecPanel(); return; } }
-        geriIzle(); var r = S.ozellik(pl, SB.sec.slice(), o); if (!cadSonuc(r)) return; cadDeg(); return;
+        geriAdim(); var r = S.ozellik(pl, SB.sec.slice(), o); if (!cadSonuc(r)) return; cadDeg(); return;
       }
       setTimeout(function () { tpSecPanel(); tpCiz(); }, 0); }); });   // odaktaki alan silinirken blur olayı panel kurulumuyla çakışmasın
     el.querySelectorAll('[data-sbimp]').forEach(function (i) { i.addEventListener('change', function () {

@@ -27,7 +27,7 @@
       var im = cadImlec(pl, w, CADEK.yay && CADEK.yay.length ? CADEK.yay[CADEK.yay.length - 1] : null); CAD.imlec = im; CADEK.yay = CADEK.yay || [];
       CADEK.yay.push(im.p);
       if (CADEK.yay.length < 3) { cadBilgi('YAY: ' + (CADEK.yay.length === 1 ? 'yay üzerinde bir noktaya' : 'bitiş noktasına') + ' tıklayın'); tpCiz(); return true; }
-      geriIzle(); var r = C.yayEkle(pl, CADEK.yay[0], CADEK.yay[1], CADEK.yay[2]); CADEK.yay = null;
+      geriAdim(); var r = C.yayEkle(pl, CADEK.yay[0], CADEK.yay[1], CADEK.yay[2]); CADEK.yay = null;
       if (!cadSonuc(r)) return true; CAD.sec = [r.hat.id]; cadBilgi('Yay eklendi: ' + cadFmt(C.uzunluk(r.hat.pts)) + ' m'); cadOtoUygula(pl, r.hat); cadDeg(); tpSecPanel(); return true;
     }
     if (a === 'cad_toplu') {
@@ -39,7 +39,7 @@
     if (a === 'cad_arali') { var ha = cadHatYakin(pl, w); if (!ha) { CAD.sec = []; tpSecPanel(); tpCiz(); return true; } CAD.sec = [ha.hat.id]; tpSecPanel(); tpCiz(); return true; }
     if (a === 'cad_duvar') {
       var Mi = tpMimari(pl); if (!Mi) { cadBilgi('Önce mimari plan (DXF) yükleyin', true); return true; }
-      geriIzle(); var rd = C.duvarOfset(pl, Mi, w, Math.max(CADEK.duvar.mm, 1) / 1000);
+      geriAdim(); var rd = C.duvarOfset(pl, Mi, w, Math.max(CADEK.duvar.mm, 1) / 1000);
       if (!cadSonuc(rd)) return true; CAD.sec = [rd.hat.id]; cadBilgi('Duvardan ' + CADEK.duvar.mm + ' mm uzaklıkta ' + cadFmt(rd.uzunluk) + ' m hat eklendi'); cadOtoUygula(pl, rd.hat); cadDeg(); tpSecPanel(); return true;
     }
     if (a === 'cad_stil') {
@@ -47,14 +47,14 @@
       if (!CADEK.stil.kaynak) { if (!hs.hat.linye) { cadBilgi('Kaynak hat bir linyeye atanmamış', true); return true; } CADEK.stil.kaynak = hs.hat.id; CAD.sec = [hs.hat.id]; cadBilgi('STİL KOPYALA: şimdi stilin uygulanacağı hatlara tıklayın (Esc: bitir)'); tpCiz(); return true; }
       if (hs.hat.id === CADEK.stil.kaynak) return true;
       if (C.katmanKilitli(pl, hs.hat)) { cadBilgi('Bu hattın katmanı kilitli', true); return true; }
-      geriIzle(); var rs = C.stilKopyala(pl, CADEK.stil.kaynak, [hs.hat.id]); if (cadSonuc(rs, 'Stil uygulandı')) { cadDeg(); tpSecPanel(); } return true;
+      geriAdim(); var rs = C.stilKopyala(pl, CADEK.stil.kaynak, [hs.hat.id]); if (cadSonuc(rs, 'Stil uygulandı')) { cadDeg(); tpSecPanel(); } return true;
     }
     if (a === 'cad_bp') {
       var B = CADEK.bp;
       if (!B.hedef) { var q = cadSembolYakin(pl, w), pn = q ? null : cadPanoYakin(pl, w);
         if (q) { if (!q.id) { cadBilgi('Sembolün kimliği yok; planı yeniden açın', true); return true; } B.hedef = { tip: 'sembol', id: q.id }; } else if (pn) B.hedef = { tip: 'pano', id: pn.id || 'ana' }; else { cadBilgi('Bir sembole ya da panoya tıklayın'); return true; }
         cadBilgi('Şimdi bağlantı noktasının olacağı yere tıklayın (OSNAP açıksa yakalar)'); tpSecPanel(); tpCiz(); return true; }
-      var pi = cadImlec(pl, w, null).p; geriIzle(); var rb = C.bpEkle(pl, B.hedef, pi, B.ad || ''); if (!cadSonuc(rb, 'Bağlantı noktası eklendi')) return true; cadBilgi('Bağlantı noktası eklendi; BAĞLANTI aracıyla hat bağlanabilir'); cadDeg(); tpSecPanel(); return true;
+      var pi = cadImlec(pl, w, null).p; geriAdim(); var rb = C.bpEkle(pl, B.hedef, pi, B.ad || ''); if (!cadSonuc(rb, 'Bağlantı noktası eklendi')) return true; cadBilgi('Bağlantı noktası eklendi; BAĞLANTI aracıyla hat bağlanabilir'); cadDeg(); tpSecPanel(); return true;
     }
     return false;
   }
@@ -70,19 +70,19 @@
   function cadEkKomut(k) {
     var pl = tpPlan(), C = cadM(); if (!pl) return false; var h = cadSecHatlar(pl)[0], T = CADEK.toplu, A = cadAyar(pl);
     if (k === 'topluUygula') {
-      if (!h) { toast('Önce bir hat seçin'); return true; } var K = window.TuelsanKat; geriIzle();
+      if (!h) { toast('Önce bir hat seçin'); return true; } var K = window.TuelsanKat; geriAdim();
       var r = C.cihazlariBagla(pl, h.id, T.pencere ? { pencere: T.pencere } : { mesafe: T.mesafe }, K.TUR); T.pencere = null;
       if (!r.ok) { toast(r.msg || 'Bağlanacak cihaz bulunamadı'); tpSecPanel(); return true; } toast(r.say + ' cihaz bağlandı' + (r.atlanan.length ? ' · ' + r.atlanan.length + ' atlandı: ' + r.atlanan.slice(0, 2).join('; ') : '')); cadDeg(); tpSecPanel(); return true; }
     if (k === 'topluPencere') { T.bekle = { a: null }; cadBilgi('PENCERE: birinci köşeye tıklayın'); tpCiz(); return true; }
     if (k === 'araliUygula') {
       if (!h) { toast('Önce bir hat seçin'); return true; } var P = CADEK.arali; if (!P.t) { toast('Sembol türünü seçin'); return true; }
-      geriIzle(); var ra = C.araliklaYerlestir(pl, h.id, { t: P.t, aralik: P.aralik, ilk: P.ilk }, cadEkIdUret); if (!ra.ok) { toast(ra.msg || 'Yerleştirilemedi'); return true; }
+      geriAdim(); var ra = C.araliklaYerlestir(pl, h.id, { t: P.t, aralik: P.aralik, ilk: P.ilk }, cadEkIdUret); if (!ra.ok) { toast(ra.msg || 'Yerleştirilemedi'); return true; }
       try { V.kimlikVer(S.P); } catch (x) { /* kimlikler kayıtta atanır */ } toast(ra.say + ' sembol yerleştirildi ve hatta bağlandı'); cadDeg(); tpSecPanel(); return true; }
     if (k === 'stilBitir') { CADEK.stil.kaynak = null; CAD.sec = []; tpSecPanel(); tpCiz(); return true; }
     if (k === 'bpIptal') { CADEK.bp.hedef = null; tpSecPanel(); tpCiz(); return true; }
-    if (k.indexOf('bpSil:') === 0) { var p = k.split(':'); geriIzle(); var r2 = C.bpSil(pl, { tip: p[1], id: p[2] }, p[3]); if (cadSonuc(r2, 'Nokta silindi')) { cadDeg(); tpSecPanel(); } return true; }
-    if (k === 'katmanHepsi') { geriIzle(); C.katmanHepsiAc(pl); cadDeg(); tpSecPanel(); return true; }
-    if (k.indexOf('katmanIzole:') === 0) { geriIzle(); C.katmanIzole(pl, k.slice(12)); cadDeg(); tpSecPanel(); return true; }
+    if (k.indexOf('bpSil:') === 0) { var p = k.split(':'); geriAdim(); var r2 = C.bpSil(pl, { tip: p[1], id: p[2] }, p[3]); if (cadSonuc(r2, 'Nokta silindi')) { cadDeg(); tpSecPanel(); } return true; }
+    if (k === 'katmanHepsi') { geriAdim(); C.katmanHepsiAc(pl); cadDeg(); tpSecPanel(); return true; }
+    if (k.indexOf('katmanIzole:') === 0) { geriAdim(); C.katmanIzole(pl, k.slice(12)); cadDeg(); tpSecPanel(); return true; }
     if (k === 'kopukGoster') { A.kopukGoster = A.kopukGoster === false; kaydetPlanla(); tpCiz(); return true; }
     return false;
   }
@@ -139,7 +139,7 @@
       else if (k === 'duvar.mm') CADEK.duvar.mm = Math.max(1, cadEkSayi(v)) || 300; else if (k === 'bp.ad') CADEK.bp.ad = v; }); });
     el.querySelectorAll('[data-cadtoplu]').forEach(function (i) { i.addEventListener('change', function () {
       var k = i.dataset.cadtoplu, v = i.value; if (v === '__' || v === '') { if (!(k === 'tur' || k === 'faz') || v === '__') return; }
-      var o = {}; o[k] = v; geriIzle(); var r = C.topluLinye(pl, CAD.sec.slice(), o); if (cadSonuc(r, r.say + ' hat güncellendi')) { cadDeg(); tpSecPanel(); } }); });
+      var o = {}; o[k] = v; geriAdim(); var r = C.topluLinye(pl, CAD.sec.slice(), o); if (cadSonuc(r, r.say + ' hat güncellendi')) { cadDeg(); tpSecPanel(); } }); });
   }
 
   // ---------------------------------------------------------------- ekran: kopuk uç halkaları, yay / pencere / bağlantı noktası göstergeleri
