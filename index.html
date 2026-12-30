@@ -1,6 +1,6 @@
 <title>Bey Proje</title>
-<meta name="bey-surum" content="v256">
-<script>window.BEY_SURUM="v256";document.documentElement.lang="tr";</script>
+<meta name="bey-surum" content="v257">
+<script>window.BEY_SURUM="v257";document.documentElement.lang="tr";</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -6617,6 +6617,8 @@ window.TR_IL_ILCE = {"Adana":["Aladağ","Ceyhan","Çukurova","Feke","İmamoğlu"
       o.linyeEn = enL; o.linyeAsim = !!(enL && enL.k > enL.sinir + 1e-9 && o.kumulatif != null && o.kumulatif <= o.duSinir + 1e-9);
       // ana bara faz ataması (monofaze aboneleri en az yüklü faza)
       o.atananFaz = mono ? (baraDag[icmalSira] || 'R') : 'RST';
+      // v257: monofaze abonenin bütün linyeleri abonenin fazındadır (yükleme tablosu, tek hat şeması, faz toplamları); RST linye olduğu gibi kalır
+      if (mono) { [r, r.daire].concat(r.altlar || []).forEach(function (z) { if (!z) return; (z.hatlar || []).forEach(function (h) { if (h.faz && h.faz !== 'RST') h.faz = o.atananFaz; }); if (z.faz) { var fT = (z.faz.R || 0) + (z.faz.S || 0) + (z.faz.T || 0); z.faz = Object.assign({}, z.faz, { R: 0, S: 0, T: 0 }); z.faz[o.atananFaz] = fT; } }); r.dengesizlik = 0; }
       if (o.atananFaz === 'RST') { fazAtama.R += r.talep / 3; fazAtama.S += r.talep / 3; fazAtama.T += r.talep / 3; } else fazAtama[o.atananFaz] += r.talep;
       // daire panosu otomatları: CİNSİ kesme kapasitesi (Ik daire panosu)
       o.cinsKA = linyeKA(o, A, ks);
