@@ -1,0 +1,15 @@
+// gece 2026-12-31 ekran: "Tesisatı kur" arka planda çalışır: ekran donmaz, Vazgeç planı değiştirmez, sonuç aynı, Ctrl+Z geri alır; iş parçacığı açılamazsa da kurar
+const E = require('./gece/ekran.js');
+E.kos({ plan: 'altin/dxf/v202_anahtar.dxf' }, async X => {
+  const p = X.p, T = X.T, bek = X.bek, say = async () => (await X.pl()).semboller.length, ozet = async () => { const q = await X.pl(); return JSON.stringify([q.semboller.map(s => [s.t, s.x, s.y, s.r, s.l]), (q.cad || { hatlar: [] }).hatlar.map(h => [h.linye && h.linye.no, h.pts])]); };
+  const ac = async () => { await p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = 'dkSor'; b.id = 'dkDene'; document.querySelector('#main').appendChild(b); b.click(); b.remove(); }); await p.waitForSelector('dialog[open] [data-act=dkKur]'); };
+  // ana iş parçacığının en uzun duraklaması
+  await p.evaluate(() => { window.__en = 0; let s = performance.now(); setInterval(() => { const n = performance.now(); window.__en = Math.max(window.__en, n - s); s = n; }, 20); });
+  const n0 = await say(), o0 = await ozet(); await ac(); await p.click('[data-act=dkKur]'); await p.waitForSelector('#dkAsama', { timeout: 5000 }); await bek(1500); T('aşama yazar', /ayrılıyor|düzenleniyor|aranıyor/.test(await p.$eval('#dkAsama', e => e.innerText)), await p.$eval('#dkAsama', e => e.innerText)); T('süre ilerler', +(await p.$eval('#dkSure', e => e.innerText)) >= 1);
+  await X.png('kur_ilerleme'); T('iş sürerken plan değişmez', await ozet() === o0); const t = Date.now(); await p.click('dialog[open] [data-act=pencereKapat]'); await bek(200); T('Vazgeç hemen kapatır', !(await p.$('dialog[open]')) && Date.now() - t < 1500, Date.now() - t); await bek(800); T('Vazgeç sonrası plan aynı', await ozet() === o0);
+  await ac(); await p.click('[data-act=dkKur]'); await bek(700); await p.keyboard.press('Escape'); await bek(400); T('Esc de vazgeçer', !(await p.$('dialog[open]')) && await ozet() === o0);
+  await bek(500); await p.evaluate(() => { window.__en = 0; }); await ac(); await p.click('[data-act=dkKur]'); await p.waitForSelector('#dkAsama'); await bek(1000); await p.evaluate(() => { window.__en = 0; }); let enUzun = 0; for (let i = 0; i < 600 && await p.$('#dkAsama') && await p.$('dialog[open]'); i++) { enUzun = await p.evaluate(() => window.__en); await bek(100); }
+  T('hesap sürerken ekran donmaz', enUzun < 400, enUzun); await bek(3500); const n1 = await say(), o1 = await ozet(); T('semboller kondu', n1 > n0, [n0, n1]); T('hatlar çizildi', (await X.pl()).cad.hatlar.length > 5); await X.png('kur_bitti');
+  await p.keyboard.press('Control+z'); await bek(1200); T('Ctrl+Z tek adımda geri alır', await say() === n0 && await ozet() === o0, [await say(), n0]);
+  await p.evaluate(() => { window.Worker = function () { throw new Error('deneme: kapalı'); }; }); await ac(); await p.click('[data-act=dkKur]'); await p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 90000 }); await bek(3500); T('iş parçacığı olmadan da aynı kurulum', await ozet() === o1, [await say(), n1]);
+});

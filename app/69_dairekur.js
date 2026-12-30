@@ -18,18 +18,38 @@
       '<p class="note" style="margin-top:8px">Bu değerler yönetmelikten gelmez, programın önerisidir; projeye göre değiştirin. Her sembol sonradan taşınır, silinir, gücü değiştirilir.</p>' +
       '<div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat">Vazgeç</button><button type="button" class="btn pri" data-act="dkKurIs" autofocus>Kur</button></div>');
   }
+  // gece 2026-12-31: ağır hesap (linyelere ayırma, düzenleme) arka planda, ayrı iş parçacığında yapılır: ekran donmaz, aşama yazar, Vazgeç hemen durdurur. Hesap aynı modüllerle, aynı sırayla yapılır.
+  // Plan iş bitene kadar değişmez. İş parçacığı açılamazsa eskisi gibi burada hesaplanır.
+  function dkHesap(j, bildir) {   // j: { pl, mim, sec, eksik }. Arka planda da burada da aynı işlev çalışır (kaynağı iş parçacığına metin olarak gider)
+    var w = typeof window !== 'undefined' ? window : self, K = w.TuelsanKat, D = w.TuelsanDuzen, X = w.TuelsanLinye, L = w.TuelsanLinyeDuzen, pl = j.pl, Mi = j.Mi; if (!Mi) { Mi = K.ac(j.mim); if (pl.temiz) Mi = K.temizle(Mi, pl.temiz); }
+    bildir(0, 'Linyelere ayrılıyor'); if (j.eksik) X.otomatik(pl, Mi, j.sec, false); else { K.otoLinye(pl, Mi, j.sec); if (Mi && pl.stil === 'proje') D.anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') K.numaraSag(pl, Mi, true); }
+    var y = JSON.stringify([pl.semboller, pl.cad || null, pl.pano || null]), r; try { var g = L.kurDuzenleG(pl, Mi), q = g.next(); while (!q.done) { bildir(q.value.oran, q.value.ad); q = g.next(); } r = q.value; } catch (e) { r = { ok: false }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; } return pl;
+  }
+  function dkIsci(j, bildir, bitti, olmadi) {
+    var W = null, url = null, son = false, kapat = function () { son = true; if (W) W.terminate(); if (url) URL.revokeObjectURL(url); W = url = null; }, yok = function (e) { if (son) return; kapat(); if (e) console.warn('Arka plan hesabı açılamadı', e.message || e); olmadi(); };
+    try {
+      var kay = ['kodHesap', 'kodSema', 'kodPlan'].map(function (id) { return document.getElementById(id).textContent; }); if (kay.some(function (t) { return !t; }) || !window.Worker) { yok(); return kapat; }
+      url = URL.createObjectURL(new Blob(['self.window=self;\n'].concat(kay.map(function (t) { return t + '\n;'; }), ['\nvar dkHesap=' + dkHesap.toString() + ';\nself.onmessage=function(e){try{var pl=dkHesap(e.data,function(o,a){self.postMessage({oran:o,ad:a});});self.postMessage({pl:JSON.stringify(pl)});}catch(x){self.postMessage({hata:String(x&&x.message||x)});}};']), { type: 'text/javascript' }));
+      W = new Worker(url); W.onerror = function (e) { if (e.preventDefault) e.preventDefault(); yok(e); }; W.onmessage = function (e) { var d = e.data; if (son) return; if (d.hata) { yok(d.hata); return; } if (d.pl) { kapat(); bitti(JSON.parse(d.pl)); } else bildir(d.oran, d.ad); }; W.postMessage(j);
+    } catch (e) { yok(e); } return kapat;
+  }
   function dkKur(iy) {
-    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); pencereKapat(); if (!pl) return; toast('Tesisat kuruluyor, büyük planda ' + (iy ? 'bir dakika' : '20 saniye') + ' kadar sürebilir');
-    setTimeout(function () {
-      geriAdim(); V.kimlikVer(S.P); var Mi = tpMimari(pl), X = linM(), h = tpHedef(pl), once = JSON.stringify(pl), onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), r;
-      try {
-        r = window.TuelsanDaireKur.yerlestir(pl, Mi, { cihaz: ist, ham: tpOrijinal(pl), isyeri: iy, satisM2: sy.satisM2, ofisM2: sy.ofisM2 }); if (iy && !r.hata) pl.semboller.slice(onceN).forEach(function (q) { if ((q.t === 'kasa' || q.t === 'tabela') && sy[q.t]) q.W = sy[q.t]; }); if (!r.hata) { V.kimlikVer(S.P); TPV.anahtarNot = null;
-          if (eskiL || linElle(pl)) X.otomatik(pl, Mi, linSec(), false); else tpOtoLinye(pl);
-          linDene(pl, function () { return ldM().kurDuzenle(pl, Mi); }); }
-      } catch (e) { console.error(e); r = { hata: 'Tesisat kurulamadı' }; }
-      if (r.hata) { var y = JSON.parse(once); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); toast(r.hata); render(); return; }
-      var oz = window.TuelsanDaireKur.ozet(r.ek); TPV.sec = null; TPV.secler = []; CAD.sec = []; TPV.linye = 'oto'; TPV.arac = 'sec'; TPV.altSekme = 'denetim';
-      TPV.duzenNot = { plan: pl.id, m: (oz ? oz + ' eklendi. ' : 'Eklenecek eksik yok. ') + (r.pano ? 'Pano önerildi (' + r.pano + '). ' : '') + (r.not.length ? r.not.join('. ') + '. ' : '') + (iy ? 'Priz sayısı, kasa ve tabela güçleri ile yerleri öneridir; tabela çıkışı girişin yanında içeride gösterildi, cephedeki yerine göre taşıyın.' : r.tefris ? 'Plandan tanınan: ' + r.tefris + '. Tanınmayan tezgâh, küvet ya da duş varsa oradaki yerleri kontrol edin.' : 'Yerler öneridir: planda tezgâh, küvet ve duş tanınamadı; mutfak ve banyodaki yerleri kontrol edin.') + ' Eksikler aşağıda Denetim’de oda oda yazar.' };
-      tpDegisti(); hesapla(); kaydetPlanla(); render(); toast((oz || 'Eklenecek eksik yok') + ' · Ctrl+Z geri alır');
-    }, 40);
+    var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); if (!pl) { pencereKapat(); return; }   // pencere kapatılmadan içeriği değişir (kapanma olayı sonradan gelir, işi durdururdu)
+    var once = JSON.stringify(pl), don = function (m) { var y = JSON.parse(m); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); }, onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), Mi = tpMimari(pl), r, yeni;
+    try {
+      V.kimlikVer(S.P); once = JSON.stringify(pl); r = window.TuelsanDaireKur.yerlestir(pl, Mi, { cihaz: ist, ham: tpOrijinal(pl), isyeri: iy, satisM2: sy.satisM2, ofisM2: sy.ofisM2 }); if (iy && !r.hata) pl.semboller.slice(onceN).forEach(function (q) { if ((q.t === 'kasa' || q.t === 'tabela') && sy[q.t]) q.W = sy[q.t]; }); if (!r.hata) V.kimlikVer(S.P);
+    } catch (e) { console.error(e); r = { hata: 'Tesisat kurulamadı' }; }
+    yeni = JSON.stringify(pl); don(once); if (r.hata) { pencereKapat(); toast(r.hata); render(); return; }
+    var j = { pl: JSON.parse(yeni), mim: S.mimari[pl.id], sec: linSec(), eksik: !!(eskiL || linElle(pl)) }, t0 = Date.now(), dur = null, bitti = false, say = null, dlg = $('#pencere');
+    var kapan = function () { bitti = true; clearInterval(say); dlg.removeEventListener('close', vaz); pencereKapat(); }, vaz = function () { if (bitti) return; if (dur) dur(); kapan(); toast('Vazgeçildi, plan değişmedi'); };
+    var bildir = function (o, ad) { var a = $('#dkAsama'), b = $('#dkIlerle'); if (a) a.textContent = ad; if (b) { if (o > 0) b.value = Math.max(b.value || 0, o); else b.removeAttribute('value'); } };
+    pencere('<h3>' + (iy ? 'Ticarethane' : 'Daire') + ' tesisatı kuruluyor</h3><p id="dkAsama" role="status" style="margin:0 0 8px">Hazırlanıyor</p><progress id="dkIlerle" max="1" aria-label="İlerleme" style="width:100%"></progress><p class="note" style="margin:8px 0 0"><span id="dkSure">0</span> sn geçti. Büyük planda ' + (iy ? 'bir dakikayı' : 'yarım dakikayı') + ' bulabilir; plan iş bitince değişir.</p><div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat" autofocus>Vazgeç</button></div>');
+    dlg.addEventListener('close', vaz); say = setInterval(function () { var e = $('#dkSure'); if (e) e.textContent = Math.round((Date.now() - t0) / 1000); }, 500);
+    var son = function (yp) { if (bitti) return; kapan(); if (tpPlan() !== pl || JSON.stringify(pl) !== once) { toast('Plan bu arada değişti, kurulum uygulanmadı'); return; } geriAdim(); don(JSON.stringify(yp)); dkSon(pl, r, iy); };
+    dur = dkIsci(j, bildir, son, function () { bildir(0, 'Hesaplanıyor, ekran kısa süre yanıt vermeyebilir'); setTimeout(function () { if (bitti) return; j.pl = JSON.parse(yeni); j.Mi = Mi; try { son(dkHesap(j, function () { })); } catch (e) { console.error(e); kapan(); toast('Tesisat kurulamadı'); } }, 60); });
+  }
+  function dkSon(pl, r, iy) {
+    var oz = window.TuelsanDaireKur.ozet(r.ek); TPV.anahtarNot = null; TPV.sec = null; TPV.secler = []; CAD.sec = []; TPV.linye = 'oto'; TPV.arac = 'sec'; TPV.altSekme = 'denetim';
+    TPV.duzenNot = { plan: pl.id, m: (oz ? oz + ' eklendi. ' : 'Eklenecek eksik yok. ') + (r.pano ? 'Pano önerildi (' + r.pano + '). ' : '') + (r.not.length ? r.not.join('. ') + '. ' : '') + (iy ? 'Priz sayısı, kasa ve tabela güçleri ile yerleri öneridir; tabela çıkışı girişin yanında içeride gösterildi, cephedeki yerine göre taşıyın.' : r.tefris ? 'Plandan tanınan: ' + r.tefris + '. Tanınmayan tezgâh, küvet ya da duş varsa oradaki yerleri kontrol edin.' : 'Yerler öneridir: planda tezgâh, küvet ve duş tanınamadı; mutfak ve banyodaki yerleri kontrol edin.') + ' Eksikler aşağıda Denetim’de oda oda yazar.' };
+    tpDegisti(); hesapla(); kaydetPlanla(); render(); toast((oz || 'Eklenecek eksik yok') + ' · Ctrl+Z geri alır');
   }
