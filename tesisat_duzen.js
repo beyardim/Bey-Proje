@@ -677,7 +677,7 @@
         if (sr.length) { var A2 = izAgac(iz, mTaban, kok, sr.map(function (s) { return [s.q.x, s.q.y]; }), 8); A2.yollar.forEach(function (p) { polySeg(no, p, 'serbest'); for (var k = 1; k < p.length; k++) Lr.yatay += Math.abs(p[k][0] - p[k - 1][0]) + Math.abs(p[k][1] - p[k - 1][1]); }); sr.forEach(function (s, j) { Lr.uz[s.i] = A2.uz[j] || 0; }); out.uyari.push('L' + no + ': ' + sr.length + ' sorti için oda / hol bulunamadı (serbest güzergâh)'); }
       });
     });
-    onb = [{ a: anah, v: out }].concat(onb).slice(0, 4); gizliYaz(Mi, '_dzTopo', onb);
+    onb = [{ a: anah, v: out }].concat(onb).slice(0, 24); gizliYaz(Mi, '_dzTopo', onb);
     return out;
   }
   // yay parçası: a → b, açı derece; bulge = tan(açı/4) (DXF); merkez, yarıçap, başlangıç / bitiş açısı (saat yönü tersine a1 → a2) ve yay boyu.
@@ -850,8 +850,8 @@
   // Ortak güzergâh ağacı. Hedefler sırayla eklenir; her hedef, kendi linyesinin o ana kadarki hattına en az EK kabloyla bağlanacağı yerden bağlanır
   // (ek kablo = yeni yol + ortak güzergâhta linyenin kendi hattına kadar geri dönüş). Tek hedefte bu, panodan en kısa yoldur. Ağaç hiç halka yapmaz.
   function kisaAgac(iz, M, c0, T, sira, cikmaz) {   // T: [{ no, h: hücre }], sira: linye numaraları; dönüş { agacH, ata, uc }
-    var AR = iz._dzAR; if (!AR || AR.N !== iz.N) { AR = { N: iz.N, g: new Float64Array(iz.N), on: new Int32Array(iz.N), kap: new Int32Array(iz.N), gs: new Int32Array(iz.N), hed: new Int32Array(iz.N), gy: new Int32Array(iz.N), hep3: new Uint8Array(iz.N).fill(3), dmg: 0, hK: new Float64Array(4096), hV: new Int32Array(4096) }; gizliYaz(iz, '_dzAR', AR); }
-    var N = iz.N, nx = iz.nx, ata = new Int32Array(N).fill(-2), agacH = new Uint8Array(N), cocuk = {}, uc = T.map(function () { return -1; }), derin = {};
+    var AR = iz._dzAR; if (!AR || AR.N !== iz.N) { AR = { N: iz.N, g: new Float64Array(iz.N), on: new Int32Array(iz.N), kap: new Int32Array(iz.N), gs: new Int32Array(iz.N), hed: new Int32Array(iz.N), gy: new Int32Array(iz.N), hep3: new Uint8Array(iz.N).fill(3), dmg: 0, hK: new Float64Array(4096), hV: new Int32Array(4096), kn: new Int32Array(iz.N), kd: 0, ek: new Int32Array(iz.N), es: new Int32Array(iz.N), ed: 0, ky: new Int32Array(iz.N) }; gizliYaz(iz, '_dzAR', AR); }
+    var N = iz.N, nx = iz.nx, ata = new Int32Array(N).fill(-2), agacH = new Uint8Array(N), cocuk = {}, uc = T.map(function () { return -1; }), derin = new Int32Array(N);
     // v217 (kullanıcı kuralı): duvarın iki yüzünden birden hat gitmez. Ağaca giren hücrenin duvarın öbür yüzündeki karşılığı pahalanır; sonraki linyeler aynı yüze katılır
     var ikiz = new Uint8Array(N), ikizle = function (c, ust) { var dv = Math.abs(c - ust) === 1 ? nx : 1; [dv, -dv].forEach(function (d) { var k = 1, q = c + d, duv = 0; while (k <= 2 && q >= 0 && q < N && !M.sinif[q]) { k++; q += d; } if (k > 2) return; while (duv < 9 && q >= 0 && q < N && M.sinif[q]) { duv++; q += d; } if (duv >= 9) return; for (var j = 0; j < 2; j++, q += d) if (q >= 0 && q < N && !M.sinif[q]) ikiz[q] = 1; }); };
     var wetA = M.wet ? new Int32Array(N) : null, wetK = function (c, u) { if (wetA) wetA[c] = wetA[u] | (M.wet.o[c] ? 1 << (M.wet.o[c] - 1) : 0); };   // ağaçta köke giden yolun geçtiği ıslak hacimler
@@ -862,17 +862,17 @@
     var anL = sira.map(function (no) { var g = {}; T.forEach(function (h) { if (h.no === no && h.h >= 0) g[h.h] = 1; }); return onK += '/' + Object.keys(g).join(','); });
     if (BL) for (var pi = sira.length - 1; pi >= 0; pi--) { var es = BL.m.get(anL[pi]); if (!es) continue; atla = pi + 1; hepsi = es.h.slice(); for (var hi = 1; hi < hepsi.length; hi++) { var hc = hepsi[hi], ha = es.a[hi]; ata[hc] = ha; agacH[hc] = 1; derin[hc] = derin[ha] + 1; (cocuk[ha] = cocuk[ha] || []).push(hc); ikizle(hc, ha); wetK(hc, ha); } T.forEach(function (h, i) { if (h.h >= 0 && agacH[h.h] && sira.indexOf(h.no) < atla) uc[i] = h.h; }); break; }
     sira.forEach(function (no, sn) { if (sn < atla) return;
-      var kendi = {}, kalan = {}, nk = 0; kendi[c0] = 1;
-      var kat = function (c) { while (c >= 0 && !kendi[c]) { kendi[c] = 1; c = ata[c]; } };
+      var kendi = AR.kn, kD = ++AR.kd, kendiL = [c0], kalan = {}, nk = 0; kendi[c0] = kD;
+      var kat = function (c) { while (c >= 0 && kendi[c] !== kD) { kendi[c] = kD; kendiL.push(c); c = ata[c]; } };
       T.forEach(function (h, i) { if (h.no !== no || h.h < 0) return; if (agacH[h.h]) { uc[i] = h.h; } (kalan[h.h] = kalan[h.h] || []).push(i); });
       nk = Object.keys(kalan).length;
       var benim = 0, mL9 = M.m; if (M.wet) { T.forEach(function (h) { if (h.no === no && h.h >= 0 && M.wet.o[h.h]) benim |= 1 << (M.wet.o[h.h] - 1); }); if (benim) { mL9 = new Float32Array(M.m); M.wet.L.forEach(function (L, i) { if (benim >> i & 1) L.forEach(function (q) { mL9[q[0]] = Math.max(1, q[1] * 1.8 + M.m[q[0]] - M.wet.m0[q[0]]); }); }); } }
       while (nk > 0) {
         // ortak ağaçtaki her hücrenin, bu linyenin hattına ağaç üzerinden uzaklığı
-        var ek = {}, kuy = Object.keys(kendi).map(Number), b = 0; kuy.forEach(function (c) { ek[c] = 0; });
-        while (b < kuy.length) { var c = kuy[b++], ko = (cocuk[c] || []).slice(); if (ata[c] >= 0) ko.push(ata[c]); ko.forEach(function (q) { if (ek[q] == null) { ek[q] = ek[c] + 1; kuy.push(q); } }); }
+        var ek = AR.ek, es9 = AR.es, eD = ++AR.ed, kuy = AR.ky, kuyN = kendiL.length, b = 0, c, q, ko, z0; for (z0 = 0; z0 < kuyN; z0++) { c = kuy[z0] = kendiL[z0]; ek[c] = 0; es9[c] = eD; }
+        while (b < kuyN) { c = kuy[b++]; ko = cocuk[c]; if (ko) for (z0 = 0; z0 < ko.length; z0++) { q = ko[z0]; if (es9[q] !== eD) { es9[q] = eD; ek[q] = ek[c] + 1; kuy[kuyN++] = q; } } q = ata[c]; if (q >= 0 && es9[q] !== eD) { es9[q] = eD; ek[q] = ek[c] + 1; kuy[kuyN++] = q; } }
         // en yakın hedefe Dijkstra: ayrı, yalnız tipli dizilerle çalışan işlev (linye seçimi bunu binlerce kez çağırır)
-        var hedL = Object.keys(kalan).map(Number), bas9 = []; hepsi.forEach(function (c) { if (olu[c]) return; if (wetA && (wetA[c] & ~benim)) return; bas9.push(c, (ek[c] || 0) * 0.95 + derin[c] * KISA.derin, ata[c] >= 0 && !(cocuk[c] || []).length ? c - ata[c] : 0); });
+        var hedL = Object.keys(kalan).map(Number), bas9 = []; for (z0 = 0; z0 < hepsi.length; z0++) { c = hepsi[z0]; if (cikmaz && olu[c]) continue; if (wetA && (wetA[c] & ~benim)) continue; bas9.push(c, (es9[c] === eD ? ek[c] : 0) * 0.95 + derin[c] * KISA.derin, ata[c] >= 0 && !cocuk[c] ? c - ata[c] : 0); }
         var bul = enYakinHedef(AR, N, nx, mL9, M.sinif, M.enine || AR.hep3, ikiz, ikB, agacH, bas9, hedL), on = AR.on;
         if (cikmaz && bul >= 0) { var gx = bul, yab = false; while (!agacH[gx]) { if (M.arka[gx] && !M.arka[gx][bul]) yab = true; gx = on[gx]; } if (yab) { var mY = new Float32Array(mL9); Object.keys(M.arka).forEach(function (w) { mY[w] = M.m1[w]; }); bul = enYakinHedef(AR, N, nx, mY, M.sinif, M.enine || AR.hep3, ikiz, ikB, agacH, bas9, hedL); on = AR.on; } }
         if (bul < 0) break;
@@ -1333,7 +1333,8 @@
       var siralar = [siraY(function (a, b) { return a.u - b.u; })];
       if (nolar.length > 1 && T.length <= 80) siralar.push(siraY(function (a, b) { return b.n - a.n; }), siraY(function (a, b) { return b.u - a.u; }), siraY(function (a, b) { return a.n - b.n; }));
       var havuz = hS.k && !pl._sig && T.length <= 80 ? [] : null;
-      var kur = function (sira, cikmaz) {
+      var kurG = {}, kur = function (sira, cikmaz) {
+        var kg = sira.join() + (cikmaz ? 'c' : '') + '|' + (Mg.ikiz == null ? '' : Mg.ikiz); if (kurG[kg]) return null; kurG[kg] = 1;   // aynı sıra yeniden kurulmaz: aynı sonuç daha önce karşılaştırıldı
         var A = kisaAgac(iz, Mg, c0, T, sira, cikmaz), delme = delmeSay(Mg, A, T), om = agacIndir(iz, A.agacH, A.ata, c0, A.uc, k0), hiza = {}, lc = {}, cy = {}; if (!om) return null;
         Object.keys(om.dug).forEach(function (k) { om.dug[k].p0 = om.dug[k].p; om.dug[k].p = om.dug[k].p.slice(); });
         // v218 (kullanıcı kuralı): duvarın öbür yüzündeki sortiye giden kısa parça demetin dalı değil sortidir; böylece en uzağa giden linye duvarın dibinde kalır, biten linye dışta
@@ -1392,7 +1393,7 @@
       if (B0.pz) B0 = B0.takas();
       if (havuz && B0.pz) {
         // adaylar: oda ortasından giden boy ve armatürün üstünden geçen hat da bedellidir (kullanıcı kuralı: duvar dibinden)
-        var isk = S.filter(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik'; }), ek9 = function (b) { var o = 0, u = 0; Object.keys(b.dm.cizgi).forEach(function (no) { var ust = {}; b.dm.cizgi[no].forEach(function (g) { var L = Math.hypot(g[0][0] - g[1][0], g[0][1] - g[1][1]), n = Math.max(1, Math.round(L / 0.05)); for (var i = 0; i <= n; i++) { var x = g[0][0] + (g[1][0] - g[0][0]) * i / n, y = g[0][1] + (g[1][1] - g[0][1]) * i / n, h = iz.hc(x, y); if (h >= 0 && iz.dist[h] > 5) o += L / (n + 1); isk.forEach(function (q, j) { if (Math.hypot(x - q.x, y - q.y) < 0.1) ust[j] = 1; }); } }); u += Object.keys(ust).length; }); return b.puan + o * hS.k + u * 2; };
+        var isk = S.filter(function (q) { return K.TUR[q.t] && K.TUR[q.t].g === 'isik'; }), ek9 = function (b) { var o = 0, u = 0; Object.keys(b.dm.cizgi).forEach(function (no) { var ust = {}; b.dm.cizgi[no].forEach(function (g) { var L = Math.hypot(g[0][0] - g[1][0], g[0][1] - g[1][1]), n = Math.max(1, Math.round(L / 0.05)); for (var i = 0; i <= n; i++) { var x = g[0][0] + (g[1][0] - g[0][0]) * i / n, y = g[0][1] + (g[1][1] - g[0][1]) * i / n, h = iz.hc(x, y); if (h >= 0 && iz.dist[h] > 5) o += L / (n + 1); for (var j = 0; j < isk.length; j++) { var dx = x - isk[j].x; if (dx > 0.1 || dx < -0.1) continue; if (Math.hypot(dx, y - isk[j].y) < 0.1) ust[j] = 1; } } }); u += Object.keys(ust).length; }); return b.puan + o * hS.k + u * 2; };
         var gH = {}, tek9 = havuz.filter(function (b) { var k = b.dm.top.toFixed(2) + '|' + b.puan.toFixed(2); if (gH[k]) return false; gH[k] = 1; b.ek9 = ek9(b); return true; }), ilk9 = tek9.slice().sort(function (a, b) { return a.dm.top - b.dm.top; }).slice(0, 3); tek9.sort(function (a, b) { return a.ek9 - b.ek9; }).slice(0, 6).forEach(function (b) { if (ilk9.indexOf(b) < 0) ilk9.push(b); });
         var pB = ek9(B0); havuz = null; ilk9.forEach(function (b) { var y = b.pz ? b.takas() : b, p = ek9(y); if (p < pB - 1e-6) { pB = p; B0 = y; } }); }
       var A = B0.A, om = B0.om, dm = B0.dm, dUz = {};
@@ -1433,7 +1434,7 @@
     Object.keys(out.linye).forEach(function (no) { out.linye[no].parca.forEach(function (c) { if (c.t === 'L') c.p.forEach(function (q) { if (komsu(no, q) >= 3) out.dot.push([q[0], q[1]]); }); }); });
     out.dot = out.dot.filter(function (q, i, L3) { return !L3.slice(0, i).some(function (p) { return Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.045; }); });
     if (out.kesisme) out.uyari.push(out.kesisme + ' yerde linyeler kesişiyor: panonun ya da sortilerin yerini değiştirmek kesişmeyi kaldırabilir');
-    onb = [{ a: anah, v: out }].concat(onb).slice(0, 4); gizliYaz(Mi, '_dzTopo', onb);
+    onb = [{ a: anah, v: out }].concat(onb).slice(0, 24); gizliYaz(Mi, '_dzTopo', onb);
     return out;
   }
   // sortinin çıkacağı hat noktası: linyenin çizgileri üzerinde, sortiye dik (nb doğrultusunda) en yakın nokta; yoksa en yakın nokta

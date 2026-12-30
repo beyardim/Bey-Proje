@@ -624,6 +624,7 @@
   function enYakinDuvar(Mi, x, y, maxD) {
     var en = null, ed = maxD == null ? 0.8 : maxD;
     duvarlar(Mi).forEach(function (s) {
+      if (s[0] - x > ed && s[2] - x > ed || x - s[0] > ed && x - s[2] > ed || s[1] - y > ed && s[3] - y > ed || y - s[1] > ed && y - s[3] > ed) return;   // kutusu bile uzak: bakmaya gerek yok
       var dx = s[2] - s[0], dy = s[3] - s[1], t = ((x - s[0]) * dx + (y - s[1]) * dy) / (s[4] * s[4]);
       t = Math.max(0, Math.min(1, t));
       var fx = s[0] + t * dx, fy = s[1] + t * dy, d = Math.hypot(x - fx, y - fy);
