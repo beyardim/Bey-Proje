@@ -21,16 +21,15 @@
   // gece 2026-12-31: ağır hesap (linyelere ayırma, düzenleme) arka planda, ayrı iş parçacığında yapılır: ekran donmaz, aşama yazar, Vazgeç hemen durdurur. Hesap aynı modüllerle, aynı sırayla yapılır.
   // Plan iş bitene kadar değişmez. İş parçacığı açılamazsa eskisi gibi burada hesaplanır.
   function dkHesap(j, bildir) {   // j: { pl, mim, sec, eksik }. Arka planda da burada da aynı işlev çalışır (kaynağı iş parçacığına metin olarak gider)
-    var w = typeof window !== 'undefined' ? window : self, K = w.TuelsanKat, D = w.TuelsanDuzen, X = w.TuelsanLinye, L = w.TuelsanLinyeDuzen, pl = j.pl, Mi = j.Mi; if (!Mi) { Mi = K.ac(j.mim); if (pl.temiz) Mi = K.temizle(Mi, pl.temiz); }
-    bildir(0, 'Linyelere ayrılıyor'); if (j.eksik) X.otomatik(pl, Mi, j.sec, false); else { K.otoLinye(pl, Mi, j.sec); if (Mi && pl.stil === 'proje') D.anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') K.numaraSag(pl, Mi, true); }
-    var y = JSON.stringify([pl.semboller, pl.cad || null, pl.pano || null]), r; try { var g = L.kurDuzenleG(pl, Mi), q = g.next(); while (!q.done) { bildir(q.value.oran, q.value.ad); q = g.next(); } r = q.value; } catch (e) { r = { ok: false }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; } return pl;
+    var w = typeof window !== 'undefined' ? window : self, K = w.TuelsanKat, L = w.TuelsanLinyeDuzen, pl = j.pl, Mi = j.Mi; if (!Mi) { Mi = K.ac(j.mim); if (pl.temiz) Mi = K.temizle(Mi, pl.temiz); }
+    var g = L.kurHepsiG(pl, Mi, { sec: j.sec, eksik: j.eksik }), q = g.next(); while (!q.done) { bildir(q.value.oran, q.value.ad); q = g.next(); } return { pl: pl, yan: q.value.yan || 0 };
   }
   function dkIsci(j, bildir, bitti, olmadi) {
     var W = null, url = null, son = false, kapat = function () { son = true; if (W) W.terminate(); if (url) URL.revokeObjectURL(url); W = url = null; }, yok = function (e) { if (son) return; kapat(); if (e) console.warn('Arka plan hesabı açılamadı', e.message || e); olmadi(); };
     try {
       var kay = ['kodHesap', 'kodSema', 'kodPlan'].map(function (id) { return document.getElementById(id).textContent; }); if (kay.some(function (t) { return !t; }) || !window.Worker) { yok(); return kapat; }
-      url = URL.createObjectURL(new Blob(['self.window=self;\n'].concat(kay.map(function (t) { return t + '\n;'; }), ['\nvar dkHesap=' + dkHesap.toString() + ';\nself.onmessage=function(e){try{var pl=dkHesap(e.data,function(o,a){self.postMessage({oran:o,ad:a});});self.postMessage({pl:JSON.stringify(pl)});}catch(x){self.postMessage({hata:String(x&&x.message||x)});}};']), { type: 'text/javascript' }));
-      W = new Worker(url); W.onerror = function (e) { if (e.preventDefault) e.preventDefault(); yok(e); }; W.onmessage = function (e) { var d = e.data; if (son) return; if (d.hata) { yok(d.hata); return; } if (d.pl) { kapat(); bitti(JSON.parse(d.pl)); } else bildir(d.oran, d.ad); }; W.postMessage(j);
+      url = URL.createObjectURL(new Blob(['self.window=self;\n'].concat(kay.map(function (t) { return t + '\n;'; }), ['\nvar dkHesap=' + dkHesap.toString() + ';\nself.onmessage=function(e){try{var c=dkHesap(e.data,function(o,a){self.postMessage({oran:o,ad:a});});self.postMessage({sonuc:JSON.stringify(c)});}catch(x){self.postMessage({hata:String(x&&x.message||x)});}};']), { type: 'text/javascript' }));
+      W = new Worker(url); W.onerror = function (e) { if (e.preventDefault) e.preventDefault(); yok(e); }; W.onmessage = function (e) { var d = e.data; if (son) return; if (d.hata) { yok(d.hata); return; } if (d.sonuc) { kapat(); bitti(JSON.parse(d.sonuc)); } else bildir(d.oran, d.ad); }; W.postMessage(j);
     } catch (e) { yok(e); } return kapat;
   }
   function dkKur(iy) {
@@ -45,7 +44,7 @@
     var bildir = function (o, ad) { var a = $('#dkAsama'), b = $('#dkIlerle'); if (a) a.textContent = ad; if (b) { if (o > 0) b.value = Math.max(b.value || 0, o); else b.removeAttribute('value'); } };
     pencere('<h3>' + (iy ? 'Ticarethane' : 'Daire') + ' tesisatı kuruluyor</h3><p id="dkAsama" role="status" style="margin:0 0 8px">Hazırlanıyor</p><progress id="dkIlerle" max="1" aria-label="İlerleme" style="width:100%"></progress><p class="note" style="margin:8px 0 0"><span id="dkSure">0</span> sn geçti. Büyük planda ' + (iy ? 'bir dakikayı' : 'yarım dakikayı') + ' bulabilir; plan iş bitince değişir.</p><div class="pencere-alt"><button type="button" class="btn" data-act="pencereKapat" autofocus>Vazgeç</button></div>');
     dlg.addEventListener('close', vaz); say = setInterval(function () { var e = $('#dkSure'); if (e) e.textContent = Math.round((Date.now() - t0) / 1000); }, 500);
-    var son = function (yp) { if (bitti) return; kapan(); if (tpPlan() !== pl || JSON.stringify(pl) !== once) { toast('Plan bu arada değişti, kurulum uygulanmadı'); return; } geriAdim(); don(JSON.stringify(yp)); dkSon(pl, r, iy); };
+    var son = function (c) { var yp = c.pl; if (bitti) return; kapan(); if (tpPlan() !== pl || JSON.stringify(pl) !== once) { toast('Plan bu arada değişti, kurulum uygulanmadı'); return; } geriAdim(); don(JSON.stringify(yp)); if (c.yan) r.not.push(c.yan + ' anahtar, kapı ile köşe arasındaki dar yerden yan duvara alındı'); dkSon(pl, r, iy); };
     dur = dkIsci(j, bildir, son, function () { bildir(0, 'Hesaplanıyor, ekran kısa süre yanıt vermeyebilir'); setTimeout(function () { if (bitti) return; j.pl = JSON.parse(yeni); j.Mi = Mi; try { son(dkHesap(j, function () { })); } catch (e) { console.error(e); kapan(); toast('Tesisat kurulamadı'); } }, 60); });
   }
   function dkSon(pl, r, iy) {
