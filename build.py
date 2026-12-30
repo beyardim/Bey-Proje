@@ -1,5 +1,5 @@
 import base64, os
-t=open('sablon.html').read().replace('%%CALC%%','%%CALC%%\n'+open('odasayim.js').read())
+t=open('sablon.html').read().replace('%%CALC%%','%%CALC%%\n'+open('odasayim.js').read()+'\n'+open('toprakplan.js').read())
 SURUM=open('SURUM').read().strip()
 t=t.replace('%%SURUM%%',SURUM)
 t=t.replace('<main id="main"></main>','<main id="main"><div class="panel" style="margin-top:8px"><h3>Projeler yükleniyor</h3><p class="note" style="margin:0">Kayıtlı projeleriniz getiriliyor. Hiç projeniz yoksa örnek bir apartman projesi açılır; üstteki <b>+ Yeni</b> ile kendi projenizi başlatın.</p></div></main>')

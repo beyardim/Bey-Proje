@@ -187,7 +187,7 @@
     T('SEMA_YAZI', xt - 21, -48.8, 1.39, 'Ayrım Düzeneği');
     L('SEMA_TOPRAK', xt - 0.6, -50.6, xt - 0.6, -70); L('SEMA_TOPRAK', xt + 0.6, -50.6, xt + 0.6, -70);
     L('SEMA_TOPRAK', xt - 2, -68.2, xt, -71.2); L('SEMA_TOPRAK', xt + 2, -68.2, xt, -71.2);
-    T('SEMA_YAZI', xt - 26, -57.5, 1.39, A0.kazik1 || 'Ø20 mm H=1.5m'); T('SEMA_YAZI', xt - 26, -59.9, 1.39, A0.kazik2 || 'Galvaniz Topraklama Kazığı');
+    T('SEMA_YAZI', xt - 26, -57.5, 1.39, A0.kazik1 || 'Ø' + String((R.toprak || {}).dc || 20) + ' mm H=' + String((R.toprak || {}).lc || 1.5) + 'm'); T('SEMA_YAZI', xt - 26, -59.9, 1.39, A0.kazik2 || 'Galvaniz Topraklama Kazığı');
     T('SEMA_YAZI', xt - 8.5, -74.6, 1.2, A0.topraklayici || 'Temel Topraklamaya');
     // enerji girişi
     var gx = bx1 - 40.78, gy = -14.09, ex = Math.max(bx1 + 3, Math.min(bx2 - 3, (bx1 + bx2) / 2 - (bx2 - bx1 > 40 ? 10.9 : 0)));
@@ -2416,7 +2416,7 @@
         var nb = blok(olcekle(JSON.parse(JSON.stringify(bk.E)), f, bk.b.x1, bk.b.y1)); nb.id = bk.id; return nb;
       });
       // sıra, kullanıcının örnek projesindeki gibi: icmal / yükleme → hesaplar → kolon şeması → pano → temel detayı → boru → kablo → sembol listesi → antet
-      var SIRA = ['icmal', 'talep', 'aydin', 'yukleme', 'hesap', 'kolon', 'tplan', 'tplejant', 'tekhat', 'pano', 'komp', 'temel', 'boru', 'kablo', 'sembol'];
+      var SIRA = ['icmal', 'talep', 'aydin', 'yukleme', 'hesap', 'kolon', 'tplan', 'tplejant', 'tekhat', 'pano', 'komp', 'toprakplan', 'temel', 'boru', 'kablo', 'sembol'];
       if (idler.length === bloklar.length) {
         var sx = bloklar.map(function (bk, ix) { var o = SIRA.indexOf(idler[ix]); return { bk: bk, o: o < 0 ? 99 : o, ix: ix }; }).sort(function (p1, p2) { return p1.o - p2.o || p1.ix - p2.ix; });
         bloklar = sx.map(function (q) { return q.bk; });
@@ -2556,7 +2556,7 @@
     for (var i = 0; i < t.length; i++) { var c = t.charCodeAt(i); o += c > 126 ? '\\U+' + ('0000' + c.toString(16).toUpperCase()).slice(-4) : t[i]; }
     return o;
   }
-  var DXF_KATMAN = { TP_MIMARI: 8, TP_LINYE: 1, TP_SEMBOL: 7, TP_PANO: 7, TP_YAZI: 7, TP_GECIS: 7, TP_ZAYIF: 4, TP_ZAYIF_HAT: 4, AG_KABLO: 2, AG_KOFRE: 4, AG_PARSEL: 3, AG_YOL: 8, SEMA_HAT: 7, SEMA_SEMBOL: 3, SEMA_KORUMA: 1, SEMA_PE: 6, SEMA_TOPRAK: 4, SEMA_YAZI: 7, SEMA_ETIKET: 4, SEMA_FAZ: 2, SEMA_CERCEVE: 22, SEMA_BASLIK: 7, SEMA_TABLO: 8, SEMA_TBASLIK: 7, SEMA_ANTET: 7, SEMA_DOLGU: 254 };
+  var DXF_KATMAN = { TP_MIMARI: 8, TP_LINYE: 1, TP_SEMBOL: 7, TP_PANO: 7, TP_YAZI: 7, TP_GECIS: 7, TP_TOPRAK: 3, TP_ZAYIF: 4, TP_ZAYIF_HAT: 4, AG_KABLO: 2, AG_KOFRE: 4, AG_PARSEL: 3, AG_YOL: 8, SEMA_HAT: 7, SEMA_SEMBOL: 3, SEMA_KORUMA: 1, SEMA_PE: 6, SEMA_TOPRAK: 4, SEMA_YAZI: 7, SEMA_ETIKET: 4, SEMA_FAZ: 2, SEMA_CERCEVE: 22, SEMA_BASLIK: 7, SEMA_TABLO: 8, SEMA_TBASLIK: 7, SEMA_ANTET: 7, SEMA_DOLGU: 254 };
   var YAZ = typeof require === 'function' && typeof module !== 'undefined' ? require('./dxfyaz.js') : root.TuelsanDxf;
   // v187: ortak DXF yazıcı (dxfyaz.js): R2013, UTF-8, LWPOLYLINE, blok desteği. Eski R12 yazıcı dxfR12 olarak durur.
   var EPYS = typeof require === 'function' && typeof module !== 'undefined' ? require('./epys.js') : root.TuelsanEpys;

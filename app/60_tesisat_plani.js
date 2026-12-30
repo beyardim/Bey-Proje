@@ -1167,12 +1167,29 @@
       // v159: kâğıt seçiliyse ve plan ölçeği "Oto" ise, plan küçültülmeden sığan ilk standart ölçek (1/50 → 1/100 → 1/200); yazılı ölçek doğru kalır
       if (!(+pl.olcek) && (S.P.pafta || {}).kagit) { var son = null; for (var k = 0; k < 3; k++) { son = ciz([50, 100, 200][k]); if (!(son.kucult || []).some(function (q) { return q.i === 0; })) return son; } return son; }
       return ciz(+pl.olcek || 0);
-    });
+    }).concat(tprPafta());
   }
+  // ---- v256 (kullanıcı isteği): topraklama planı. Binanın temel katından bir kez çizilir; ayrı pafta (TP) olur ve elektrik paftasına da girer
+  function tprPlan() { var P = S.P || {}, sc = (P.ayar || {}).toprakPlan; if (sc === 'yok' || !window.TuelsanToprak) return null; return window.TuelsanToprak.planSec((P.tplan || {}).planlar, tpMimari, sc); }
+  function tprBlok() { var pl = tprPlan(); if (!pl) return null; try { return window.TuelsanToprak.blok(pl, tpMimari(pl), { R: (S.R || {}).toprak, filiz: ((S.P.ayar || {}).serit1 || '').trim(), ad: pl.ad || '' }); } catch (e) { console.error(e); return null; } }
+  function tprPafta() { var E = tprBlok(); if (!E) return []; var pf = window.TuelsanSema.paftaCiz(S.P, S.R, S.M || {}, { bloklar: [E], baslik: 'TOPRAKLAMA PLANI', no: 'TP' }); pf.akim = 'toprak'; pf.plan = 'Topraklama'; pf.olcek = Math.max(E.olcu.a, E.olcu.b) > 45 ? 200 : 100; return [pf]; }
+  function tprHtml() {
+    var L = ((S.P.tplan || {}).planlar || []).filter(function (p) { return tpMimari(p); });
+    return '<div id="tprKutu" style="margin-top:12px"><p class="tp-alt">Topraklama planı</p><div class="fields">' + alan('Çizilecek kat', 'ayar.toprakPlan', { secenek: [['', 'Otomatik (temel, bodrum ya da zemin)']].concat(L.map(function (p) { return [p.id, p.ad || 'Plan']; }), [['yok', 'Çizme']]) }) + '</div><div id="tprOzet" class="tp-ozet"></div></div>';
+  }
+  // çizimden ölçülen şerit boyu ile hesaptaki boy karşılaştırılır; fark varsa tek düğmeyle alınır
+  function tprYaz() {
+    var el = $('#tprOzet'); if (!el) return; var pl = tprPlan(), tp = (S.R || {}).toprak || {}, G = null; if (pl) try { G = window.TuelsanToprak.hesapla(pl, tpMimari(pl), tp); } catch (e) { console.error(e); }
+    if (!G) { el.innerHTML = '<span class="note">' + ((S.P.ayar || {}).toprakPlan === 'yok' ? 'Topraklama planı çizilmiyor.' : 'Tesisat planı sekmesine mimari plan yüklenince topraklama planı kendiliğinden çizilir.') + '</span>'; return; }
+    var fark = !(tp.lt > 0) || Math.abs(tp.lt - G.L) > Math.max(1, G.L * 0.05);
+    el.innerHTML = '"' + esc(pl.ad || 'Plan') + '" planından: temel şeridi <b>' + sayi(G.L, 1) + ' m</b> (' + sayi(G.a, 1) + ' × ' + sayi(G.b, 1) + ' m), ' + G.cubuk.length + ' çubuk. ' + (fark ? '<span class="chip warn">' + (tp.lt > 0 ? 'hesapta ' + sayi(tp.lt, 1) + ' m' : 'hesapta şerit yok') + '</span> <button type="button" class="btn sm" data-act="tprAl">Hesaba al</button>' : '<span class="chip ok">hesapla aynı</span>') + '<div class="note" style="margin-top:4px">Tesisat planı çıktılarında ve Elektrik Paftası\'nda yer alır.</div>';
+  }
+  function tprAl() { var pl = tprPlan(), G = pl && window.TuelsanToprak.hesapla(pl, tpMimari(pl), S.R.toprak); if (!G) return; S.P.ayar = S.P.ayar || {}; S.P.ayar.temelL = Math.round(G.L * 10) / 10; hesapla(); render(); kaydetPlanla(); toast('Temel şeridi uzunluğu çizimden alındı: ' + sayi(G.L, 1) + ' m'); }
   // v250 (kullanıcı isteği): kuvvetli akım tesisat planı ve lejantı elektrik paftasına da girer. Ayrı tesisat planı paftası (T) durur
   function tpPaftaEk(ol) {
     if (!window.TuelsanKat || (S.P.pafta || {}).tplan === 'yok') return []; var KT = window.TuelsanKat, out = [];
     tpVeri().planlar.forEach(function (pl) { if (!pl.semboller.some(function (q) { return !tpZayifMi(q); })) return; var Mi = tpMimari(pl), pl2 = Object.assign({}, pl, { aboneAd: tpAboneAd(pl), _zkablo: tpZKablo(), _hatKesit: tpHatKesit(pl), _girisYazi: tpGirisYazi(pl), _panoAd: tpPanoAd(pl) }), B = KT.paftaBloklar(pl2, Mi, +pl.olcek || ol || 0, 'kuvvet'); out.push({ id: 'tplan', E: B[0] }); if (B[1] && B[1].length > 1) out.push({ id: 'tplejant', E: B[1] }); });
+    var Et = tprBlok(); if (Et) out.push({ id: 'toprakplan', E: Et });
     return out;
   }
   function tpPdf() {

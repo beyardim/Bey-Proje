@@ -790,6 +790,7 @@
       case 'aydTopla': aydTopla(); return;
       case 'linBagla': linBagla(); return;
       case 'linBirlestir': linBirPanel(); return;
+      case 'tprAl': tprAl(); return;   // v256
       case 'parCiz': case 'hatDuzen': case 'linBoya': case 'linBoyaSec': case 'cogalt': case 'cogBirak': case 'karsiKoy': case 'simHizala': case 'armOrtala': case 'armOrtaAyar': case 'koridorAyar': ldAct(act, b); return;   // v239
       case 'linMod': case 'linGoster': case 'linBitir': case 'linTemizle': case 'linSecim': case 'linYine': linAct(act, b); return;   // v233
       case 'tpSigdir': TPV.s = 0; tpCiz(); return;

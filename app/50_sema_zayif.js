@@ -116,7 +116,7 @@
       else if (e.t === 'F') {
         var q = e.p;
         if (q.length === 4) { doc.triangle(X(q[0][0]), Y(q[0][1]), X(q[1][0]), Y(q[1][1]), X(q[2][0]), Y(q[2][1]), 'F'); doc.triangle(X(q[0][0]), Y(q[0][1]), X(q[2][0]), Y(q[2][1]), X(q[3][0]), Y(q[3][1]), 'F'); }
-        else doc.triangle(X(q[0][0]), Y(q[0][1]), X(q[1][0]), Y(q[1][1]), X(q[2][0]), Y(q[2][1]), 'F');
+        else for (var fi = 1; fi + 1 < q.length; fi++) doc.triangle(X(q[0][0]), Y(q[0][1]), X(q[fi][0]), Y(q[fi][1]), X(q[fi + 1][0]), Y(q[fi + 1][1]), 'F');   // v256: çok köşeli dolgu (bağlantı noktası) tam dolar
       }
       else { doc.setFontSize(e.h * sc * 1.38 / 0.3528); if (e.al === 'c' && !e.rot) doc.text(e.s, X(e.cx), Y(e.y), { align: 'center' }); else doc.text(e.s, X(e.x), Y(e.y), e.rot ? { angle: e.rot } : undefined); }
     });

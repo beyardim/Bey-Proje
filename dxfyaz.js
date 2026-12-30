@@ -40,7 +40,7 @@
         var a = [];
         G(a, 0, tip); G(a, 5, yeniHandle()); G(a, 330, sahip); G(a, 100, 'AcDbEntity'); G(a, 8, katmanAdi(katman));
         if (s && s.lt && s.lt !== 'CONTINUOUS') { cizgiTipiKaydet(s.lt); G(a, 6, s.lt); }
-        if (s && s.ci) G(a, 62, s.ci | 0);
+        if (s && s.ci) G(a, 62, s.ci | 0); else if (s && s.blokRengi) G(a, 62, 0);   // 0 = ByBlock: bloğun yerleştirildiği renge uyar
         if (alt) G(a, 100, alt);
         return a;
       }
@@ -113,23 +113,55 @@
     };
     d.blokVarMi = function (ad) { return !!bloklar[ad]; };
 
+    // tek eleman; bk: blok içinde { k: katman, rot } (renk ByBlock)
+    function yazEl(Y, E, e0, ix, bk) {
+      if (e0.arkParca && !e0.ark) return;
+      var e = bk ? Object.assign({}, e0, { k: bk.k }) : e0.dk ? Object.assign({}, e0, { k: e0.dk }) : e0, s = { ci: bk ? 0 : e.ci || 0, lt: e.d ? 'DASHDOT' : null }; if (bk) s.blokRengi = 1;
+      if (e.ark) {
+        var son = E[ix + e.ark.n - 1] || e, dlt = ((e.ark.a2 - e.ark.a1) % 360 + 360) % 360 * Math.PI / 180, kx = son.x2 - e.x1, ky = son.y2 - e.y1, kr = Math.hypot(kx, ky);
+        if (kr > 1e-9 && dlt > 1e-6) { var R0 = kr / (2 * Math.sin(dlt / 2)), hm = R0 * Math.cos(dlt / 2), rt = bk ? bk.rot : 0, ac = function (v) { return ((v - rt) % 360 + 360) % 360; }; Y.yay(e.k, (e.x1 + son.x2) / 2 - ky / kr * hm, (e.y1 + son.y2) / 2 + kx / kr * hm, R0, bk ? ac(e.ark.a1) : e.ark.a1, bk ? ac(e.ark.a2) : e.ark.a2, s); return; }
+      }
+      if (e.t === 'L' && e.lw) Y.lwpoly(e.k, [[e.x1, e.y1], [e.x2, e.y2]], false, Object.assign({ gen: e.lw }, s));
+      else if (e.t === 'L') Y.cizgi(e.k, e.x1, e.y1, e.x2, e.y2, s);
+      else if (e.t === 'F') { if (e.p.length > 4) { for (var f = 1; f + 1 < e.p.length; f += 2) Y.dolu(e.k, [e.p[0], e.p[f], e.p[f + 1]].concat(f + 2 < e.p.length ? [e.p[f + 2]] : []), s); } else Y.dolu(e.k, e.p, s); }
+      else if (e.t === 'R') e.img || Y.dikdortgen(e.k, e.x, e.y, e.w, e.h, s);
+      else if (e.t === 'C') Y.daire(e.k, e.x, e.y, e.r, s);
+      else Y.metin(e.k, e.x, e.y, e.h, e.s, { ci: s.ci, blokRengi: s.blokRengi, rot: e.rot, al: e.al, cx: e.cx, stil: (e.b || e.k === 'SEMA_BASLIK' || e.k === 'SEMA_TBASLIK') ? 'KALIN' : 'STANDARD' });
+    }
+    // v256: aynı görünen semboller tek blok tanımını paylaşır; ölçü ve yön yerleştirmede verilir. Biri eksik kalmış (kırpılmış) sembol eskisi gibi çizgilerle yazılır
+    var tanim = {};
+    function kutu(L) { var b = [1e9, 1e9, -1e9, -1e9], k = function (x, y) { b = [Math.min(b[0], x), Math.min(b[1], y), Math.max(b[2], x), Math.max(b[3], y)]; }; L.forEach(function (e) { if (e.t === 'L') { k(e.x1, e.y1); k(e.x2, e.y2); } else if (e.t === 'F') e.p.forEach(function (p) { k(p[0], p[1]); }); else if (e.t === 'C') { k(e.x - e.r, e.y - e.r); k(e.x + e.r, e.y + e.r); } else if (e.t === 'R') { k(e.x, e.y); k(e.x + e.w, e.y + e.h); } else k(e.x, e.y); }); return b; }
+    function blokKoy(L) {
+      var et = L[0].bl; if (L.length !== et.n) return false; var b = kutu(L), kt = (b[2] - b[0] + b[3] - b[1]) / et.w, ax = b[0] + et.dx * kt, ay = b[1] + et.dy * kt, sz = et.u * kt; if (!(kt > 0)) return false;
+      // içinde yazı ya da dikdörtgen olan sembolün yazısı hep düz okunur: her yön için ayrı tanım
+      var rot = L.some(function (e) { return e.t === 'T' || e.t === 'R'; }) ? 0 : et.rot, c = Math.cos(rot * Math.PI / 180), s = Math.sin(rot * Math.PI / 180), T = function (x, y) { x -= ax; y -= ay; return [(x * c + y * s) / sz, (y * c - x * s) / sz]; };
+      var Y = L.map(function (e) { var q = { t: e.t }, p; if (e.d) q.d = 1; if (e.lw) q.lw = e.lw / sz; if (e.t === 'L') { p = T(e.x1, e.y1); q.x1 = p[0]; q.y1 = p[1]; p = T(e.x2, e.y2); q.x2 = p[0]; q.y2 = p[1]; if (e.arkParca) q.arkParca = true; if (e.ark) q.ark = e.ark; } else if (e.t === 'F') q.p = e.p.map(function (r) { return T(r[0], r[1]); }); else { p = T(e.x, e.y); q.x = p[0]; q.y = p[1]; if (e.t === 'C') q.r = e.r / sz; else if (e.t === 'R') { q.w = e.w / sz; q.h = e.h / sz; } else { q.h = e.h / sz; q.s = e.s; q.rot = e.rot; q.al = e.al; q.b = e.b; if (e.cx != null) q.cx = T(e.cx, e.y)[0]; } } return q; });
+      var yv = function (k, v) { return k === 'ark' ? { n: v.n, a: [v.a1, v.a2].map(function (a) { return Math.round((((a - rot) % 360 + 360) % 360) * 10) % 3600; }) } : typeof v === 'number' ? Math.round(v * 100 + 0.137) / 100 + 0 : v; }, im = JSON.stringify(Y.map(function (q) { return q.t === 'L' && !q.arkParca && (q.x1 - q.x2 > 0.003 || Math.abs(q.x1 - q.x2) <= 0.003 && q.y1 > q.y2) ? Object.assign({}, q, { x1: q.x2, y1: q.y2, x2: q.x1, y2: q.y1 }) : q; }), yv), ana = L[0].dk || L[0].k, anh = et.ad + '|' + im + (o.katmanAd ? '|' + ana : ''), t = tanim[anh];
+      if (!t) { var ad = et.ad, no = 1; while (bloklar[ad]) ad = et.ad + '_' + (++no); t = tanim[anh] = { ad: ad, sz: sz }; var icK = o.katmanAd ? ana : '0';
+        var Z = Y.map(function (q) { var w = Object.assign({}, q); ['x', 'y', 'x1', 'y1', 'x2', 'y2', 'r', 'w', 'h', 'cx', 'lw'].forEach(function (k) { if (typeof w[k] === 'number') w[k] *= sz; }); if (w.p) w.p = w.p.map(function (r) { return [r[0] * sz, r[1] * sz]; }); return w; });
+        d.blok(ad, function (B) { Z.forEach(function (q, i) { yazEl(B, Z, q, i, { k: icK, rot: rot }); }); }); }
+      var ol = sz / t.sz; d.ekle(t.ad, ana, ax, ay, { olcek: Math.abs(ol - 1) < 0.002 ? 1 : ol, rot: rot, ci: L[0].ci || 0 }); return true;
+    }
+    // aynı katman, renk ve kalınlıktaki linye parçaları: yalnız iki parçanın buluştuğu uçlar birleşir, dallanma noktasında çizgi biter
+    function zincir(E) {
+      var out = {}, G0 = {}; E.forEach(function (e, i) { if (e.t !== 'L' || !e.lw || e.bl || e.ark || e.arkParca || !/^(TP_LINYE|TP_TOPRAK)$/.test(e.k)) return; var k = [e.k, e.dk, e.ci, e.lw, e.d ? 1 : 0].join('|'); (G0[k] = G0[k] || []).push(i); });
+      Object.keys(G0).forEach(function (k) {
+        var U = {}, an = function (x, y) { return Math.round(x * 200) + ',' + Math.round(y * 200); }, uc = function (i) { var e = E[i]; return [an(e.x1, e.y1), an(e.x2, e.y2)]; }; G0[k].forEach(function (i) { var u = uc(i); if (u[0] === u[1]) return; u.forEach(function (a) { (U[a] = U[a] || []).push(i); }); });
+        var bitti = {}, yuru = function (i, a) { var P = [], son = a; for (;;) { var L = U[son]; if (!L || L.length !== 2) break; var j = L[0] === i ? L[1] : L[0]; if (j === i || bitti[j]) break; bitti[j] = 1; var u = uc(j), ters = u[1] === son, e = E[j]; P.push({ i: j, p: ters ? [e.x1, e.y1] : [e.x2, e.y2] }); son = ters ? u[0] : u[1]; i = j; } return { P: P, son: son }; };
+        G0[k].forEach(function (i) { if (bitti[i]) return; var u = uc(i), e = E[i]; if (u[0] === u[1]) return; bitti[i] = 1; var s = yuru(i, u[1]), kap = s.son === u[0] && s.P.length > 1, b = kap ? { P: [] } : yuru(i, u[0]); if (!s.P.length && !b.P.length) return;
+          var p = b.P.map(function (q) { return q.p; }).reverse().concat([[e.x1, e.y1], [e.x2, e.y2]], s.P.map(function (q) { return q.p; })); if (kap) p.pop(); s.P.concat(b.P).forEach(function (q) { out[q.i] = 1; }); out[i] = { p: p, kapali: kap }; });
+      }); return out;
+    }
     // sema.js biçimli eleman listesi → DXF (katman renkleri: { KATMAN: ACI })
     d.elemanlar = function (E, renkler) {
       renkler = renkler || {};
       E.forEach(function (e) { var k = e.dk || e.k; if (renkler[k] != null && !katmanlar[esle(k)]) d.katman(k, renkler[k]); else if (e.dk && !katmanlar[esle(e.dk)]) d.katman(e.dk, e.ci || 7); });
-      E.forEach(function (e0, ix) {
-        if (e0.arkParca && !e0.ark) return;
-        var e = e0.dk ? Object.assign({}, e0, { k: e0.dk }) : e0, s = { ci: e.ci || 0, lt: e.d ? 'DASHDOT' : null };
-        if (e.ark) {
-          var son = E[ix + e.ark.n - 1] || e, dlt = ((e.ark.a2 - e.ark.a1) % 360 + 360) % 360 * Math.PI / 180, kx = son.x2 - e.x1, ky = son.y2 - e.y1, kr = Math.hypot(kx, ky);
-          if (kr > 1e-9 && dlt > 1e-6) { var R0 = kr / (2 * Math.sin(dlt / 2)), hm = R0 * Math.cos(dlt / 2); d.yay(e.k, (e.x1 + son.x2) / 2 - ky / kr * hm, (e.y1 + son.y2) / 2 + kx / kr * hm, R0, e.ark.a1, e.ark.a2, s); return; }
-        }
-        if (e.t === 'L' && e.lw) d.lwpoly(e.k, [[e.x1, e.y1], [e.x2, e.y2]], false, Object.assign({ gen: e.lw }, s));
-        else if (e.t === 'L') d.cizgi(e.k, e.x1, e.y1, e.x2, e.y2, s);
-        else if (e.t === 'F') d.dolu(e.k, e.p, s);
-        else if (e.t === 'R') e.img || d.dikdortgen(e.k, e.x, e.y, e.w, e.h, s);
-        else if (e.t === 'C') d.daire(e.k, e.x, e.y, e.r, s);
-        else d.metin(e.k, e.x, e.y, e.h, e.s, { ci: s.ci, rot: e.rot, al: e.al, cx: e.cx, stil: (e.b || e.k === 'SEMA_BASLIK' || e.k === 'SEMA_TBASLIK') ? 'KALIN' : 'STANDARD' });
+      // v256: etiketli semboller AutoCAD bloğu, uç uca eklenen linye parçaları tek çoklu çizgi olarak yazılır
+      var ACK = {}, GRP = [], zin = zincir(E); E.forEach(function (e, i) { if (!e.bl) return; var g = ACK[e.bl.id]; if (!g || g.L.length >= e.bl.n) g = ACK[e.bl.id] = { L: [], ok: null }; g.L.push(e); GRP[i] = g; });   // aynı etiket başka paftada yinelenebilir: grup dolunca yenisi başlar
+      E.forEach(function (e, ix) {
+        if (e.bl) { var g = GRP[ix]; if (g.ok == null) g.ok = blokKoy(g.L); if (g.ok) return; }
+        if (zin[ix]) { if (zin[ix] !== 1) d.lwpoly(e.dk || e.k, zin[ix].p, zin[ix].kapali, { gen: e.lw, ci: e.ci || 0, lt: e.d ? 'DASHDOT' : null }); return; }
+        yazEl(d, E, e, ix, null);
       });
       return d;
     };

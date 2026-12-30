@@ -628,7 +628,8 @@
     var t = { rho: rho, UL: 50, IdN: idn, sinirElle: elle, sinir: elle ? num(A.toprakSinir) : 50 / idn, h: num(A.gomulme) > 0 ? num(A.gomulme) : 0.8, a: num(A.temelA), b: num(A.temelB) };
     t.A = t.a > 0 && t.b > 0 ? t.a * t.b : 0;
     // çubuk
-    t.rhoC = num(A.rhoCubuk) > 0 ? num(A.rhoCubuk) : rho; t.lc = num(A.cubukL) > 0 ? num(A.cubukL) : 3.5; t.dc = num(A.cubukD) > 0 ? num(A.cubukD) : 20;
+    t.rhoC = num(A.rhoCubuk) > 0 ? num(A.rhoCubuk) : rho; t.lc = num(A.cubukL) > 0 ? num(A.cubukL) : 1.5;   // v256: kolon şemasındaki ve topraklama planındaki çubukla aynı (önce 3,5 m idi, çizimlerde 1,5 m yazıyordu)
+    t.dc = num(A.cubukD) > 0 ? num(A.cubukD) : 20;
     t.n = A.cubukN == null || A.cubukN === '' ? 4 : Math.max(0, Math.round(num(A.cubukN)));
     t.Rc1 = t.n > 0 ? t.rhoC / (2 * Math.PI * t.lc) * Math.log(4 * t.lc / (t.dc / 1000)) : 0;
     t.Rc = t.n > 0 ? t.Rc1 / t.n : 0;
