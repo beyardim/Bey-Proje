@@ -35,5 +35,10 @@ Her satır bir kez yazılır; aynı uygulama yeniden incelenmez. Kişi adı ve i
 | 2026-12-30 | [SIMARIS](https://www.siemens.com/tr-tr/products/simaris/) | OG'den prize dağıtım boyutlandırma, kısa devre, teknik şartname | Üretici ürününe bağlı seçicilik eğrileri | Eklenmedi |
 | 2026-12-30 | [PillarPlus](https://huntscreens.com/tr/products/pillarplus) (tanıtım sayfası) | Mimari plandan tesisat çizimi ve malzeme listesi; çoğu hizmet olarak | Yok: "Daire tesisatını kur" ve metraj var | Eklenmedi |
 | 2026-12-30 | LinkedIn | İki arama; çıkanlar kişi profilleri ve kurum sayfasıydı, açılmadı | – | – |
+| 2026-12-31 | [Archicad 30 elektrik](https://help.graphisoft.com/AC/30/INT/Topics/005_NewFeatures/ElectricalFeatures.html) | Adlı devreler, devrelerin planda gösterimi, pano ve cihaz listeleri; sayfa bunu deneysel ve şema düzeyinde sayıyor | Yok: linye, plan gösterimi ve tablo bizde var | Eklenmedi |
+| 2026-12-31 | [WSCAD ELECTRIX AI 2026](https://www.wscad.com/en/?p=152074) | Kumanda panosu ve şema; şemadan pano yerleşimi, tel adı, çeviri | Kumanda panosu işi; bina tesisatına uymuyor | Eklenmedi |
+| 2026-12-31 | [Pericosoft elektrik modülü](https://pericosoft.custompublish.com/electrical.168530.en.html) (ZWCAD, eski sayfa) | Sembol, devre numarası, lejant ve malzeme listesi | Yok | Eklenmedi |
+| 2026-12-31 | [VDCI: montaj yüksekliği detayı](https://vdci.edu/learn/revit-mep/creating-electrical-mounting-height-details-and-outlet-annotations) (Revit eğitimi) | Çıkışların döşemeden yüksekliği projede ayrı detayla gösterilir | Paftada montaj yüksekliği yazmıyordu | **Fikir dalında eklendi** (lejantta yazı, kapalı gelir; kod ve görünüm alınmadı). Proje Hazırlama Yönetmeliği'nde bunu isteyen hüküm bulunamadı; metnin yalnız özeti okunabildi |
+| 2026-12-31 | LinkedIn | Bir arama; çıkanlar kişi profilleri ve iş ilanlarıydı, açılmadı | – | – |
 
 Üst üste blok sorununun kaynağı: [Autodesk forumu](https://forums.autodesk.com/t5/autocad-forum/autocad-lisp-to-find-double-overlayed-blocks/td-p/11676479) (üst üste konan blok sayımı bozuyor), [OVERKILL](https://autodesk.com/support/technical/article/Using-OVERKILL).
