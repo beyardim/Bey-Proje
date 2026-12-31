@@ -15273,6 +15273,15 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
       if (!z) return; h.pts[i] = [z.q.x, z.q.y]; if (h.pts.length > 2) { h.pts = [h.pts[0], h.pts[h.pts.length - 1]]; delete h.sap; } if (!pl.cad.baglar.some(function (b) { return b.hat === h.id && b.hedef.id === z.q.id; })) { var c = Cd().veri(pl); c.sayac.b = (c.sayac.b || 0) + 1; while (c.baglar.some(function (b) { return b.id === 'b' + c.sayac.b; })) c.sayac.b++; c.baglar.push({ id: 'b' + c.sayac.b, hat: h.id, k: s ? h.pts.length - 1 : 0, hedef: { tip: 'sembol', id: z.q.id, bp: 'c' } }); } }); });
   }
 
+  // gece 2026-12-31: kendi hattı sembolün hemen önünden (en çok 30 cm) geçiyorsa sembol yandan dolaşan kolla değil, dik ayakla bağlanır (yakın iki anahtarda küçük boş uç kalıyordu)
+  function duzAyak(pl, q) {
+    var n = yon(q), C = Cd(), P = [q.x, q.y], c = pl.cad; if (!n || no(q) == null) return false; var kol = gov(pl, q.l).filter(function (h) { return uc(h).some(function (p) { return dist(p, P) < 0.006; }); }); if (kol.length !== 1 || kol[0].pts.length < 3 && Math.abs((kol[0].pts[1][0] - kol[0].pts[0][0]) * n[0] + (kol[0].pts[1][1] - kol[0].pts[0][1]) * n[1]) > 0.006) return false;
+    var h = kol[0], u = dist(h.pts[0], P) < 0.006 ? 0 : h.pts.length - 1, b = h.pts[u ? u - 1 : 1], en = null; if (Math.abs((b[0] - P[0]) * n[0] + (b[1] - P[1]) * n[1]) > 0.006) return false;   // ayak zaten dik
+    gov(pl, q.l).forEach(function (g) { if (g === h) return; for (var i = 1; i < g.pts.length; i++) { var s = g.pts[i - 1], e = g.pts[i], v = (s[0] - P[0]) * n[0] + (s[1] - P[1]) * n[1], v2 = (e[0] - P[0]) * n[0] + (e[1] - P[1]) * n[1], t1 = -(s[0] - P[0]) * n[1] + (s[1] - P[1]) * n[0], t2 = -(e[0] - P[0]) * n[1] + (e[1] - P[1]) * n[0]; if (Math.abs(v - v2) > 0.004 || v < 0.02 || v > 0.3 || Math.min(t1, t2) > 0 || Math.max(t1, t2) < 0) continue; if (en == null || v < en) en = v; } });
+    if (en == null) return false; var y = JSON.stringify([h.pts, c.baglar, c.dugumler]), k0 = kopuk(pl, q.l), u0 = C.kopukUclar(pl).length, diger = u ? 0 : h.pts.length - 1; c.baglar = c.baglar.filter(function (x) { return !(x.hat === h.id && x.k === diger); }); c.dugumler = (c.dugumler || []).filter(function (d) { return !d.dallar.some(function (x) { return x.hat === h.id; }); });
+    h.pts = [[r3(P[0] + n[0] * en), r3(P[1] + n[1] * en)], P.slice()]; c.baglar.forEach(function (x) { if (x.hat === h.id) x.k = 1; }); if (kopuk(pl, q.l) > k0 || C.kopukUclar(pl).length > u0) { y = JSON.parse(y); h.pts = y[0]; c.baglar = y[1]; c.dugumler = y[2]; return false; } return true;
+  }
+
   // Birlikte taşınan hattın ucu, taşınmayan bir şeye (sembol, pano, aynı linyenin öbür kolu) bağlıysa eski yerine dik parçayla bağlı kalır; bağlı sembol duvara oturunca uç onunla gider
   function sabitBag(pl, once, sabit) {
     var C = Cd(), E = { cad: once.cad, semboller: once.semboller, pano: pl.pano }; if (!Object.keys(sabit).length) return;
@@ -15298,6 +15307,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
       dene(function () { return kaydir(pl, q, t.e); }, -1.5); if (Mi) dene(function () { return yeniden(pl, Mi, q, t.e); }, 0); if (!ADAY.length) dene(function () { return koseli(pl, q, t.e); }, 0);
       if (ADAY.length) { ADAY.sort(function (a, b) { return a.p - b.p; }); pl.cad = JSON.parse(ADAY[0].s); pl.semboller.forEach(function (w, i) { ['l', 'lel'].forEach(function (a, j) { var v = ADAY[0].l[i][j]; if (v == null) delete w[a]; else w[a] = v; }); }); say++; } else { koseli(pl, q, t.e); kalan++; }
       bekle.forEach(function (s) { s[0].x = s[1]; s[0].y = s[2]; if (s[3] == null) delete s[0].r; else s[0].r = s[3]; }); });
+    gb.forEach(function (t) { duzAyak(pl, t.q); });
     lambalar(pl, []); pl.cad.baglar.forEach(function (b) { var h = Cd().hatBul(pl, b.hat), p = h && h.lamba && Cd().hedefNokta(pl, b.hedef); if (p) h.pts[b.k ? h.pts.length - 1 : 0] = p.map(r3); }); return { say: say, kalan: kalan };
   }
 
