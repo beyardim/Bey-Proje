@@ -1,0 +1,6 @@
+// gece 2026-12-31: icmalde uzun abone cinsi komşu sütuna taşmaz; kompanzasyon tek hattında monofaze kademe adı hattın üstüne binmez
+const fs = require('fs'), SM = require('./sema.js'), H = require('./calc.js'); let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, JSON.stringify(x)); } };
+const oku = f => { const P = JSON.parse(fs.readFileSync('altin/projeler/' + f)); return P.proje || P; }, P = oku('02_buyuk_apartman.json'), E = [].concat(...SM.paftaCiz(P, H.hesapla(P), {}).sayfalar);
+const dik = E.filter(e => e.t === 'L' && Math.abs(e.x1 - e.x2) < 0.01), sol = t => t.al === 'c' && t.cx != null ? t.cx - SM.yaziGen(t.s, t.h) / 2 : t.x, kes = t => { const x = sol(t), g = SM.yaziGen(t.s, t.h); return dik.filter(l => l.x1 > x + 0.05 && l.x1 < x + g - 0.05 && Math.min(l.y1, l.y2) < t.y + t.h - 0.2 && Math.max(l.y1, l.y2) > t.y + 0.2).length; };
+const M = E.filter(e => e.t === 'T' && e.s === 'MEKANİK-YIL BOYU'), K = E.filter(e => e.t === 'T' && /^K\d+ \(L[123]\)$/.test(e.s)); T('iki yazı da çiziliyor', M.length > 0 && K.length > 0, [M.length, K.length]); T('MEKANİK-YIL BOYU hücresinde', M.every(t => !kes(t)), M.map(kes)); T('kademe adı hatta binmez', K.every(t => !kes(t)), K.map(kes));
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
