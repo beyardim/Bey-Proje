@@ -220,6 +220,14 @@
     return { x: w.fx, y: w.fy, r: Math.atan2(w.ny, w.nx) * 180 / Math.PI };
   }
   // kapının kilit ucu ve o uçtan duvar boyunca dışa yön; s: buatın konacağı yan (+1: nx yönü, -1)
+  // gece 2026-12-31: kapının kilit tarafında köşeye kadar kalan duvar (m) ve köşeyi dönen yan duvardaki yerler ("Tesisatı kur" dar yerdeki anahtarı oraya alabilir, linyeduzen.js anahtarYan)
+  function kilitPay(Mi, d, s, oda) { var u = d.menteseUc === 1 ? d.g2 : d.g1, yn = d.menteseUc === 1 ? 1 : -1, o = d.o + s * (d.t / 2 + 0.12); for (var k = 1; k <= 12; k++) { var v = u + yn * k * 0.05; if (odaNo(Mi, d.ux * v + d.nx * o, d.uy * v + d.ny * o, 0) !== oda) return k * 0.05; } return 9; }
+  function yanDuvar(Mi, d, s, oda) {
+    var K = Kt(), gs0 = d.menteseUc === 1 ? d.g2 : d.g1, yn = d.menteseUc === 1 ? 1 : -1, L = [];
+    [0.2, 0.3, 0.4, 0.5, 0.6].forEach(function (de) { var x = d.ux * (gs0 - yn * 0.05) + d.nx * (d.o + s * (d.t / 2 + de)), y = d.uy * (gs0 - yn * 0.05) + d.ny * (d.o + s * (d.t / 2 + de)), w = null;
+      for (var i = 0; i <= 0.5 && !w; i += 0.05) { var w1 = K.enYakinDuvar(Mi, x + d.ux * yn * i, y + d.uy * yn * i, 0.08); if (w1 && (w1.nx * d.ux + w1.ny * d.uy) * yn < -0.9) w = w1; }
+      if (w && odaNo(Mi, w.fx + w.nx * 0.12, w.fy + w.ny * 0.12, 1) === oda) L.push({ x: r3(w.fx), y: r3(w.fy), r: Math.round(Math.atan2(w.ny, w.nx) * 1800 / Math.PI) / 10 }); }); return L;
+  }
   function kilitNoktasi(d, s, pr, ek) {
     var luc = d.menteseUc === 1 ? 2 : 1, gs = luc === 1 ? d.g1 : d.g2, yon = luc === 1 ? -1 : 1, o = d.o + s * d.t / 2;
     var P = function (sv, ov) { return [d.ux * sv + d.nx * ov, d.uy * sv + d.ny * ov]; };
@@ -1523,7 +1531,7 @@
   }
   // v240: f çalışırken banyo / WC kapısının dibinden düz girişe izin verir; çizim önbellekleri öncesinde ve sonrasında boşaltılır
   function kapiDuz(Mi, f) { var bos = function (v) { gizliYaz(Mi, '_kapiDuz', v); gizliYaz(Mi, '_dzKisaM', null); gizliYaz(Mi, '_dzTopo', []); if (Mi._iz && Mi._iz._dzBel) gizliYaz(Mi._iz, '_dzBel', null); }; bos(true); try { return f(); } finally { bos(false); } }
-  var api = { _duvIcCeza: duvIcCeza, kapiDuz: kapiDuz, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, koridorVar: function (Mi) { return koridorOrta(Mi, Kt().izgara(Mi)).length > 0; }, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,
+  var api = { kilitPay: kilitPay, yanDuvar: yanDuvar, _duvIcCeza: duvIcCeza, kapiDuz: kapiDuz, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, koridorVar: function (Mi) { return koridorOrta(Mi, Kt().izgara(Mi)).length > 0; }, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,
     panoOner: panoOner, anaKapilar: anaKapilar, buatYerlestir: buatYerlestir, buatUygula: buatUygula,
     disMi: disMi, sortiOda: sortiOda, odaLinye: odaLinye, topoloji: topoloji, anahtarDagit: anahtarDagit, anahtarTamamla: anahtarTamamla, anahtarKural: anahtarKural, anahtarDisi: anahtarDisi, panoGenislik: panoGenislik, panoEn: panoEn, odaHarita: odaHarita, hatYeri: hatYeri, girisYeri: girisYeri, girisEkle: girisEkle, telTvEkle: telTvEkle, banyoLamba: banyoLamba, telTvOda: telTvOda, linyeSirala: linyeSirala, yonDuzelt: yonDuzelt, linyeRotasi: linyeRotasi, kesismeSay: kesismeSay, kesismeTam: kesismeTam, duvaraOtur: duvaraOtur, yayParca: yayParca, CIZIM: CIZIM, cizimProfil: cizimProfil };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanDuzen = api;

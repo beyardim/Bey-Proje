@@ -1,0 +1,9 @@
+// gece 2026-12-31 ekran: "Hatları düzenle" arka planda: ekran donmaz, Vazgeç planı değiştirmez, tek Ctrl+Z geri alır, iş parçacığı yoksa sonuç aynı
+require('./gece/ekran.js').kos({ plan: 'altin/dxf/villa_adli.dxf' }, async X => {
+  const p = X.p, T = X.T, oz = async () => { const q = await X.pl(); return JSON.stringify([q.semboller.map(s => [s.t, s.x, s.y, s.r, s.l]), (q.cad || { hatlar: [] }).hatlar.map(h => [h.linye && h.linye.no, h.pts])]); }, bas = () => p.$eval('[data-act=hatDuzen]', e => e.click()), bit = async () => { await p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 90000 }); await X.bek(1500); };
+  await p.evaluate(() => { window.__en = 0; let s = performance.now(); setInterval(() => { const n = performance.now(); window.__en = Math.max(window.__en, n - s); s = n; }, 20); });
+  const o0 = await oz(); await bas(); await p.waitForSelector('#dkAsama', { timeout: 15000 }); T('iş sürerken plan aynı', await oz() === o0); await p.click('dialog[open] [data-act=pencereKapat]'); await X.bek(600); T('Vazgeç planı değiştirmez', await oz() === o0 && !(await p.$('dialog[open]')));
+  await bas(); await p.waitForSelector('#dkAsama', { timeout: 15000 }); await X.bek(400); await p.evaluate(() => { window.__en = 0; }); let en = 0; while (await p.$('dialog[open]')) { en = await p.evaluate(() => window.__en); await X.bek(80); } await X.bek(1500); T('ekran donmaz', en < 1000, en); const o1 = await oz(); T('düzenlendi', o1 !== o0);
+  await p.evaluate(() => document.activeElement && document.activeElement.blur()); await p.keyboard.press('Control+z'); await X.bek(1000); T('tek Ctrl+Z geri alır', await oz() === o0);
+  await p.evaluate(() => { window.__W = window.Worker; window.Worker = function () { throw new Error('kapalı'); }; }); await bas(); await X.bek(200); await bit(); T('iş parçacığı olmadan sonuç aynı', await oz() === o1); await p.evaluate(() => { window.Worker = window.__W; });
+});

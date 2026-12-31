@@ -991,6 +991,8 @@
     var satir = R.icmal.map(function (o) { return [o.baslik, Math.round(o.kurulu), Math.round(o.talep), o.cins, o.sayacAmper, o.sigortaYazi, o.kA, o.otomat, o.kar, o.sayacTipi, o.kabloYazi, Math.round(o.L), o.du != null ? v(o.du) : '']; });
     var a = R.ana, top = ['TOPLAM', Math.round(a.kurulu), Math.round(a.talep), '', '', a.sigortaYazi, a.sigortaVar ? a.kA : '—', a.sigortaVar ? (a.tipYazi || 'Kompakt') : '—', a.kar, 'Trifaze', a.kabloYazi, a.beslemeVar ? Math.round(a.L) : '—', a.beslemeVar ? v(a.du) : '—'];
     top.kalin = true; satir.push(top);
+    // gece 2026-12-31: hücreye sığmayan yazı (MEKANİK-YIL BOYU) komşu sütuna taşmaz, yalnız o sütun genişler
+    satir.forEach(function (r) { r.forEach(function (h, i) { var g = yaziGen(h == null ? '' : h, 1.5); if (kol[i] && g * 0.9 > kol[i].w) kol[i].w = Math.ceil(g + 1); }); });
     E.push({ t: 'T', k: 'SEMA_TBASLIK', x: x, y: y + 1.5, h: 2.6, s: 'İCMAL TABLOSU', rot: 0 });
     var t = izgara(E, x, y, kol, satir, { baslik: bas, h: 1.5, basOrtala: true, basYuk: 2.3 });
     return { w: t.w, h: t.h + 4 };
@@ -2292,7 +2294,7 @@
       L('SEMA_SEMBOL', x, yB - 15, x, yB - 16.6); L('SEMA_SEMBOL', x - 0.2, yB - 16.6, x + 1.2, yB - 19.6); L('SEMA_SEMBOL', x, yB - 19.6, x, yB - 21);
       C('SEMA_SEMBOL', x, yB - 16.6, 0.3); C('SEMA_SEMBOL', x, yB - 19.6, 0.3);
       B('SEMA_SEMBOL', x - 4.4, yB - 19.2, 2.4, 1.8); L('SEMA_SEMBOL', x - 2, yB - 18.3, x + 0.6, yB - 18.3, true);
-      T('SEMA_ETIKET', x - 5.2, yB - 16.4, 1.2, 'K' + (k + 1) + (tri ? '' : ' (' + ad.faz + ')')); T('SEMA_ETIKET', SC ? x - 3.2 - yaziGen(kt, 1.1) : x - 5.2, yB - 22.4, SC ? 1.1 : 1.2, SC ? kt : kt + 'A'); if (K.p && tri) { B('SEMA_SEMBOL', x - 1, yB - 26.4, 2, 2.6); T('SEMA_ETIKET', x + 1.5, yB - 25.6, 1.1, '%' + v1(K.p * 100)); }
+      var kAd = 'K' + (k + 1) + (tri ? '' : ' (' + ad.faz + ')'); T('SEMA_ETIKET', Math.min(x - 5.2, x - 0.7 - yaziGen(kAd, 1.2)), yB - 16.4, 1.2, kAd);   /* faz adı hattın üstüne binmez */ T('SEMA_ETIKET', SC ? x - 3.2 - yaziGen(kt, 1.1) : x - 5.2, yB - 22.4, SC ? 1.1 : 1.2, SC ? kt : kt + 'A'); if (K.p && tri) { B('SEMA_SEMBOL', x - 1, yB - 26.4, 2, 2.6); T('SEMA_ETIKET', x + 1.5, yB - 25.6, 1.1, '%' + v1(K.p * 100)); }
       L('SEMA_HAT', x, yB - 21, x, yB - 31.5);
       T('SEMA_ETIKET', x - 1.6, yB - 30.6, 1.1, kb + ' NYAF', 90);
       // kondansatör
