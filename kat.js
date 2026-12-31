@@ -1884,6 +1884,8 @@
     E.push({ t: 'T', k: 'SEMA_YAZI', x: bsX, y: bsY + 2, h: 1.8, s: 'Ölçek 1/' + ol + (pl.aboneAd ? ' · ' + pl.aboneAd + ' panosu' : ''), rot: 0 });
     // lejant
     var Lj = [], y = 0, T = function (x, yy, h, s2, b) { Lj.push({ t: 'T', k: 'SEMA_YAZI', x: x, y: yy, h: h, s: s2, rot: 0, b: !!b }); };
+    // gece fikir 2026-12-31: istenirse (pl.lejantH) sembol adının yanına yerden montaj yüksekliği. Değer TUR.h: kablo metrajında kullanılan yükseklikle aynıdır, tavan armatüründe yazılmaz
+    var yuk = function (k) { var h = pl.lejantH ? TUR[k].h : null; return h ? ', h = ' + (Math.round(h * 100) / 100).toFixed(2).replace('.', ',') + ' m' : ''; };
     T(0, 3, 2.2, 'LEJANT', true); y = -2;
     var kul = {}; (pl.semboller || []).forEach(function (q) { if (gosP(q)) kul[q.t] = 1; });
     var ZH = zyP ? zayifHatlar(pl, Mi, { kablo: (pl._zkablo || {}) }) : []; if (yanP) ZH = ZH.filter(function (z) { return z.sis === 'yangin'; });
@@ -1892,8 +1894,9 @@
     Object.keys(TUR).filter(function (k) { return kul[k]; }).forEach(function (k) { var g0 = TUR[k].g;
       if (pjL) {   // v203: satır yüksekliği ve sembol tabanı türe göre; sembol yazıyla aynı hizada ortalanır, komşu satıra taşmaz. Armatürün tip harfi yanındaki yazıda
         var duv0 = g0 !== 'isik' || k === 'aplik', yks = k === 'aplik' ? 3.6 : g0 === 'anahtar' ? 4.9 : g0 === 'cihaz' ? 5 : g0 === 'isik' ? 3.4 : 3.1, sat = yks + 2.4, yo = y + 2.75 - sat / 2, zs0 = g0 === 'zayif' ? Object.keys(ZSIS).map(function (z) { return ZSIS[z]; }).filter(function (z) { return (z.tur || z.t || []).indexOf && (z.tur || z.t || []).indexOf(k) >= 0 && z.renk; })[0] : null;
-        sembolE(Lj, { t: k, x: 3, y: duv0 ? yo - yks / 2 : yo, r: duv0 ? 90 : undefined }, 3.2, g0 !== 'zayif' ? pjL.renk.sembol : zs0 ? zs0.renk : ['#222222', 7], 'proje', k === 'aplik' && Mi && (pl.semboller || []).filter(function (q) { return q.t === 'aplik'; }).every(function (q) { return duzenM().islakMi((duzenM().odaHarita(Mi)[duzenM().sortiOda(Mi, q)] || {}).isim); }) ? { islak: true } : null); T(8, yo - 0.7, 1.6, TUR[k].ad + (g0 === 'isik' && pjL.tipKod[k] ? ' (tip ' + pjL.tipKod[k] + ')' : '')); y -= sat; return; }
-      sembolE(Lj, { t: k, x: 3, y: y }, 3.2, ['#222222', 7], '', null); T(8, y - 0.7, 1.6, TUR[k].ad); y -= 5.5; });
+        sembolE(Lj, { t: k, x: 3, y: duv0 ? yo - yks / 2 : yo, r: duv0 ? 90 : undefined }, 3.2, g0 !== 'zayif' ? pjL.renk.sembol : zs0 ? zs0.renk : ['#222222', 7], 'proje', k === 'aplik' && Mi && (pl.semboller || []).filter(function (q) { return q.t === 'aplik'; }).every(function (q) { return duzenM().islakMi((duzenM().odaHarita(Mi)[duzenM().sortiOda(Mi, q)] || {}).isim); }) ? { islak: true } : null); T(8, yo - 0.7, 1.6, TUR[k].ad + (g0 === 'isik' && pjL.tipKod[k] ? ' (tip ' + pjL.tipKod[k] + ')' : '') + yuk(k)); y -= sat; return; }
+      sembolE(Lj, { t: k, x: 3, y: y }, 3.2, ['#222222', 7], '', null); T(8, y - 0.7, 1.6, TUR[k].ad + yuk(k)); y -= 5.5; });
+    if (pl.lejantH) { T(0.5, y - 0.7, 1.4, 'h: bitmiş döşemeden montaj yüksekliği'); y -= 5; }
     if (pjL && kvP) {
       if ((pl.buatlar || []).length) { buatE(Lj, { x: 3, y: y }, 3.2); T(8, y - 0.7, 1.6, 'Buat (anahtar ve lamba bağlantısı)'); y -= 5; }
       [['isik', 'Aydınlatma linyesi (buattan armatüre ince düz çizgi: 1,5 mm² NYA, 14 PVC)'], ['priz', 'Priz linyesi'], ['ozel', 'Özel yük linyesi (ayrı linye)']].filter(function (z) { return !aydP || z[0] === 'isik'; }).forEach(function (z) { Lj.push({ t: 'L', k: 'TP_LINYE', x1: 0.5, y1: y, x2: 5.5, y2: y, c: pjL.renk[z[0]][0], ci: pjL.renk[z[0]][1] }); T(8, y - 0.7, 1.6, z[1]); y -= 5; });
