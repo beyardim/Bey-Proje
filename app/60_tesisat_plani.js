@@ -588,6 +588,7 @@
     if (TPV.sec != null && pl.semboller[TPV.sec]) { var q = pl.semboller[TPV.sec], p3 = tpEk(q.x, q.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.beginPath(); g.arc(p3[0], p3[1], 14 * dpr, 0, 2 * Math.PI); g.stroke(); }
     // v155: çoklu seçim, seçim kutusu ve ölçü
     (TPV.secler || []).forEach(function (i) { var q2 = pl.semboller[i]; if (!q2) return; var p4 = tpEk(q2.x, q2.y); g.strokeStyle = '#2f6fed'; g.lineWidth = 2 * dpr; g.setLineDash([4 * dpr, 3 * dpr]); g.beginPath(); g.arc(p4[0], p4[1], 13 * dpr, 0, 2 * Math.PI); g.stroke(); g.setLineDash([]); });
+    ytCiz(g, E, dpr); olCiz(g, pl, dpr);
     if (TPV.simP) simCiz(g, dpr);
     if (TPV.oeYer && TPV.oeYer.plan === pl.id) oeIsaret(g, dpr);
     if (TPV.say && TPV.say.plan === pl.id) osIsaret(g, pl, dpr);
@@ -663,6 +664,10 @@
     var mx = g === 'isik' || g === 'anahtar' ? 9 : g === 'priz3' ? 4 : 7, ad = L1.filter(function (l) { return uyum(l) && !elS[l.no] && (g === 'anahtar' || (g === 'isik' ? l.say.isik : l.sorti) < mx); });
     return ad.length ? ad[ad.length - 1].no : enb + 1;
   }
+  // sembolü w noktasına koyar (alt: serbest)
+  function tpKoy(pl, w, alt) {
+    var K = window.TuelsanKat; geriAdim(); var yq = { t: TPV.arac, x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (tpYasla(pl, yq) && !alt) simOturt(pl, yq); TPV.simP = null; if (!alt) armOturt(pl, yq); TPV.armP = null; if (K.TUR[TPV.arac].g !== 'zayif') yq.l = tpLinyeSec(pl, TPV.arac); pl.semboller.push(yq); linYeni(pl, yq); tpDegisti(); return yq;
+  }
   function tpOlaylar() {
     var cv = $('#tpTuval'); if (!cv) return;
     var dpr = function () { return window.devicePixelRatio || 1; };
@@ -670,7 +675,7 @@
     cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e), w = tpDun(p[0], p[1]), k = e.deltaY < 0 ? 1.15 : 1 / 1.15; TPV.s *= k; TPV.ox = p[0] - w[0] * TPV.s; TPV.oy = p[1] + w[1] * TPV.s; tpCiz(); }, { passive: false });
     cv.addEventListener('pointerdown', function (e) {
       var pl = tpPlan(); if (!pl) return; cv.setPointerCapture(e.pointerId);
-      var p = pos(e), w = tpDun(p[0], p[1]), K = window.TuelsanKat; if (e.button === 0) kySil();
+      var p = pos(e), w = tpDun(p[0], p[1]), K = window.TuelsanKat; if (e.button === 0) kySil(); if (e.button === 0 && TPV.arac === 'sec' && !e.shiftKey && !TPV.pncr && ytBas(pl, w, p)) return;
       if (e.button === 1) { var ot = TPV.ortaTik; TPV.ortaTik = { t: Date.now(), p: p }; if (ot && Date.now() - ot.t < 450 && Math.hypot(ot.p[0] - p[0], ot.p[1] - p[1]) < 8 * dpr()) { TPV.ortaTik = null; TPV.s = 0; tpCiz(); return; } }   // orta tuşa çift tık: sığdır
       if (TPV.arac === 'cogalt' && e.button === 0) { cogTik(pl, w); return; }
       if (TPV.arac === 'linyele' && e.button === 0) { linTik(pl, w); return; }   // v233
@@ -689,7 +694,7 @@
       if (TPV.arac === 'sec' && e.button === 0 && (TPV.secler || []).length) {   // seçili gruptan birine basıldıysa grup taşınır
         var jg = tpYakin(pl, w, 14 * dpr());
         if (jg >= 0 && TPV.secler.indexOf(jg) >= 0) { TPV.surukle = { tip: 'grup', ilk: w, bas: TPV.secler.map(function (i) { var q = pl.semboller[i]; return [q.x, q.y]; }), hat: CAD.sec.map(function (id) { var h = cadM().hatBul(pl, id); return h && { h: h, p: h.pts.map(function (z) { return z.slice(); }) }; }).filter(Boolean), oynadi: false, once: tkOnce(pl) }; return; }
-        if (jg < 0) { TPV.secler = []; tpSecAracYenile(); }
+        TPV.secler = []; CAD.sec = []; tpSecAracYenile();   // v259: seçimde olmayan sembole tıklamak da eski seçimi bırakır (Delete yalnız tıklananı siler)
       }
       if (e.button === 1 || e.button === 2 || TPV.arac === 'sec') {
         var i = e.button === 0 ? tpYakin(pl, w, 14 * dpr()) : -1, pi = e.button === 0 && pl.pano && Math.hypot(pl.pano.x - w[0], pl.pano.y - w[1]) * TPV.s < 14 * dpr();
@@ -710,8 +715,7 @@
         geriAdim(); pl.gecis = Object.assign({}, pl.gecis); pl.gecis[bi] = { x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; TPV.hayal = null; tpDegisti(); tpArac('sec'); toast(window.TuelsanKat.bolgeler(Mg)[bi].ad + ': kat geçişi yerleştirildi'); return;
       }
       if (TPV.arac === 'pano') { geriAdim(); var oPano = pl.pano && pl.pano.r != null ? pl.pano.r : null; var eP9 = pl.pano || {}; pl.pano = { x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (eP9.sol) pl.pano.sol = eP9.sol; if (eP9.sag) pl.pano.sag = eP9.sag; if (oPano != null) pl.pano.r = oPano; tpPanoYer(pl, pl.pano, e.altKey); CAD.panoSec = 'ana'; TPV.hayal = null; tpDegisti(); tpArac('sec'); return; }
-      if (K.TUR[TPV.arac]) { geriAdim(); var yq = { t: TPV.arac, x: +w[0].toFixed(2), y: +w[1].toFixed(2) }; if (tpYasla(pl, yq) && !e.altKey) simOturt(pl, yq); TPV.simP = null; if (!e.altKey) armOturt(pl, yq); TPV.armP = null; if (K.TUR[TPV.arac].g !== 'zayif') yq.l = tpLinyeSec(pl, TPV.arac); pl.semboller.push(yq); linYeni(pl, yq); tpDegisti(); }
-    });
+      if (K.TUR[TPV.arac]) { tpKoy(pl, w, e.altKey); } });
     cv.addEventListener('pointermove', function (e) {
       var p = pos(e), w = tpDun(p[0], p[1]); TPV.fare = p;
       var ko = $('#tpKoord'); if (ko) ko.textContent = 'x ' + w[0].toFixed(2) + ' m  y ' + w[1].toFixed(2) + ' m';
@@ -1182,9 +1186,15 @@
     var el = $('#tprOzet'); if (!el) return; var pl = tprPlan(), tp = (S.R || {}).toprak || {}, G = null; if (pl) try { G = window.TuelsanToprak.hesapla(pl, tpMimari(pl), tp); } catch (e) { console.error(e); }
     if (!G) { el.innerHTML = '<span class="note">' + ((S.P.ayar || {}).toprakPlan === 'yok' ? 'Topraklama planı çizilmiyor.' : 'Tesisat planı sekmesine mimari plan yüklenince topraklama planı kendiliğinden çizilir.') + '</span>'; return; }
     var fark = !(tp.lt > 0) || Math.abs(tp.lt - G.L) > Math.max(1, G.L * 0.05);
-    el.innerHTML = '"' + esc(pl.ad || 'Plan') + '" planından: temel şeridi <b>' + sayi(G.L, 1) + ' m</b> (' + sayi(G.a, 1) + ' × ' + sayi(G.b, 1) + ' m), ' + G.cubuk.length + ' çubuk. ' + (fark ? '<span class="chip warn">' + (tp.lt > 0 ? 'hesapta ' + sayi(tp.lt, 1) + ' m' : 'hesapta şerit yok') + '</span> <button type="button" class="btn sm" data-act="tprAl">Hesaba al</button>' : '<span class="chip ok">hesapla aynı</span>') + '<div class="note" style="margin-top:4px">Tesisat planı çıktılarında ve Elektrik Paftası\'nda yer alır.</div>';
+    el.innerHTML = '"' + esc(pl.ad || 'Plan') + '" planından: temel şeridi <b>' + sayi(G.L, 1) + ' m</b> (' + sayi(G.a, 1) + ' × ' + sayi(G.b, 1) + ' m), ' + G.cubuk.length + ' çubuk. ' + (fark ? '<span class="chip warn">' + (tp.lt > 0 ? 'hesapta ' + sayi(tp.lt, 1) + ' m' : 'hesapta şerit yok') + '</span> <button type="button" class="btn sm" data-act="tprAl">Hesaba al</button>' : '<span class="chip ok">' + (tp.ltPlan ? 'hesaba kendiliğinden alındı' : 'hesapla aynı') + '</span>') + '<div class="note" style="margin-top:4px">Tesisat planı çıktılarında ve Elektrik Paftası\'nda yer alır.</div>';
   }
-  function tprAl() { var pl = tprPlan(), G = pl && window.TuelsanToprak.hesapla(pl, tpMimari(pl), S.R.toprak); if (!G) return; S.P.ayar = S.P.ayar || {}; S.P.ayar.temelL = Math.round(G.L * 10) / 10; hesapla(); render(); kaydetPlanla(); toast('Temel şeridi uzunluğu çizimden alındı: ' + sayi(G.L, 1) + ' m'); }
+  // v259 (kullanıcı onayı): şerit boyu elle girilmediyse çizimden ölçülen boy kendiliğinden hesaba geçer
+  function tprOto() {
+    var P = S.P; if (!P) return; var A = P.ayar, pl = tprPlan(), Mi = pl && tpMimari(pl), L = 0; if (Mi) { if (Mi._tprL == null) { var G = window.TuelsanToprak.hesapla(null, Mi, { n: 0 }); Object.defineProperty(Mi, '_tprL', { value: G ? Math.round(G.L * 10) / 10 : 0, enumerable: false, configurable: true }); } L = Mi._tprL; }
+    if (L > 0) { if (!A) A = P.ayar = {}; if (A.temelPlan !== L) A.temelPlan = L; } else if (A && A.temelPlan != null && !((P.tplan || {}).planlar || []).some(function (p) { return S.mimari[p.id] === undefined; })) delete A.temelPlan;
+  }
+  function tprAl() { var pl = tprPlan(), G = pl && window.TuelsanToprak.hesapla(pl, tpMimari(pl), S.R.toprak); if (!G) return; S.P.ayar = S.P.ayar || {}; delete S.P.ayar.temelL; hesapla();   // elle girilen boy kalkar, çizimdeki geçerli olur
+    render(); kaydetPlanla(); toast('Temel şeridi uzunluğu çizimden alındı: ' + sayi(G.L, 1) + ' m'); }
   // v250 (kullanıcı isteği): kuvvetli akım tesisat planı ve lejantı elektrik paftasına da girer. Ayrı tesisat planı paftası (T) durur
   function tpPaftaEk(ol) {
     if (!window.TuelsanKat || (S.P.pafta || {}).tplan === 'yok') return []; var KT = window.TuelsanKat, out = [];

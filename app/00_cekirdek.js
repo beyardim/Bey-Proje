@@ -224,6 +224,7 @@
     try { S.katDegisti = katSenkron(); } catch (e) { console.error(e); }
     try { tpAydSenkron(); } catch (e) { console.error(e); }
     try { aydArmSenkron(); } catch (e) { console.error(e); }
+    try { tprOto(); } catch (e) { console.error(e); }   // v259
     try { S.R = H.hesapla(S.P); } catch (e) { S.R = null; console.error(e); }
     try { if (S.R) tpPrizDenetim(S.R); } catch (e) { console.error(e); }
     tpZayifYenile();

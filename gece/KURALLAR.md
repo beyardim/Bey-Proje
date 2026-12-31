@@ -111,3 +111,4 @@ Ana sohbet, her onay ve retten sonra buraya bir satır ekler. Gece çalışan bu
 - 30 Aralık 2026: gece işlerinin hepsi ve oda oda sembol sayısı onaylandı, v255 oldu. Karar: hat koridoru dik geçmez; "Koridoru dik geç" ayarı kapalı gelir (`pl.koridorDik`).
 - 30 Aralık 2026 (kullanıcı): DXF indirmede semboller blok gelir, gereksiz parça parça çizilmez. Topraklama planı her projede çizilir (kapatılabilir); çubuk boyu ve şerit boyu çizimde ve hesapta aynı olmalı.
 - 31 Aralık 2026: gece çalışmasının yedi işi ve lejantta montaj yüksekliği fikri onaylandı, v258 oldu. İş listesindeki dokuz iş v255'te bitmişti, liste temizlendi.
+- 31 Aralık 2026: deneme agentının altı bulgusu ile gece listesinin iki önerisi (şerit boyu çizimden, sembolü köşeden ölçüyle koyma) onaylandı ve gündüz yapıldı, v259 oldu; listeye yeniden konmaz. Karar: duvar boyunca giden hat duvarın arkasındaki sembolü almaz.

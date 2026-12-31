@@ -298,6 +298,7 @@
     GERI.t = 0; GERI.tek = true; setTimeout(function () { GERI.tek = false; }, 0);
   }
   function geriAlGenel() {
+    if (nokGeri()) return;   // v259: hat çizilirken yalnız son nokta gider
     if (!GERI.yigin.length || !S.P) { toast('Geri alınacak işlem yok'); return; }
     var onceki = GERI.yigin.pop(), simdi = JSON.stringify(S.P);
     try { var q = JSON.parse(onceki); q.id = S.P.id; S.P = q; } catch (e) { return; }
@@ -305,6 +306,7 @@
     geriUygula('Geri alındı');
   }
   function yineleGenel() {
+    if (nokIleri()) return;
     if (!GERI.ileri.length || !S.P) { toast('Yinelenecek işlem yok'); return; }
     var sonraki = GERI.ileri.pop();
     GERI.yigin.push(JSON.stringify(S.P));
@@ -318,7 +320,7 @@
     GERI.atla = true; hesapla(); render(); kaydetPlanla(); GERI.atla = false; GERI.son = JSON.stringify(S.P);   // hesabın eklediği kayıt yeni adım sayılmaz (Yinele silinmesin)
     if (pg && window.scrollY !== kay) window.scrollTo(0, kay); geriDugme(); toast(msj);
   }
-  function geriDugme() { var b = $('#geriAl'); if (b) b.disabled = !GERI.yigin.length; var y = $('#yinele'); if (y) y.disabled = !GERI.ileri.length; }
+  function geriDugme() { var b = $('#geriAl'); if (b) b.disabled = !GERI.yigin.length && !nokVar(); var y = $('#yinele'); if (y) y.disabled = !GERI.ileri.length && !(CAD.nokIleri || []).length; }
   document.addEventListener('keydown', function (e) {
     if (!(e.ctrlKey || e.metaKey)) return;
     var yin = e.key === 'y' || e.key === 'Y' || (e.shiftKey && (e.key === 'z' || e.key === 'Z')), geri = !e.shiftKey && (e.key === 'z' || e.key === 'Z');

@@ -99,12 +99,12 @@
       if (e.shiftKey && !(CAD.sec.length) && !SB.sec.length) return false; if (e.shiftKey && (TPV.secler || []).length && !cadHatYakin(pl, w)) return false;
       var tyk = tpYakin(pl, w, tol); if (tyk >= 0) { if ((TPV.secler || []).indexOf(tyk) < 0) CAD.sec = []; CAD.panoSec = null; return false; }
       var pn = cadPanoYakin(pl, w);
-      if (pn) { CAD.sec = []; CAD.panoSec = pn.id || 'ana'; TPV.sec = null; TPV.secler = []; if (pn.id && pn.id !== 'ana') { CAD.surukle = { tip: 'pano', pano: pn, ilk: w, oynadi: false }; } else { CAD.surukle = null; return false; } tpSecPanel(); tpCiz(); return true; }
+      if (pn) { CAD.sec = []; CAD.panoSec = pn.id || 'ana'; TPV.sec = null; TPV.secler = []; tpSecAracYenile(); if (pn.id && pn.id !== 'ana') { CAD.surukle = { tip: 'pano', pano: pn, ilk: w, oynadi: false }; } else { CAD.surukle = null; return false; } tpSecPanel(); tpCiz(); return true; }
       var hy = cadHatYakin(pl, w);
-      if (hy) { if (e.shiftKey) cadSecimId(hy.hat); else CAD.sec = [hy.hat.id]; CAD.panoSec = null; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpCiz(); return true; }
+      if (hy) { if (e.shiftKey) cadSecimId(hy.hat); else CAD.sec = [hy.hat.id]; CAD.panoSec = null; TPV.sec = null; TPV.secler = []; tpSecAracYenile(); tpSecPanel(); tpCiz(); return true; }
       if (sbSecSec(pl, w, e)) return true;   // v184: serbest çizim nesnesi seçimi
       if (CAD.sec.length || CAD.panoSec) { CAD.sec = []; CAD.panoSec = null; tpSecPanel(); }
-      if (!e.shiftKey && tpAkim() !== 'zayif') { var on = linM().hatBul(pl, tpMimari(pl), w, 6 * (window.devicePixelRatio || 1) / TPV.s); if (on != null) { CAD.otoSec = { plan: pl.id, no: on, w: w.slice() }; TPV.sec = null; TPV.secler = []; tpSecPanel(); tpKomut('L' + on + ' seçildi · ortadaki mavi tutamacı sürükleyin'); tpCiz(); return true; } }
+      if (!e.shiftKey && tpAkim() !== 'zayif') { var on = linM().hatBul(pl, tpMimari(pl), w, 6 * (window.devicePixelRatio || 1) / TPV.s); if (on != null) { CAD.otoSec = { plan: pl.id, no: on, w: w.slice() }; TPV.sec = null; TPV.secler = []; tpSecAracYenile(); tpSecPanel(); tpKomut('L' + on + ' seçildi · ortadaki mavi tutamacı sürükleyin'); tpCiz(); return true; } }
       return false;
     }
     if (TPV.arac === 'cad_cizim') return cadCizimTik(pl, w, e);
@@ -140,7 +140,7 @@
   }
   function cadHareket(e, pl, w, p) {
     var C = cadM(); if (!C || !pl) return false;
-    TPV.fare = p; if (CAD.surukle && CAD.surukle.tip === 'tut') { tutHareket(pl, w); tpCiz(); return true; }
+    TPV.fare = p; if (CAD.surukle && CAD.surukle.tip === 'yazi') { ytCek(pl, w); return true; } if (CAD.surukle && CAD.surukle.tip === 'tut') { tutHareket(pl, w); tpCiz(); return true; }
     if (CAD.surukle && CAD.surukle.tip === 'panoBoy') { var B9 = CAD.surukle, u9 = (w[0] - pl.pano.x) * B9.Z.t[0] + (w[1] - pl.pano.y) * B9.Z.t[1]; if (!B9.oynadi) { geriAdim(); B9.oynadi = true; } panoBoy(pl, B9.Z, B9.yan, B9.yan === 'sag' ? u9 : -u9); var e9 = window.TuelsanDuzen.panoEn(pl.pano, B9.Z.lin.length); tpKomut('Pano boyu ' + cadFmt((e9.sol + e9.sag) * 100, 0) + ' cm'); tpCiz(); return true; }
     if (CAD.surukle && CAD.surukle.tip === 'pano') {   // ek pano sürükleme (Seç aracı)
       var D = CAD.surukle; if (!D.oynadi) { geriAdim(); D.oynadi = true; } D.pano.x = +w[0].toFixed(2); D.pano.y = +w[1].toFixed(2); cadBagliTasi(pl); tpCiz(); return true; }
@@ -151,6 +151,7 @@
   }
   function cadBirak(pl) {
     var C = cadM(), G = CAD.surukle; if (!G) return false; CAD.surukle = null;
+    if (G.tip === 'yazi') { ytBirak(pl, G); return true; }
     if (G.tip === 'panoBoy') { tpKomut(); if (G.oynadi) { tpDegisti(); tpSecPanel(); } tpCiz(); return true; }
     if (G.tip === 'tut') { if (G.oynadi && G.v != null) tutKoy(pl, G.g, G.v); else tpCiz(); return true; }
     if (G.tip === 'pano') { if (G.oynadi) cadDeg(); return true; }
@@ -176,7 +177,7 @@
     if (e && e.detail >= 2 && CAD.cizim.pts.length >= 2) { cadCizimBitir(pl); return true; }
     var son = CAD.cizim.pts[CAD.cizim.pts.length - 1];
     if (son && Math.hypot(im.p[0] - son[0], im.p[1] - son[1]) < 1e-6) return true;
-    CAD.par = null; CAD.cizim.pts.push(im.p); cadBilgi('Linye çiz: ' + CAD.cizim.pts.length + ' nokta · toplam ' + cadFmt(C.uzunluk(CAD.cizim.pts)) + ' m · Enter: bitir' + (CAD.cizim.pts.length > 1 ? ', P: yakın linyeyle paralel' : '') + ', Esc: iptal'); tpCiz(); return true;
+    CAD.par = null; if (im.snap) im.p.yan = w.slice(); CAD.cizim.pts.push(im.p); CAD.nokIleri = []; cadBilgi('Linye çiz: ' + CAD.cizim.pts.length + ' nokta · toplam ' + cadFmt(C.uzunluk(CAD.cizim.pts)) + ' m · Enter: bitir' + (CAD.cizim.pts.length > 1 ? ', P: yakın linyeyle paralel' : '') + ', Esc: iptal'); tpCiz(); return true;
   }
   function cadCizimBitir(pl) {
     var C = cadM(); if (!CAD.cizim || CAD.cizim.pts.length < 2) { cadBilgi('Linye için en az iki nokta gerekir'); return; }

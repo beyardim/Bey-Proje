@@ -18,8 +18,9 @@
   }
   // ---- yarım kalan iş (Esc önce onu bırakır)
   function kyYarim() { return !!(CAD.cizim || CAD.t || CAD.bagla || CAD.birle || CAD.linBir || CAD.pen || CAD.par || CAD.surukle || CAD.hareket || SB.p.length || SB.islem || SB.pen || SB.imp || CADEK.yay || CADEK.toplu.bekle || CADEK.toplu.pencere || CADEK.stil.kaynak || CADEK.bp.hedef); }
-  function kyOlcer() { return !!(CAD.cizim && CAD.cizim.pts.length || CAD.t || CAD.hareket && CAD.hareket.a || sbRef()); }   // sayı beklenen an
+  function kyOlcer() { return !!(CAD.cizim && CAD.cizim.pts.length || CAD.t || CAD.hareket && CAD.hareket.a || sbRef() || olVar()); }   // sayı beklenen an
   function kySayi(pl, m) {
+    if (olVar()) { olKoy(pl, m); return; }   // v259: duvar sembolünü köşeden ölçüyle koy
     if (TK_ARAC[TPV.arac]) {
       var H = CAD.hareket, r = cadM().girdiCoz(m, H.a, CAD.imlec && CAD.imlec.kis && CAD.imlec.kis.aci != null ? CAD.imlec.kis.aci : 0); if (!r) { toast('Girdi anlaşılamadı: 2,5 · 2,5<45 · @1,2'); return; } tkUygula(pl, r.p, false, r.p); return;
     }

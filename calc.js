@@ -637,7 +637,8 @@
     t.rhoI = num(A.rhoCevre) > 0 ? num(A.rhoCevre) : rho; t.li = num(A.cevreL); t.di = num(A.cevreD) > 0 ? num(A.cevreD) : 8;
     t.Ri = t.li > 2 * t.h ? t.rhoI / (2 * Math.PI * t.li) * (Math.log(2 * t.li / (t.di / 1000)) + Math.log(t.li / (2 * t.h))) : 0;
     // temel topraklaması şeridi
-    t.rhoT = num(A.rhoTemel) > 0 ? num(A.rhoTemel) : rho; t.lt = num(A.temelL) > 0 ? num(A.temelL) : (t.A ? 2 * (t.a + t.b) : 0); t.ltOto = !(num(A.temelL) > 0) && t.lt > 0;
+    t.rhoT = num(A.rhoTemel) > 0 ? num(A.rhoTemel) : rho; t.ltPlan = !(num(A.temelL) > 0) && num(A.temelPlan) > 0;   // v259: elle boy yoksa çizimden ölçülen
+    t.lt = num(A.temelL) > 0 ? num(A.temelL) : t.ltPlan ? num(A.temelPlan) : (t.A ? 2 * (t.a + t.b) : 0); t.ltOto = !(num(A.temelL) > 0) && !t.ltPlan && t.lt > 0;
     t.dt = num(A.temelD) > 0 ? num(A.temelD) : 1.5;
     t.Rt = t.lt > 0 ? t.rhoT / (Math.PI * t.lt) * Math.log(2 * t.lt / (t.dt / 1000)) : 0;
     var g = [t.Rc, t.Ri, t.Rt].filter(function (r) { return r > 0; });

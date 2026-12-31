@@ -223,7 +223,7 @@
       alan('Çubuk çapı d (mm)', 'ayar.cubukD', { num: 1, ph: '20' }) + alan('ρ çubuk (Ω·m)', 'ayar.rhoCubuk', { num: 1, ph: 'genel ρ' }) + '</div>' +
       '<p class="tp-alt">Çevre topraklaması iletkeni (Ri)</p><div class="fields">' + alan('İletken uzunluğu L (m)', 'ayar.cevreL', { num: 1, ph: 'yok' }) + alan('İletken çapı d (mm)', 'ayar.cevreD', { num: 1, ph: '8', not: '50 mm² Cu ≈ 8 mm' }) +
       alan('ρ çevre (Ω·m)', 'ayar.rhoCevre', { num: 1, ph: 'genel ρ' }) + '</div>' +
-      '<p class="tp-alt">Temel topraklaması iletkeni (Rt)</p><div class="fields">' + alan('Şerit uzunluğu L (m)', 'ayar.temelL', { num: 1, ph: '2(a+b)' }) + alan('d (mm)', 'ayar.temelD', { num: 1, ph: '1,5', not: 'Şerit kalınlığının yarısı (30x3 → 1,5)' }) +
+      '<p class="tp-alt">Temel topraklaması iletkeni (Rt)</p><div class="fields">' + alan('Şerit uzunluğu L (m)', 'ayar.temelL', { num: 1, ph: (S.P.ayar || {}).temelPlan > 0 ? 'çizimden ' + sayi(S.P.ayar.temelPlan, 1) : '2(a+b)' }) + alan('d (mm)', 'ayar.temelD', { num: 1, ph: '1,5', not: 'Şerit kalınlığının yarısı (30x3 → 1,5)' }) +
       alan('ρ temel (Ω·m)', 'ayar.rhoTemel', { num: 1, ph: 'genel ρ' }) + alan('Temel eni a (m)', 'ayar.temelA', { num: 1, not: 'Karşılaştırma hesapları için' }) + alan('Temel boyu b (m)', 'ayar.temelB', { num: 1 }) + '</div>' +
       '<div id="tpOzet" class="tp-ozet"></div>' + tprHtml() + '</details>';
     var kompAcik = dolu(Ay, ['kompEkle', 'kompBaz', 'kompCos1', 'kompCos2', 'kompKademe', 'kompCT', 'kompEsik', 'kompYapi', 'kompSvc', 'kompMono', 'kompReaktor']) || (S.R && S.R.komp && S.R.komp.gerekli);
@@ -330,7 +330,7 @@
     var tpE = $('#tpOzet'), tp = R.toprak;
     if (tpE) tpE.innerHTML = !tp.girildi ? 'Temel şeridi ya da çevre iletkeni uzunluğu (veya temel eni ve boyu) girilince hesaplanır.' :
       '<div class="tp-sat">' + (tp.n > 0 ? '<span>Rç = ' + sayi(tp.Rc1, 2) + ' / ' + tp.n + ' = <b>' + sayi(tp.Rc, 2) + ' Ω</b></span>' : '') + (tp.Ri > 0 ? '<span>Ri = <b>' + sayi(tp.Ri, 2) + ' Ω</b></span>' : '') +
-      (tp.Rt > 0 ? '<span>Rt = <b>' + sayi(tp.Rt, 2) + ' Ω</b>' + (tp.ltOto ? ' (L = 2(a+b) = ' + sayi(tp.lt, 1) + ' m)' : '') + '</span>' : '') + '</div>' +
+      (tp.Rt > 0 ? '<span>Rt = <b>' + sayi(tp.Rt, 2) + ' Ω</b>' + (tp.ltOto ? ' (L = 2(a+b) = ' + sayi(tp.lt, 1) + ' m)' : tp.ltPlan ? ' (L = ' + sayi(tp.lt, 1) + ' m, çizimden)' : '') + '</span>' : '') + '</div>' +
       '<div class="tp-re">Re = <b>' + sayi(tp.Re, 2) + ' Ω</b> ' + (tp.sinirElle ? (tp.uygun ? '<span class="chip ok">&lt; ' + sayi(tp.sinir, tp.sinir % 1 ? 1 : 0) + ' Ω uygun</span>' : '<span class="chip bad">&gt; ' + sayi(tp.sinir, tp.sinir % 1 ? 1 : 0) + ' Ω uygun değil</span>')
         : '· RA·IΔn = ' + sayi(tp.Re, 2) + ' × ' + sayi(tp.IdN, 2) + ' A = <b>' + sayi(tp.Ut, 2) + ' V</b> ' + (tp.uygun ? '<span class="chip ok">≤ 50 V uygun</span>' : '<span class="chip bad">&gt; 50 V uygun değil</span>') + '<div class="note">TT sistem koşulu, Elektrik Tesislerinde Topraklamalar Yönetmeliği md. 8 (IΔn: en büyük kaçak akım rölesi; Re sınırı ' + sayi(tp.sinir, 1) + ' Ω)</div>') + '</div>' +
       (tp.A ? '<div class="note" style="margin-top:6px">Karşılaştırma (yalnız bilgi): temel 2ρ/πD = ' + sayi(tp.RtKonen, 2) + ' Ω · ağ (yönetmelik, Laurent) = ' + sayi(tp.Rlaurent, 2) + ' Ω · Sverak (IEEE 80) = ' + sayi(tp.Rsverak, 2) + ' Ω</div>' : '');
