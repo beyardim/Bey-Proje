@@ -129,7 +129,7 @@
   }
   // v242: hattın sortisi olmayan bir odanın içinden gittiği boy (m). Hol, antre, koridor, giriş ve panonun odası serbesttir; ıslak hacim ayrı döner
   function yabanci(pl, Mi, H) {
-    var o = { kuru: 0, islak: 0 }; if (!Mi || !Dz()) return o; var D = Dz(), O = Kt().odalar(Mi), ad = {}, var_ = {}, pn = pl.pano; O.forEach(function (x) { ad[x.i] = String(x.isim || ''); }); (pl.semboller || []).forEach(function (q) { if (typeof q.l !== 'number') return; var v = var_[q.l] = var_[q.l] || {}; v[D.sortiOda(Mi, q)] = 1; });
+    var o = { kuru: 0, islak: 0 }; if (!Mi || !Dz()) return o; var D = Dz(), O = Kt().odalar(Mi), ad = {}, var_ = {}, pn = pl.pano; O.forEach(function (x) { ad[x.i] = String(x.isim || ''); }); (pl.semboller || []).forEach(function (q) { if (typeof q.l !== 'number') return; var v = var_[q.l] = var_[q.l] || {}, so = D.sortiOda(Mi, q); if ((Kt().TUR[q.t] || {}).g === 'isik' && D.islakMi && D.islakMi(ad[so])) return; v[so] = 1; });   // gece 2027-01-01: banyo lambası dışarıdaki anahtardan beslenir; linyesinin banyodan geçmesi için gerekçe değildir
     var pO = pn && pn.r != null ? D.odaNo(Mi, pn.x + Math.cos(pn.r * Math.PI / 180) * 0.3, pn.y + Math.sin(pn.r * Math.PI / 180) * 0.3, 1) : -1;
     H.forEach(function (h) { if (h.lamba) return; for (var i = 1; i < h.pts.length; i++) { var a = h.pts[i - 1], b = h.pts[i], L = dist(a, b), n = Math.max(1, Math.round(L / 0.1)); for (var j = 0; j < n; j++) { var u = (j + 0.5) / n, od = D.odaNo(Mi, a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, 0); if (od < 0 || od === pO || (var_[h.no] || {})[od] || /\b(hol|antre|koridor|giri[sş]|geçit)\b|GİRİŞ/i.test(ad[od] || '')) continue; if (D.islakMi && D.islakMi(ad[od])) o.islak += L / n; else o.kuru += L / n; } } });
     o.kuru = r3(o.kuru); o.islak = r3(o.islak); return o;
@@ -177,6 +177,15 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
         var k = kusur(y, Mi); if (k.kesisme >= k0.kesisme || k.boy > k0.boy + 0.05 || kotu.some(function (a) { return k[a] > k0[a] + 0.02; }) || X.kopukSem(y).length > X.kopukSem(pl).length || C.kopukUclar(y).length > C.kopukUclar(pl).length) { if (dalAktar.iz) dalAktar.iz(z, k0, k); return false; }
         pl.cad = y.cad; if (y.pano) pl.pano = y.pano; pl.semboller = y.semboller; k0 = k; n++; return true; }); };
     while (n < 6 && Date.now() - t0 < sure && dene()); return n;
+  }
+  // gece 2027-01-01: linye panodan iki koldan çıkmışken kollardan birinin beslediği anahtar öbür kola geçince panodan çıkıp boşta biten kol kalıyordu; silinir. Dönüş: silinen kol sayısı
+  function bosKol(pl) {
+    var C = Cd(), X = Ln(), n = 0, pano = function (h) { return [0, h.pts.length - 1].filter(function (k) { var b = C.baglantiBul(pl, h.id, k); return b && b.hedef.tip === 'pano'; }); }; if (!pl.cad) return 0;
+    var gov = function () { return pl.cad.hatlar.filter(function (h) { return h.linye && h.linye.kitap && !h.lamba && h.pts.length > 1; }); };
+    gov().forEach(function (h) { var k = pano(h), no = h.linye.no, H = gov().filter(function (g) { return g !== h && g.linye.no === no; }); if (k.length !== 1 || !H.some(function (g) { return pano(g).length; })) return;
+      var u = k[0] ? 0 : h.pts.length - 1, p = h.pts[u]; if (C.baglantiBul(pl, h.id, u) || C.dugumBul(pl, h.id, u) || pl.cad.dugumler.some(function (d) { return d.ana === h.id; }) || H.some(function (g) { return C.polyYakin(g.pts, p).d < 0.012 || [0, g.pts.length - 1].some(function (j) { return C.polyYakin(h.pts, g.pts[j]).d < 0.012; }); }) || pl.semboller.some(function (q) { return q.l === no && X.linyelenir(q) && C.polyYakin(h.pts, [q.x, q.y]).d < 0.02; })) return;
+      pl.cad.hatlar = pl.cad.hatlar.filter(function (g) { return g !== h; }); pl.cad.baglar = pl.cad.baglar.filter(function (b) { return b.hat !== h.id; }); n++; });
+    return n;
   }
   function lampKir(pl, Mi) {
     if (!Mi || !Dz()) return 0; var C = Cd(), D = Dz(), W = Kt().duvarlar(Mi), H = pl.cad.hatlar, n = 0, sem = function (id) { return (pl.semboller || []).filter(function (q) { return q.id === id; })[0]; };
@@ -252,6 +261,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     yield 0.8; var is = kop(en.p); if (isikSira(is, Mi)) { var ki = kusur(is, Mi); en = { p: is, k: ki, yeni: en.yeni }; }
     yield 0.9; if (en.k.kesisme) { var da = kop(en.p); if (dalAktar(da, Mi)) en = { p: da, k: kusur(da, Mi), yeni: en.yeni }; }
     yield 0.95; var lk = kop(en.p), ln = lampKir(lk, Mi); if (ln) en = { p: lk, k: kusur(lk, Mi), yeni: en.yeni };
+    if (bosKol(en.p)) { panoSirala(en.p, Mi); en.k = kusur(en.p, Mi); en.eski = false; }
     if (en.eski) return { ok: true, degisen: 0, once: kO, sonra: kO, yeni: false }; X.toparla(en.p, Mi, 1); var sec = en.p, iz = function (p, n) { return JSON.stringify(p.cad.hatlar.filter(function (h) { return h.linye && h.linye.no === n; }).map(function (h) { return h.pts; })); }, no = {}; [O, sec].forEach(function (p) { p.cad.hatlar.forEach(function (h) { if (h.linye) no[h.linye.no] = 1; }); }); var dg = Object.keys(no).filter(function (n) { return iz(O, +n) !== iz(sec, +n); }).length;
     pl.cad = sec.cad; if (sec.pano) pl.pano = sec.pano; (pl.semboller || []).forEach(function (q, i) { var y = sec.semboller[i]; Object.keys(q).forEach(function (a) { if (!(a in y)) delete q[a]; }); Object.assign(q, y); });
     return { ok: true, degisen: dg, once: kO, sonra: en.k, yeni: en.yeni };
@@ -319,6 +329,15 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   }
   // "Tesisatı kur"un ağır bölümü, adım adım: linyelere ayırma, düzenleme, dar yerdeki anahtarlar. o: { sec, eksik: yalnız linyesizler ayrılır }
   function* kurHepsiG(pl, Mi, o) {
+    var D = Dz(); if (!Mi || !D || !D.gecKanat || !D.kapilar(Mi).some(function (d) { return D.gecisYay(Mi, d); })) return yield* kurHepsiTekG(pl, Mi, o);
+    var P0 = kop1(pl), g1 = kurHepsiTekG(pl, Mi, o), q1, r, k1; for (q1 = g1.next(); !q1.done; q1 = g1.next()) yield { oran: q1.value.oran / 2, ad: q1.value.ad }; r = q1.value; if (!r.r.ok) return r;
+    // gece 2027-01-01: kanadı çizilmiş ama geçiş diye tanınan kapı varsa ve çizim kusurluysa kurulum, o kapılar kapı sayılarak bir kez daha denenir. Hiçbir kusuru artmayan ve daha az kesişen alınır
+    var olc = function (p) { var y = kop1(p), k = yerOlc(y, Mi); k.binen = binenler(y, Mi).length; return k; }, top = function (k) { return k.kesisme + k.lam + k.ters; }; k1 = olc(pl); if (top(k1) < 3) return r;
+    var P = kop1(P0), g = kurHepsiTekG(P, Mi, o), adim = function () { return D.gecKanat(Mi, function () { return g.next(); }); }, q; try { for (q = adim(); !q.done; q = adim()) yield { oran: 0.5 + q.value.oran / 2, ad: 'İkinci yol: ' + q.value.ad }; } catch (e) { return r; }
+    if (!q.value.r.ok) return r; var k2 = olc(P); if (top(k2) >= top(k1) || k2.boy > k1.boy * 1.1 || ['kesisme', 'lam', 'ters', 'binme', 'govde', 'kopuk', 'karisik', 'binen'].some(function (n) { return k2[n] > k1[n]; }) || k2.kirik > k1.kirik + 1 || k2.kapi > k1.kapi + 2 || k2.islak > k1.islak + 0.01 || k2.dis > k1.dis + 0.01 || k2.kuru > k1.kuru + 0.3) return r;
+    Object.keys(pl).forEach(function (a) { if (!(a in P)) delete pl[a]; }); Object.assign(pl, P); return q.value;
+  }
+  function* kurHepsiTekG(pl, Mi, o) {
     o = o || {}; var X = Ln(), K = Kt(); yield { oran: 0, ad: 'Linyelere ayrılıyor' }; if (o.eksik) X.otomatik(pl, Mi, o.sec, false); else { K.otoLinye(pl, Mi, o.sec); if (Mi && pl.stil === 'proje') Dz().anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') K.numaraSag(pl, Mi, true); }
     var y = anlik(pl), r; try { r = yield* kurDuzenleG(pl, Mi); } catch (e) { r = { ok: false }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; return { r: r, yan: 0 }; }
     yield { oran: 0.97, ad: 'Anahtar yerleri denetleniyor' }; var y2 = anlik(pl), n = 0; try { n = anahtarYan(pl, Mi); binenAyir(pl, Mi); } catch (e) { y2 = JSON.parse(y2); pl.semboller = y2[0]; pl.cad = y2[1]; if (y2[2]) pl.pano = y2[2]; } return { r: r, yan: n };
@@ -419,6 +438,6 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
       var s = dene(a, b); if (!s) s = dene(b, a); if (s === 1) say++; else if (!s) kalan++; }); return { say: say, kalan: kalan };
   }
   function egri(H) { var n = 0; H.forEach(function (h) { if (!h.lamba) for (var i = 1; i < h.pts.length; i++) if (Math.abs(h.pts[i][0] - h.pts[i - 1][0]) > 0.004 && Math.abs(h.pts[i][1] - h.pts[i - 1][1]) > 0.004) n++; }); return n; }
-  var api = { kusur: kusur, kurDuzenle: kurDuzenle, kurDuzenleG: kurDuzenleG, kurHepsiG: kurHepsiG, anahtarYan: anahtarYan, binenAyir: binenAyir, binenler: binenler, kurHepsi: function (pl, Mi, o) { return bitir(kurHepsiG(pl, Mi, o)); }, duzenleG: duzenleG, onar: onar, basamakSil: basamakSil, lampKir: lampKir, dalAktar: dalAktar, isikSira: isikSira, armYer: armYer, armOrtala: armOrtala, armatur: armatur, yabanci: yabanci, karsi: karsi, simetriOturt: simetriOturt, simetriHizala: simetriHizala, paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
+  var api = { kusur: kusur, kurDuzenle: kurDuzenle, kurDuzenleG: kurDuzenleG, kurHepsiG: kurHepsiG, anahtarYan: anahtarYan, binenAyir: binenAyir, binenler: binenler, kurHepsi: function (pl, Mi, o) { return bitir(kurHepsiG(pl, Mi, o)); }, duzenleG: duzenleG, onar: onar, basamakSil: basamakSil, lampKir: lampKir, dalAktar: dalAktar, bosKol: bosKol, isikSira: isikSira, armYer: armYer, armOrtala: armOrtala, armatur: armatur, yabanci: yabanci, karsi: karsi, simetriOturt: simetriOturt, simetriHizala: simetriHizala, paralelAday: paralelAday, paralelUygula: paralelUygula, paralelHam: paralelHam, duzenle: duzenle, seritDiz: seritDiz, kusur: kusur, yenidenCek: yenidenCek, panoSirala: panoSirala, disBoy: disBoy, ciz: ciz, olc: olc, modelden: modelden, cogalt: cogalt };
   if (nd) module.exports = api; else root.TuelsanLinyeDuzen = api;
 })(typeof window !== 'undefined' ? window : this);

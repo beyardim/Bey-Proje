@@ -71,9 +71,12 @@
   // Her kapı (ya da kapısız geçiş): boşluğun iki ucu, iki yanındaki oda, menteşe ucu (kanat yayından; yoksa tahmin) ve kilit ucu.
   // Tahmin: kapı genellikle köşeye yakın konur ve köşe tarafına açılır; boşluğun iki ucundan duvar boyunca odanın köşesine olan
   // uzaklık ölçülür, kısa olan menteşe, uzak olan kilit ucudur (anahtar kilit tarafına konur).
+  // gece 2027-01-01: duvar ucundan karşı duvara tahmin edilen geçişte çizilmiş kapı kanadının yayı (kapiKanatlari yalnız iki duvar ucu arasındaki açıklığa bakar) | undefined.
+  // Kapı listesine her zaman katılmaz (yüklenen planların güzergâhı değişiyordu): priz yerleştirirken ve kurulumun ikinci denemesinde (gecKanat) kullanılır
+  function gecisYay(Mi, d) { return d.kanatAlan ? undefined : (Mi.yaylar || []).filter(function (y) { return y.c && y.pm && y.tar >= 60 && y.tar <= 120 && Math.abs(y.r - d.w) <= Math.max(0.12, 0.15 * d.w) && [d.E1, d.E2].some(function (e) { return Math.hypot(y.c[0] - e[0], y.c[1] - e[1]) < d.t / 2 + 0.12; }); })[0]; }
   function kapilar(Mi) {
     var K = Kt(), an = Mi.an || K.analiz(Mi);
-    if (Mi._dzKapi && Mi._dzKapi.an === an) return Mi._dzKapi.v;
+    if (Mi._dzKapi && Mi._dzKapi.an === an && !Mi._dzKapi.gk === !Mi._gecKanat) return Mi._dzKapi.v;
     K.odalar(Mi);
     var B = (Mi._aciklik || an.bosluk || []).concat(Mi._gecis || []).filter(function (b) { return b.tip === 'kapi' || b.tip === 'bosluk'; });
     var kn = []; try { kn = K.kapiKanatlari(Mi); } catch (e) { kn = []; }
@@ -94,7 +97,8 @@
     });
     // tahmin: kanadı olmayan kapılar
     out.forEach(function (d) { if (d.menteseUc) return; var s1 = koseUzak(Mi, d, 1), s2 = koseUzak(Mi, d, 2); d.menteseUc = s1 <= s2 ? 1 : 2; d.kaynak = 'tahmin'; d.koseU = [r3(s1), r3(s2)]; });
-    gizliYaz(Mi, '_dzKapi', { an: an, v: out });
+    if (Mi._gecKanat) out.forEach(function (d) { var y = gecisYay(Mi, d); if (!y) return; d.kaynak = 'kanat'; d.tip = 'kapi'; d.menteseUc = Math.hypot(y.c[0] - d.E1[0], y.c[1] - d.E1[1]) <= Math.hypot(y.c[0] - d.E2[0], y.c[1] - d.E2[1]) ? 1 : 2; });
+    gizliYaz(Mi, '_dzKapi', { an: an, v: out, gk: Mi._gecKanat });
     return out;
   }
   // boşluğun uc (1: g1, 2: g2) ucundan, duvar boyunca dışa doğru, odanın (iki yandaki odaların küçük olanı) köşesine uzaklık
@@ -1530,8 +1534,10 @@
     return no;
   }
   // v240: f çalışırken banyo / WC kapısının dibinden düz girişe izin verir; çizim önbellekleri öncesinde ve sonrasında boşaltılır
+  // gece 2027-01-01: f sürerken kanadı çizilmiş geçişler de kapı sayılır
+  function gecKanat(Mi, f) { var kur = function (v) { gizliYaz(Mi, '_gecKanat', v); gizliYaz(Mi, '_dzKapi', null); gizliYaz(Mi, '_dzKisaM', null); gizliYaz(Mi, '_dzTopo', []); gizliYaz(Mi, '_dzDuvIc', null); if (Mi._iz && Mi._iz._dzBel) gizliYaz(Mi._iz, '_dzBel', null); }; kur(true); try { return f(); } finally { kur(false); } }
   function kapiDuz(Mi, f) { var bos = function (v) { gizliYaz(Mi, '_kapiDuz', v); gizliYaz(Mi, '_dzKisaM', null); gizliYaz(Mi, '_dzTopo', []); if (Mi._iz && Mi._iz._dzBel) gizliYaz(Mi._iz, '_dzBel', null); }; bos(true); try { return f(); } finally { bos(false); } }
-  var api = { kilitPay: kilitPay, yanDuvar: yanDuvar, _duvIcCeza: duvIcCeza, kapiDuz: kapiDuz, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, koridorVar: function (Mi) { return koridorOrta(Mi, Kt().izgara(Mi)).length > 0; }, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,
+  var api = { kilitPay: kilitPay, yanDuvar: yanDuvar, _duvIcCeza: duvIcCeza, kapiDuz: kapiDuz, gecKanat: gecKanat, gecisYay: gecisYay, PROFIL: PROFIL, profil: profil, islakMi: islakMi, odaNo: odaNo, kapilar: kapilar, koridorVar: function (Mi) { return koridorOrta(Mi, Kt().izgara(Mi)).length > 0; }, kapiGrafi: kapiGrafi, holBul: holBul, girisKapisi: girisKapisi,
     panoOner: panoOner, anaKapilar: anaKapilar, buatYerlestir: buatYerlestir, buatUygula: buatUygula,
     disMi: disMi, sortiOda: sortiOda, odaLinye: odaLinye, topoloji: topoloji, anahtarDagit: anahtarDagit, anahtarTamamla: anahtarTamamla, anahtarKural: anahtarKural, anahtarDisi: anahtarDisi, panoGenislik: panoGenislik, panoEn: panoEn, odaHarita: odaHarita, hatYeri: hatYeri, girisYeri: girisYeri, girisEkle: girisEkle, telTvEkle: telTvEkle, banyoLamba: banyoLamba, telTvOda: telTvOda, linyeSirala: linyeSirala, yonDuzelt: yonDuzelt, linyeRotasi: linyeRotasi, kesismeSay: kesismeSay, kesismeTam: kesismeTam, duvaraOtur: duvaraOtur, yayParca: yayParca, CIZIM: CIZIM, cizimProfil: cizimProfil };
   if (typeof module !== 'undefined') module.exports = api; else root.TuelsanDuzen = api;
