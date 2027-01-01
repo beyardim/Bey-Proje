@@ -1,0 +1,8 @@
+// gece fikri 2027-01-01 ekran: çıkışı silinen cihaz Denetim'de öneri olarak çıkar, "Çıkışı koy" yerine koyar, tek Ctrl+Z geri alır
+require('./gece/ekran.js').kos({ baglam: { viewport: { width: 1534, height: 2000 } }, plan: 'altin/dxf/v199_iki_daire.dxf' }, async X => {
+  const p = X.p, T = X.T, say = async () => (await X.pl()).semboller.filter(q => q.t === 'bulasik').length, den = async () => { await p.evaluate(() => [...document.querySelectorAll('#tpAlt button, .tp-alt button, button')].find(b => b.innerText.trim() === 'Denetim').click()); await X.bek(500); };
+  const q = (await X.pl()).semboller.find(z => z.t === 'bulasik'); T('planda bulaşık makinesi var', !!q); await X.tik(q.x, q.y); await X.tus('Delete', 700); T('silindi', await say() === 0);
+  await den(); const s = await p.$('[data-act=oeDuzelt][data-ne=cihaz]'); T('Denetim listesinde öneri var', !!s, (await p.innerText('#tpAlt')).slice(0, 300)); if (!s) return;
+  T('yazı', /Mimaride "BM" yazıyor, bulaşık makinesi çıkışı yok/.test(await p.innerText('.oe')), await p.innerText('.oe')); await s.scrollIntoViewIfNeeded(); await X.png('fikir_liste'); await s.click(); await X.bek(900); T('kondu', await say() === 1); const y = (await X.pl()).semboller.find(z => z.t === 'bulasik'); T('eski yerinin yakınında, duvarda', Math.hypot(y.x - q.x, y.y - q.y) < 1 && y.r != null, [q, y]);
+  T('öneri kalktı', !(await p.$('[data-act=oeDuzelt][data-ne=cihaz]'))); await X.png('fikir_sonra'); await p.evaluate(() => document.activeElement && document.activeElement.blur()); await X.tus('Control+z', 700); T('tek Ctrl+Z geri alır', await say() === 0);
+});

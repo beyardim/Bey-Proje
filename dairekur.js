@@ -125,6 +125,6 @@
   function tenha(Mi, o, h) { var D = Dz(), en = null; for (var x = o.x1 + 0.4; x <= o.x2 - 0.4; x += 0.1) for (var y = o.y1 + 0.4; y <= o.y2 - 0.4; y += 0.1) { var u = Math.hypot(x - h[0], y - h[1]); if (en && u >= en.u) continue; if ([[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(function (d) { return D.odaNo(Mi, x + d[0], y + d[1], 0) !== o.i; }) || Oe().kalabalik(Mi, [x, y])) continue; en = { u: u, p: [r3(x), r3(y)] }; } return en && en.p; }
   // eklenenlerin özeti: "12 priz, 7 armatür, 6 anahtar, 4 cihaz, 5 TV / telefon"
   function ozet(ek) { var K = Kt(), n = {}; ek.forEach(function (e) { var g = (K.TUR[e.t] || {}).g; g = g === 'priz3' ? 'priz' : g; n[g] = (n[g] || 0) + 1; }); return [['priz', 'priz'], ['cihaz', 'cihaz'], ['isik', 'armatür'], ['anahtar', 'anahtar'], ['zayif', 'TV / telefon']].filter(function (z) { return n[z[0]]; }).map(function (z) { return n[z[0]] + ' ' + z[1]; }).join(', '); }
-  var api = { yerlestir: yerlestir, CIHAZ: CIHAZ, ISYERI: ISYERI, ONERI: ONERI, isyeriTur: isyeriTur, isyeriArm: isyeriArm, tur: tur, ozet: ozet, yuzler: yuzler };
+  var api = { yerlestir: yerlestir, CIHAZ: CIHAZ, YAZI: YAZI, ISYERI: ISYERI, ONERI: ONERI, isyeriTur: isyeriTur, isyeriArm: isyeriArm, tur: tur, ozet: ozet, yuzler: yuzler };
   if (nd) module.exports = api; else root.TuelsanDaireKur = api;
 })(typeof window !== 'undefined' ? window : this);

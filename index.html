@@ -15387,6 +15387,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function Ln() { return nd ? require('./linyele.js') : root.TuelsanLinye; }
   function Ld() { return nd ? require('./linyeduzen.js') : root.TuelsanLinyeDuzen; }
   function Tf() { return nd ? require('./tefris.js') : root.TuelsanTefris; }
+  function Dk() { return nd ? require('./dairekur.js') : root.TuelsanDaireKur; }
   function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -15441,6 +15442,9 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     // --- v245: küvet ve duşun kenarından 60 cm içinde priz ya da anahtar (EİTY md. 63). Küvet ve duş plandan tanınabildiyse bakılır
     if (O.length) { var TF = Tf().bul(opt.ham, Mi); S.forEach(function (q, i) { if (!/^(priz|priz3|anahtar)$/.test(g(q)) && !/^(camasir|kurutma)$/.test(q.t)) return; var no = D.sortiOda(Mi, q), k = (icinde[no] || []).indexOf(q) >= 0 && (TF[no] || {}).L && Tf().korumada(TF, no, q); if (k) ek(OM[no], 'koruma', 'eksik', adS(q) + ' ' + (k.u < 0.05 ? k.t + ' içinde ya da bitişiğinde' : (k.t === 'duş' ? 'duşa ' : 'küvete ') + Math.round(k.u * 100) + ' cm') + ', en az 60 cm olmalı (EİTY md. 63)', q.x, q.y, { hedef: i }); }); }
 
+    // --- gece fikri 2027-01-01: mimari çizimde yazılı (F, BM, ÇM …) ya da çizili (ocak, çamaşır makinesi) cihazın çıkışı var mı. Yönetmelik şartı değildir, öneridir
+    if (kuvvet && O.length) cihazYeri(pl, Mi, opt, OM, yab).forEach(function (z) { ek(OM[z.no], 'cihaz', 'öneri', (z.cizim ? 'Mimaride ' + z.ad.toLocaleLowerCase('tr') + ' çizili' : 'Mimaride "' + z.yazi + '" yazıyor') + ', ' + z.ad.toLocaleLowerCase('tr') + ' çıkışı yok', z.x, z.y, { duzelt: 'cihaz', cihaz: z.t }); });
+
     // --- aynı duvar yüzünde 40 cm'den yakın iki priz (sırt sırta olan başka yüzdedir, sayılmaz)
     var P = S.filter(function (q) { return /^priz3?$/.test(g(q)) && q.r != null && q.r !== ''; });
     P.forEach(function (a, i) { P.slice(i + 1).forEach(function (b) { var ra = a.r * Math.PI / 180, rb = b.r * Math.PI / 180; if (Math.cos(ra - rb) < 0.98) return; var dx = b.x - a.x, dy = b.y - a.y, dik = Math.abs(dx * Math.cos(ra) + dy * Math.sin(ra)), boy = Math.abs(-dx * Math.sin(ra) + dy * Math.cos(ra)); if (dik > 0.1 || boy > 0.395) return;
@@ -15465,6 +15469,18 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     // --- hat ıslak hacimden, daire dışından ya da duvarın içinden gidiyor
     if (O.length && pl.pano) hatKusur(pl, Mi, L, S, OM, yab, ek);
     out.sort(function (a, b) { return (a.no < 0 ? 1 : 0) - (b.no < 0 ? 1 : 0) || (a.no < 0 ? 0 : String(a.oda).localeCompare(String(b.oda), 'tr') || a.no - b.no) || (a.tur === 'öneri' ? 1 : 0) - (b.tur === 'öneri' ? 1 : 0); });
+    return out;
+  }
+
+  // kısa kod yalnız cihazın olabileceği mahalde aranır ("F" mutfak dışında aks ya da faz adı olabilir); cihazın adı açıkça yazılıysa her mahalde
+  var KISA_YER = { firin: /mutfak/, bulasik: /mutfak/, suisitici: /mutfak/, camasir: /mutfak|banyo|duş|çamaşır|balkon|teras|kiler/, termosifon: /banyo|duş|mutfak|balkon/, kombi: /mutfak|balkon|teras|banyo|kiler/ };
+  function cihazYeri(pl, Mi, opt, OM, yab) {
+    var K = Kt(), D = Dz(), DK = Dk(), S = pl.semboller || [], out = [], gor = {}, adi = {}; DK.CIHAZ.forEach(function (c) { adi[c[0]] = c[1]; }); adi.ocak = 'Ocak';
+    var varMi = function (no, L, x, y) { return S.some(function (q) { return L.indexOf(q.t) >= 0 && (D.sortiOda(Mi, q) === no || Math.hypot(q.x - x, q.y - y) < 1); }); };   // duvarın öbür yüzündeki ya da 1 m içindeki çıkış da sayılır
+    var al = function (no, t, L, x, y, ek) { if (no < 0 || !OM[no] || yab[no] || gor[no + t] || varMi(no, L, x, y)) return; gor[no + t] = 1; out.push(Object.assign({ no: no, t: t, ad: adi[t] || (K.TUR[t] || {}).ad || t, x: x, y: y }, ek)); };
+    (Mi.yazilar || []).forEach(function (y) { var s = String(y.s).trim(), b = s.toLocaleUpperCase('tr'), h = y.h || 0.12, x0 = y.x + s.length * h * 0.37, y0 = y.y + h / 2, no = D.odaNo(Mi, x0, y0, 2); if (no < 0 || !OM[no]) return;
+      Object.keys(DK.YAZI).forEach(function (t) { if (!DK.YAZI[t].test(b) || b.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length <= 2 && !KISA_YER[t].test(kucuk(OM[no].isim))) return; al(no, t, t === 'termosifon' ? ['termosifon', 'kombi'] : [t], x0, y0, { yazi: s }); }); });
+    var TF = Tf().bul(opt.ham, Mi); Object.keys(TF).forEach(function (i) { TF[i].L.forEach(function (k) { var x = (k.x1 + k.x2) / 2, y = (k.y1 + k.y2) / 2; if (k.t === 'ocak') al(+i, 'ocak', ['ocak', 'firin'], x, y, { cizim: 1 }); else if (k.t === 'makine') al(+i, 'camasir', ['camasir'], x, y, { cizim: 1 }); }); });
     return out;
   }
 
@@ -15697,7 +15713,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function tenha(Mi, o, h) { var D = Dz(), en = null; for (var x = o.x1 + 0.4; x <= o.x2 - 0.4; x += 0.1) for (var y = o.y1 + 0.4; y <= o.y2 - 0.4; y += 0.1) { var u = Math.hypot(x - h[0], y - h[1]); if (en && u >= en.u) continue; if ([[0, 0], [0.35, 0], [-0.35, 0], [0, 0.35], [0, -0.35]].some(function (d) { return D.odaNo(Mi, x + d[0], y + d[1], 0) !== o.i; }) || Oe().kalabalik(Mi, [x, y])) continue; en = { u: u, p: [r3(x), r3(y)] }; } return en && en.p; }
   // eklenenlerin özeti: "12 priz, 7 armatür, 6 anahtar, 4 cihaz, 5 TV / telefon"
   function ozet(ek) { var K = Kt(), n = {}; ek.forEach(function (e) { var g = (K.TUR[e.t] || {}).g; g = g === 'priz3' ? 'priz' : g; n[g] = (n[g] || 0) + 1; }); return [['priz', 'priz'], ['cihaz', 'cihaz'], ['isik', 'armatür'], ['anahtar', 'anahtar'], ['zayif', 'TV / telefon']].filter(function (z) { return n[z[0]]; }).map(function (z) { return n[z[0]] + ' ' + z[1]; }).join(', '); }
-  var api = { yerlestir: yerlestir, CIHAZ: CIHAZ, ISYERI: ISYERI, ONERI: ONERI, isyeriTur: isyeriTur, isyeriArm: isyeriArm, tur: tur, ozet: ozet, yuzler: yuzler };
+  var api = { yerlestir: yerlestir, CIHAZ: CIHAZ, YAZI: YAZI, ISYERI: ISYERI, ONERI: ONERI, isyeriTur: isyeriTur, isyeriArm: isyeriArm, tur: tur, ozet: ozet, yuzler: yuzler };
   if (nd) module.exports = api; else root.TuelsanDaireKur = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -27329,8 +27345,8 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var eks = L.filter(function (o) { return o.tur !== 'öneri'; }).length, on = L.length - eks, orta = L.filter(function (o) { return o.duzelt === 'ortala'; }).length;
     return { say: eks, h: '<div class="oe"><p class="oe-ust"><b>Oda oda</b> <span class="note">' + [eks ? eks + ' eksik' : '', on ? on + ' öneri' : ''].filter(Boolean).join(' · ') + ' · satıra tıklayın, planda o yer açılır</span>' + (orta > 1 ? ' <button type="button" class="btn sm" data-act="oeDuzelt" data-ne="hepsi" data-i="' + pi + '" title="Listedeki bütün armatürleri odalarında ortalar">Armatürlerin hepsini ortala</button>' : '') + '</p>' +
       G.map(function (g) { return '<div class="oe-oda"><b class="oe-ad">' + esc(g.ad) + '</b><div class="oe-l">' + g.L.map(function (o) {
-        var yer = ' data-i="' + pi + '" data-x="' + oeSy(o.x) + '" data-y="' + oeSy(o.y) + '"' + (o.hedef != null ? ' data-h="' + o.hedef + '"' : '');
-        return '<div class="oe-s"><button type="button" class="oe-git" data-act="oeGit"' + yer + ' title="Planda göster"><span class="chip ' + (o.tur === 'öneri' ? 'info' : 'warn') + '">' + o.tur + '</span> ' + esc(o.mesaj) + '</button>' + (o.duzelt ? '<button type="button" class="btn sm" data-act="oeDuzelt" data-ne="' + o.duzelt + '"' + yer + '>Düzelt</button>' : '') + '</div>'; }).join('') + '</div></div>'; }).join('') +
+        var yer = ' data-i="' + pi + '" data-x="' + oeSy(o.x) + '" data-y="' + oeSy(o.y) + '"' + (o.hedef != null ? ' data-h="' + o.hedef + '"' : '') + (o.cihaz ? ' data-t="' + o.cihaz + '"' : '');
+        return '<div class="oe-s"><button type="button" class="oe-git" data-act="oeGit"' + yer + ' title="Planda göster"><span class="chip ' + (o.tur === 'öneri' ? 'info' : 'warn') + '">' + o.tur + '</span> ' + esc(o.mesaj) + '</button>' + (o.duzelt ? '<button type="button" class="btn sm" data-act="oeDuzelt" data-ne="' + o.duzelt + '"' + yer + '>' + (o.duzelt === 'cihaz' ? 'Çıkışı koy' : 'Düzelt') + '</button>' : '') + '</div>'; }).join('') + '</div></div>'; }).join('') +
       '<p class="note" style="margin:6px 0 0">Öneriler çizim alışkanlığıdır, yönetmelik şartı değildir.</p></div>' };
   }
   function oeIsaret(g, dpr) { var e = tpEk(TPV.oeYer.p[0], TPV.oeYer.p[1]); g.save(); g.setLineDash([]); g.globalAlpha = 1; g.strokeStyle = '#e8590c'; g.lineWidth = 3 * dpr; g.beginPath(); g.arc(e[0], e[1], 20 * dpr, 0, 6.3); g.stroke(); g.restore(); }
@@ -27343,6 +27359,10 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       document.body.classList.remove('tp-altacik'); var ayri = S.sekme !== 'tplan' || tpVeri().aktif !== i; tpVeri().aktif = i; TPV.secler = []; TPV.olc = null; TPV.sec = b.dataset.h != null && pl.semboller[+b.dataset.h] ? +b.dataset.h : null;
       TPV.oeYer = { plan: pl.id, p: p }; if (ayri) alanaGit('tplan', ''); TPV.odak = p; tpCiz(); tpSecPanel(); var cv = $('#tpTuval'); if (cv) cv.scrollIntoView({ block: 'center' });
       clearTimeout(S.oeSay); S.oeSay = setTimeout(function () { TPV.oeYer = null; if ($('#tpTuval')) tpCiz(); }, 6000); return;
+    }
+    if (b.dataset.ne === 'cihaz') {   // en yakın duvara konur; tek adımda geri alınır
+      if (!window.TuelsanKat.TUR[b.dataset.t]) return; tpVeri().aktif = i; V.kimlikVer(S.P); var ar9 = TPV.arac, q9; TPV.arac = b.dataset.t; try { q9 = tpKoy(pl, p); } finally { TPV.arac = ar9; }
+      TPV.oeYer = { plan: pl.id, p: [q9.x, q9.y] }; hesapla(); toast((window.TuelsanKat.TUR[q9.t] || {}).ad + ' çıkışı kondu' + (typeof q9.l === 'number' ? ' · L' + q9.l : ' · linyesi yok') + ' · Ctrl+Z geri alır'); tpCiz(); if (S.sekme === 'tplan') oeTazele(); else render(); return;
     }
     var ne = b.dataset.ne, n = 0, Mi = tpMimari(pl); tpVeri().aktif = i; geriAdim(); V.kimlikVer(S.P); TPV.oeYer = null;
     if (ne === 'aydtopla') { var fz = linM().aydFazla(pl, linSec()); if (S.sekme !== 'tplan') alanaGit('tplan', ''); if (fz) aydSor(pl, fz); return; }

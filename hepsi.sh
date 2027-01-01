@@ -142,6 +142,8 @@ kos test_veri bash -c 'node test_veri.js | tail -1 | grep -q " 0 hata"'
 [ -f test_gece1231gui.js ] && kos test_gece1231gui node test_gece1231gui.js
 [ -f test_v259.js ] && kos test_v259 node test_v259.js
 [ -f test_v259ui.js ] && kos test_v259ui node test_v259ui.js
+[ -f test_gece0101g.js ] && kos test_gece0101g node test_gece0101g.js
+[ -f test_gece0101gui.js ] && kos test_gece0101gui node test_gece0101gui.js
 [ -f test_saha.js ] && kos test_saha bash -c 'node test_saha.js | tail -1 | grep -q " 0 hata"'
 [ -f tpparsel.js ] && kos tpparsel node tpparsel.js
 [ -f test_derleme.js ] && kos test_derleme bash -c 'node test_derleme.js | tail -1 | grep -q " 0 hata"'

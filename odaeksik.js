@@ -8,6 +8,7 @@
   function Ln() { return nd ? require('./linyele.js') : root.TuelsanLinye; }
   function Ld() { return nd ? require('./linyeduzen.js') : root.TuelsanLinyeDuzen; }
   function Tf() { return nd ? require('./tefris.js') : root.TuelsanTefris; }
+  function Dk() { return nd ? require('./dairekur.js') : root.TuelsanDaireKur; }
   function kucuk(s) { return String(s || '').toLocaleLowerCase('tr'); }
   function r2(v) { return Math.round(v * 100) / 100; }
   function dist(a, b) { return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -62,6 +63,9 @@
     // --- v245: küvet ve duşun kenarından 60 cm içinde priz ya da anahtar (EİTY md. 63). Küvet ve duş plandan tanınabildiyse bakılır
     if (O.length) { var TF = Tf().bul(opt.ham, Mi); S.forEach(function (q, i) { if (!/^(priz|priz3|anahtar)$/.test(g(q)) && !/^(camasir|kurutma)$/.test(q.t)) return; var no = D.sortiOda(Mi, q), k = (icinde[no] || []).indexOf(q) >= 0 && (TF[no] || {}).L && Tf().korumada(TF, no, q); if (k) ek(OM[no], 'koruma', 'eksik', adS(q) + ' ' + (k.u < 0.05 ? k.t + ' içinde ya da bitişiğinde' : (k.t === 'duş' ? 'duşa ' : 'küvete ') + Math.round(k.u * 100) + ' cm') + ', en az 60 cm olmalı (EİTY md. 63)', q.x, q.y, { hedef: i }); }); }
 
+    // --- gece fikri 2027-01-01: mimari çizimde yazılı (F, BM, ÇM …) ya da çizili (ocak, çamaşır makinesi) cihazın çıkışı var mı. Yönetmelik şartı değildir, öneridir
+    if (kuvvet && O.length) cihazYeri(pl, Mi, opt, OM, yab).forEach(function (z) { ek(OM[z.no], 'cihaz', 'öneri', (z.cizim ? 'Mimaride ' + z.ad.toLocaleLowerCase('tr') + ' çizili' : 'Mimaride "' + z.yazi + '" yazıyor') + ', ' + z.ad.toLocaleLowerCase('tr') + ' çıkışı yok', z.x, z.y, { duzelt: 'cihaz', cihaz: z.t }); });
+
     // --- aynı duvar yüzünde 40 cm'den yakın iki priz (sırt sırta olan başka yüzdedir, sayılmaz)
     var P = S.filter(function (q) { return /^priz3?$/.test(g(q)) && q.r != null && q.r !== ''; });
     P.forEach(function (a, i) { P.slice(i + 1).forEach(function (b) { var ra = a.r * Math.PI / 180, rb = b.r * Math.PI / 180; if (Math.cos(ra - rb) < 0.98) return; var dx = b.x - a.x, dy = b.y - a.y, dik = Math.abs(dx * Math.cos(ra) + dy * Math.sin(ra)), boy = Math.abs(-dx * Math.sin(ra) + dy * Math.cos(ra)); if (dik > 0.1 || boy > 0.395) return;
@@ -86,6 +90,18 @@
     // --- hat ıslak hacimden, daire dışından ya da duvarın içinden gidiyor
     if (O.length && pl.pano) hatKusur(pl, Mi, L, S, OM, yab, ek);
     out.sort(function (a, b) { return (a.no < 0 ? 1 : 0) - (b.no < 0 ? 1 : 0) || (a.no < 0 ? 0 : String(a.oda).localeCompare(String(b.oda), 'tr') || a.no - b.no) || (a.tur === 'öneri' ? 1 : 0) - (b.tur === 'öneri' ? 1 : 0); });
+    return out;
+  }
+
+  // kısa kod yalnız cihazın olabileceği mahalde aranır ("F" mutfak dışında aks ya da faz adı olabilir); cihazın adı açıkça yazılıysa her mahalde
+  var KISA_YER = { firin: /mutfak/, bulasik: /mutfak/, suisitici: /mutfak/, camasir: /mutfak|banyo|duş|çamaşır|balkon|teras|kiler/, termosifon: /banyo|duş|mutfak|balkon/, kombi: /mutfak|balkon|teras|banyo|kiler/ };
+  function cihazYeri(pl, Mi, opt, OM, yab) {
+    var K = Kt(), D = Dz(), DK = Dk(), S = pl.semboller || [], out = [], gor = {}, adi = {}; DK.CIHAZ.forEach(function (c) { adi[c[0]] = c[1]; }); adi.ocak = 'Ocak';
+    var varMi = function (no, L, x, y) { return S.some(function (q) { return L.indexOf(q.t) >= 0 && (D.sortiOda(Mi, q) === no || Math.hypot(q.x - x, q.y - y) < 1); }); };   // duvarın öbür yüzündeki ya da 1 m içindeki çıkış da sayılır
+    var al = function (no, t, L, x, y, ek) { if (no < 0 || !OM[no] || yab[no] || gor[no + t] || varMi(no, L, x, y)) return; gor[no + t] = 1; out.push(Object.assign({ no: no, t: t, ad: adi[t] || (K.TUR[t] || {}).ad || t, x: x, y: y }, ek)); };
+    (Mi.yazilar || []).forEach(function (y) { var s = String(y.s).trim(), b = s.toLocaleUpperCase('tr'), h = y.h || 0.12, x0 = y.x + s.length * h * 0.37, y0 = y.y + h / 2, no = D.odaNo(Mi, x0, y0, 2); if (no < 0 || !OM[no]) return;
+      Object.keys(DK.YAZI).forEach(function (t) { if (!DK.YAZI[t].test(b) || b.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length <= 2 && !KISA_YER[t].test(kucuk(OM[no].isim))) return; al(no, t, t === 'termosifon' ? ['termosifon', 'kombi'] : [t], x0, y0, { yazi: s }); }); });
+    var TF = Tf().bul(opt.ham, Mi); Object.keys(TF).forEach(function (i) { TF[i].L.forEach(function (k) { var x = (k.x1 + k.x2) / 2, y = (k.y1 + k.y2) / 2; if (k.t === 'ocak') al(+i, 'ocak', ['ocak', 'firin'], x, y, { cizim: 1 }); else if (k.t === 'makine') al(+i, 'camasir', ['camasir'], x, y, { cizim: 1 }); }); });
     return out;
   }
 
