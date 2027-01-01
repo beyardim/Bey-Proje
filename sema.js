@@ -2374,6 +2374,15 @@
     // satır düzeni sığmazsa "gökyüzü çizgisi" yerleşimi: her blok, sırası korunarak en üstteki boş yere konur;
     // böylece uzun hesap kutusunun yanındaki tabloların altındaki boşluklar da kullanılır
     var skyAntYok = false, skyGrupNo = null;
+    // gece 2027-01-01: kâğıttan uzun hesap bloğu (çok daireli güç artışı) küçültülmez, boşluğundan kesilip yan yana sütunlara ayrılır. esik: küçültme bundan azsa bölünmez
+    function hesapBol(Hmax, esik) {
+      if (ozel) return; for (var i = 0; i < bloklar.length; i++) { if (idler[i] !== 'hesap' || Hmax / bloklar[i].h >= (esik || 1)) continue;
+        var P2 = blokBol(bloklar[i], Hmax).map(function (E) { var b = blok(E); b.id = 'hesap'; return b; }); bloklar.splice.apply(bloklar, [i, 1].concat(P2)); idler.splice.apply(idler, [i, 1].concat(P2.map(function () { return 'hesap'; }))); i += P2.length - 1; }
+    }
+    // tek paftaya sığmayan bloklar sırayla paftalara dağıtılır: her paftaya sığan kadarı
+    function yerlestirCok(KW, KH) {
+      var hep = bloklar, out = [], i = 0; try { while (i < hep.length) { var n = 0, son = null; for (var k = i + 1; k <= hep.length; k++) { bloklar = hep.slice(i, k); var y = yerlestirSky(KW, KH); if (!y) break; son = y[0]; n = k - i; } if (!son) return null; out.push(son); i += n; } } finally { bloklar = hep; } return out;
+    }
     function yerlestirSky(KW, KH) {
       var icW = KW - 2 * kenar - 8, icH = KH - 2 * kenar - 8;
       if (icH < aH || icW < aW + 60) return null;
@@ -2413,7 +2422,7 @@
       // v188: ŞERİT düzeni (S300 / S600 / S900): yükseklik sabit, genişlik içeriğe göre uzar; bloklar sırayla sütun sütun soldan sağa dizilir,
       // antet en sağ sütunun altındadır (kullanıcının örnek projesindeki 300 yüksekliğinde tek sıra düzeni)
       var HS = +serM[1], icHs = HS - 2 * kenar - 8;
-      antF = Math.min(1, (icHs - 6) / aH0); aW = aW0 * antF; aH = aH0 * antF;
+      antF = Math.min(1, (icHs - 6) / aH0); aW = aW0 * antF; aH = aH0 * antF; hesapBol(icHs, 0.75);
       bloklar = bloklar.map(function (bk, bi) {
         var f = Math.min(1, icHs / bk.h);
         if (f >= 1) return bk;
@@ -2470,7 +2479,7 @@
     if (secK) {
       var KW0 = PS.yon === 'dikey' ? Math.min(secK[1], secK[2]) : Math.max(secK[1], secK[2]), KH0 = PS.yon === 'dikey' ? Math.max(secK[1], secK[2]) : Math.min(secK[1], secK[2]);
       var icW0 = KW0 - 2 * kenar - 8, icH0 = KH0 - 2 * kenar - 8;
-      antF = Math.min(1, (icW0 - 60) / aW0, (icH0 - 30) / aH0); aW = aW0 * antF; aH = aH0 * antF;
+      antF = Math.min(1, (icW0 - 60) / aW0, (icH0 - 30) / aH0); aW = aW0 * antF; aH = aH0 * antF; hesapBol(icH0, 0.75);
       bloklar = bloklar.map(function (bk, bi) {
         var s1 = Math.min(1, (icW0 - aW - 8) / bk.w, icH0 / bk.h), s2 = Math.min(1, icW0 / bk.w, (icH0 - aH - 6) / bk.h), f = Math.max(s1, s2);
         if (f >= 1) return bk;
@@ -2484,7 +2493,12 @@
       if (!(s2 && s2.length === 1)) s2 = yerlestirSky(KAGIT[k][1], KAGIT[k][2]);
       if (s2 && s2.length === 1) { sec_ = { kagit: KAGIT[k], sayfalar: s2 }; break; }
     }
-    if (!sec_) { var son = KAGIT[KAGIT.length - 1]; sec_ = { kagit: son, sayfalar: yerlestir(son[1], son[2]) || [bloklar.map(function (bk) { return { bk: bk, x: 0, y: 0 }; })] }; }
+    if (!sec_) { var son = KAGIT[KAGIT.length - 1], sfl = yerlestir(son[1], son[2]);
+      if (!sfl) {   // gece 2027-01-01: en büyük kâğıttan da büyük blok varsa bütün bloklar sol üst köşeye üst üste yığılıyordu; uzun hesap bölünür, kalan büyük blok sığacak kadar küçülür
+        var icWs = son[1] - 2 * kenar - 8, icHb = son[2] - 2 * kenar - 8; hesapBol(icHb);
+        bloklar = bloklar.map(function (bk, bi) { var f = Math.max(Math.min(1, (icWs - aW - 8) / bk.w, icHb / bk.h), Math.min(1, icWs / bk.w, (icHb - aH - 6) / bk.h)); if (f >= 1) return bk; f = Math.floor(f * 1000) / 1000; kucult.push({ i: bi, id: bk.id, f: f, w: bk.w, h: bk.h }); var nb = blok(olcekle(JSON.parse(JSON.stringify(bk.E)), f, bk.b.x1, bk.b.y1)); nb.id = bk.id; return nb; });
+        sfl = yerlestirCok(son[1], son[2]) || yerlestir(son[1], son[2]) || [bloklar.map(function (bk) { return { bk: bk, x: 0, y: 0 }; })]; }
+      sec_ = { kagit: son, sayfalar: sfl }; }
     var KW = sec_.kagit[1], KH = sec_.kagit[2], cikti = [];
     sec_.sayfalar.forEach(function (sf, si) {
       var E = [], ox = si * (KW + 40);
@@ -2503,8 +2517,25 @@
       cikti.push(E);
     });
     var sonuc = { kagit: sec_.kagit[0], W: KW, H: KH, sayfalar: cikti };
-    if (secK || serM) { sonuc.secim = true; sonuc.yon = KW >= KH ? 'yatay' : 'dikey'; sonuc.kucult = kucult; sonuc.antetOlcek = antF; }   // oto seçimde dönüş önceki sürümle aynı (altın kopya)
+    if (secK || serM) { sonuc.secim = true; sonuc.yon = KW >= KH ? 'yatay' : 'dikey'; sonuc.kucult = kucult; sonuc.antetOlcek = antF; } else if (kucult.length) sonuc.kucult = kucult;   // oto seçimde dönüş önceki sürümle aynı (altın kopya)
     return sonuc;
+  }
+
+  // uzun bloğu (hesap kutuları) sütunlarına ayırır, her sütunu Hmax'ı aşmayacak parçalara böler. Kesim yazı ve çizimlerin boşluğundan geçer; yalnız büyük çerçeveler kesilir ve iki yanda kapatılır
+  function blokBol(bk, Hmax) {
+    var K = bk.E.map(function (e) { var b = sinir([e]); return { e: e, x1: b.x1, x2: b.x2, y1: b.y1, y2: b.y2 }; }), bosluklar = function (L, a, b) { var S = L.map(function (k) { return [k[a], k[b]]; }).sort(function (p, q) { return p[0] - q[0]; }), o = [], son = S.length ? S[0][1] : 0; S.forEach(function (z) { if (z[0] > son + 0.01) o.push([son, z[0]]); son = Math.max(son, z[1]); }); return o; };
+    var cer = K.filter(function (k) { return k.e.t === 'R' && k.y2 - k.y1 > 5; }), tepe = Math.max.apply(null, cer.map(function (k) { return k.y2; })), bas = K.filter(function (k) { return k.y1 >= tepe - 0.01; }), gov = K.filter(function (k) { return k.y1 < tepe - 0.01; }); if (!cer.length) return [bk.E];
+    var xg = bosluklar(gov, 'x1', 'x2').map(function (z) { return (z[0] + z[1]) / 2; }).concat([Infinity]), SU = xg.map(function (x, i) { return gov.filter(function (k) { var m = (k.x1 + k.x2) / 2; return m < x && (!i || m >= xg[i - 1]); }); }).filter(function (L) { return L.length; }), out = [];
+    var x0 = Math.min.apply(null, SU[0].map(function (k) { return k.x1; })), g0 = Math.max.apply(null, SU[0].map(function (k) { return k.x2; })) - x0; bas.forEach(function (k) { var w = k.x2 - k.x1, e = JSON.parse(JSON.stringify(k.e)), d = x0 + Math.max(0, (g0 - w) / 2) - k.x1; if (e.x != null) e.x += d; if (e.cx != null) e.cx += d; if (e.x1 != null) { e.x1 += d; e.x2 += d; } SU[0].push({ e: e, x1: k.x1 + d, x2: k.x2 + d, y1: k.y1, y2: k.y2 }); });   // başlık ilk sütunun üstüne
+    SU.forEach(function (L) {
+      for (;;) { var ust = Math.max.apply(null, L.map(function (k) { return k.y2; })), alt = Math.min.apply(null, L.map(function (k) { return k.y1; })); if (ust - alt <= Hmax) { out.push(L.map(function (k) { return k.e; })); return; }
+        var G = bosluklar(L.filter(function (k) { return !(k.e.t === 'R' && k.y2 - k.y1 > 60); }), 'y1', 'y2').filter(function (z) { return z[1] - z[0] > 1 && ust - (z[0] + z[1]) / 2 <= Hmax - 2; }), yk = G.filter(function (z) { return ust - z[1] > Hmax * 0.7; }), en = (yk.length ? yk : G).reduce(function (a, z) { var d = z[1] - z[0]; return !a || d > a[1] - a[0] + 0.05 || d > a[1] - a[0] - 0.05 && z[0] < a[0] ? z : a; }, null);
+        if (!en) { out.push(L.map(function (k) { return k.e; })); return; } var c = (en[0] + en[1]) / 2, U = [], A = [];
+        L.forEach(function (k) { if (k.y1 >= c) U.push(k); else if (k.y2 <= c) A.push(k); else { var e = k.e, ic = L.some(function (q) { return q !== k && q.e.t === 'R' && q.y1 < k.y1 - 0.5 && q.y2 > k.y2 + 0.5 && q.x1 < k.x1 - 0.5; }) ? Math.min(1, (en[1] - en[0]) / 4) : 0, pa = Math.min(0.4, (en[1] - en[0]) / 6) + ic, u = JSON.parse(JSON.stringify(e)), a = JSON.parse(JSON.stringify(e));
+          u.y = c + pa; u.h = k.y2 - u.y; a.h = c - pa - k.y1; U.push({ e: u, x1: k.x1, x2: k.x2, y1: u.y, y2: k.y2 }); A.push({ e: a, x1: k.x1, x2: k.x2, y1: k.y1, y2: c - pa }); } });
+        out.push(U.map(function (k) { return k.e; })); L = A; }
+    });
+    return out;
   }
 
   // yaklaşık metin genişliği (DXF yazı yüksekliği h için)
