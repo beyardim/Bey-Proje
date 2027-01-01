@@ -9917,11 +9917,11 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
     Y(busX, yUst + 3.4, 3, 'ST', { c: 1 }); Y(busX, yAlt - 7.5, 2.1, 'KG: ' + Math.round(T.kurulu || 0) + ' W', { c: 1 });
     ln.forEach(function (l, i) {
       var y = n > 1 ? yUst - 3 - i * ara : yb;
-      L(busX + 1, y, 826, y, 'AG_KABLO'); Y(busX + 5, y + 0.8, 2, String(l.no));
-      sig(798, y, l.sigYazi + 'A');
+      L(busX + 1, y, 826, y, 'AG_KABLO'); Y(busX + 5, y + 0.6, n > 1 ? Math.min(2, ara * 0.55) : 2, String(l.no));
+      if (n > 1 && ara < 5.8) { sig(798, y); Y(802.4, y + 0.6, Math.min(1.9, ara * 0.55), l.sigYazi + 'A'); } else sig(798, y, l.sigYazi + 'A');   // gece 2027-01-01: çok linyede sigorta yazısı üstteki sigortaya binmez
       E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[826, y + 1.4], [830, y], [826, y - 1.4]] });
       Y(822, y + 0.8, 2, l.uc ? '3' : '1', { c: 1 });
-      Y(832.5, y + 0.4, 2.1, l.ad, { w: 35 }); Y(832.5, y - 2.5, 2.1, kw(l.guc) + ' kW');
+      if (n > 1 && ara < 5.2) Y(832.5, y - 0.8, Math.min(2.1, ara * 0.62), l.ad + ' · ' + kw(l.guc) + ' kW', { w: 35 }); else { Y(832.5, y + 0.4, 2.1, l.ad, { w: 35 }); Y(832.5, y - 2.5, 2.1, kw(l.guc) + ' kW'); }
     });
 
     // ---------- 5) antet değerleri
