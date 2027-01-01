@@ -18369,6 +18369,18 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function yakinNok(P, p) { var en = null; P.forEach(function (s) { var dx = s[1][0] - s[0][0], dy = s[1][1] - s[0][1], l = dx * dx + dy * dy, t = l ? Math.max(0, Math.min(1, ((p[0] - s[0][0]) * dx + (p[1] - s[0][1]) * dy) / l)) : 0, x = s[0][0] + dx * t, y = s[0][1] + dy * t, u = Math.hypot(x - p[0], y - p[1]); if (!en || u < en.u) en = { u: u, p: [x, y], dik: Math.abs(dy) > Math.abs(dx) }; }); return en; }
   function yaziElle(pl, k, P) { var z = (pl.yaziYer || {})[k]; if (!z || !z.a) return null; var n = yakinNok(P, z.a); if (!n || n.u > 1.5) return null; return { a: n.p, c: [n.p[0] + z.d[0], n.p[1] + z.d[1]], dik: n.dik }; }
   function hatParca(l, lam) { return ((l.rota && l.rota.parca) || []).filter(function (q) { return q.p && (lam ? q.t === 'D' : q.t === 'L'); }).map(function (q) { return q.p; }); }
+  // gece 2027-01-01: pano besleme (kolon) hattı bir linyeyle üst üste gidiyorsa ara parçası yana kayar (en çok 25 cm); prizler besleme hattına bağlı gibi görünüyordu. Daire panosuna giren parça pano derinliği içinde, en çok 10 cm kayar; ana pano ucu yerinde kalır. HL: [[x1, y1, x2, y2]]
+  function kolonAc(P, HL, S) {
+    P = (P || []).map(function (p) { return p.slice(); });
+    var ust = function (k, c, a, b) { var t = 0; HL.forEach(function (h) { if (Math.abs(h[k] - h[2 + k]) > 0.004 || Math.abs(h[k] - c) > 0.035) return; t += Math.max(0, Math.min(b, Math.max(h[1 - k], h[3 - k])) - Math.max(a, Math.min(h[1 - k], h[3 - k]))); }); return t; };
+    for (var i = 2; i < P.length; i++) { var p = P[i - 1], q = P[i], k = Math.abs(p[0] - q[0]) < 0.004 ? 0 : Math.abs(p[1] - q[1]) < 0.004 ? 1 : -1; if (k < 0) continue; var a = Math.min(p[1 - k], q[1 - k]), b = Math.max(p[1 - k], q[1 - k]), c = p[k], t0 = ust(k, c, a, b); if (b - a < 0.2 || t0 < 0.15) continue;
+      var r = P[i - 2], s = P[i + 1] || q; if (Math.abs(r[1 - k] - p[1 - k]) > 0.004 || Math.abs(s[1 - k] - q[1 - k]) > 0.004) continue;   // komşu parçalar dik değilse dokunulmaz
+      // linyeye bağlı sembollerin gövdesi odaya uzanır: önce duvar tarafı denenir
+      var yon9 = (S || []).reduce(function (t, z) { var n = normal(z), u = [z.x, z.y]; return n && Math.abs(n[k]) > 0.7 && Math.abs(u[k] - c) < 0.35 && u[1 - k] > a && u[1 - k] < b ? t + n[k] : t; }, 0) > 0 ? -1 : 1;
+      for (var m = 1, en = null; m <= (i < P.length - 1 ? 5 : 2) && en == null; m++) [yon9, -yon9].forEach(function (y) { var c2 = Math.round((c + y * m * 0.05) * 1000) / 1000; if (en == null && ust(k, c2, a, b) < 0.05) en = c2; });
+      if (en != null) { p[k] = en; q[k] = en; } }
+    return P;
+  }
   function yaziYeri(pl, Mi, L1, ZL, ofsM, sz, gosA, panoV, enH, YK) {   // enH (v243): ekranda yazının inebileceği en küçük yükseklik (m)
     var D = [], T = [], r = sz / 2, GN = 0.74;   // GN: harf genişliği / yazı yüksekliği (büyük harf yüksekliğine göre)
     var kose = function (x, y, w, h, rot) { var a = (rot || 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a); return [[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]].map(function (p) { return [x + p[0] * c - p[1] * s, y + p[0] * s + p[1] * c]; }); };
@@ -18472,6 +18484,8 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     // v203 (MEGEP Tablo 1.4 ve s. 50–51): her linyede eğik kılavuz ucunda numara, iletken sayısı kadar eğik çizgi, üstte kesit ve cins, altta boru; lamba sortisinde de aynı yazı
     if (pj && opt.etiket !== false && !opt.hizli) {
       var yh = Math.min(sz * 0.42, 0.1), hk = opt.hatKesit || function () { return null; }; YY = yaziYeri(pl, Mi, L1, ZL, ofsM, sz, gosA, panoV, opt.enH, yK);
+      // gece 2027-01-01: pano besleme (kolon) hattı hat yazılarından sonra çiziliyordu, linye yazısı üstüne geliyordu; yeri önceden tutulur
+      if (Mi && pl.pano && pl.giris && pl.giris.tip !== 'ok' && kvA) { var G0 = duzenM().girisYeri(pl, Mi), KL0 = kolonAc(G0 && G0.kolon || [], hepL, pl.semboller); KL0.forEach(function (p, i) { if (!i) return; var q = KL0[i - 1], u0 = Math.hypot(p[0] - q[0], p[1] - q[1]); if (u0 > 0.05) YY.ek(YY.kose((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, u0, 0.03, Math.atan2(p[1] - q[1], p[0] - q[0]) * 180 / Math.PI), 2); }); }
       var cizg = function (x, y, rot, n, c, dk) { var ca = Math.cos((rot + 60) * Math.PI / 180), sa = Math.sin((rot + 60) * Math.PI / 180), cu = Math.cos(rot * Math.PI / 180), su = Math.sin(rot * Math.PI / 180); for (var i = 0; i < n; i++) { var u = (i - (n - 1) / 2) * yh * 0.45, px = x + cu * u, py = y + su * u; E.push({ t: 'L', k: 'TP_YAZI', dk: dk, x1: px - ca * yh * 0.55, y1: py - sa * yh * 0.55, x2: px + ca * yh * 0.55, y2: py + sa * yh * 0.55, c: c[0], ci: c[1], yz: 1 }); } };
       // yan (v241): 0 kesit üstte boru altta; 1 / -1: ikisi de hattın aynı yanında, alt alta (öbür yanda duvar varken)
       var yzO = function (x, y, rot, ust, h, yan) { var nx = -Math.sin(rot * Math.PI / 180), ny = Math.cos(rot * Math.PI / 180), o = yan ? (yan > 0 ? yh * 0.75 + (ust ? h * 1.4 : 0) : -yh * 0.75 - h - (ust ? 0 : h * 1.4)) : ust ? yh * 0.75 : -yh * 0.75 - h; return [x + nx * o, y + ny * o, nx, ny]; };
@@ -18506,7 +18520,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     }
     // v203 (MEGEP 2.2.1, s. 50–51): bina girişi: TEDAŞ beslemesi, ana pano (TA), topraklama elektrodu, KTK'ya gelen TELEKOM hattı ve kolon hattı
     AKT = null; var okG = !!(pl.giris && pl.giris.tip === 'ok'), Gb = pj && Mi && pl.pano && pl.giris && !okG && !opt.hizli ? duzenM().girisYeri(pl, Mi) : null, dkP = pj && pj.katman.pano, gy = opt.girisYazi || {};
-    if (Gb) {
+    if (Gb) { Gb = Object.assign({}, Gb, { kolon: kolonAc(Gb.kolon, hepL, pl.semboller) });
       var kR = ['#1f2a6b', 5], tR = ['#c92a2a', 1], yG = Math.min(sz * 0.45, 0.11), GP = function (u, v) { return [Gb.x + Gb.t[0] * u + Gb.n[0] * v, Gb.y + Gb.t[1] * u + Gb.n[1] * v]; }, cok = function (P, c, dk, lw, d) { for (var i = 1; i < P.length; i++) { var e = { t: 'L', k: 'TP_LINYE', dk: dk, x1: P[i - 1][0], y1: P[i - 1][1], x2: P[i][0], y2: P[i][1], c: c[0], ci: c[1], d: !!d }; if (lw) e.lw = lw; E.push(e); } };
       var solT = Math.abs(Gb.n[1]) > 0.3 ? Gb.t[0] < 0 : null, yaG = function (p, t, c, ust, solM) { if (!t || opt.etiket === false) return; var sol = solM == null ? Gb.n[0] < -0.3 : solM; E.push({ t: 'T', k: 'TP_YAZI', dk: pj.katman.tip, x: sol ? p[0] - t.length * yG * 0.8 : p[0], y: p[1] + (ust || 0) * yG, h: yG, s: t, rot: 0, c: c[0], ci: c[1], yz: 1 }); };
       var a0 = GP(-0.27, 0.09), a1 = GP(0.27, 0.09), a2 = GP(0.27, 0.27), a3 = GP(-0.27, 0.27), am = GP(0, 0.18); if (kvA) { [[a0, a1], [a1, a2], [a2, a3], [a3, a0]].forEach(function (k) { E.push({ t: 'L', k: 'TP_PANO', dk: dkP, x1: k[0][0], y1: k[0][1], x2: k[1][0], y2: k[1][1] }); }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a0, am, a3] }); E.push({ t: 'F', k: 'TP_PANO', dk: dkP, p: [a1, am, a2] });
