@@ -2,6 +2,11 @@
    semaCiz(proje, sonuc, yerlesim) -> ilkel listesi; svg / dxf / zip yazıcıları. */
 (function (root) {
   // metin genişliği (mm): karakter sınıfına göre em genişliği; em ≈ 1,4·h (SVG font-size 1,38·h, DXF/PDF aynı oran)
+  // gece 2027-01-01: yerine sığmayan abone adı iki satıra bölünür, yine sığmazsa küçülür. Dönüş: [{ s, h, y }], y: son satıra göre yükseklik
+  function adSatir(ad, h, W) {
+    var g = function (q) { return yaziGen(q, h) * 0.97; }, t = String(ad == null ? '' : ad), K = t.split(' '), L = [t], en = Infinity; if (g(t) > W) for (var i = 1; i < K.length; i++) { var a = K.slice(0, i).join(' '), b = K.slice(i).join(' '), m = Math.max(g(a), g(b)); if (m < en) { en = m; L = [a, b]; } }
+    var f = Math.min(1, Math.max(0.55, W / Math.max.apply(null, L.map(g).concat([0.1])))); return L.map(function (q, j) { return { s: q, h: h * f, y: (L.length - 1 - j) * h * 1.35 }; });
+  }
   // v169: sayaç etiketi In(Imaks) — Milli Akıllı Sayaç Teknik Şartnamesi md. 54 (tek faz 5(80) A, üç faz direkt/kombi 5(100) A; X5: 3x5 A)
   function sayacEtiket(o, tri) {
     if (o.sayacTipi === 'X5') return '3x5A';
@@ -244,7 +249,7 @@
       var sig = o.sigorta || 0, ust = sc_ && sc_.pano ? sc_.pano : Math.min(sig || Infinity, Math.max(alti(sig), hs ? ustu(STD, hs + 1) : 0)), rc = ustu(tri ? RCD3 : RCD1, ust);
       // sayaç öncesi sigorta ve sayaç
       L('SEMA_HAT', c, yb, c, 10.13); sigortaDik(c, 10.13, tri); L('SEMA_HAT', c, 15.06, c, 18.82);
-      T('SEMA_ETIKET', c - 2.2 - ((tri ? '3x' : '1x') + sig + 'A').length * 1.53 * 0.8, 11.91, 1.53, (tri ? '3x' : '1x') + sig + 'A');
+      var sgY = (tri ? '3x' : '1x') + sig + 'A', sgH = 1.53 * Math.min(1, 5 / sgY.length); T('SEMA_ETIKET', c - 2.2 - sgY.length * sgH * 0.8, 11.91, sgH, sgY);   // 3x100A yandaki kolonun koruma iletkenine binmez
       if (o.kA) { var kat_ = String(o.kA).replace(/\s*kA/i, ' kA'); T('SEMA_ETIKET', c - 2.2 - kat_.length * 1.3 * 0.8, 9.7, 1.3, kat_); }
       L('SEMA_PE', c + 2.82, yb, c + 2.82, 18.82, 1);
       B('SEMA_SEMBOL', c - 1.24, 18.82, 5.86, 8.78); L('SEMA_SEMBOL', c - 1.24, 20.29, c + 4.62, 20.29); L('SEMA_SEMBOL', c - 1.24, 21.21, c + 4.62, 21.21);
@@ -267,7 +272,7 @@
       }
       var bNo = 0, barCikis = function (ya, h3, tri3, sigY) {   // k. çıkış: bara, sigorta, dikey hat ve koruma iletkeni; yatay dönüş ya
         var q = bCik[bNo++]; L('SEMA_HAT', q.f, bBar, q.f, bBar + 1.6); sigortaDik(q.f, bBar + 1.6, tri3); L('SEMA_HAT', q.f, bBar + 6.53, q.f, ya); L('SEMA_PE', q.p, yPb, q.p, ya - 2.1, 1);
-        E.push({ t: 'T', k: 'SEMA_ETIKET', x: q.f + 3.5, y: bBar + 1.7, h: 1.15, s: sigY, rot: 90 }); return q;
+        E.push({ t: 'T', k: 'SEMA_ETIKET', x: sol ? q.f + 3.5 : q.f - 2.2, y: bBar + 1.7, h: 1.15, s: sigY, rot: 90 }); return q;
       };
       var A = sol ? AL : AR, s = sol ? 1 : -1;                     // s: panodan hatta doğru yön
       var X = function (d) { return A + s * d; };
@@ -277,14 +282,14 @@
       L('SEMA_HAT', X(6.58), y, X(12.07), y);
       kak(sol ? X(3.1) : X(6.02), y); L('SEMA_HAT', A, y, X(2.54), y);
       T('SEMA_ETIKET', (sol ? X(3.1) : X(6.02)) - 0.27, y + 6.58, 1.4, (tri ? '4x' : '2x') + rc + ' A'); T('SEMA_ETIKET', (sol ? X(3.1) : X(6.02)) - 0.26, y + 4.14, 1.4, String(o.kar || '30mA').replace('mA', ' mA'));
-      T('SEMA_ETIKET', (sol ? X(12.07) : X(17.13)) + 0.76, y - 4.9, 1.45, String(o.kabloYazi).replace(/^(\S+)/, '$1mm²'));
+      var kbY = String(o.kabloYazi).replace(/^(\S+)/, '$1mm²'), kbG = yaziGen(kbY, 1.45) * 0.95; T('SEMA_ETIKET', (sol ? X(12.07) : X(17.13)) + 0.76, y - 4.9, sol || kbG < 16.1 ? 1.45 : 1.45 * 16 / kbG, kbY);   // sağda daire panosuna binmez
       if (o.L > 0 && (R.ayar || {}).kolonBoy !== 'Gizle') T('SEMA_ETIKET', (sol ? X(12.07) : X(17.13)) + 0.76, y - 6.9, 1.45, String(Math.round(o.L * 10) / 10).replace('.', ',') + ' m');   // kolon hattı boyu (hesaptaki L)
       // daire panosu
       var px = sol ? A - 3.37 : A; panoXY[i] = { cx: px + 1.685, y: y, alt: y - 5.52, ust: y + 5.5, sol: sol };
       B('SEMA_SEMBOL', px, y - 5.52, 3.37, 11.02); F('SEMA_SEMBOL', [[px + (sol ? 1.68 : 0), y - 5.52], [px + (sol ? 3.37 : 1.69), y - 5.52], [px + (sol ? 3.37 : 1.69), y + 5.5], [px + (sol ? 1.68 : 0), y + 5.5]]);
       var tx = sol ? A - 21.37 : A + 5.4;
       // yazı hiyerarşisi: abone adı kalın ve büyük, durum ve güçler ince ve eşit boyda
-      if (o.ad != null && String(o.ad).trim() !== '') E.push({ t: 'T', k: 'SEMA_BASLIK', x: tx, y: y + 2.75, h: 1.65, s: String(o.ad), rot: 0, b: true });
+      if (o.ad != null && String(o.ad).trim() !== '') adSatir(o.ad, 1.65, sol ? 17.2 : 99).forEach(function (q) { E.push({ t: 'T', k: 'SEMA_BASLIK', x: tx, y: y + 2.75 + q.y, h: q.h, s: q.s, rot: 0, b: true }); });
       T('SEMA_YAZI', tx, y + 0.75, 1.2, o.durum === 'Güç artışı' ? 'GÜÇ ARTIŞI' : (o.durum.toLocaleUpperCase('tr') + ' ABONE'));
       T('SEMA_YAZI', tx, y - 1.3, 1.2, 'K.G.: ' + tam(Rd ? Rd.kurulu : o.kurulu) + ' W'); T('SEMA_YAZI', tx, y - 3.2, 1.2, 'T.G.: ' + tam(Rd ? Rd.talep : o.talep) + ' W');
       if (o.baraliTek) T('SEMA_YAZI', tx, y - 7.0, 1.2, 'Baralı pano (sayaç çıkışı)');   // yalnız şarj abonesi: panonun kendisi baralı pano
@@ -913,9 +918,10 @@
       satir.forEach(function (t, k) {
         if (t == null || t === '') return;
         var txt = String(t), hz = kalin && o.basOrtala ? 'c' : (kol[i].hz || (i === 0 ? 'c' : (typeof t === 'number' ? 'r' : 'l')));
-        var tw = yaziGen(txt, h2), cx = hz === 'c' ? x0 + (x9 - x0 - tw) / 2 : (hz === 'r' ? x9 - tw - 0.8 : x0 + 0.8);
+        var hU = h2, tw = yaziGen(txt, h2), yer = x9 - x0 - (hz === 'c' ? 0.6 : 1.2); if (tw * 0.92 > yer) { hU = h2 * Math.max(0.55, yer / (tw * 0.92)); tw = yaziGen(txt, hU); }   // gece 2027-01-01: hücreye sığmayan yazı komşu sütuna taşmaz, küçülür
+        var cx = hz === 'c' ? x0 + (x9 - x0 - tw) / 2 : (hz === 'r' ? x9 - tw - 0.8 : x0 + 0.8);
         var yOrta = yUst - yuk / 2 + (satir.length - 1) * ara / 2 - k * ara;
-        E.push({ t: 'T', k: kalin ? 'SEMA_TBASLIK' : 'SEMA_YAZI', x: cx, y: yOrta - h2 / 2, h: h2, s: txt, rot: 0, al: hz === 'c' ? 'c' : '', cx: (x0 + x9) / 2 });
+        E.push({ t: 'T', k: kalin ? 'SEMA_TBASLIK' : 'SEMA_YAZI', x: cx, y: yOrta - hU / 2, h: hU, s: txt, rot: 0, al: hz === 'c' ? 'c' : '', cx: (x0 + x9) / 2 });
       });
     };
     var cizSatir = function (hucre, kalin, yuk, basIdx) {
@@ -2886,7 +2892,7 @@
     L('SEMA_CERCEVE', 0, yTop, xEnd, yTop); L('SEMA_CERCEVE', 0, yAlt, xEnd, yAlt); L('SEMA_CERCEVE', 0, yTop, 0, yAlt); L('SEMA_CERCEVE', xEnd, yTop, xEnd, yAlt); L('SEMA_CERCEVE', 7, yTop, 7, yAlt);
     bant.forEach(function (b, k) {
       if (k) L('SEMA_CERCEVE', 0, b.y1, xEnd, b.y1);
-      var h = 1.7, w = yaziGen(b.ad, h); TR('SEMA_YAZI', 5.0, (b.y1 + b.y2) / 2 - w / 2, h, b.ad);
+      var h = 1.7, w = yaziGen(b.ad, h), yr9 = b.y1 - b.y2 - 1.2; if (w * 0.93 > yr9) { h *= Math.max(0.5, yr9 / (w * 0.93)); w = yaziGen(b.ad, h); } TR('SEMA_YAZI', 5.0, (b.y1 + b.y2) / 2 - w / 2, h, b.ad);
       if (b.alt) T('SEMA_YAZI', 9, b.y1 - 3, 1.2, String(b.alt).toLocaleUpperCase('tr'));
     });
     var mx = xEnd / 2;
@@ -2894,7 +2900,8 @@
     TC('SEMA_YAZI', mx, yTop + 5, 2.0, P.ad || '');
     }
     SEK.forEach(function (s) { T('SEMA_BASLIK', s.xs, yTop - 3.6, 1.5, s.ad, { b: true }); });
-    if (!dis) dl.forEach(function (q) { (q.alts || []).forEach(function (a) { var ya = satirY[a.id]; T('SEMA_BASLIK', 9.5, ya + 0.4, 1.6, a.ad, { b: true }); T('SEMA_YAZI', 9.5, ya - 2.2, 1.05, q.ad + ' ' + zayifKatAd(a.kat).toLocaleLowerCase('tr')); }); var yy = satirY[q.i]; T('SEMA_BASLIK', 9.5, yy + 0.4, 1.6, q.ad, { b: true }); T('SEMA_YAZI', 9.5, yy - 2.2, 1.05, (q.cins === 'KONUT' ? 'daire' : String(q.cins).toLocaleLowerCase('tr')) + (q.mevcut ? ' (mevcut)' : '')); });
+    var adW = sis.diafon ? (dis ? 13 : 29) : (dis ? 18.5 : 23), adYaz = function (x, yy, h, ad, W) { adSatir(ad, h, W).forEach(function (q) { T('SEMA_BASLIK', x, yy + q.y, q.h, q.s, { b: true }); }); };   // uzun daire adı ilk sembolün üstüne binmez
+    if (!dis) dl.forEach(function (q) { (q.alts || []).forEach(function (a) { var ya = satirY[a.id]; adYaz(9.5, ya + 0.4, 1.6, a.ad, adW); T('SEMA_YAZI', 9.5, ya - 2.2, 1.05, q.ad + ' ' + zayifKatAd(a.kat).toLocaleLowerCase('tr')); }); var yy = satirY[q.i]; adYaz(9.5, yy + 0.4, 1.6, q.ad, adW); T('SEMA_YAZI', 9.5, yy - 2.2, 1.05, (q.cins === 'KONUT' ? 'daire' : String(q.cins).toLocaleLowerCase('tr')) + (q.mevcut ? ' (mevcut)' : '')); });
     // fiber optik sonlandırma (daire zayıf akım panosunda optik priz / ONT): modemin üstünde "F/O" kutusu
     var foPrizS = function (x, yy) {   // fiber optik priz: içinde "FO" yazan priz kutusu
       B('SEMA_SEMBOL', x - 1.4, yy - 1.0, 2.8, 2.0); TC('SEMA_YAZI', x, yy - 0.45, 0.85, 'FO'); L('SEMA_SEMBOL', x + 1.4, yy, x + 2.2, yy);
@@ -2954,8 +2961,8 @@
       kes.forEach(function (v) { L('SEMA_HAT', xx, cur, xx, v - 0.8, true); cur = v + 0.8; }); L('SEMA_HAT', xx, cur, xx, hi, true);
     };
     if (dis) dl.forEach(function (q) {   // birleşik şemada satır adları (kuvvetli taraftaki daireyle eşleşsin)
-      T('SEMA_BASLIK', dis.x0, satirY[q.i] + 0.4, 1.4, q.ad, { b: true });
-      (q.alts || []).forEach(function (a) { T('SEMA_BASLIK', dis.x0, satirY[a.id] + 0.4, 1.4, a.ad, { b: true }); });
+      adYaz(dis.x0, satirY[q.i] + 0.4, 1.4, q.ad, adW);
+      (q.alts || []).forEach(function (a) { adYaz(dis.x0, satirY[a.id] + 0.4, 1.4, a.ad, adW); });
     });
     dl.forEach(function (q) {
       (q.alts || []).forEach(function (a) {
@@ -2993,8 +3000,8 @@
     var sD = sd.data, sT = sd.tv, sF = sd.diafon;
     if (ilk.fo != null) {
       L('SEMA_HAT', sD.xr, ilk.fo, sD.xr, yEq, true);
-      T('SEMA_ETIKET', sD.xr + 1.2, yEqUst + 4.4, 1.1, kolonBoru + ' - ' + tt.cat6 + 'x' + dk + ' + ' + n + 'x' + (dl[0] ? dl[0].fo : 3) + ' FO' + (sis.ek1b ? ' + ' + n + 'xRG6' : ''));
-      T('SEMA_YAZI', sD.xr + 1.2, yEqUst + 2.2, 1.0, bn.odaZorunlu ? 'dikey şaft ≥ ' + String(bn.saftM2).replace('.', ',') + ' m²' : 'şaft ya da 2xØ100 boru');
+      T('SEMA_ETIKET', sD.xr + 1.2, yEqUst - 3, 1.1, kolonBoru + ' - ' + tt.cat6 + 'x' + dk + ' + ' + n + 'x' + (dl[0] ? dl[0].fo : 3) + ' FO' + (sis.ek1b ? ' + ' + n + 'xRG6' : ''));
+      T('SEMA_YAZI', sD.xr + 1.2, yEqUst - 5.2, 1.0, bn.odaZorunlu ? 'dikey şaft ≥ ' + String(bn.saftM2).replace('.', ',') + ' m²' : 'şaft ya da 2xØ100 boru');
     }
     if (ilk.rg != null) { L('SEMA_HAT', sT.xr, son.rg, sT.xr, yTop - 15.5); TR('SEMA_ETIKET', sT.xr - 0.8, son.rg + 2, 1.1, tt.rg6 + 'xRG6 U6'); }
     var kutu = function (cx, yy, w, h, s1, s2, s3) {
@@ -3113,7 +3120,7 @@
   }
   function birlesikCiz(P, R) {
     var K = semaCiz(P, R), m = K.meta || {}, E = K.filter(function (e) { return !e.esz; });
-    if (!m.bantlar || !m.bantlar.length || m.kx2 == null) { E.push({ t: 'T', k: 'SEMA_KORUMA', x: 0, y: -10, h: 2, s: 'Birleşik şema için abonelerin katlarını girin (Aboneler sayfası).', rot: 0 }); return E; }
+    if (!m.bantlar || !m.bantlar.length || m.kx2 == null) { E.push({ t: 'T', k: 'SEMA_KORUMA', x: 0, y: (E.length ? sinir(E).y1 : 0) - 8, h: 2, s: 'Birleşik şema için abonelerin katlarını girin (Aboneler sayfası).', rot: 0 }); return E; }
     var satirY = {}; Object.keys(m.yOf).forEach(function (i) { satirY[i] = m.yOf[i]; }); Object.keys(m.altYOf).forEach(function (i) { satirY[i] = m.altYOf[i]; });
     // kolon şemasında solda ve sağda aynı yükseklikte duran daireler zayıf akım tarafında üst üste gelmesin: aynı satırı paylaşanlar ayrılır
     var esY = {};
