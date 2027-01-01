@@ -1,0 +1,8 @@
+// gece 2027-01-01 ekran: linyesindeki son sembol silinince hattı ortada kalmaz, tek Ctrl+Z ikisini de getirir; kanadı çizilmiş kapı "tahmin edildi" diye yazılmaz
+require('./gece/ekran.js').kos({ baglam: { viewport: { width: 1534, height: 2000 } }, plan: 'altin/dxf/villa_adli.dxf' }, async X => {
+  const p = X.p, T = X.T, R = (await p.innerText('body')).match(/Kapı kanadı çizimde yok[^\n]*/); T('kanadı çizili banyo ve yatak odası tahmin sayılmaz', R && !/BANYO|YATAK/.test(R[0]) && /SALON/.test(R[0]), R && R[0]);
+  await p.click('[data-act=hatDuzen]'); await p.waitForFunction(() => !document.querySelector('dialog[open]'), null, { timeout: 90000 }); await X.bek(1500); await p.click('[data-act=linMod][data-m=elle]').catch(() => { }); await X.bek(400);
+  let pl = await X.pl(); const hat = (q, l) => q.cad.hatlar.filter(h => h.linye && h.linye.no === l).length, oz = q => JSON.stringify([q.semboller.map(s => [s.t, s.x, s.y, s.l]), q.cad.hatlar.map(h => h.pts)]), o0 = oz(pl);
+  for (const t of ['firin', 'etanj']) { const q = pl.semboller.find(z => z.t === t); T(t + ' hattı var', hat(pl, q.l) > 0); await X.tus('Escape', 60); await X.tik(q.x, q.y); await X.tus('Delete', 600); let y = await X.pl(); T(t + ' silindi, hattı da kalktı', y.semboller.length === pl.semboller.length - 1 && hat(y, q.l) === 0, hat(y, q.l)); await X.tus('Control+z', 600); T(t + ' tek Ctrl+Z ile geldi', oz(await X.pl()) === o0); }
+  const k = pl.semboller.filter(z => z.t === 'priz'), q = k.find(z => k.filter(w => w.l === z.l).length > 2); await X.tus('Escape', 60); await X.tik(q.x, q.y); await X.tus('Delete', 600); pl = await X.pl(); T('başka prizi olan linyenin hattı durur', hat(pl, q.l) > 0);
+});

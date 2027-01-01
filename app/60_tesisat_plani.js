@@ -647,7 +647,9 @@
   }
   function tpTemizDegisti() { hesapla(); kaydetPlanla(); render(); }
   // v137: otomatik anahtar taşınınca bağlı buat da onunla gelir; ikisi de elle işaretlenir (yeniden yerleştirmede korunur)
-  function tpSembolSil(pl, i) { var q = pl.semboller[i]; pl.semboller.splice(i, 1); if (q && q.buat && pl.buatlar) pl.buatlar = pl.buatlar.filter(function (b) { return b.id !== q.buat; }); }
+  function tpSembolSil(pl, i) { var q = pl.semboller[i]; pl.semboller.splice(i, 1); if (q && q.buat && pl.buatlar) pl.buatlar = pl.buatlar.filter(function (b) { return b.id !== q.buat; });
+    // gece 2027-01-01: linyesinde başka sembol kalmadıysa hattı ortada bırakılmaz (fırın silinince hattı mutfakta boşa uzanıyordu)
+    if (q && typeof q.l === 'number' && pl.cad && pl.stil === 'proje' && linM().linyelenir(q) && !pl.semboller.some(function (z) { return z.l === q.l && linM().linyelenir(z); })) { var id = (pl.cad.hatlar || []).filter(function (h) { return h.linye && h.linye.kitap && h.linye.no === q.l; }).map(function (h) { return h.id; }); if (id.length) linM().hatSil(pl, id); } }
   function tpBuatIzle(pl, q) { (pl.buatlar || []).forEach(function (b) { if (b.id === q.buat) { b.x = q.x; b.y = q.y; if (q.r != null) b.r = q.r; b.elle = true; } }); q.elle = true; }
   function tpYakin(pl, w, px) {
     var bi = -1, bd = Infinity;

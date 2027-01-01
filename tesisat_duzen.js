@@ -97,7 +97,8 @@
     });
     // tahmin: kanadı olmayan kapılar
     out.forEach(function (d) { if (d.menteseUc) return; var s1 = koseUzak(Mi, d, 1), s2 = koseUzak(Mi, d, 2); d.menteseUc = s1 <= s2 ? 1 : 2; d.kaynak = 'tahmin'; d.koseU = [r3(s1), r3(s2)]; });
-    if (Mi._gecKanat) out.forEach(function (d) { var y = gecisYay(Mi, d); if (!y) return; d.kaynak = 'kanat'; d.tip = 'kapi'; d.menteseUc = Math.hypot(y.c[0] - d.E1[0], y.c[1] - d.E1[1]) <= Math.hypot(y.c[0] - d.E2[0], y.c[1] - d.E2[1]) ? 1 : 2; });
+    // kanadı çizilmiş geçişin menteşesi tahmin edilmez, çizimden okunur (kaynak 'gecis': güzergâh kuralları değişmez); gecKanat sürerken tam kapı sayılır
+    out.forEach(function (d) { var y = gecisYay(Mi, d); if (!y) return; d.kaynak = Mi._gecKanat ? 'kanat' : 'gecis'; if (Mi._gecKanat) d.tip = 'kapi'; d.menteseUc = Math.hypot(y.c[0] - d.E1[0], y.c[1] - d.E1[1]) <= Math.hypot(y.c[0] - d.E2[0], y.c[1] - d.E2[1]) ? 1 : 2; });
     gizliYaz(Mi, '_dzKapi', { an: an, v: out, gk: Mi._gecKanat });
     return out;
   }

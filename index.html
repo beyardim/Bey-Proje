@@ -18769,7 +18769,8 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     });
     // tahmin: kanadı olmayan kapılar
     out.forEach(function (d) { if (d.menteseUc) return; var s1 = koseUzak(Mi, d, 1), s2 = koseUzak(Mi, d, 2); d.menteseUc = s1 <= s2 ? 1 : 2; d.kaynak = 'tahmin'; d.koseU = [r3(s1), r3(s2)]; });
-    if (Mi._gecKanat) out.forEach(function (d) { var y = gecisYay(Mi, d); if (!y) return; d.kaynak = 'kanat'; d.tip = 'kapi'; d.menteseUc = Math.hypot(y.c[0] - d.E1[0], y.c[1] - d.E1[1]) <= Math.hypot(y.c[0] - d.E2[0], y.c[1] - d.E2[1]) ? 1 : 2; });
+    // kanadı çizilmiş geçişin menteşesi tahmin edilmez, çizimden okunur (kaynak 'gecis': güzergâh kuralları değişmez); gecKanat sürerken tam kapı sayılır
+    out.forEach(function (d) { var y = gecisYay(Mi, d); if (!y) return; d.kaynak = Mi._gecKanat ? 'kanat' : 'gecis'; if (Mi._gecKanat) d.tip = 'kapi'; d.menteseUc = Math.hypot(y.c[0] - d.E1[0], y.c[1] - d.E1[1]) <= Math.hypot(y.c[0] - d.E2[0], y.c[1] - d.E2[1]) ? 1 : 2; });
     gizliYaz(Mi, '_dzKapi', { an: an, v: out, gk: Mi._gecKanat });
     return out;
   }
@@ -24990,7 +24991,9 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   }
   function tpTemizDegisti() { hesapla(); kaydetPlanla(); render(); }
   // v137: otomatik anahtar taşınınca bağlı buat da onunla gelir; ikisi de elle işaretlenir (yeniden yerleştirmede korunur)
-  function tpSembolSil(pl, i) { var q = pl.semboller[i]; pl.semboller.splice(i, 1); if (q && q.buat && pl.buatlar) pl.buatlar = pl.buatlar.filter(function (b) { return b.id !== q.buat; }); }
+  function tpSembolSil(pl, i) { var q = pl.semboller[i]; pl.semboller.splice(i, 1); if (q && q.buat && pl.buatlar) pl.buatlar = pl.buatlar.filter(function (b) { return b.id !== q.buat; });
+    // gece 2027-01-01: linyesinde başka sembol kalmadıysa hattı ortada bırakılmaz (fırın silinince hattı mutfakta boşa uzanıyordu)
+    if (q && typeof q.l === 'number' && pl.cad && pl.stil === 'proje' && linM().linyelenir(q) && !pl.semboller.some(function (z) { return z.l === q.l && linM().linyelenir(z); })) { var id = (pl.cad.hatlar || []).filter(function (h) { return h.linye && h.linye.kitap && h.linye.no === q.l; }).map(function (h) { return h.id; }); if (id.length) linM().hatSil(pl, id); } }
   function tpBuatIzle(pl, q) { (pl.buatlar || []).forEach(function (b) { if (b.id === q.buat) { b.x = q.x; b.y = q.y; if (q.r != null) b.r = q.r; b.elle = true; } }); q.elle = true; }
   function tpYakin(pl, w, px) {
     var bi = -1, bd = Infinity;
