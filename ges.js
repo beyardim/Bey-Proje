@@ -91,8 +91,8 @@
     var st = G.st, inv = G.inv, pn = G.pn, ms = Math.min(st.s, 6);
     var satir = 13, ust = 0, yS = function (i) { return ust - 8 - i * satir; };
     var x0 = 4, xDc = 52, xInv = 112, xAc = 140, xSy = 196, xSon = 222;
-    Tc('SEMA_BASLIK', 115, 10, 3.2, 'ÇATI GES TEK HAT ŞEMASI', true);
-    Tc('SEMA_YAZI', 115, 5.5, 1.6, G.pdc.toFixed(2).replace('.', ',') + ' kWp DC / ' + G.pac.toFixed(2).replace('.', ',') + ' kWe AC · ' + G.N + ' adet ' + pn.wp + ' Wp panel · ' + (inv.tri ? 'trifaze' : 'monofaze') + ' bağlantı');
+    Tc('SEMA_BASLIK', 115, 13.4, 3.2, 'ÇATI GES TEK HAT ŞEMASI', true);
+    Tc('SEMA_YAZI', 115, 8.9, 1.6, G.pdc.toFixed(2).replace('.', ',') + ' kWp DC / ' + G.pac.toFixed(2).replace('.', ',') + ' kWe AC · ' + G.N + ' adet ' + pn.wp + ' Wp panel · ' + (inv.tri ? 'trifaze' : 'monofaze') + ' bağlantı');
     // PV stringleri
     var yOrt = [];
     for (var i = 0; i < ms; i++) {

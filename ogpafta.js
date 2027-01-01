@@ -312,7 +312,7 @@
       sar(q ? q.ad : 'Yedek', 1.8, adim - 1.5).slice(0, 2).forEach(function (s, j) { z.T(x, ya - 72.6 - 3 * j, 1.8, s, { al: 'c', b: q ? 1 : 0 }); });
     }
     if (sok) { var sx = xe - 63; sek(Cz(E, sx, ya, K), 'a_sok', 0, 0); z.L(HT, px(1693), py(1380), sx + 15.6 * K, py(1380)).T(sx + 26, ya - 73, 1.7, 'sokak aydınlatma çıkışları', { al: 'c' }).T(sx - 5.4, ya - 9.4, 1.5, '250 A', { al: 'r' }).T(sx - 5.4, ya - 12, 1.5, 'DSYA', { al: 'r' }).T(sx + 16, ya - 35.4, 1.5, '100/5 A', { al: 'r' }).T(sx + 4.1, py(1066), 1.5, 'sokak', { al: 'c' }).T(sx + 4.1, py(1100), 1.5, 'sayacı', { al: 'c' }); }
-    else { x = xe - 5; z.L(TP, x, ya, x, ya - 22); topr(z, x, ya - 22); z.T(x - 1, ya - 4, 1.7, 'N/PEN', { al: 'r' }).T(x + 2, ya - 27.4, 1.7, 'işletme top.', { al: 'r' }).T(x + 2, ya - 30.2, 1.6, '1x' + islK(R) + ' NYY', { al: 'r' }); }
+    else { x = xe - 5; z.L(TP, x, ya, x, ya - 22); topr(z, x, ya - 22); z.T(x - 1, ya - 4, 1.7, 'N/PEN', { al: 'r' }).T(x + 4.5, ya - 27.4, 1.7, 'işletme top.', { al: 'r' }).T(x + 4.5, ya - 30.2, 1.6, '1x' + islK(R) + ' NYY', { al: 'r' }); }
     alt = ya - 58;
     // tablo
     var S = C.c.map(function (c, j) { return c ? ['Ç' + (j + 1), c.ad, c.kW ? f(c.kW, 1) : '-', c.kW ? f(c.I, 1) : '-', C.poz[j] + ' / ' + (c.bus || '-'), c.kablo || '-', c.iz ? f(c.iz) : '-', c.L ? f(c.L) : '-', c.du != null ? f(c.du, 2) : '-'] : null; }).filter(Boolean);
@@ -404,7 +404,7 @@
     // topraklama inişleri
     z.P(TP, [[ge(200) / 2, 400], [ge(200) / 2 + 60, -500], [4000 + 450, -500]]).R(TP, 4410, -2500, 80, 2000); z.K(4410, -1500, 3000, -2350, ['Koruma top. kazığı', 'L 65x65x7, ' + fy(g.cubukL) + ' m'], false);
     // ölçüler
-    z.O(-6000, 0, -6000, hu, f(hu / 1000, 1) + ' m').O(-6000, -gm, -6000, 0, f(gm / 1000, 1) + ' m').O(5450, 0, 5450, ph, f(ph / 1000, 1) + ' m').O(ge(0) / 2, -650, 4450, -650, '4 m');
+    z.O(-6000, 0, -6000, hu, f(hu / 1000, 1) + ' m').O(-6000, -gm, -6000, 0, f(gm / 1000, 1) + ' m').O(5450, 0, 5450, ph, f(ph / 1000, 1) + ' m').O(ge(0) / 2, -1000, 4450, -1000, '4 m');
     // ön görünüş
     var x2 = ICX + 210, z2 = Cz(E, x2, zy, s); ge = govde(z2, hu, gm, wa, wt, dem); q.T(x2, zy - 38, 2.4, 'ÖN GÖRÜNÜŞ', { al: 'c', b: 1 }); z2.L(HT, -3200, 0, 3600, 0, { lw: 0.4 }).R(CR, -800, -gm - 100, 1600, gm + 250).R(HT, -1500, hu - 180, 3000, 120);[-1350, 0, 1350].forEach(function (x) { izol(z2, x, hu - 60 + (x ? 0 : 60), 330); });
     [-1100, 0, 1100].forEach(function (x) { z2.R(KO, x - 55, hu - 1700, 110, 520).L(SY, x, hu - 1180, x, hu - 620).L(HT, x, hu - 620, x * 1.227, hu + 200); }); z2.R(HT, -1300, hu - 1850, 2600, 90);

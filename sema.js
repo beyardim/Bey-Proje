@@ -1475,7 +1475,10 @@
     if (!V || !V.santiye) return E;
     M = M || {};
     var inB = function (x, y) { return x >= 425.5 && x <= 600 && y >= 145 && y <= 292; };   // şablondaki sabit topraklama bloğu (yerine hesaplanan blok çizilir)
+    // gece 2027-01-01: şablonda çizginin üstüne binen yazılar: [x, y, dik mi] (x: sol uç; dik yazıda taban çizgisi, y: orta)
+    var SYER = { 'İkaz Bandı': [503.1, 56.9], 'NYY Kablo': [502.8, 27], '28 CM': [363.1, 225.6, 1], '110 CM': [424, 230.4, 1], '25 CM': [418.8, 185] };
     dxfCizim(V.santiye, 1, 0.86).forEach(function (e) {
+      var yr = e.t === 'T' && SYER[e.s]; if (yr) { delete e.al; delete e.cx; e.x = yr[0]; e.y = yr[2] ? yr[1] - yaziGen(e.s, e.h) / 2 : yr[1]; if (yr[2]) e.rot = 90; }
       if (e.t === 'T' ? inB(e.x, e.y) : e.t === 'L' ? inB(e.x1, e.y1) && inB(e.x2, e.y2) : e.t === 'F' ? e.p.every(function (q) { return inB(q[0], q[1]); }) : e.t === 'C' && inB(e.x, e.y)) return;
       if (e.t === 'T' && e.s === 'W') e.s = 'Ω'; if (e.t === 'T' && e.x > 430 && e.x < 700 && e.y < 92) { var w0 = yaziGen(e.s, e.h); e.h *= 0.84; if (e.al === 'c') e.x = e.cx - yaziGen(e.s, e.h) / 2; else if (e.x + w0 > 696) e.x = Math.min(e.x, 696 - yaziGen(e.s, e.h)); } E.push(e); });
     var v2 = function (n, d) { return n == null || !isFinite(n) ? '-' : Number(n).toFixed(d).replace('.', ','); };
@@ -1603,16 +1606,16 @@
       if (etiket) Y(x, y + 2.2, 2.1, etiket, { c: 1 }); if (alt2) Y(x, y + 5, 2.1, alt2, { c: 1 });
     };
     var topr = function (x, y1, y2) { L(x, y1, x, y2, 'AG_PARSEL'); [[2.2, 0], [1.4, 0.9], [0.6, 1.8]].forEach(function (q) { L(x - q[0], y2 - q[1], x + q[0], y2 - q[1], 'AG_PARSEL'); }); };
-    E.push({ t: 'C', k: 'SEMA_KORUMA', x: 695, y: yb, r: 0.9 }); L(695, yb, busX, yb, 'AG_KABLO');
+    E.push({ t: 'C', k: 'SEMA_KORUMA', x: 695, y: yb, r: 0.9 }); L(695, yb, 726, yb, 'AG_KABLO'); L(732, yb, busX, yb, 'AG_KABLO');
     Y(692, yb + 8.5, 2.2, kes); topr(696.5, yb, yb - 11); Y(698, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY');
     sig(712, yb, T.girisYazi + 'A', 'AOS'); if (T.kA) Y(712, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
-    B(721, yb - 5, 737, yb + 9, 'AG_PARSEL'); B(726, yb - 3, 732, yb + 4, 'SEMA_KORUMA'); Y(729, yb - 0.5, 2, 'kWh', { c: 1 }); Y(729, yb + 5.6, 1.9, T.sayacYazi, { c: 1, w: 15 });
+    B(721, yb - 5, 737, yb + 9, 'AG_PARSEL'); B(726, yb - 3, 732, yb + 4, 'SEMA_KORUMA'); Y(729, yb - 0.5, 1.8, 'kWh', { c: 1 }); Y(729, yb + 5.6, 1.9, T.sayacYazi, { c: 1, w: 15 });
     sig(747, yb, T.cikisYazi + 'A', 'AOS'); if (T.kA) Y(747, yb - 4.2, 1.9, String(T.kA).replace(/\s*kA/i, ' kA'), { c: 1 });
     // kaçak akım koruma rölesi: açık kontak
     E.push({ t: 'C', k: 'SEMA_KORUMA', x: 762, y: yb, r: 0.6 }); E.push({ t: 'C', k: 'SEMA_KORUMA', x: 768, y: yb, r: 0.6 }); L(762.5, yb + 0.4, 768.5, yb + 3, 'SEMA_KORUMA');
     Y(765, yb + 11.5, 2.1, 'KAKR', { c: 1 }); Y(765, yb + 8.4, 2.1, T.kakrYazi, { c: 1 }); Y(765, yb + 5.3, 2.1, T.kakrMa + ' mA', { c: 1 });
     topr(772, yb, yb - 11); Y(758, yb - 9.5, 2, T.peYazi || '1x6 mm² NYY', { r: 1 });
-    Y(776, yb - 4.5, 2.6, 'RST', { r: 1 });
+    Y(770.8, yb - 4.5, 2.4, 'RST', { r: 1 });
     // bara (ST)
     E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 1.6, yUst + 2], [busX + 0.4, yAlt - 3]] }); E.push({ t: 'F', k: 'SEMA_KORUMA', p: [[busX - 1.4, yUst + 2], [busX + 0.4, yAlt - 3], [busX - 0.6, yAlt - 3]] });
     Y(busX, yUst + 3.4, 3, 'ST', { c: 1 }); Y(busX, yAlt - 7.5, 2.1, 'KG: ' + Math.round(T.kurulu || 0) + ' W', { c: 1 });
@@ -2833,7 +2836,7 @@
       dl.forEach(function (q) { q.alts = (q.alts || []).filter(function (a) { return dis.satirY[a.id] != null; }); });
       if (!dl.length) { T('SEMA_YAZI', dis.x0, dis.yUst - 10, 1.6, 'Zayıf akım: şemaya alınacak daire yok'); return E; }
     }
-    var SEK = [], x = dis ? dis.x0 : 26;
+    var SEK = [], x = dis ? dis.x0 + (sis.diafon ? 0 : 12) : 26;   // diafon yoksa ilk sütun priz yazılarıdır; birleşik şemada daire adına yer kalır
     if (sis.diafon) { SEK.push({ k: 'diafon', ad: (sis.goruntulu ? 'GÖRÜNTÜLÜ ' : '') + 'DİAFON', xs: x, xr: x + 38 }); x += 50; }
     SEK.push({ k: 'data', ad: 'TELEFON - DATA (F/O - CAT6)', xs: x, xr: x + 66 }); x += 78;
     SEK.push({ k: 'tv', ad: 'TV - UYDU (RG6)', xs: x, xr: x + 46 }); x += 100;
@@ -2896,7 +2899,7 @@
         L('SEMA_HAT', xm + 0.7, yy, s.xr, yy, true); C('SEMA_HAT', s.xr, yy, 0.3); nok('fo', yy);
         T('SEMA_ETIKET', xm + 2, yy + 0.6, 1.0, boru + ' - ' + q.cat6 + 'x' + dk);
         T('SEMA_ETIKET', xm + 2, yy - 1.8, 1.0, boru + ' - ' + q.fo + ' kıl F/O');
-        if (sis.ek1b) T('SEMA_ETIKET', xm + 2, yy - 4.2, 1.0, '+ 1xRG6 (sistem odasından)');
+        if (sis.ek1b) T('SEMA_ETIKET', xm + 4.2, yy - 4, 1.0, '+ 1xRG6 (sistem odasından)');
       }
       s = sd.tv;
       if (s) {   // "1 ADET ≥⊐" TV prizi + ayırıcı, RG6 çatıya
@@ -2959,7 +2962,7 @@
     var sD = sd.data, sT = sd.tv, sF = sd.diafon;
     if (ilk.fo != null) {
       L('SEMA_HAT', sD.xr, ilk.fo, sD.xr, yEq, true);
-      TR('SEMA_ETIKET', sD.xr - 0.8, yEqUst + 2, 1.1, kolonBoru + ' - ' + tt.cat6 + 'x' + dk + ' + ' + n + 'x' + (dl[0] ? dl[0].fo : 3) + ' FO' + (sis.ek1b ? ' + ' + n + 'xRG6' : ''));
+      T('SEMA_ETIKET', sD.xr + 1.2, yEqUst + 4.4, 1.1, kolonBoru + ' - ' + tt.cat6 + 'x' + dk + ' + ' + n + 'x' + (dl[0] ? dl[0].fo : 3) + ' FO' + (sis.ek1b ? ' + ' + n + 'xRG6' : ''));
       T('SEMA_YAZI', sD.xr + 1.2, yEqUst + 2.2, 1.0, bn.odaZorunlu ? 'dikey şaft ≥ ' + String(bn.saftM2).replace('.', ',') + ' m²' : 'şaft ya da 2xØ100 boru');
     }
     if (ilk.rg != null) { L('SEMA_HAT', sT.xr, son.rg, sT.xr, yTop - 15.5); TR('SEMA_ETIKET', sT.xr - 0.8, son.rg + 2, 1.1, tt.rg6 + 'xRG6 U6'); }
@@ -2969,7 +2972,10 @@
       sat.forEach(function (s, i) { TC(i ? 'SEMA_ETIKET' : 'SEMA_YAZI', cx, y0 - i * 2.2, i ? 1.0 : 1.25, s, !i); });
     };
     var zakKutu = function (cx, yy, w, h, s1, s2, s3) {   // örnekteki Z.A.K. kutusu: köşegenli dikdörtgen
-      B('SEMA_SEMBOL', cx - w / 2, yy - h, w, h); L('SEMA_SEMBOL', cx - w / 2, yy, cx + w / 2, yy - h);
+      B('SEMA_SEMBOL', cx - w / 2, yy - h, w, h);
+      var u0 = 1, u1 = 0; [s1, s2, s3].filter(Boolean).forEach(function (s, i) {   // gece 2027-01-01: köşegen yazıların üstünden geçmez, yazı hizasında kesilir
+        var hy = i ? 1.0 : 1.3, by = yy - 2.6 - i * 2.2, yg = yaziGen(s, hy) / 2 + 0.5, a = Math.max((yy - by - hy * 1.1 - 0.35) / h, 0.5 - yg / w), b = Math.min((yy - by + 0.45) / h, 0.5 + yg / w); if (b > a) { u0 = Math.min(u0, a); u1 = Math.max(u1, b); } });
+      (u1 > u0 ? [[0, u0], [u1, 1]] : [[0, 1]]).forEach(function (q) { if (q[1] - q[0] > 0.03) L('SEMA_SEMBOL', cx - w / 2 + w * q[0], yy - h * q[0], cx - w / 2 + w * q[1], yy - h * q[1]); });
       [s1, s2, s3].filter(Boolean).forEach(function (s, i) { TC(i ? 'SEMA_ETIKET' : 'SEMA_YAZI', cx, yy - 2.6 - i * 2.2, i ? 1.0 : 1.3, s, !i); });
     };
     // çatı: merkezi anten sistemi + örnekteki ofset anten
@@ -3008,7 +3014,7 @@
           L('SEMA_HAT', kx + 1.2, ky + 1.4, kx + 1.2, yEq - 21);
           B('SEMA_SEMBOL', kx, ky, 2.6, 1.4); F('SEMA_SEMBOL', [[kx + 2.6, ky + 0.2], [kx + 3.4, ky - 0.3], [kx + 3.4, ky + 1.7], [kx + 2.6, ky + 1.2]]);
         }
-        L('SEMA_HAT', xk - 7.8, yEq - 21, xk + Math.min(kn, 5) * 4.2 - 7.8, yEq - 21);
+        L('SEMA_HAT', xk - 7.8, yEq - 21, xk + Math.max(0, Math.min(kn, 5) - 1) * 4.2 - 7.8, yEq - 21);
         T('SEMA_ETIKET', xk - 9, yEq - 31, 1.0, dk + ', PoE · kamera yerleri planda');
       }
     }
@@ -3016,7 +3022,7 @@
     if (sF && ilk.df != null) {
       var xr = sF.xr;
       L('SEMA_HAT', xr, ilk.df, xr, yEq - 1);
-      TR('SEMA_ETIKET', xr - 0.8, yEqUst + 2, 1.1, kolonBoru + ' - ' + (Z.diafonKablo || 'CAT6E'));
+      T('SEMA_ETIKET', xr + 1.2, yEqUst + 2.2, 1.1, kolonBoru + ' - ' + (Z.diafonKablo || 'CAT6E'));
       var yi = yEq - 4.2;
       if (!zsym(E, 'interkom', xr, yi, 0.85)) B('SEMA_SEMBOL', xr - 6, yi - 2, 12, 4);
       TC('SEMA_YAZI', xr, yi - 4.2, 1.15, 'İNTERKOM SANTRALİ', true);
@@ -3025,9 +3031,9 @@
       L('SEMA_HAT', xa3 - 1.4, yb, xa3 - 3.5, yb, true);
       B('SEMA_SEMBOL', xa3 - 8.6, yb - 1.0, 5.1, 2.0); C('SEMA_SEMBOL', xa3 - 6.05, yb, 0.95); L('SEMA_KORUMA', xa3 - 8.2, yb - 1.6, xa3 - 3.9, yb + 1.6);
       TC('SEMA_ETIKET', xa3 - 6.05, yb + 2.3, 1.0, H.proje.diafonSig);
-      var oaY = H.proje.kaynakYazi; T('SEMA_YAZI', xa3 - 6.05 - yaziGen(oaY, 1.0) / 2, yb - 3.2, 1.0, oaY);
+      var oaY = H.proje.kaynakYazi; T('SEMA_YAZI', Math.min(xa3 - 6.05 - yaziGen(oaY, 1.0) / 2, xr - 10.5 - yaziGen(oaY, 1.0)), yb - 3.2, 1.0, oaY);
       if (E.meta) E.meta.besleme = { x: xa3 - 8.6, y: yb };
-      var xp2 = xr + 9, yp = yEq - 22;
+      var xp2 = xr + 11.5, yp = yEq - 22;
       L('SEMA_HAT', xr + 6.2, yi, xp2 - 1.2, yi); L('SEMA_HAT', xp2 - 1.2, yi, xp2 - 1.2, yp + 0.3);
       T('SEMA_ETIKET', xr + 6.6, yi + 0.6, 1.0, Z.diafonKablo || 'CAT6E');
       if (!zsym(E, 'kapi', xp2, yp, 1.3)) B('SEMA_SEMBOL', xp2 - 1.4, yp - 3.7, 4.2, 8.2);
