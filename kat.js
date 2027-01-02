@@ -1065,8 +1065,10 @@
   // açıklık değil, holün kendisidir. Kanadı, camı, kodu olan ve kullanıcının türünü seçtiği açıklıklar sayılmaz.
   function holGecisi(Mi, b, P) {
     if (b.guven || b.elle || b.tip !== 'bosluk' || b.w < 0.9) return false;
-    var ux = Math.cos(b.a), uy = Math.sin(b.a);
-    return [b.g1, b.g2].every(function (g, gi) { return P.some(function (p) { if (Math.abs(Math.cos(p.a - b.a)) > 0.1 || p.s2 - p.s1 < 0.6) return false;
+    var ux = Math.cos(b.a), uy = Math.sin(b.a), dS = null;
+    // gece 2027-01-02: bölmenin hemen yanında kapı varsa holün yan duvarı orada 60 cm'den kısadır; duvar yüzünün kendisine bakılır. Aralığın kendi sövesi (boyu duvar kalınlığı kadar) sayılmaz
+    var yuzVar = function (g) { dS = dS || duvarlar(Mi); var yt = Math.min(b.t, 0.25) / 2; return dS.some(function (d) { var vx = (d[2] - d[0]) / d[4], vy = (d[3] - d[1]) / d[4]; if (Math.abs(vx * ux + vy * uy) > 0.1) return false; var t = ux * d[0] + uy * d[1], o1 = -uy * d[0] + ux * d[1] - b.o, o2 = -uy * d[2] + ux * d[3] - b.o, lo = Math.min(o1, o2), hi = Math.max(o1, o2), dis = g === b.g1 ? g - t : t - g; return dis > -0.02 && dis < 0.36 && lo < yt + 0.05 && hi > -yt - 0.05 && (hi > yt + 0.045 || lo < -yt - 0.045); }); };
+    return [b.g1, b.g2].every(function (g, gi) { return yuzVar(g) || P.some(function (p) { if (Math.abs(Math.cos(p.a - b.a)) > 0.1 || p.s2 - p.s1 < 0.6) return false;
       var px = Math.cos(p.a), py = Math.sin(p.a), t = ux * (-py * p.o) + uy * (px * p.o), s = px * (-uy * b.o) + py * (ux * b.o);   // t: dik duvarın boşluk doğrultusundaki yeri; s: boşluk ekseninin dik duvar boyunca yeri
       return Math.abs(t - g) < p.t / 2 + 0.16 /* v227: oda duvarı koridor duvarının yakın yüzünde de bitmiş olabilir */ && s > p.s1 - 0.3 && s < p.s2 + 0.3; }); });
   }
@@ -1098,6 +1100,8 @@
     var ciz = function (x1, y1, x2, y2) { var n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (res * 0.4)) + 1; for (var k = 0; k <= n; k++) { var c = hc(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n); if (c >= 0) eng[c] = 1; } };
     duvarlar(Mi).forEach(function (w) { ciz(w[0], w[1], w[2], w[3]); });
     var an = Mi.an || null;
+    // gece 2027-01-02: pencere katmanındaki çizgi odayı her zaman kapatır. Duvardan duvara pencerede (yanında duvar parçası yok) açıklık tanınmıyor, oda dışarı açılıp kayboluyordu
+    if (an && an.katmanlar) { var pnc = an.katmanlar.map(function (k) { return k.kat === 'pencere'; }); if (pnc.some(Boolean)) for (var ps = 0; ps < Mi.seg.length; ps += 5) if (pnc[Mi.seg[ps + 4]] && Math.hypot(Mi.seg[ps + 2] - Mi.seg[ps], Mi.seg[ps + 3] - Mi.seg[ps + 1]) >= 0.4) ciz(Mi.seg[ps], Mi.seg[ps + 1], Mi.seg[ps + 2], Mi.seg[ps + 3]); }
     (Mi._aciklik || (an && an.bosluk) || []).forEach(function (b) { if (Mi._odaAtla && Mi._odaAtla.indexOf(b) >= 0) return; var ux = Math.cos(b.a), uy = Math.sin(b.a), r = b.w / 2 + 0.05; [-b.t / 2, 0, b.t / 2].forEach(function (o) { ciz(b.x - ux * r - uy * o, b.y - uy * r + ux * o, b.x + ux * r - uy * o, b.y + uy * r + ux * o); }); });
     // duvar ucundan karşıdaki dik duvara kadar 0,6–1,3 m'lik geçişler (kapısız oda girişi): oda ayrımı için kapatılır
     var dS = duvarlar(Mi), dDuz = [], dIz, uclar = [], atla = function (x, y) { return (Mi._odaAtla || []).some(function (b) { return Math.hypot(b.x - x, b.y - y) < 0.35; }); };

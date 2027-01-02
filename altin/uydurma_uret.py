@@ -31,6 +31,36 @@ P['ofis'] = dict(bina=[(0, 0, 14, 10)], oda=[('AÇIK OFİS', .2, .2, 8.4, 5.6), 
   kapi=[(.1, 6.5, 'd', 1.0, 1, 1), (4.0, 5.675, 'y', 1.0, -1, -1), (8.475, 2.6, 'd', .9, 1, 1), (8.475, 6.2, 'd', .9, 1, 1), (2.0, 7.275, 'y', .9, -1, 1), (4.6, 7.275, 'y', .8, 1, 1), (7.0, 7.275, 'y', .8, -1, 1), (11, 7.475, 'y', .9, 1, 1)], pen=[(4, .1, 'y', 4.0), (11, .1, 'y', 2.4), (13.9, 5.8, 'd', 1.8)])
 
 
+# rastgele koridorlu daireler (gece 2027-01-02): kapılar duvar köşesine 5–80 cm, pencere oda eni kadar olabilir. Tanıma denemesi için; rastgele(tohum, n) → {ad: plan}
+_AD = ['SALON','MUTFAK','YATAK ODASI','ÇOCUK ODASI','BANYO','WC','OTURMA ODASI','ÇALIŞMA ODASI','KİLER','GİYİNME ODASI']
+
+def rastgele(tohum, n):
+    import random
+    r = random.Random(tohum); g5 = lambda v: round(round(v / .05) * .05, 2); out = {}
+    for k in range(n):
+        W=g5(r.uniform(9,14));H=g5(r.uniform(8,11));ic=r.choice([.1,.15,.2]);d=.2;kh=g5(r.uniform(1.2,1.6));ky=g5(r.uniform(3.2,H-d-kh-ic-2.8))
+        oda=[('KORİDOR',d,ky,g5(W-d),g5(ky+kh))];kapi=[];pen=[];ad=_AD[:];r.shuffle(ad);
+        for alt in (1,0):
+            y1,y2=(d,g5(ky-ic)) if alt else (g5(ky+kh+ic),g5(H-d)); m=r.choice([2,3,3,4]);ks=sorted(r.uniform(.15,.85) for _ in range(m-1));x=d;L=W-2*d
+            say=[1/m+r.uniform(-.06,.06) for _ in range(m)];tp=sum(say)
+            for i in range(m):
+                x2=g5(W-d) if i==m-1 else g5(x+L*say[i]/tp-ic)
+                if x2-x<1.6 or not ad:continue
+                a=ad.pop();oda.append((a,x,y1,x2,y2));w=.8 if a in('WC','BANYO','KİLER') else .9
+                pay=r.choice([.05,.1,.15,.2,.25,.4,.8]);kos=r.choice([-1,1]);xk=x+pay+w/2 if kos<0 else x2-pay-w/2
+                if xk-w/2<x+.04 or xk+w/2>x2-.04:xk=(x+x2)/2
+                xk=round(round((xk-w/2)/.05)*.05+w/2,3);kapi.append((xk,round(ky-ic/2 if alt else ky+kh+ic/2,3),'y',w,r.choice([-1,1]),-1 if alt else 1))
+                pw=.6 if a in('WC','BANYO','KİLER') else r.choice([1.2,1.6]);px=round(g5((x+x2)/2-pw/2)+pw/2,3);pen.append((px,.1 if alt else round(H-.1,3),'y',pw));x=g5(x2+ic)
+        kapi.append((.1 if r.random()<.5 else round(W-.1,3),round(g5(ky+kh/2-.5)+.5,3),'d',1.0,r.choice([-1,1]),0));kx=kapi[-1];kapi[-1]=(kx[0],kx[1],'d',1.0,kx[4],1 if kx[0]<1 else -1)
+        p=dict(bina=[(0,0,W,H)],oda=oda,kapi=kapi,pen=pen)
+        out['r%s_%d' % (tohum, k)] = p
+    return out
+
+
+# önceki sürümde yanlış tanınan örnekler denemeye konur
+_r = rastgele(1, 60); P.update({'rast_' + k: _r['r1_' + k] for k in ('8', '23', '27', '30', '33', '53', '58')})
+
+
 def ciz(ad, p):
     e = []; ek = lambda *a: e.extend(str(x) for x in a)
     L = lambda x1, y1, x2, y2, k: ek(0, 'LINE', 8, k, 10, round(x1, 4), 20, round(y1, 4), 11, round(x2, 4), 21, round(y2, 4))

@@ -86,7 +86,7 @@
       var A = yan(1), C = yan(-1);
       if (A === C) return;   // iki yanı aynı oda (duvar içi boşluk, niş)
       // kanat yayı: menteşe noktası boşluğun ucunda
-      var kanat = null; kn.forEach(function (k) { var d1 = Math.hypot(k.mentese[0] - E1[0], k.mentese[1] - E1[1]), d2 = Math.hypot(k.mentese[0] - E2[0], k.mentese[1] - E2[1]); if (Math.min(d1, d2) <= t / 2 + 0.2 && Math.abs(k.genislik - b.w) < 0.05) kanat = { k: k, uc: d1 <= d2 ? 1 : 2 }; });
+      var kanat = null, kd = 9; /* komşu kapının kanadı karışmasın: menteşesi en yakın olan */ kn.forEach(function (k) { var d1 = Math.hypot(k.mentese[0] - E1[0], k.mentese[1] - E1[1]), d2 = Math.hypot(k.mentese[0] - E2[0], k.mentese[1] - E2[1]); if (Math.min(d1, d2) <= t / 2 + 0.2 && Math.abs(k.genislik - b.w) < 0.05 && Math.min(d1, d2) < kd - 1e-9) { kd = Math.min(d1, d2); kanat = { k: k, uc: d1 <= d2 ? 1 : 2 }; } });
       var mUc = null, kaynak = '';
       if (kanat) { mUc = kanat.uc; kaynak = 'kanat'; }
       out.push({ x: r3(mid[0]), y: r3(mid[1]), a: b.a, w: b.w, t: t, g1: b.g1, g2: b.g2, o: b.o, ux: ux, uy: uy, nx: nx, ny: ny, E1: E1, E2: E2,
