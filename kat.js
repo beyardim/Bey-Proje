@@ -198,7 +198,7 @@
     // v204: duvar katmanına çizilmiş kapı kanadı (bir ucu kapı yayının merkezinde, boyu yarıçapı kadar) duvar değildir
     var kanatS = {}, menteseYuz = {};
     // gece 2027-01-02: kapı yayının kirişleri (yay çizilirken kısa çizgilere bölünür) duvar katmanında da olsa duvar değildir; oda kapının önünde bölünüyordu
-    var yayUstu = {}; if ((Mi.yaylar || []).length) for (var yi = 0; yi < n; yi++) { if (len[yi] > 0.7 || len[yi] < 0.01) continue; var yx1 = S[yi * 5], yy1 = S[yi * 5 + 1], yx2 = S[yi * 5 + 2], yy2 = S[yi * 5 + 3]; if (Mi.yaylar.some(function (y) { if (!(y.r >= 0.4) || y.tar < 60 || y.tar > 120 || !y.p1 || Math.abs(yx1 - y.c[0]) > y.r + 0.02 || Math.abs(yy1 - y.c[1]) > y.r + 0.02) return false; var d1 = Math.hypot(yx1 - y.c[0], yy1 - y.c[1]), d2 = Math.hypot(yx2 - y.c[0], yy2 - y.c[1]), om = Math.hypot((yx1 + yx2) / 2 - y.pm[0], (yy1 + yy2) / 2 - y.pm[1]); return Math.abs(d1 - y.r) < 0.012 && Math.abs(d2 - y.r) < 0.012 && om < y.r * 0.9; })) yayUstu[yi] = 1; }
+    var yayUstu = {}; if ((Mi.yaylar || []).length) for (var yi = 0; yi < n; yi++) { if (len[yi] > 0.7 || len[yi] < 0.01) continue; var yx1 = S[yi * 5], yy1 = S[yi * 5 + 1], yx2 = S[yi * 5 + 2], yy2 = S[yi * 5 + 3]; if (Mi.yaylar.some(function (y) { if (!(y.r >= 0.4) || y.tar < 60 || y.tar > 120 || !y.p1 || Math.abs(yx1 - y.c[0]) > y.r + 0.02 || Math.abs(yy1 - y.c[1]) > y.r + 0.02) return false; var d1 = Math.hypot(yx1 - y.c[0], yy1 - y.c[1]), d2 = Math.hypot(yx2 - y.c[0], yy2 - y.c[1]), ao = Math.atan2((yy1 + yy2) / 2 - y.c[1], (yx1 + yx2) / 2 - y.c[0]) - Math.atan2(y.pm[1] - y.c[1], y.pm[0] - y.c[0]); ao = Math.abs(Math.atan2(Math.sin(ao), Math.cos(ao))) * 180 / Math.PI; return Math.abs(d1 - y.r) < 0.012 && Math.abs(d2 - y.r) < 0.012 && ao < y.tar / 2 + 0.5; /* karşı sövenin kapağı da yaya teğettir ama taranan açının dışındadır */ })) yayUstu[yi] = 1; }
     var kanatMi = function (i) { if (yayUstu[i]) return kanatS[i] = true; return kanatS[i] = (Mi.yaylar || []).some(function (y) { if (!(y.r >= 0.4) || Math.abs(len[i] - y.r) > y.r * 0.12) return false; var a = Math.hypot(S[i * 5] - y.c[0], S[i * 5 + 1] - y.c[1]), b = Math.hypot(S[i * 5 + 2] - y.c[0], S[i * 5 + 3] - y.c[1]); if (Math.min(a, b) >= 0.07) return false; if (!y.p1 || !y.p2) return true; var u = a < b ? 2 : 0, px = S[i * 5 + u], py = S[i * 5 + u + 1], pay = Math.max(0.1, y.r * 0.12), kn = Math.min(Math.hypot(px - y.p1[0], py - y.p1[1]), Math.hypot(px - y.p2[0], py - y.p2[1])) < pay; if (!kn) menteseYuz[i] = 1; return kn; }); };   // gece 2027-01-02: öbür ucu yayın ucunda değilse kanat değil, menteşenin yanındaki duvar yüzüdür (boyu kapı eni kadar olan duvar kayboluyordu)
     var aday = []; for (var c = 0; c < n; c++) if (!ust[c] && !kanatMi(c) && len[c] >= 0.2 && !GEREKSIZ[kat[S[c * 5 + 4]]] && !DISLA[kat[S[c * 5 + 4]]]) aday.push(c);
     var kova = {}; aday.forEach(function (c) { var b = Math.round(ang[c] * 180 / Math.PI) % 180; (kova[b] = kova[b] || []).push(c); });
@@ -530,12 +530,12 @@
       var ki = Mi.seg[i * 5 + 4]; if (gizliKat[ki]) { sil.katman.push(i); continue; }
       if (mod !== 'yok' && an.ust[i]) { sil.kopya.push(i); continue; }                          // üst üste binen kopyalar
       if (mod === 'elektrik' && an.katmanlar[ki].kat === 'diger' && !an.duvarSeg[i] && Math.hypot(Mi.seg[i * 5 + 2] - Mi.seg[i * 5], Mi.seg[i * 5 + 3] - Mi.seg[i * 5 + 1]) < 0.1) { sil.kisa.push(i); continue; }   // kısa süs çizgileri
-      if (an.duvarSeg[i] || (an.katmanlar[ki].kat === 'duvar' && !(an.kanat && an.kanat[i])) || an.katmanlar[ki].kat === 'kolon') { duv.push(seg.length / 5); if (an.menteseYuz && an.menteseYuz[i]) mYuz.push(seg.length / 5); }
+      if (an.duvarSeg[i] || (an.katmanlar[ki].kat === 'duvar' && !(an.kanat && an.kanat[i])) || an.katmanlar[ki].kat === 'kolon') { if (an.menteseYuz && an.menteseYuz[i]) mYuz.push(seg.length / 5); else duv.push(seg.length / 5); }   // menteşe yanındaki yüz oda ve kapı tanımada duvardır; hat güzergâhı önceki gibi onsuz aranır (kurulumun ikinci yolu onunla da dener)
       seg.push(Mi.seg[i * 5], Mi.seg[i * 5 + 1], Mi.seg[i * 5 + 2], Mi.seg[i * 5 + 3], ki);
     }
     var yGiz = { olcu: 1, aks: 1, tarama: 1 }, kAd = {}; an.katmanlar.forEach(function (k) { kAd[k.ad] = k.kat; });
     var T = { seg: seg, katmanlar: Mi.katmanlar, W: Mi.W, H: Mi.H, yazilar: (Mi.yazilar || []).filter(function (y) { return !gizli[y.k] && !(mod !== 'yok' && (yGiz[kAd[y.k] || katmanKategori(y.k)] || yaziSinif(y.s) === 'not')); }), an: an, oran: { once: an.n, sonra: seg.length / 5 }, yaylar: Mi.yaylar || [], resim: Mi.resim };   // v137: kanat yayları temizlenmiş görünümde de (kapı yönü, anahtar tarafı)
-    var duvK = ayar.duvar !== false && duv.length >= 4;
+    var duvK = ayar.duvar !== false && duv.length + mYuz.length >= 4;
     T.imza = mod + '|' + (ayar.gizli || []).join(',') + '|' + (duvK ? 'D' : '') + (ayar.aciklik !== false ? 'A' : '') + (ayar.duzelt ? '|' + JSON.stringify(ayar.duzelt) : '') + ((ayar.odaAd || []).length ? '|ad' + JSON.stringify(ayar.odaAd) : '') + ((ayar.odaCiz || []).length ? '|oc' + JSON.stringify(ayar.odaCiz) : '');
     try { Object.defineProperty(T, '_duvIdx', { value: duvK ? duv : null, enumerable: false, configurable: true }); Object.defineProperty(T, '_menteseYuz', { value: mYuz, enumerable: false, configurable: true });
       var dz = duzeltUygula(an, ayar.duzelt);
@@ -630,6 +630,8 @@
   }
   // ---------------------------------------------------------------- duvar algılama ve yaslama
   var DUVAR_MIN = 0.35;   // bundan kısa çizgiler (kapı yayı parçaları, tarama) duvar sayılmaz
+  // oda ve açıklık tanıma için: duvarlar + menteşe yanındaki duvar yüzleri
+  function duvarTam(Mi) { var d = duvarlar(Mi), m = Mi && Mi._menteseYuz; if (!m || !m.length || !Mi._duvIdx) return d; return d.concat(m.map(function (k) { var i = k * 5, a = Mi.seg; return [a[i], a[i + 1], a[i + 2], a[i + 3], Math.hypot(a[i + 2] - a[i], a[i + 3] - a[i + 1])]; }).filter(function (w) { return w[4] >= 0.05; })); }
   function duvarlar(Mi) {
     if (!Mi) return [];
     if (Mi._duv) return Mi._duv;
@@ -1070,7 +1072,7 @@
     if (b.guven || b.elle || b.tip !== 'bosluk' || b.w < 0.9) return false;
     var ux = Math.cos(b.a), uy = Math.sin(b.a), dS = null;
     // gece 2027-01-02: bölmenin hemen yanında kapı varsa holün yan duvarı orada 60 cm'den kısadır; duvar yüzünün kendisine bakılır. Aralığın kendi sövesi (boyu duvar kalınlığı kadar) sayılmaz
-    var yuzVar = function (g) { dS = dS || duvarlar(Mi); var yt = Math.min(b.t, 0.25) / 2; return dS.some(function (d) { var vx = (d[2] - d[0]) / d[4], vy = (d[3] - d[1]) / d[4]; if (Math.abs(vx * ux + vy * uy) > 0.1) return false; var t = ux * d[0] + uy * d[1], o1 = -uy * d[0] + ux * d[1] - b.o, o2 = -uy * d[2] + ux * d[3] - b.o, lo = Math.min(o1, o2), hi = Math.max(o1, o2), dis = g === b.g1 ? g - t : t - g; return dis > -0.02 && dis < 0.36 && lo < yt + 0.05 && hi > -yt - 0.05 && (hi > yt + 0.045 || lo < -yt - 0.045); }); };
+    var yuzVar = function (g) { dS = dS || duvarTam(Mi); var yt = Math.min(b.t, 0.25) / 2; return dS.some(function (d) { var vx = (d[2] - d[0]) / d[4], vy = (d[3] - d[1]) / d[4]; if (Math.abs(vx * ux + vy * uy) > 0.1) return false; var t = ux * d[0] + uy * d[1], o1 = -uy * d[0] + ux * d[1] - b.o, o2 = -uy * d[2] + ux * d[3] - b.o, lo = Math.min(o1, o2), hi = Math.max(o1, o2), dis = g === b.g1 ? g - t : t - g; return dis > -0.02 && dis < 0.36 && lo < yt + 0.05 && hi > -yt - 0.05 && (hi > yt + 0.045 || lo < -yt - 0.045); }); };
     return [b.g1, b.g2].every(function (g, gi) { return yuzVar(g) || P.some(function (p) { if (Math.abs(Math.cos(p.a - b.a)) > 0.1 || p.s2 - p.s1 < 0.6) return false;
       var px = Math.cos(p.a), py = Math.sin(p.a), t = ux * (-py * p.o) + uy * (px * p.o), s = px * (-uy * b.o) + py * (ux * b.o);   // t: dik duvarın boşluk doğrultusundaki yeri; s: boşluk ekseninin dik duvar boyunca yeri
       return Math.abs(t - g) < p.t / 2 + 0.16 /* v227: oda duvarı koridor duvarının yakın yüzünde de bitmiş olabilir */ && s > p.s1 - 0.3 && s < p.s2 + 0.3; }); });
@@ -1101,13 +1103,13 @@
     var res = Math.max(0.05, Math.sqrt((Mi.W + 1) * (Mi.H + 1) / 160000)), nx = Math.ceil((Mi.W + 1) / res) + 2, ny = Math.ceil((Mi.H + 1) / res) + 2, N = nx * ny, ox = -0.5, oy = -0.5;
     var eng = new Uint8Array(N), hc = function (x, y) { var i = Math.floor((x - ox) / res), j = Math.floor((y - oy) / res); return i < 0 || j < 0 || i >= nx || j >= ny ? -1 : j * nx + i; };
     var ciz = function (x1, y1, x2, y2) { var n = Math.ceil(Math.hypot(x2 - x1, y2 - y1) / (res * 0.4)) + 1; for (var k = 0; k <= n; k++) { var c = hc(x1 + (x2 - x1) * k / n, y1 + (y2 - y1) * k / n); if (c >= 0) eng[c] = 1; } };
-    duvarlar(Mi).forEach(function (w) { ciz(w[0], w[1], w[2], w[3]); });
+    duvarTam(Mi).forEach(function (w) { ciz(w[0], w[1], w[2], w[3]); });
     var an = Mi.an || null;
     // gece 2027-01-02: pencere katmanındaki çizgi odayı her zaman kapatır. Duvardan duvara pencerede (yanında duvar parçası yok) açıklık tanınmıyor, oda dışarı açılıp kayboluyordu
-    if (an && an.katmanlar) { var pnc = an.katmanlar.map(function (k) { return k.kat === 'pencere'; }); if (pnc.some(Boolean)) for (var ps = 0; ps < Mi.seg.length; ps += 5) if (pnc[Mi.seg[ps + 4]] && Math.hypot(Mi.seg[ps + 2] - Mi.seg[ps], Mi.seg[ps + 3] - Mi.seg[ps + 1]) >= 0.4) ciz(Mi.seg[ps], Mi.seg[ps + 1], Mi.seg[ps + 2], Mi.seg[ps + 3]); }
+    if (an && an.katmanlar) { var pnc = an.katmanlar.map(function (k) { return k.kat === 'pencere'; }); var acP = Mi._aciklik || an.bosluk || [], tanili = function (x, y) { return acP.some(function (b) { return Math.hypot(b.x - x, b.y - y) < b.w / 2 + 0.05; }); }; if (pnc.some(Boolean)) for (var ps = 0; ps < Mi.seg.length; ps += 5) if (pnc[Mi.seg[ps + 4]] && Math.hypot(Mi.seg[ps + 2] - Mi.seg[ps], Mi.seg[ps + 3] - Mi.seg[ps + 1]) >= 0.4 && !tanili((Mi.seg[ps] + Mi.seg[ps + 2]) / 2, (Mi.seg[ps + 1] + Mi.seg[ps + 3]) / 2)) ciz(Mi.seg[ps], Mi.seg[ps + 1], Mi.seg[ps + 2], Mi.seg[ps + 3]); }
     (Mi._aciklik || (an && an.bosluk) || []).forEach(function (b) { if (Mi._odaAtla && Mi._odaAtla.indexOf(b) >= 0) return; var ux = Math.cos(b.a), uy = Math.sin(b.a), r = b.w / 2 + 0.05; [-b.t / 2, 0, b.t / 2].forEach(function (o) { ciz(b.x - ux * r - uy * o, b.y - uy * r + ux * o, b.x + ux * r - uy * o, b.y + uy * r + ux * o); }); });
     // duvar ucundan karşıdaki dik duvara kadar 0,6–1,3 m'lik geçişler (kapısız oda girişi): oda ayrımı için kapatılır
-    var dS = duvarlar(Mi), dDuz = [], dIz, uclar = [], atla = function (x, y) { return (Mi._odaAtla || []).some(function (b) { return Math.hypot(b.x - x, b.y - y) < 0.35; }); };
+    var dS = duvarTam(Mi), dDuz = [], dIz, uclar = [], atla = function (x, y) { return (Mi._odaAtla || []).some(function (b) { return Math.hypot(b.x - x, b.y - y) < 0.35; }); };
     dS.forEach(function (d) { dDuz.push(d[0], d[1], d[2], d[3]); });
     dIz = cizgiIzgara(dDuz, dS.length, 1, 0.01);   // hız (v132): yalnız ışının (≤ 1,3 m) değdiği hücrelerdeki duvarlar; en yakın kesişim aynı
     ((an && an.parcalar) || []).forEach(function (w) {

@@ -10,7 +10,7 @@
   function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
   function kop(o) { return JSON.parse(JSON.stringify(o)); }
   function r4(v) { return Math.round(v * 1e4) / 1e4; }
-  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri sayılmadan (önceki sürümün gördüğü duvarlar)
+  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri de güzergâhta duvar sayılarak
   // nokta ve sembol açısı (derece) çevirici; W, H: çevrilmeden önceki plan ölçüsü
   function cev(y, W, H) {
     if (y === 'ayna') return { W: W, H: H, p: function (x, z) { return [r4(W - x), z]; }, r: function (r) { return 180 - r; }, ters: true, g: function (x, z) { return [r4(W - x), z]; }, gr: function (r) { return 180 - r; } };
@@ -60,7 +60,7 @@
   // tek yön: çevir, kur, geri çevir, numarala, ölç. Dönüş: { pl, yan, k }
   function* birG(pl, mim, temiz, Mi, y, o) {
     var C = cev(y, Mi.W, Mi.H), Mc = C ? mimari(mim, temiz, y) : Mi; if (!Mc) return null; if (C) planCevir(pl, y, Mi.W, Mi.H);
-    if (y === 'duz2') { Mc = mimari(mim, temiz, 'duz'); var at = {}; (Mc._menteseYuz || []).forEach(function (i) { at[i] = 1; }); if (!Mc._duvIdx || !Object.keys(at).length) return null; var kal = Mc._duvIdx.filter(function (i) { return !at[i]; }); Mc._duvIdx.length = 0; kal.forEach(function (i) { Mc._duvIdx.push(i); }); }
+    if (y === 'duz2') { Mc = mimari(mim, temiz, 'duz'); if (!Mc._duvIdx || !(Mc._menteseYuz || []).length) return null; Mc._menteseYuz.splice(0).forEach(function (i) { Mc._duvIdx.push(i); }); }
     var s = yield* Ld().kurHepsiG(pl, Mc, o); if (C) { planCevir(pl, y, Mi.W, Mi.H, true); delete pl.hatSecim; if (pl.numara === 'sag') numarala(pl); } return { pl: pl, yan: s.yan || 0, k: olc(pl, Mi), yon: y };
   }
   function sec(L) { L = L.filter(Boolean); return L.sort(function (a, b) { return a.k.toplam - b.k.toplam || YON.indexOf(a.yon) - YON.indexOf(b.yon); })[0]; }
