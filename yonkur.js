@@ -10,11 +10,12 @@
   function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
   function kop(o) { return JSON.parse(JSON.stringify(o)); }
   function r4(v) { return Math.round(v * 1e4) / 1e4; }
-  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri sayılmadan (önceki sürümün gördüğü duvarlar)
+  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri sayılmadan (önceki sürümün gördüğü duvarlar)
   // nokta ve sembol açısı (derece) çevirici; W, H: çevrilmeden önceki plan ölçüsü
   function cev(y, W, H) {
     if (y === 'ayna') return { W: W, H: H, p: function (x, z) { return [r4(W - x), z]; }, r: function (r) { return 180 - r; }, ters: true, g: function (x, z) { return [r4(W - x), z]; }, gr: function (r) { return 180 - r; } };
     if (y === 'r90') return { W: H, H: W, p: function (x, z) { return [r4(H - z), x]; }, r: function (r) { return r + 90; }, ters: false, g: function (x, z) { return [z, r4(H - x)]; }, gr: function (r) { return r - 90; } };
+    if (y === 'r180') return { W: W, H: H, p: function (x, z) { return [r4(W - x), r4(H - z)]; }, r: function (r) { return r + 180; }, ters: false, g: function (x, z) { return [r4(W - x), r4(H - z)]; }, gr: function (r) { return r - 180; } };
     if (y === 'r90a') return { W: H, H: W, p: function (x, z) { return [z, x]; }, r: function (r) { return 90 - r; }, ters: true, g: function (x, z) { return [z, x]; }, gr: function (r) { return 90 - r; } };   // köşegene göre ayna
     return null;
   }

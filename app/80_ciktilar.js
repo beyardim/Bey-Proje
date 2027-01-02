@@ -382,6 +382,9 @@
   }
 
   // ============================================================ EVRAKLAR (Word şablonları)
+  // ekranda Türkçe ad; dosya adı değişmez (zip ve e-posta eklerinde sorun çıkmasın)
+  var EVRAK_AD = { Proje_Onay_Basvuru_Dilekcesi: 'Proje onay başvuru dilekçesi', Muellif_Taahhutnamesi: 'Müellif taahhütnamesi', Fiyat_Teklifi: 'Fiyat teklifi', Muhendislik_Hizmet_Sozlesmesi: 'Mühendislik hizmet sözleşmesi', Yetkilendirme: 'Yetkilendirme' };
+  function evrakAdi(ad) { var k = ad.replace(/^\d+_/, '').replace('.docx', ''); return EVRAK_AD[k] || k.replace(/_/g, ' '); }
   function b64Bayt(b64) { var s2 = atob(b64), u = new Uint8Array(s2.length); for (var i = 0; i < s2.length; i++) u[i] = s2.charCodeAt(i); return u; }
   function zipOku(u) {   // sıkıştırmasız zip (şablonlar böyle paketlendi)
     var dv = new DataView(u.buffer, u.byteOffset, u.byteLength), p = 0, out = [];

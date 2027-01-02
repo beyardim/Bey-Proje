@@ -75,7 +75,7 @@
   function kuralDegerYaz(v) {
     if (v == null) return '—';
     if (typeof v !== 'object') return esc(typeof v === 'number' ? String(v).replace('.', ',') : v);
-    if (Array.isArray(v)) { var t = v.map(function (x) { return Array.isArray(x) ? '[' + x.join('; ') + ']' : String(x); }); return esc(t.slice(0, 8).join(' · ') + (t.length > 8 ? ' … (' + t.length + ' satır)' : '')); }
+    if (Array.isArray(v)) { var sy = function (x) { return typeof x === 'number' ? String(x).replace('.', ',') : x; }, t = v.map(function (x) { return Array.isArray(x) ? '[' + x.map(sy).join('; ') + ']' : x && typeof x === 'object' ? String(x.ad || Object.keys(x).join(', ')) : String(sy(x)); }); return esc(t.slice(0, 8).join(' · ') + (t.length > 8 ? ' … (' + t.length + ' satır)' : '')); }
     // v134: iç içe dizi / nesne boşluksuz JSON olarak yazılınca dar ekranda kırılamayan uzun bir sözcük oluyordu (kart görünümünde taşma)
     var ic = function (x) { return Array.isArray(x) ? x.join(', ') : x && typeof x === 'object' ? Object.keys(x).map(function (b) { return b + ' ' + x[b]; }).join(', ') : x; };
     var k = Object.keys(v); return esc(k.slice(0, 6).map(function (a) { return a + ': ' + ic(v[a]); }).join(' · ') + (k.length > 6 ? ' …' : ''));

@@ -141,7 +141,7 @@
   function zayifMalzHtml() {
     var Hz = window.TuelsanSema.zayifHesap(S.P, S.R);
     if (!Hz.malz.length) return '<p class="note">Şemaya alınan daire ya da seçili sistem yok.</p>';
-    return '<div class="scroll"><table class="mv"><thead><tr><th>Malzeme</th><th class="n">Adet</th><th>Yeri</th></tr></thead><tbody>' +
+    return '<div class="scroll"><table class="za-malz"><thead><tr><th>Malzeme</th><th class="n">Adet</th><th>Yeri</th></tr></thead><tbody>' +
       Hz.malz.map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td class="n">' + m[1] + '</td><td>' + esc(m[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function zayifYenile() { var zp = $('#zaPlan'); if (zp && !zp.contains(document.activeElement)) zp.outerHTML = zayifPlanHtml(window.TuelsanSema.zayifHesap(S.P, S.R)); var kk = $('#zaKontrol'); if (kk) kk.innerHTML = zayifKontrolHtml(window.TuelsanSema.zayifHesap(S.P, S.R)); var c = $('#zaCizim'); if (c) c.innerHTML = zayifCizimHtml(); var m = $('#zaMalz'); if (m) m.innerHTML = zayifMalzHtml(); var bz = $('#zaBirlesik'); if (bz) bz.innerHTML = birlesikHtml(); }

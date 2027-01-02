@@ -15713,11 +15713,12 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
   function kop(o) { return JSON.parse(JSON.stringify(o)); }
   function r4(v) { return Math.round(v * 1e4) / 1e4; }
-  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri sayılmadan (önceki sürümün gördüğü duvarlar)
+  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri sayılmadan (önceki sürümün gördüğü duvarlar)
   // nokta ve sembol açısı (derece) çevirici; W, H: çevrilmeden önceki plan ölçüsü
   function cev(y, W, H) {
     if (y === 'ayna') return { W: W, H: H, p: function (x, z) { return [r4(W - x), z]; }, r: function (r) { return 180 - r; }, ters: true, g: function (x, z) { return [r4(W - x), z]; }, gr: function (r) { return 180 - r; } };
     if (y === 'r90') return { W: H, H: W, p: function (x, z) { return [r4(H - z), x]; }, r: function (r) { return r + 90; }, ters: false, g: function (x, z) { return [z, r4(H - x)]; }, gr: function (r) { return r - 90; } };
+    if (y === 'r180') return { W: W, H: H, p: function (x, z) { return [r4(W - x), r4(H - z)]; }, r: function (r) { return r + 180; }, ters: false, g: function (x, z) { return [r4(W - x), r4(H - z)]; }, gr: function (r) { return r - 180; } };
     if (y === 'r90a') return { W: H, H: W, p: function (x, z) { return [z, x]; }, r: function (r) { return 90 - r; }, ters: true, g: function (x, z) { return [z, x]; }, gr: function (r) { return 90 - r; } };   // köşegene göre ayna
     return null;
   }
@@ -22117,7 +22118,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   function kuralDegerYaz(v) {
     if (v == null) return '—';
     if (typeof v !== 'object') return esc(typeof v === 'number' ? String(v).replace('.', ',') : v);
-    if (Array.isArray(v)) { var t = v.map(function (x) { return Array.isArray(x) ? '[' + x.join('; ') + ']' : String(x); }); return esc(t.slice(0, 8).join(' · ') + (t.length > 8 ? ' … (' + t.length + ' satır)' : '')); }
+    if (Array.isArray(v)) { var sy = function (x) { return typeof x === 'number' ? String(x).replace('.', ',') : x; }, t = v.map(function (x) { return Array.isArray(x) ? '[' + x.map(sy).join('; ') + ']' : x && typeof x === 'object' ? String(x.ad || Object.keys(x).join(', ')) : String(sy(x)); }); return esc(t.slice(0, 8).join(' · ') + (t.length > 8 ? ' … (' + t.length + ' satır)' : '')); }
     // v134: iç içe dizi / nesne boşluksuz JSON olarak yazılınca dar ekranda kırılamayan uzun bir sözcük oluyordu (kart görünümünde taşma)
     var ic = function (x) { return Array.isArray(x) ? x.join(', ') : x && typeof x === 'object' ? Object.keys(x).map(function (b) { return b + ' ' + x[b]; }).join(', ') : x; };
     var k = Object.keys(v); return esc(k.slice(0, 6).map(function (a) { return a + ': ' + ic(v[a]); }).join(' · ') + (k.length > 6 ? ' …' : ''));
@@ -24168,7 +24169,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   function zayifMalzHtml() {
     var Hz = window.TuelsanSema.zayifHesap(S.P, S.R);
     if (!Hz.malz.length) return '<p class="note">Şemaya alınan daire ya da seçili sistem yok.</p>';
-    return '<div class="scroll"><table class="mv"><thead><tr><th>Malzeme</th><th class="n">Adet</th><th>Yeri</th></tr></thead><tbody>' +
+    return '<div class="scroll"><table class="za-malz"><thead><tr><th>Malzeme</th><th class="n">Adet</th><th>Yeri</th></tr></thead><tbody>' +
       Hz.malz.map(function (m) { return '<tr><td>' + esc(m[0]) + '</td><td class="n">' + m[1] + '</td><td>' + esc(m[2]) + '</td></tr>'; }).join('') + '</tbody></table></div>';
   }
   function zayifYenile() { var zp = $('#zaPlan'); if (zp && !zp.contains(document.activeElement)) zp.outerHTML = zayifPlanHtml(window.TuelsanSema.zayifHesap(S.P, S.R)); var kk = $('#zaKontrol'); if (kk) kk.innerHTML = zayifKontrolHtml(window.TuelsanSema.zayifHesap(S.P, S.R)); var c = $('#zaCizim'); if (c) c.innerHTML = zayifCizimHtml(); var m = $('#zaMalz'); if (m) m.innerHTML = zayifMalzHtml(); var bz = $('#zaBirlesik'); if (bz) bz.innerHTML = birlesikHtml(); }
@@ -27329,7 +27330,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
     var sec = function () { if (son) return; var s = window.TuelsanYonKur.sec(R.slice()); kapat(); window.__kurYol = R.map(function (r) { return [r.yon, r.k.toplam]; }); if (s) bitti(s); else olmadi(); }, biri = function () { if (son) return; if (!--kalan) { sec(); return; } if (R.length && !bek) bek = setTimeout(sec, (Date.now() - t0) * 0.5 + 10000); };
     yol.forEach(function (y, i) { ilerle[i] = 0; D[i] = dkIsci(Object.assign({}, j, { yon: y }), function (o, a) { ilerle[i] = o; if (!son) bildir(ilerle.reduce(function (t, v) { return t + v; }, 0) / yol.length, i ? null : a); }, function (c) { if (c && c.k) R.push(c); ilerle[i] = 1; biri(); }, biri); }); return kapat;
   }
-  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 5 : n >= 6 ? 4 : n >= 4 ? 3 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
+  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 6 : n >= 6 ? 4 : n >= 4 ? 3 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
   function dkKur(iy) {
     var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); if (!pl) { pencereKapat(); return; }   // pencere kapatılmadan içeriği değişir (kapanma olayı sonradan gelir, işi durdururdu)
     var once = JSON.stringify(pl), don = function (m) { var y = JSON.parse(m); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); }, onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), Mi = tpMimari(pl), r, yeni;
@@ -28411,7 +28412,7 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       '<div class="out"><span class="fmt zorunlu">BAŞVURU</span><h3 style="margin:0">Onay dosyası</h3><p>Kapak, proje bilgileri, gerekçe raporu, hesaplar, yükleme ve icmal tabloları, kontrol listesi: SEDAŞ başvurusu için tek PDF.</p><div class="row"><button class="btn pri" data-act="onayPdf" type="button">Onay dosyası indir</button><button class="btn ikincil" data-act="kapakPdf" type="button">Yalnız kapak</button></div></div>' +
       '<div class="out"><span class="fmt zorunlu">BAŞVURU</span><h3 style="margin:0">Elektrik paftası</h3><p>Antetli pafta: kolon şeması, hesaplar, icmal ve yükleme tabloları, sembol listesi.</p><div class="row"><button class="btn pri" data-act="paftaDxf" type="button">DXF indir</button><button class="btn ikincil" data-act="paftaPdf" type="button">PDF indir</button></div></div>' +
       '<div class="out"><span class="fmt">DOCX</span><h3 style="margin:0">Evraklar</h3><p>Proje bilgileriyle doldurulmuş Word belgeleri.</p><div class="stack" style="gap:6px">' +
-        Object.keys(EVRAK).map(function (ad) { return '<button class="btn sm" data-act="evrak" data-ad="' + esc(ad) + '" type="button" style="justify-content:flex-start">' + esc(ad.replace(/^\d+_/, '').replace(/_/g, ' ').replace('.docx', '')) + '</button>'; }).join('') +
+        Object.keys(EVRAK).map(function (ad) { return '<button class="btn sm" data-act="evrak" data-ad="' + esc(ad) + '" type="button" style="justify-content:flex-start">' + esc(evrakAdi(ad)) + '</button>'; }).join('') +
         '<button class="btn sm pri" data-act="evrakHepsi" type="button">Hepsini indir (.zip)</button></div></div>' +
       '<div class="out"><span class="fmt">SEDAŞ</span><h3 style="margin:0">Portala aktarma</h3><p>Başvuru formunu SEDAŞ portalında tek tıkla doldurur.</p>' +
         '<details open><summary>Nasıl yapılır?</summary><ol><li>"Başvuru bilgilerini kopyala"ya basın. <b>Bilgiyi bir yere yapıştırmayın</b>; panoda kalsın.</li><li>SEDAŞ portalında formu açın, yer imleri çubuğundaki <b>"Tüelsan SEDAŞ doldurucu"</b> yer imine basın. Pano otomatik okunur; açılan önizlemede eşleşmeleri kontrol edip <b>Seçilileri doldur</b>a basın.</li><li>Yer imi yoksa "Düğme kodunu kopyala", yer imleri çubuğuna sağ tık › Sayfa ekle, adına <b>Tüelsan SEDAŞ doldurucu</b> yazıp URL alanına yapıştırın.</li><li><b>Tek seferde:</b> "Başvuru bilgilerini kopyala" abone tablosunu da içerir. Portalda Dijital Onaylı Proje formunda yer imine bir kez basın: form alanları ve abone tablosu (blok, pano ölçüleri, bağımsız no, tesisat türü, kurulu/talep gücü, sayaç cinsi) birlikte doldurulur. Enerji Müsaadesi ve AG Bağlantı Hattı formlarında da aynı yer imi kullanılır; o sayfada bulunan alanlar doldurulur.</li><li>Panoda hep son kopyalanan şey durur: başka bir şey kopyalarsanız yer imine basmadan önce "Başvuru bilgilerini kopyala"ya yeniden basın.</li><li><b>Dikkat:</b> "Başvuru bilgilerini kopyala" ya da "Düğme kodunu kopyala" çıktısını "SEDAŞ Abone Doldur" kutusuna yapıştırmayın ("Hiçbir şey doldurulmadı… Blok İsmi" hatası); o kutu yalnız abone tablosunu okur.</li></ol></details>' +
@@ -29057,6 +29058,9 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
   }
 
   // ============================================================ EVRAKLAR (Word şablonları)
+  // ekranda Türkçe ad; dosya adı değişmez (zip ve e-posta eklerinde sorun çıkmasın)
+  var EVRAK_AD = { Proje_Onay_Basvuru_Dilekcesi: 'Proje onay başvuru dilekçesi', Muellif_Taahhutnamesi: 'Müellif taahhütnamesi', Fiyat_Teklifi: 'Fiyat teklifi', Muhendislik_Hizmet_Sozlesmesi: 'Mühendislik hizmet sözleşmesi', Yetkilendirme: 'Yetkilendirme' };
+  function evrakAdi(ad) { var k = ad.replace(/^\d+_/, '').replace('.docx', ''); return EVRAK_AD[k] || k.replace(/_/g, ' '); }
   function b64Bayt(b64) { var s2 = atob(b64), u = new Uint8Array(s2.length); for (var i = 0; i < s2.length; i++) u[i] = s2.charCodeAt(i); return u; }
   function zipOku(u) {   // sıkıştırmasız zip (şablonlar böyle paketlendi)
     var dv = new DataView(u.buffer, u.byteOffset, u.byteLength), p = 0, out = [];
