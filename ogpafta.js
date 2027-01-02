@@ -292,7 +292,7 @@
     if (kk) z.L(HT, px(1102.4), py(33), px(560), py(33)).T(px(1080), py(33) + 0.9, 1.9, '3x(1x' + (R.ogSig ? 50 : 95) + '/16) mm² XLPE Cu', { al: 'r' }); else z.T(px(1080), py(60), 1.9, 'OG sigortalı ayırıcıdan', { al: 'r' });
     z.T(px(1300), py(150), 2.6, 'TR-' + (R.trNo || 1) + '  ' + f(R.S) + ' kVA', { b: 1 }).T(px(1300), py(205), 2, UT(R) + '/0,4-0,231 kV, ' + R.baglanti).T(px(1130), py(440), 1.9, (R.kabloYazi || 'bara') + ', ' + f(g.agL) + ' m').T(ICX + ICW - 8, py(480), 2.2, 'AG DAĞITIM PANOSU', { al: 'r', b: 1 }).T(ICX + ICW - 8, py(525), 1.8, 'TEDAŞ tip, ' + R.K.pano.split(' (')[0], { al: 'r' });
     // ana şalter: çizimdeki doğrudan bağlantı boşluğuna konur
-    c.C(SY, 0, -640, 7).C(SY, 0, -688, 7).L(SY, -3, -682, -30, -636).L(HT, 0, -628, 0, -633).L(HT, 0, -695, 0, -700); z.T(px(1060), py(655), 2, 'Ana şalter 3x' + f(R.salter) + ' A TMŞ', { al: 'r', b: 1 }).T(px(1060), py(692), 1.7, 'Icu ' + R.icu + ' kA, termik ' + f(R.I2) + ' A', { al: 'r' });
+    c.C(SY, 0, -640, 7).C(SY, 0, -688, 7).L(SY, -3, -682, -30, -636).L(HT, 0, -628, 0, -633).L(HT, 0, -695, 0, -700); z.T(px(1060) - 3.5, py(655), 2, 'Ana şalter 3x' + f(R.salter) + ' A TMŞ', { al: 'r', b: 1 }).T(px(1060) - 3.5, py(692), 1.7, 'Icu ' + R.icu + ' kA, termik ' + f(R.I2) + ' A', { al: 'r' });
     // iç ihtiyaç, sabit kondansatör, voltmetre
     var sgK = BUS.filter(function (b) { return b >= R.sabit * 1000 / (Math.sqrt(3) * 400) * 1.6; })[0] || 125, kbK = kabloSec(sgK, 0);
     z.T(px(556), py(600), 1.7, 'aydınlatma 40 W').T(px(470), py(676), 1.7, 'iç ihtiyaç', { al: 'r' }).T(px(663), py(805), 1.7, 'C 1x10 A', { al: 'c' }).T(px(560), py(1000), 1.7, 'priz 10 A');
@@ -410,7 +410,7 @@
     [-1100, 0, 1100].forEach(function (x) { z2.R(KO, x - 55, hu - 1700, 110, 520).L(SY, x, hu - 1180, x, hu - 620).L(HT, x, hu - 620, x * 1.227, hu + 200); }); z2.R(HT, -1300, hu - 1850, 2600, 90);
     z2.R(HT, -1200, ph - 100, 2400, 100); var t2 = Math.max(tr[1], 800); trOn(z2, -t2 / 2, ph, t2, tr[2]);[-1200, 1160].forEach(function (x) { z2.R(SY, x, ph, 40, 1000); }); z2.L(SY, -1200, ph + 1000, 1200, ph + 1000); [-420, 0, 420].forEach(function (x, i) { egri(z2, HT, [(i - 1) * 1100, hu - 1700], [(i - 1) * 900, ph + tr[2] + 500], [(i - 1) * t2 * 0.186, ph + tr[2]]); });
     z2.R(KO, -ge(4000) / 2 - 150, 4000, ge(4000) + 300, 60).F(KO, [[-130, 2500], [130, 2500], [0, 2730]]); if (dp) z2.R(SY, -300, 1200, 600, phh).L(SY, 0, 1200, 0, 1200 + phh);
-    z2.O(-1500, hu + 700, 1500, hu + 700, '3 m').O(-1200, ph - 500, 1200, ph - 500, '2,4 m').O(3000, ph, 3000, hu - 1700, f((hu - 1700 - ph) / 1000, 1) + ' m');
+    z2.O(-1500, hu + 700, 1500, hu + 700, '3 m').O(-1200, ph - 500, 1200, ph - 500, '').T(1200 + 2 / s, ph - 500 - 0.7 / s, 1.8, '2,4 m').O(3000, ph, 3000, hu - 1700, f((hu - 1700 - ph) / 1000, 1) + ' m');
     // üst görünüş (platform)
     var uy = H - 34 - 1200 * s, z3 = Cz(E, ICX + 150, uy, s), hw3 = ge(ph) / 2; z3.R(HT, -hw3, -1200, hw3 + pl, 2400).R(HT, -hw3, -hw3, 2 * hw3, 2 * hw3).L(HT, -hw3, -hw3, hw3, hw3).L(HT, -hw3, hw3, hw3, -hw3).R(SY, tb0, -tr[1] / 2, tr[0], tr[1]);[-1, 0, 1].forEach(function (k) { z3.C(SY, tb0 + tr[0] / 2, k * tr[1] * 0.3, 70); }); z3.T(tb0 + tr[0] / 2, tr[1] / 2 + 130, 1.8, 'TR-1', { al: 'c', b: 1 }).O(-hw3, -1200 - 260, pl, -1200 - 260, f((hw3 + pl) / 1000, 1) + ' m').O(pl + 420, -1200, pl + 420, 1200, '2,4 m'); q.T(z3.X((pl - hw3) / 2), uy + 1200 * s + 2, 2.3, 'ÜST GÖRÜNÜŞ (platform)', { al: 'c', b: 1 });
     lejant(E, [LJ.kab, LJ.lev, LJ.ser]);
@@ -433,7 +433,7 @@
     son = C.length - 1; C.forEach(function (c, i) { if (i < son) z.L(TP, c, 583, c, 502); }); if (son > 0) z.L(TP, C[0], 502, Math.max(C[son - 1], L - 3772), 502); if (son >= 0) z.L(TP, C[son], 583, L - 3711, 583);
     // yazılar
     z.T(L - 2090, 2215, 1.9, 'TR-1  ' + f(R.S) + ' kVA', { b: 1 }).T(L + 90, 1530, h, 'işletme barası', {}).T(L + 90, 640, h, 'AG koruma', {}).T(L + 90, 640 - 2.5 / s, h, 'barası 40x5', {}).T(L - 1950, 2680, h, 'havalandırma penceresi', { al: 'c' });
-    z.K(L - 3900, 170, L - 3620, -420, ['OG koruma barası', '40x5 mm Cu'], false); z.K(900, 2541, 1150, 2760, ['30x3,5 mm galvanizli şerit']); z.K(L - 2620, 200, L - 2560, -330, ['1x' + (R.S > 1000 ? 240 : 120) + ' mm² örgülü bakır']); z.K(L - 2950, -130, L - 2560, -700, ['kapılar 1x35 mm² NYY']);
+    z.K(L - 3900, 170, L - 4060, -420, ['OG koruma barası', '40x5 mm Cu'], false); z.K(900, 2541, 1150, 2760, ['30x3,5 mm galvanizli şerit']); z.K(L - 2620, 200, L - 2560, -330, ['1x' + (R.S > 1000 ? 240 : 120) + ' mm² örgülü bakır']); z.K(L - 2950, -130, L - 2560, -700, ['kapılar 1x35 mm² NYY']);
     z.T(190, 3180, h, kz + ' galv. kazık').T(L - 190, 3180, h, kz, { al: 'r' }).T(L + 170, -640, h, kz.split(', ')[0].replace(' mm', ''), {}).T(L + 170, -640 - 2.6 / s, h, fy(g.cubukL) + ' m', {});
     if (R.mOnlem) { z.PK(TP, [[-900, -1180], [L + 1180, -1180], [L + 1180, 3560], [-900, 3560]], { d: 1 }); z.T(L / 2 - 200, 3600, h, 'potansiyel düzenleme halkası: köşkten 1 m, en çok 50 cm derinde, 30x3,5 mm şerit', { al: 'c' }); }
     // işletme topraklaması
@@ -451,15 +451,15 @@
     if (dir) {
       z = Cz(E, ICX + 92, H - 84, s); z.R(HT, -400, -400, 800, 800).L(HT, -400, -400, 400, 400).L(HT, -400, 400, 400, -400).T(0, 620, 2, 'Trafo direği', { al: 'c', b: 1 });
       [[4400, 0], [-4400, 0], [0, -4400]].slice(0, Math.min(3, nk)).forEach(function (k) { z.L(TP, Math.sign(k[0]) * 400, Math.sign(k[1]) * 400, k[0], k[1], { lw: 0.4 }); kazik(z, k[0], k[1]); });
-      z.O(400, 350, 4400, 350, '4 m').T(1000, -330, 1.8, '30x3,5 mm galvanizli şerit').T(-4400, 350, 1.8, kz, { al: 'c' }).T(300, -4500, 1.8, kz); isX = 1500; isY = -1700; z.P(TP, [[400, -250], [900, -900]]);
-      cx = 0; cy = 0; z.C(CR, 0, 0, 3000).T(-1900, 1900, 1.7, 'R = 3 m grobeton', {}).T(-1900, 1650, 1.7, '10 cm', {}); if (R.mOnlem) { z.C(TP, 0, 0, 1400).K(-990, 990, -4300, 2500, ['potansiyel düzenleme halkası', 'direkten 1 m, 50 cm derinde']); }
+      z.O(400, 350, 4400, 350, '4 m').K(-2200, 0, -3100, -1000, ['30x3,5 mm galvanizli şerit'], false).T(-4400, 350, 1.8, kz, { al: 'c' }).T(300, -4500, 1.8, kz); isX = 1500; isY = -1700; z.P(TP, [[400, -250], [900, -900]]);
+      cx = 0; cy = 0; z.C(CR, 0, 0, 3000).T(450, 1900, 1.7, 'R = 3 m grobeton', {}).T(450, 1650, 1.7, '10 cm', {}); if (R.mOnlem) { z.C(TP, 0, 0, 1400).K(-990, 990, -2000, 2500, ['potansiyel düzenleme halkası', 'direkten 1 m, 50 cm derinde'], false); }
     } else {
       (oz ? toprGen : toprKosk)(E, R, kz, nk, ni, bir);
     }
     // işletme topraklaması
     if (!bir && dir) {
       var ix = isX, iy = isY; if (dir) { ix = 900; iy = -900; z.P(TP, [[900, -900], [5600, -900]]); } var kx = dir ? 5600 : ix, ky = dir ? -900 : isY;
-      if (dir) { z.L(TP, 5500, -1100, 5700, -700).L(TP, 5650, -1100, 5850, -700).L(TP, 5750, -900, 7600, -900).T(3000, -800, 1.8, 'işletme: 1x' + islK(R) + ' mm² NYY'); z.O(400, -1500, 7600, -1500, 'en az 20 m'); ucgen(z, 7600, -900, 0); }
+      if (dir) { z.L(TP, 5500, -1100, 5700, -700).L(TP, 5650, -1100, 5850, -700).L(TP, 5750, -900, 7600, -900).T(3120, -800, 1.8, 'işletme: 1x' + islK(R) + ' mm² NYY'); z.O(400, -1500, 7600, -1500, 'en az 20 m'); ucgen(z, 7600, -900, 0); }
       else { z.L(TP, kx - 180, ky - 60, kx + 180, ky + 60).L(TP, kx - 180, ky - 180, kx + 180, ky - 60).L(TP, kx, ky - 120, kx, ky - 900); z.T(kx + 250, ky - 300, 1.8, '1x' + islK(R) + ' mm² NYY, en az 20 m'); ucgen(z, kx, ky - 900, 1); }
     }
     function ucgen(zz, x, y, alt) { var u = 2000, h = u * 0.866, p = alt ? [[x, y], [x - u / 2, y - h], [x + u / 2, y - h]] : [[x, y], [x + h, y + u / 2], [x + h, y - u / 2]]; zz.PK(TP, p, { lw: 0.4 }); p.slice(0, Math.min(3, ni)).forEach(function (k) { kazik(zz, k[0], k[1]); }); zz.T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h + 200 : y + 250, 2, 'İŞLETME TOPRAKLAMASI', { b: 1 }).T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h - 60 : y, 1.8, Math.min(3, ni) + ' x ' + kz).T(alt ? x + u / 2 + 250 : x + h + 300, alt ? y - h - 300 : y - 250, 1.8, 'ara 2 m'); }

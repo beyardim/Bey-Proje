@@ -1,0 +1,6 @@
+// gece 2027-01-02, iş 3: trafo ve tesis paftalarında yazının üstünden eğik çizgi, daire, kutu kenarı geçmez
+process.chdir(__dirname); const Y = require('./gece/yazi_egik.js'), O = require('./og.js'), OP = require('./ogpafta.js'), TS = require('./tesis.js'), TP = require('./tesispafta.js'); let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, JSON.stringify(x).slice(0, 400)); } };
+T('denetim çalışıyor', Y.tara([{ t: 'T', x: 0, y: 0, h: 2, s: 'DENEME' }, { t: 'L', x1: 0, y1: -2, x2: 8, y2: 4 }]).length === 1, 0);
+[{ trafo: 100 }, { trafo: 160 }, { trafo: 400, tip: 'direk' }, { trafo: 400, tip: 'direk', direkTip: 'beton' }, { trafo: 630, tip: 'kosk' }, { trafo: 1000, tip: 'kosk' }, { trafo: 1600, tip: 'kosk', ogKablo: true }].forEach(g => OP.takim(O.hesapla(g), g).forEach(p => { const h = Y.tara(p.E).filter(z => !/^çizgi/.test(z[0])); T('OG ' + g.trafo + ' ' + p.tur, !h.length, h); }));
+const p = TS.ornek(); [p, (() => { const q = TS.ornek(); q.n.filter(z => z.tip === 'motor').forEach(z => { z.yol = 'sur'; }); return q; })()].forEach((q, i) => TP.takim(q, TS.hesapla(q), {}).forEach(f => { const h = Y.tara(f.E, 1).filter(z => f.tur !== 'egri' && !/^çizgi/.test(z[0])); T('tesis ' + i + ' ' + f.ad, !h.length, h); }));
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
