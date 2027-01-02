@@ -761,5 +761,179 @@
 "ÇOCUK ODASI"
 ]
 ]
+},
+"rast3_4": {
+"oda": [
+"BANYO",
+"GİYİNME ODASI",
+"KORİDOR",
+"KİLER",
+"OTURMA ODASI",
+"WC"
+],
+"kapi": [
+[
+"BANYO↔KORİDOR",
+0.8,
+"BANYO"
+],
+[
+"GİYİNME ODASI↔KORİDOR",
+0.9,
+"GİYİNME ODASI"
+],
+[
+"KORİDOR↔KİLER",
+0.8,
+"KİLER"
+],
+[
+"KORİDOR↔OTURMA ODASI",
+0.9,
+"OTURMA ODASI"
+],
+[
+"KORİDOR↔WC",
+0.8,
+"WC"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+]
+]
+},
+"rast3_29": {
+"oda": [
+"BANYO",
+"GİYİNME ODASI",
+"KORİDOR",
+"KİLER",
+"SALON",
+"WC"
+],
+"kapi": [
+[
+"BANYO↔KORİDOR",
+0.8,
+"BANYO"
+],
+[
+"GİYİNME ODASI↔KORİDOR",
+0.9,
+"GİYİNME ODASI"
+],
+[
+"KORİDOR↔KİLER",
+0.8,
+"KİLER"
+],
+[
+"KORİDOR↔SALON",
+0.9,
+"SALON"
+],
+[
+"KORİDOR↔WC",
+0.8,
+"WC"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+]
+]
+},
+"rast3_34": {
+"oda": [
+"BANYO",
+"GİYİNME ODASI",
+"KORİDOR",
+"MUTFAK",
+"OTURMA ODASI",
+"WC"
+],
+"kapi": [
+[
+"BANYO↔KORİDOR",
+0.8,
+"BANYO"
+],
+[
+"GİYİNME ODASI↔KORİDOR",
+0.9,
+"GİYİNME ODASI"
+],
+[
+"KORİDOR↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"KORİDOR↔OTURMA ODASI",
+0.9,
+"OTURMA ODASI"
+],
+[
+"KORİDOR↔WC",
+0.8,
+"WC"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+]
+]
+},
+"rast3_39": {
+"oda": [
+"BANYO",
+"KORİDOR",
+"MUTFAK",
+"OTURMA ODASI",
+"WC",
+"YATAK ODASI",
+"ÇALIŞMA ODASI"
+],
+"kapi": [
+[
+"BANYO↔KORİDOR",
+0.8,
+"BANYO"
+],
+[
+"KORİDOR↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"KORİDOR↔OTURMA ODASI",
+0.9,
+"OTURMA ODASI"
+],
+[
+"KORİDOR↔WC",
+0.8,
+"WC"
+],
+[
+"KORİDOR↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+],
+[
+"KORİDOR↔ÇALIŞMA ODASI",
+0.9,
+"ÇALIŞMA ODASI"
+]
+]
 }
 }

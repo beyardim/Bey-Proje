@@ -59,6 +59,7 @@ def rastgele(tohum, n):
 
 # önceki sürümde yanlış tanınan örnekler denemeye konur
 _r = rastgele(1, 60); P.update({'rast_' + k: _r['r1_' + k] for k in ('8', '23', '27', '30', '33', '53', '58')})
+_r = rastgele(3, 60); P.update({'rast3_' + k: _r['r3_' + k] for k in ('4', '29', '34', '39')})   # sembol yerleştirmede kusur çıkaranlar
 
 
 def ciz(ad, p):
