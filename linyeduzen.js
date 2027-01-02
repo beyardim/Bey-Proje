@@ -309,9 +309,10 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
     P.forEach(function (u, i) { for (var j = i + 1; u && j < P.length; j++) if (P[j] && dist(u, P[j]) < 0.18) L.push([i, j]); }); return L;
   }
   // üst üste gelen iki sembolden programın koyduğu, duvar boyunca en az kayacağı boş yere kayar (en çok 60 cm; kapı açıklığına ve başka odaya geçmez). Dönüş: kayan sayısı
-  function binenAyir(pl, Mi) {
+  // sabit: kurulumdan önce planda duran sembollerin kimlikleri; pencere "yerinde kalır" dediği için bunlar kaymaz (gece 2027-01-02)
+  function binenAyir(pl, Mi, sabit) {
     if (!Mi || !pl.cad) return 0; var D = Dz(), K = Kt(), n = 0, B = binenler(pl, Mi), a, KP; if (!B.length) return 0; KP = D.kapilar(Mi); a = yerOlc(kop1(pl), Mi);
-    for (var t = 0; t < 6 && B.length; t++) { var al = B.some(function (c) { return c.slice().reverse().some(function (i) { var q = pl.semboller[i]; if (!/^(daire|duzen)$/.test(q.oto) || q.r == null) return false; var r = q.r * Math.PI / 180, o = D.sortiOda(Mi, q);
+    for (var t = 0; t < 6 && B.length; t++) { var al = B.some(function (c) { return c.slice().reverse().some(function (i) { var q = pl.semboller[i]; if (!/^(daire|duzen)$/.test(q.oto) || q.r == null || sabit && sabit.indexOf(q.id) >= 0) return false; var r = q.r * Math.PI / 180, o = D.sortiOda(Mi, q);
         return [0.1, -0.1, 0.15, -0.15, 0.2, -0.2, 0.25, -0.25, 0.3, -0.3, 0.4, -0.4, 0.5, -0.5, 0.6, -0.6].some(function (u) { var y = { x: r3(q.x - Math.sin(r) * u), y: r3(q.y + Math.cos(r) * u), r: q.r }, w = K.enYakinDuvar(Mi, y.x + Math.cos(r) * 0.03, y.y + Math.sin(r) * 0.03, 0.05); if (!w || w.nx * Math.cos(r) + w.ny * Math.sin(r) < 0.9 || D.odaNo(Mi, y.x + Math.cos(r) * 0.15, y.y + Math.sin(r) * 0.15, 1) !== o) return false;
           if (KP.some(function (k) { return Math.hypot(k.x - y.x, k.y - y.y) < k.w / 2 + 0.08; }) || pl.semboller.concat([pl.pano]).some(function (z, m, A) { return z && z !== q && (m === A.length - 1 ? Math.hypot(z.x - y.x, z.y - y.y) < 0.6 : z.r === q.r && Math.hypot(z.x - y.x, z.y - y.y) < 0.2); })) return false;
           var e = yerDene(pl, Mi, i, y, a); if (!e || binenler(e.p, Mi).length >= B.length) return false; a = e.k; yerAl(pl, e.p); n++; return true; }); }); }); if (!al) break; B = binenler(pl, Mi); }
@@ -321,7 +322,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function* kurHepsiG(pl, Mi, o) {
     o = o || {}; var X = Ln(), K = Kt(); yield { oran: 0, ad: 'Linyelere ayrılıyor' }; if (o.eksik) X.otomatik(pl, Mi, o.sec, false); else { K.otoLinye(pl, Mi, o.sec); if (Mi && pl.stil === 'proje') Dz().anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') K.numaraSag(pl, Mi, true); }
     var y = anlik(pl), r; try { r = yield* kurDuzenleG(pl, Mi); } catch (e) { r = { ok: false }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; return { r: r, yan: 0 }; }
-    yield { oran: 0.97, ad: 'Anahtar yerleri denetleniyor' }; var y2 = anlik(pl), n = 0; try { n = anahtarYan(pl, Mi); binenAyir(pl, Mi); } catch (e) { y2 = JSON.parse(y2); pl.semboller = y2[0]; pl.cad = y2[1]; if (y2[2]) pl.pano = y2[2]; } return { r: r, yan: n };
+    yield { oran: 0.97, ad: 'Anahtar yerleri denetleniyor' }; var y2 = anlik(pl), n = 0; try { n = anahtarYan(pl, Mi); binenAyir(pl, Mi, o.sabit); } catch (e) { y2 = JSON.parse(y2); pl.semboller = y2[0]; pl.cad = y2[1]; if (y2[2]) pl.pano = y2[2]; } return { r: r, yan: n };
   }
   // gece 2026-12-29: pencerenin altından, içeriden giden hat dışarıda sayılmaz (duvar çizgisi pencerede kesildiği için sayılıyordu); şaftın ve bacanın içine taşan hat ise sayılır
   // v240: hattın dairenin dışında kalan boyu (m): bina dışı, asansör / şaft, merdiven ve sahanlık, hiçbir odaya ve duvara ait olmayan yer

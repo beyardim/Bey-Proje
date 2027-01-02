@@ -23,7 +23,7 @@
   function dkHesap(j, bildir) {   // j: { is: 'kur' | 'duzenle', pl, mim, sec, eksik }. Arka planda da burada da aynı işlev çalışır (kaynağı iş parçacığına metin olarak gider)
     var w = typeof window !== 'undefined' ? window : self, K = w.TuelsanKat, L = w.TuelsanLinyeDuzen, pl = j.pl, Mi = j.Mi; if (!Mi && j.mim) { Mi = K.ac(j.mim); if (pl.temiz) Mi = K.temizle(Mi, pl.temiz); }
     if (j.is === 'duzenle') { var y = JSON.stringify([pl.semboller, pl.cad || null, pl.pano || null]), x; try { var gd = L.duzenleG(pl, Mi), qd = gd.next(); while (!qd.done) { bildir(qd.value, 'Hatlar düzenleniyor'); qd = gd.next(); } x = qd.value; } catch (e) { x = { ok: false, msg: 'Hatlar düzenlenemedi' }; } if (!x.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; } return { pl: pl, x: x }; }
-    var cok = j.yon && w.TuelsanYonKur, g = cok ? cok.birG(pl, j.mim, pl.temiz, Mi, j.yon, { sec: j.sec }) : L.kurHepsiG(pl, Mi, { sec: j.sec, eksik: j.eksik }), q = g.next(); while (!q.done) { bildir(q.value.oran, q.value.ad); q = g.next(); } if (cok) return q.value; return { pl: pl, yan: q.value.yan || 0 };
+    var cok = j.yon && w.TuelsanYonKur, g = cok ? cok.birG(pl, j.mim, pl.temiz, Mi, j.yon, { sec: j.sec, sabit: j.sabit }) : L.kurHepsiG(pl, Mi, { sec: j.sec, eksik: j.eksik, sabit: j.sabit }), q = g.next(); while (!q.done) { bildir(q.value.oran, q.value.ad); q = g.next(); } if (cok) return q.value; return { pl: pl, yan: q.value.yan || 0 };
   }
   function dkIsci(j, bildir, bitti, olmadi) {
     var W = null, url = null, son = false, kapat = function () { son = true; if (W) W.terminate(); if (url) URL.revokeObjectURL(url); W = url = null; }, yok = function (e) { if (son) return; kapat(); if (e) console.warn('Arka plan hesabı açılamadı', e.message || e); olmadi(); };
@@ -48,7 +48,7 @@
       V.kimlikVer(S.P); once = JSON.stringify(pl); r = window.TuelsanDaireKur.yerlestir(pl, Mi, { cihaz: ist, ham: tpOrijinal(pl), isyeri: iy, satisM2: sy.satisM2, ofisM2: sy.ofisM2 }); if (iy && !r.hata) pl.semboller.slice(onceN).forEach(function (q) { if ((q.t === 'kasa' || q.t === 'tabela') && sy[q.t]) q.W = sy[q.t]; }); if (!r.hata) V.kimlikVer(S.P);
     } catch (e) { console.error(e); r = { hata: 'Tesisat kurulamadı' }; }
     yeni = JSON.stringify(pl); don(once); if (r.hata) { pencereKapat(); toast(r.hata); render(); return; }
-    dkArka(pl, once, yeni, { is: 'kur', sec: linSec(), eksik: !!(eskiL || linElle(pl)) }, (iy ? 'Ticarethane' : 'Daire') + ' tesisatı kuruluyor', 'Büyük planda ' + (iy ? 'bir dakikayı' : 'yarım dakikayı') + ' bulabilir', function (c) { geriAdim(); don(JSON.stringify(c.pl)); if (c.yan) r.not.push(c.yan + ' anahtar, kapı ile köşe arasındaki dar yerden yan duvara alındı'); dkSon(pl, r, iy); });
+    dkArka(pl, once, yeni, { is: 'kur', sec: linSec(), eksik: !!(eskiL || linElle(pl)), sabit: pl.semboller.slice(0, onceN).map(function (q) { return q.id; }) }, (iy ? 'Ticarethane' : 'Daire') + ' tesisatı kuruluyor', 'Büyük planda ' + (iy ? 'bir dakikayı' : 'yarım dakikayı') + ' bulabilir', function (c) { geriAdim(); don(JSON.stringify(c.pl)); if (c.yan) r.not.push(c.yan + ' anahtar, kapı ile köşe arasındaki dar yerden yan duvara alındı'); dkSon(pl, r, iy); });
   }
   // bekleme penceresi + arka plan hesabı. once: planın şimdiki hâli (iş bitene kadar değişmemeli), yeni: hesaba giren hâl; uygula(sonuç) yalnız iş bitince çağrılır
   function dkArka(pl, once, yeni, is, baslik, sure, uygula) {
