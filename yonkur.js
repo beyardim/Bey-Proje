@@ -54,7 +54,9 @@
       var deg = function (a, b) { return Math.min(g(b[0], b[1], a[0]).d, g(b[0], b[1], a[1]).d, g(a[0], a[1], b[0]).d, g(a[0], a[1], b[1]).d) < 0.012; }, gor = {}, kuy = [];
       S.forEach(function (s, i) { if (!s[2] && g(s[0], s[1], [pl.pano.x, pl.pano.y]).d < 0.75) { gor[i] = 1; kuy.push(i); } }); while (kuy.length) { var i = kuy.pop(); S.forEach(function (s, j) { if (!gor[j] && deg(S[i], s)) { gor[j] = 1; kuy.push(j); } }); }
       // ulaşılamayan parçalar: lamba hattı değilse kopuktur (lamba hattı anahtarın sapından çıkar, ayrıca denetlenir)
-      S.forEach(function (s, j) { if (!gor[j] && !s[2]) n++; }); }); return n;
+      S.forEach(function (s, j) { if (!gor[j] && !s[2]) n++; });
+      // boşta duran köşe: hiçbir parçaya, sembole ya da panoya değmeyen parça ucu (1 cm'lik aralık da görünür)
+      S.forEach(function (s, i) { if (!s[2]) [s[0], s[1]].forEach(function (p) { if (Math.hypot(p[0] - pl.pano.x, p[1] - pl.pano.y) < 0.75 || S.some(function (w, j) { return j !== i && g(w[0], w[1], p).d < 0.012; }) || pl.semboller.some(function (q) { return q.l === +k && Math.hypot(q.x - p[0], q.y - p[1]) < 0.02; })) return; n++; }); }); }); return n;
   }
   function olc(pl, Mi) { var p = kop(pl), X = Ln(), L = Ld(); X.toparla(p, Mi); L.lampKir(p, Mi); var k = L.kusur(p, Mi); k.kopuk = X.kopukSem(p).length + Cd().kopukUclar(p).length; k.parca = kopukParca(p); k.toplam = Math.round((k.puan + k.kesisme + k.lam + k.kapi * 1.5 + (k.kopuk + k.parca) * 20) * 100) / 100; return k; }
   // tek yön: çevir, kur, geri çevir, numarala, ölç. Dönüş: { pl, yan, k }
