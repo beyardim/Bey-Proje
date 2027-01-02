@@ -1,0 +1,7 @@
+// gece 2027-01-02, iş 4: 9'dan çok armatürlü odada (açık ofis) iki aydınlatma linyesinin her birinin kendi anahtarı olur; anahtarsız, kopuk lamba hattı kalmaz
+process.chdir(__dirname); const K = require('./kat.js'), D = require('./tesisat_duzen.js'), DK = require('./dairekur.js'), L = require('./linyeduzen.js'), YD = require('./gece/yon_dene.js'), DN = require('./gece/cizim_denet.js'); let ok = 0, ht = 0; const T = (a, k, x) => { if (k) ok++; else { ht++; console.log('HATA', a, x === undefined ? '' : JSON.stringify(x).slice(0, 500)); } };
+['0', 'ayna', 'r90'].forEach(d => { const Mi = YD.mi('ofis', d), pl = { id: 'o', ad: 'o', stil: 'proje', numara: 'sag', H: 2.8, pay: 10, semboller: [], pano: null }; DK.yerlestir(pl, Mi, { isyeri: true }); pl.semboller.forEach((q, j) => { q.id = 's' + j; }); K.otoLinye(pl, Mi, null); D.anahtarTamamla(pl, Mi, false);
+  const S = pl.semboller, A = D.anahtarDagit(pl, Mi).A; T(d + ' her anahtar tek linyenin armatürünü besler', A.every(a => new Set(a.lam.map(i => S[i].l)).size < 2), A.map(a => a.lam.map(i => S[i].l).join())); T(d + ' anahtar armatürünün linyesinde', A.every(a => !a.lam.length || a.sem.every(j => S[j].l === S[a.lam[0]].l)));
+  const n = {}; S.forEach(q => { if (K.TUR[q.t].g === 'isik') n[q.l] = (n[q.l] || 0) + 1; }); T(d + ' linyede en çok 9 armatür', Object.values(n).every(v => v <= 9), n);
+  const r = L.duzenle(pl, Mi); T(d + ' düzenlendi', r.ok); T(d + ' kopuk parça, boş uç yok', !DN.bak(pl, Mi).length, DN.bak(pl, Mi)); });
+console.log(ok + ' geçti, ' + ht + ' hata'); process.exit(ht ? 1 : 0);
