@@ -67,6 +67,9 @@
     P.forEach(function (a, i) { P.slice(i + 1).forEach(function (b) { var ra = a.r * Math.PI / 180, rb = b.r * Math.PI / 180; if (Math.cos(ra - rb) < 0.98) return; var dx = b.x - a.x, dy = b.y - a.y, dik = Math.abs(dx * Math.cos(ra) + dy * Math.sin(ra)), boy = Math.abs(-dx * Math.sin(ra) + dy * Math.cos(ra)); if (dik > 0.1 || boy > 0.395) return;
       var no = O.length ? D.sortiOda(Mi, a) : -1; ek(OM[no], 'yakin', 'öneri', 'Aynı duvarda iki priz ' + Math.round(boy * 100) + ' cm arayla', (a.x + b.x) / 2, (a.y + b.y) / 2, { hedef: S.indexOf(b) }); }); });
 
+    // --- gece fikri 2027-01-02: priz ya da anahtar, açılan kapının kanadı ile duvar arasında kalıyor. Yönetmelik şartı değildir, öneridir
+    if (kuvvet && O.length) kapiArkasi(pl, Mi, OM, yab).forEach(function (z) { ek(OM[z.no], 'kapiarka', 'öneri', adS(z.q) + ' açık kapının arkasında kalıyor', z.q.x, z.q.y, { hedef: S.indexOf(z.q) }); });
+
     // --- linyesiz, oda dışında ya da panoya bağlanmayan sembol
     S.forEach(function (q, i) { var gr = g(q); if (!gr) return; var no = O.length ? D.sortiOda(Mi, q) : -1;
       if (gr !== 'zayif' && typeof q.l !== 'number') ek(OM[no], 'linyesiz', 'eksik', adS(q) + ' linyesiz', q.x, q.y, { hedef: i }); });
@@ -108,11 +111,24 @@
     });
   }
 
+  // kapı 90° açıkken kanat menteşeden odaya doğru durur; arkası, kanadın kapı boşluğuna bakmayan yüzüdür. Yalnız kanadı çizimden okunabilen kapılara bakılır
+  var KAPI_ARKA = 0.35;
+  function kapiArkasi(pl, Mi, OM, yab) {
+    var K = Kt(), D = Dz(), KP = D.kapilar(Mi).filter(function (d) { return d.kanatAlan && d.acilanOda; }), out = [];
+    (pl.semboller || []).forEach(function (q) { if (!/^(priz|priz3|anahtar)$/.test((K.TUR[q.t] || {}).g || '')) return; var no = D.sortiOda(Mi, q); if (!OM[no] || yab[no]) return;
+      var var_ = KP.some(function (d) { if (d.oda.indexOf(no) < 0 || d.acilanOda !== OM[no].isim) return false;
+        var k = d.kanatAlan, a = k.a1 * Math.PI / 180, b = k.a2 * Math.PI / 180, dx = q.x - k.c[0], dy = q.y - k.c[1], u = dx * Math.cos(a) + dy * Math.sin(a), v = -dx * Math.sin(a) + dy * Math.cos(a);
+        if (Math.sin(b - a) > 0) v = -v;   // kapalı kanadın öbür yanı artı
+        return u > -0.02 && u < k.r + 0.02 && v > -0.02 && v < KAPI_ARKA; });
+      if (var_) out.push({ no: no, q: q }); });
+    return out;
+  }
+
   // boş numaralar kapanır, sıra bozulmaz. Dönüş: değişen linye sayısı
   function numaraSirala(pl, ilk) {
     var K = Kt(), v = {}; (pl.semboller || []).forEach(function (q) { if (typeof q.l === 'number') v[q.l] = 1; }); ((pl.cad || {}).hatlar || []).forEach(function (h) { if (h.linye && h.linye.no != null) v[h.linye.no] = 1; });
     var L = Object.keys(v).map(Number).sort(function (a, b) { return a - b; }), h = {}, n = 0; L.forEach(function (no, i) { h[no] = (ilk || 1) + i; if (h[no] !== no) n++; }); if (n) K.numaraEsle(pl, h); return n;
   }
-  var api = { liste: liste, numaraSirala: numaraSirala, kalabalik: kalabalik };
+  var api = { liste: liste, numaraSirala: numaraSirala, kalabalik: kalabalik, kapiArkasi: kapiArkasi };
   if (nd) module.exports = api; else root.TuelsanOdaEksik = api;
 })(typeof window !== 'undefined' ? window : this);
