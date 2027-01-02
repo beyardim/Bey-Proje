@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Uydurma mimari planlar (gece 2026-12-29): hat çizimini farklı biçimlerde denemek için. Gerçek proje değildir. Kullanım: python3 altin/uydurma_uret.py → altin/uydurma/*.dxf
 Bina, oda dikdörtgenlerinden ve bina dış çizgisinden kurulur; oda olmayan yer duvardır. Kapı ve pencere duvarı keser. Birim metre."""
-import math, os
+import json, math, os
 H = 0.05
 # kapı: (x, y, yön, genişlik, menteşe, açıldığı yan): yön 'y' yatay duvarda, 'd' düşey duvarda; x, y duvarın ortasında kapının orta noktası; menteşe -1 / 1 (küçük / büyük koordinat ucu); yan -1 / 1
 # pencere: (x, y, yön, genişlik); oda: (ad, x1, y1, x2, y2) ; adı '' olan oda, adını başka dikdörtgenden alan ek parçadır (L biçimi)
@@ -69,7 +69,18 @@ def ciz(ad, p):
     return '\n'.join(['0', 'SECTION', '2', 'HEADER', '9', '$ACADVER', '1', 'AC1015', '9', '$INSUNITS', '70', '6', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES'] + [kac(s) for s in e] + ['0', 'ENDSEC', '0', 'EOF', ''])
 
 
+def gercek(p):
+    """Planın gerçeği: oda adları ve kapılar [oda↔oda, genişlik, açıldığı oda]; tanıma denemesi (gece/yon_dene.js tani) bununla karşılaştırır. Adsız parça bir önceki odanındır."""
+    R = []
+    for n, *r in p['oda']: R.append((n or R[-1][0], r))
+    oda = lambda x, y: next((n for n, r in R if r[0] < x < r[2] and r[1] < y < r[3]), 'dış'); K = []
+    for x, y, d, w, m, s in p['kapi']:
+        a, b = (oda(x, y + .3), oda(x, y - .3)) if d == 'y' else (oda(x + .3, y), oda(x - .3, y)); K.append(['↔'.join(sorted((a, b))), w, a if s > 0 else b])
+    return dict(oda=sorted({n for n, _ in R}), kapi=sorted(K))
+
+
 if __name__ == '__main__':
     D = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'uydurma'); os.makedirs(D, exist_ok=True)
     for ad, p in P.items():
         open(os.path.join(D, ad + '.dxf'), 'w', encoding='ascii').write(ciz(ad, p)); print(ad)
+    json.dump({ad: gercek(p) for ad, p in P.items() if 'daire' not in p}, open(os.path.join(D, 'beklenen.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=0)

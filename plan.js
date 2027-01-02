@@ -14,6 +14,14 @@
     catch (e) { t = new TextDecoder('utf-8').decode(u); }
     return t;
   }
+  // gece 2027-01-02: yazının ortası (ekleme noktası değil). Dar odanın adı komşu odanın üstünden başlayabilir; hangi odaya ait olduğu ortasından anlaşılır. Genişlik harf sayısından tahmindir
+  function yaziOrta(e) {
+    var h = e.r || 0, mt = e.tip === 'MTEXT', sat = mt ? String(e.metin || '').split(/\\P/).map(yaziTemizle).filter(Boolean) : [yaziTemizle(e.metin)], w = sat.reduce(function (a, q) { return Math.max(a, q.length); }, 0) * h * 0.65, H = h * (1 + 1.6 * (sat.length - 1)); if (!h || !w) return undefined;
+    var a = mt && e.x2 != null && e.y2 != null && (e.x2 || e.y2) ? Math.atan2(e.y2, e.x2) : (e.rot || 0) * Math.PI / 180, x = e.x, y = e.y, kx = 0.5, ky = 0.5;   // kx, ky: ekleme noktasından ortaya, genişlik ve yükseklik katı
+    if (mt) { var b = e.h71 >= 1 && e.h71 <= 9 ? e.h71 : 1; kx = [0.5, 0, -0.5][(b - 1) % 3]; ky = [-0.5, 0, 0.5][Math.floor((b - 1) / 3)]; }
+    else if ((e.h72 || e.h73) && e.x2 != null && e.y2 != null) { if (e.h72 === 3 || e.h72 === 5) { x = (e.x + e.x2) / 2; y = (e.y + e.y2) / 2; kx = 0; } else { x = e.x2; y = e.y2; kx = e.h72 === 1 || e.h72 === 4 ? 0 : e.h72 === 2 ? -0.5 : 0.5; if (e.h72 === 4) ky = 0; else ky = [0.5, 0.5, 0, -0.5][e.h73 || 0]; } }
+    return [x + Math.cos(a) * w * kx - Math.sin(a) * H * ky, y + Math.sin(a) * w * kx + Math.cos(a) * H * ky];
+  }
   function yaziTemizle(s) {
     return String(s || '')
       .replace(/\\U\+([0-9A-Fa-f]{4})/g, function (m, h) { return String.fromCharCode(parseInt(h, 16)); })
@@ -85,7 +93,7 @@
       if (e.tip === 'INSERT') { e.attr = {}; hedef.push(e); sonInsert = e; return; }
       if (e.tip === 'POLYLINE') { poly = { tip: 'POLY', katman: e.katman, kapali: !!(e.bayrak & 1), p: [], ez: e.ez }; return; }
       if (e.tip === 'LWPOLYLINE') { hedef.push({ tip: 'POLY', katman: e.katman, kapali: !!(e.bayrak & 1), p: e.p, ez: e.ez, renk: e.renk }); return; }
-      if (e.tip === 'TEXT' || e.tip === 'MTEXT') { hedef.push({ tip: 'YAZI', katman: e.katman, x: e.x, y: e.y, s: yaziTemizle(e.metin), h: e.r || 0, ez: e.tip === 'TEXT' ? e.ez : undefined, rot: e.rot, renk: e.renk }); return; }
+      if (e.tip === 'TEXT' || e.tip === 'MTEXT') { hedef.push({ tip: 'YAZI', katman: e.katman, x: e.x, y: e.y, s: yaziTemizle(e.metin), h: e.r || 0, ez: e.tip === 'TEXT' ? e.ez : undefined, rot: e.rot, renk: e.renk, m: ham ? undefined : yaziOrta(e) }); return; }
       if (e.tip === 'LINE') { hedef.push({ tip: 'LINE', katman: e.katman, x: e.x, y: e.y, x2: e.x2, y2: e.y2, renk: e.renk }); return; }
       if (e.tip === 'ARC' || e.tip === 'CIRCLE') { hedef.push({ tip: 'ARC', katman: e.katman, x: e.x, y: e.y, r: e.r, a1: e.tip === 'CIRCLE' ? 0 : e.rot, a2: e.tip === 'CIRCLE' ? 360 : e.a2, ez: e.ez, renk: e.renk }); return; }
       if (ham && e.tip !== '_BLOCK') atlananTip[e.tip] = (atlananTip[e.tip] || 0) + 1;   // v184: okunmayan varlık türleri (HATCH, SPLINE, SOLID...) raporlanır
@@ -124,6 +132,9 @@
           else cur.sy = +v || 1;
           break;
         case 50: cur.rot = +v || 0; break;
+        case 71: cur.h71 = +v || 0; break;
+        case 72: cur.h72 = +v || 0; break;
+        case 73: cur.h73 = +v || 0; break;
         case 62: cur.renk = +v || 0; break;   // v184: ACI renk (ham okumada)
         case 66: break;
         case 67: if (+v === 1) cur.kagit = true; break;
@@ -180,7 +191,7 @@
             ac(b.ents, tf2, derinlik + 1, e.katman);
           }
           semUst = semOnce;
-        } else if (e.tip === 'YAZI') { if (derinlik === 0 && e.s) yazilar.push({ s: e.s, x: p[0], y: p[1], katman: e.katman, derinlik: derinlik, h: e.h }); else if (e.s && semUst >= 0) (semboller[semUst].ic = semboller[semUst].ic || []).push(e.s); }
+        } else if (e.tip === 'YAZI') { if (derinlik === 0 && e.s) yazilar.push({ s: e.s, x: p[0], y: p[1], katman: e.katman, derinlik: derinlik, h: e.h, m: e.m ? tf(e.m[0], e.m[1]) : undefined }); else if (e.s && semUst >= 0) (semboller[semUst].ic = semboller[semUst].ic || []).push(e.s); }
         else if (geo && (e.tip === 'LINE' || e.tip === 'ARC' || e.tip === 'POLY')) {   // mimari çizim: blok içindekiler dönüştürülerek düz çizgilere açılır
           var kt = e.katman === '0' && ustKatman ? ustKatman : e.katman, pts;
           if (e.tip === 'LINE') pts = [p, tf(e.x2 || 0, e.y2 || 0)];

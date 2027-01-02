@@ -1,0 +1,399 @@
+{
+"kucuk_1_1": {
+"oda": [
+"ANTRE",
+"BANYO",
+"MUTFAK",
+"SALON",
+"YATAK ODASI"
+],
+"kapi": [
+[
+"ANTRE↔BANYO",
+0.8,
+"BANYO"
+],
+[
+"ANTRE↔SALON",
+0.9,
+"SALON"
+],
+[
+"ANTRE↔dış",
+1.0,
+"ANTRE"
+],
+[
+"MUTFAK↔SALON",
+0.9,
+"MUTFAK"
+],
+[
+"SALON↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+]
+]
+},
+"l_daire": {
+"oda": [
+"ANTRE",
+"BANYO",
+"HOL",
+"MUTFAK",
+"SALON",
+"YATAK ODASI",
+"ÇOCUK ODASI"
+],
+"kapi": [
+[
+"ANTRE↔BANYO",
+0.8,
+"BANYO"
+],
+[
+"ANTRE↔SALON",
+0.9,
+"SALON"
+],
+[
+"ANTRE↔dış",
+1.0,
+"ANTRE"
+],
+[
+"ANTRE↔ÇOCUK ODASI",
+0.9,
+"ÇOCUK ODASI"
+],
+[
+"HOL↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"HOL↔SALON",
+0.9,
+"HOL"
+],
+[
+"HOL↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+]
+]
+},
+"dubleks_alt": {
+"oda": [
+"ANTRE",
+"MERDİVEN",
+"MUTFAK",
+"SALON",
+"WC"
+],
+"kapi": [
+[
+"ANTRE↔MERDİVEN",
+1.0,
+"MERDİVEN"
+],
+[
+"ANTRE↔SALON",
+0.9,
+"SALON"
+],
+[
+"ANTRE↔WC",
+0.8,
+"WC"
+],
+[
+"ANTRE↔dış",
+1.0,
+"ANTRE"
+],
+[
+"MUTFAK↔SALON",
+0.9,
+"MUTFAK"
+]
+]
+},
+"dubleks_ust": {
+"oda": [
+"BANYO",
+"HOL",
+"MERDİVEN",
+"YATAK ODASI",
+"ÇALIŞMA ODASI",
+"ÇOCUK ODASI"
+],
+"kapi": [
+[
+"BANYO↔HOL",
+0.8,
+"BANYO"
+],
+[
+"HOL↔MERDİVEN",
+1.0,
+"MERDİVEN"
+],
+[
+"HOL↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+],
+[
+"HOL↔ÇALIŞMA ODASI",
+0.9,
+"ÇALIŞMA ODASI"
+],
+[
+"HOL↔ÇOCUK ODASI",
+0.9,
+"ÇOCUK ODASI"
+]
+]
+},
+"uzun_koridor": {
+"oda": [
+"BANYO",
+"KORİDOR",
+"KİLER",
+"MUTFAK",
+"OTURMA ODASI",
+"SALON",
+"WC",
+"YATAK ODASI",
+"ÇOCUK ODASI"
+],
+"kapi": [
+[
+"BANYO↔KORİDOR",
+0.8,
+"BANYO"
+],
+[
+"KORİDOR↔KİLER",
+0.8,
+"KİLER"
+],
+[
+"KORİDOR↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"KORİDOR↔OTURMA ODASI",
+0.9,
+"OTURMA ODASI"
+],
+[
+"KORİDOR↔SALON",
+0.9,
+"SALON"
+],
+[
+"KORİDOR↔WC",
+0.8,
+"WC"
+],
+[
+"KORİDOR↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+],
+[
+"KORİDOR↔ÇOCUK ODASI",
+0.9,
+"ÇOCUK ODASI"
+]
+]
+},
+"girintili": {
+"oda": [
+"ANTRE",
+"BANYO",
+"HOL",
+"MUTFAK",
+"SALON",
+"YATAK ODASI",
+"ÇOCUK ODASI"
+],
+"kapi": [
+[
+"ANTRE↔BANYO",
+0.8,
+"BANYO"
+],
+[
+"ANTRE↔HOL",
+0.9,
+"HOL"
+],
+[
+"ANTRE↔dış",
+1.0,
+"ANTRE"
+],
+[
+"ANTRE↔ÇOCUK ODASI",
+0.9,
+"ÇOCUK ODASI"
+],
+[
+"HOL↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"HOL↔SALON",
+0.8,
+"SALON"
+],
+[
+"HOL↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+]
+]
+},
+"orta_banyo": {
+"oda": [
+"BANYO",
+"HOL",
+"MUTFAK",
+"SALON",
+"WC",
+"YATAK ODASI",
+"ÇOCUK ODASI"
+],
+"kapi": [
+[
+"BANYO↔HOL",
+0.8,
+"BANYO"
+],
+[
+"BANYO↔WC",
+0.8,
+"WC"
+],
+[
+"HOL↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"HOL↔SALON",
+0.9,
+"SALON"
+],
+[
+"HOL↔YATAK ODASI",
+0.9,
+"YATAK ODASI"
+],
+[
+"HOL↔dış",
+1.0,
+"HOL"
+],
+[
+"HOL↔ÇOCUK ODASI",
+0.9,
+"ÇOCUK ODASI"
+]
+]
+},
+"dukkan": {
+"oda": [
+"DEPO",
+"DÜKKAN",
+"HOL",
+"WC"
+],
+"kapi": [
+[
+"DEPO↔HOL",
+0.9,
+"DEPO"
+],
+[
+"DÜKKAN↔HOL",
+0.9,
+"HOL"
+],
+[
+"DÜKKAN↔dış",
+1.6,
+"DÜKKAN"
+],
+[
+"HOL↔WC",
+0.8,
+"WC"
+]
+]
+},
+"ofis": {
+"oda": [
+"ARŞİV",
+"AÇIK OFİS",
+"BAY WC",
+"BAYAN WC",
+"KORİDOR",
+"MUTFAK",
+"MÜDÜR ODASI",
+"TOPLANTI"
+],
+"kapi": [
+[
+"ARŞİV↔MÜDÜR ODASI",
+0.9,
+"ARŞİV"
+],
+[
+"AÇIK OFİS↔KORİDOR",
+1.0,
+"AÇIK OFİS"
+],
+[
+"AÇIK OFİS↔TOPLANTI",
+0.9,
+"TOPLANTI"
+],
+[
+"BAY WC↔KORİDOR",
+0.8,
+"BAY WC"
+],
+[
+"BAYAN WC↔KORİDOR",
+0.8,
+"BAYAN WC"
+],
+[
+"KORİDOR↔MUTFAK",
+0.9,
+"MUTFAK"
+],
+[
+"KORİDOR↔MÜDÜR ODASI",
+0.9,
+"MÜDÜR ODASI"
+],
+[
+"KORİDOR↔dış",
+1.0,
+"KORİDOR"
+]
+]
+}
+}
