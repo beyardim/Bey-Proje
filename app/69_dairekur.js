@@ -33,14 +33,14 @@
       W = new Worker(url); W.onerror = function (e) { if (e.preventDefault) e.preventDefault(); yok(e); }; W.onmessage = function (e) { var d = e.data; if (son) return; if (d.hata) { yok(d.hata); return; } if (d.sonuc) { kapat(); bitti(JSON.parse(d.sonuc)); } else bildir(d.oran, d.ad); }; W.postMessage(j);
     } catch (e) { yok(e); } return kapat;
   }
-  // gece 2027-01-02: aynı kurulum birkaç yönden (aynalı, dönmüş) aynı anda ayrı iş parçacıklarında hesaplanır, en düzgünü kalır (yonkur.js). İşlemci çekirdeği azsa yalnız bir yol.
+  // gece 2027-01-02: aynı kurulum birkaç yönden (aynalı, dönmüş) aynı anda ayrı iş parçacıklarında hesaplanır, en düzgünü kalır (yonkur.js). Çekirdek sayısı kadarı denenir (2 çekirdekte iki, 8 çekirdekte altı yol).
   // İlk biten sonuçtan sonra öbürleri en çok onun süresinin yarısı + 10 sn beklenir; bir yol açılamazsa ötekiler sürer, hiçbiri olmazsa burada hesaplanır
   function dkCok(j, yol, bildir, bitti, olmadi) {
     var R = [], D = [], ilerle = [], kalan = yol.length, son = false, t0 = Date.now(), bek = null, kapat = function () { son = true; clearTimeout(bek); D.forEach(function (d) { if (d) d(); }); };
     var sec = function () { if (son) return; var s = window.TuelsanYonKur.sec(R.slice()); kapat(); window.__kurYol = R.map(function (r) { return [r.yon, r.k.toplam]; }); if (s) bitti(s); else olmadi(); }, biri = function () { if (son) return; if (!--kalan) { sec(); return; } if (R.length && !bek) bek = setTimeout(sec, (Date.now() - t0) * 0.5 + 10000); };
     yol.forEach(function (y, i) { ilerle[i] = 0; D[i] = dkIsci(Object.assign({}, j, { yon: y }), function (o, a) { ilerle[i] = o; if (!son) bildir(ilerle.reduce(function (t, v) { return t + v; }, 0) / yol.length, i ? null : a); }, function (c) { if (c && c.k) R.push(c); ilerle[i] = 1; biri(); }, biri); }); return kapat;
   }
-  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 6 : n >= 6 ? 4 : n >= 4 ? 3 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
+  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 6 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
   function dkKur(iy) {
     var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); if (!pl) { pencereKapat(); return; }   // pencere kapatılmadan içeriği değişir (kapanma olayı sonradan gelir, işi durdururdu)
     var once = JSON.stringify(pl), don = function (m) { var y = JSON.parse(m); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); }, onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), Mi = tpMimari(pl), r, yeni;

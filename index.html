@@ -14324,6 +14324,21 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
       c.dugumler = c.dugumler.filter(function (d) { d.dallar = d.dallar.filter(function (y) { return !(y.hat === h.id && y.k === k || y.hat === x.id && y.k === kx); }); d.dallar.forEach(function (y) { if (y.hat === h.id) y.k = s ? y.k : nh - 1 - y.k; else if (y.hat === x.id) { y.hat = h.id; y.k = nh - 1 + (e ? nx - 1 - y.k : y.k); } }); if (d.ana === x.id) d.ana = h.id; return d.dallar.length; });
       h.pts = Y; c.hatlar = c.hatlar.filter(function (z) { return z !== x; }); noktaSade(pl, h); return true; }); }); if (!ok) break; n++; } return n;
   }
+  // gece 2027-01-02: hattın boşta duran ucu dolanıp kendi üstüne dönüyorsa (uzun koridorda 1,3 m'lik gereksiz halka) halka kesilir; üstünde sembol, bağ ya da başka kol varsa dokunulmaz. Dönüş: kesilen halka sayısı
+  function halkaKes(pl) {
+    var C = Cd(), c = pl.cad, n = 0; c.hatlar.forEach(function (h) { if (h.lamba || !h.linye || !h.linye.kitap) return; [0, 1].forEach(function (s) {
+      var N = h.pts.length, k = s ? N - 1 : 0, p = h.pts[k], j = -1, m; if (N < 4 || C.baglantiBul(pl, h.id, k) || C.dugumBul(pl, h.id, k)) return;
+      for (m = 2; m < N - 1; m++) { var a = s ? N - 1 - m : m; if (C.segYakin(h.pts[a], h.pts[s ? a - 1 : a + 1], p).d < 0.005) { j = a; break; } } if (j < 0) return;   // j: halkanın son köşesi
+      var H = s ? h.pts.slice(j) : h.pts.slice(0, j + 1), ust = function (q) { return dist(q, p) > 0.012 && (C.polyYakin(H, q).d < 0.012 || C.segYakin(h.pts[j], p, q).d < 0.012 && C.segYakin(h.pts[j], h.pts[s ? j - 1 : j + 1], h.pts[j]).d < 0.012); }, ic = function (z) { return z.hat === h.id && (s ? z.k >= j : z.k <= j); };
+      if (c.baglar.some(ic) || c.dugumler.some(function (d) { return d.dallar.some(ic); }) || (pl.semboller || []).some(function (q) { return q.l === h.linye.no && ust([q.x, q.y]); }) || c.hatlar.some(function (x) { return x !== h && x.linye && x.linye.no === h.linye.no && (ust(x.pts[0]) || ust(x.pts[x.pts.length - 1])); })) return;
+      if (s) h.pts.splice(j, N - j, p); else { h.pts.splice(0, j + 1, p); kKay(pl, h, 0, -j); } n++; }); });
+    return n;
+  }
+  // kurulumdan sonra boşta kalan uç: halka kesilir, hiçbir yere varmayan parça son bağlandığı yere kadar kısalır. Yalnız "Tesisatı kur" çağırır, elle çizilen hatta dokunulmaz. Dönüş: düzelen uç sayısı
+  function bosKis(pl) {
+    var C = Cd(), kit = function (u) { var h = C.hatBul(pl, u.hat); return h && h.linye && h.linye.kitap && !h.lamba; }, K0 = C.kopukUclar(pl).filter(kit); if (!K0.length) return 0;
+    halkaKes(pl); var bz = {}; C.kopukUclar(pl).filter(kit).forEach(function (u) { bz[u.hat] = 1; }); if (Object.keys(bz).length) ucKis(pl, bz); return K0.length - C.kopukUclar(pl).filter(kit).length;
+  }
   function noktaSade(pl, h) { for (var i = 1; i < h.pts.length - 1; i++) { var a = h.pts[i - 1], b = h.pts[i], e = h.pts[i + 1], d = Math.abs((e[0] - a[0]) * (b[1] - a[1]) - (e[1] - a[1]) * (b[0] - a[0])) / (dist(a, e) || 1); if (!(dist(a, b) < 0.002 || dist(b, e) < 0.002 || d < 0.002 && (b[0] - a[0]) * (e[0] - b[0]) + (b[1] - a[1]) * (e[1] - b[1]) >= 0) || pl.cad.baglar.some(function (z) { return z.hat === h.id && z.k === i; }) || pl.cad.dugumler.some(function (z) { return z.dallar.some(function (y) { return y.hat === h.id && y.k === i; }); })) continue; h.pts.splice(i, 1); kKay(pl, h, i, -1); i--; } }
   function kKay(pl, h, i, m) { pl.cad.baglar.forEach(function (z) { if (z.hat === h.id && z.k > i) z.k += m; }); pl.cad.dugumler.forEach(function (d) { d.dallar.forEach(function (y) { if (y.hat === h.id && y.k > i) y.k += m; }); }); }
   function ucDuz(pl) {
@@ -14773,7 +14788,7 @@ V.agb = {"L":[0,0,210,0,210,0,210,297,210,297,0,297,0,297,0,0,8.07,270.46,198.99
   // imlece en yakın linye (otomatik ya da elle)
   function hatBul(pl, Mi, p, tol) { var C = Cd(), en = null; cizgiler(pl, Mi, null).forEach(function (s) { if (s.no == null) return; var y = C.segYakin(s.a, s.b, p); if (y.d <= tol && (!en || y.d < en.d)) en = { d: y.d, no: s.no }; }); return en ? en.no : null; }
 
-  var api = { turler: turler, turDegis: turDegis, linyeBirlestir: linyeBirlestir, birlesir: birlesir, linAd: linAd, soluk: soluk, solukTamam: solukTamam, aydGovde: aydGovde, toparla: toparla, solukPriz: solukPriz, otoAday: otoAday, duvarVar: duvarVar, sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
+  var api = { halkaKes: halkaKes, bosKis: bosKis, turler: turler, turDegis: turDegis, linyeBirlestir: linyeBirlestir, birlesir: birlesir, linAd: linAd, soluk: soluk, solukTamam: solukTamam, aydGovde: aydGovde, toparla: toparla, solukPriz: solukPriz, otoAday: otoAday, duvarVar: duvarVar, sinif: sinif, linSinif: linSinif, uyar: uyar, uymaz: uymaz, kopukSem: kopukSem, kopukBagla: kopukBagla, onar: onar, karisik: karisik, cihazAyir: cihazAyir, esKaydet: esKaydet, ucKis: ucKis, artikSil: artikSil, aydLinye: aydLinye, aydFazla: aydFazla, aydTopla: aydTopla, sapMi: sapMi, duvarSem: duvarSem, onKes: onKes, panoYari: panoYari, govdeden: govdeden, parcaTasi: parcaTasi, duzDevam: duzDevam, koseTasi: koseTasi, yakala: yakala, hepsiniCevir: hepsiniCevir, parcalar: parcalar, linyesizler: linyesizler, linyelenir: linyelenir, uyarilar: uyarilar, otomatik: otomatik, tikla: tikla, cizimUygula: cizimUygula, duzelt: duzelt, tut: tut, elleCevir: elleCevir, hatSil: hatSil, cikar: cikar, hatBul: hatBul, manuelMi: manuelMi, bagliMi: bagliMi, anahtarEsle: anahtarEsle, sadele: sadele, yolla: yolla };
   if (nd) module.exports = api; else root.TuelsanLinye = api;
 })(typeof window !== 'undefined' ? window : this);
 
@@ -15101,7 +15116,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function* kurHepsiG(pl, Mi, o) {
     o = o || {}; var X = Ln(), K = Kt(); yield { oran: 0, ad: 'Linyelere ayrılıyor' }; if (o.eksik) X.otomatik(pl, Mi, o.sec, false); else { K.otoLinye(pl, Mi, o.sec); if (Mi && pl.stil === 'proje') Dz().anahtarTamamla(pl, Mi, false); if (pl.numara === 'sag') K.numaraSag(pl, Mi, true); }
     var y = anlik(pl), r; try { r = yield* kurDuzenleG(pl, Mi); } catch (e) { r = { ok: false }; } if (!r.ok) { y = JSON.parse(y); pl.semboller = y[0]; if (y[1]) pl.cad = y[1]; else delete pl.cad; if (y[2]) pl.pano = y[2]; return { r: r, yan: 0 }; }
-    yield { oran: 0.97, ad: 'Anahtar yerleri denetleniyor' }; var y2 = anlik(pl), n = 0; try { n = anahtarYan(pl, Mi); binenAyir(pl, Mi, o.sabit); } catch (e) { y2 = JSON.parse(y2); pl.semboller = y2[0]; pl.cad = y2[1]; if (y2[2]) pl.pano = y2[2]; } return { r: r, yan: n };
+    yield { oran: 0.97, ad: 'Anahtar yerleri denetleniyor' }; var y2 = anlik(pl), n = 0; try { n = anahtarYan(pl, Mi); binenAyir(pl, Mi, o.sabit); X.bosKis(pl); } catch (e) { y2 = JSON.parse(y2); pl.semboller = y2[0]; pl.cad = y2[1]; if (y2[2]) pl.pano = y2[2]; } return { r: r, yan: n };
   }
   // gece 2026-12-29: pencerenin altından, içeriden giden hat dışarıda sayılmaz (duvar çizgisi pencerede kesildiği için sayılıyordu); şaftın ve bacanın içine taşan hat ise sayılır
   // v240: hattın dairenin dışında kalan boyu (m): bina dışı, asansör / şaft, merdiven ve sahanlık, hiçbir odaya ve duvara ait olmayan yer
@@ -15721,7 +15736,7 @@ function ayakOfs(H, no, A, n) { var en = 0, t = [-n[1], n[0]]; H.forEach(functio
   function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
   function kop(o) { return JSON.parse(JSON.stringify(o)); }
   function r4(v) { return Math.round(v * 1e4) / 1e4; }
-  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri de güzergâhta duvar sayılarak
+  var YON = ['duz', 'r90a', 'r180', 'ayna', 'r90', 'duz2'];   // sıra: 12 örnek planda en çok kazandıran önce (az çekirdekte ilk iki, üç, dört yol denenir). duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri de güzergâhta duvar sayılarak
   // nokta ve sembol açısı (derece) çevirici; W, H: çevrilmeden önceki plan ölçüsü
   function cev(y, W, H) {
     if (y === 'ayna') return { W: W, H: H, p: function (x, z) { return [r4(W - x), z]; }, r: function (r) { return 180 - r; }, ters: true, g: function (x, z) { return [r4(W - x), z]; }, gr: function (r) { return 180 - r; } };
@@ -27344,14 +27359,14 @@ var BOOKMARKLET = "javascript:(function()%7Bvar%20L=%22tuelsan-panel%22,$=docume
       W = new Worker(url); W.onerror = function (e) { if (e.preventDefault) e.preventDefault(); yok(e); }; W.onmessage = function (e) { var d = e.data; if (son) return; if (d.hata) { yok(d.hata); return; } if (d.sonuc) { kapat(); bitti(JSON.parse(d.sonuc)); } else bildir(d.oran, d.ad); }; W.postMessage(j);
     } catch (e) { yok(e); } return kapat;
   }
-  // gece 2027-01-02: aynı kurulum birkaç yönden (aynalı, dönmüş) aynı anda ayrı iş parçacıklarında hesaplanır, en düzgünü kalır (yonkur.js). İşlemci çekirdeği azsa yalnız bir yol.
+  // gece 2027-01-02: aynı kurulum birkaç yönden (aynalı, dönmüş) aynı anda ayrı iş parçacıklarında hesaplanır, en düzgünü kalır (yonkur.js). Çekirdek sayısı kadarı denenir (2 çekirdekte iki, 8 çekirdekte altı yol).
   // İlk biten sonuçtan sonra öbürleri en çok onun süresinin yarısı + 10 sn beklenir; bir yol açılamazsa ötekiler sürer, hiçbiri olmazsa burada hesaplanır
   function dkCok(j, yol, bildir, bitti, olmadi) {
     var R = [], D = [], ilerle = [], kalan = yol.length, son = false, t0 = Date.now(), bek = null, kapat = function () { son = true; clearTimeout(bek); D.forEach(function (d) { if (d) d(); }); };
     var sec = function () { if (son) return; var s = window.TuelsanYonKur.sec(R.slice()); kapat(); window.__kurYol = R.map(function (r) { return [r.yon, r.k.toplam]; }); if (s) bitti(s); else olmadi(); }, biri = function () { if (son) return; if (!--kalan) { sec(); return; } if (R.length && !bek) bek = setTimeout(sec, (Date.now() - t0) * 0.5 + 10000); };
     yol.forEach(function (y, i) { ilerle[i] = 0; D[i] = dkIsci(Object.assign({}, j, { yon: y }), function (o, a) { ilerle[i] = o; if (!son) bildir(ilerle.reduce(function (t, v) { return t + v; }, 0) / yol.length, i ? null : a); }, function (c) { if (c && c.k) R.push(c); ilerle[i] = 1; biri(); }, biri); }); return kapat;
   }
-  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 6 : n >= 6 ? 4 : n >= 4 ? 3 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
+  function dkYol(j, Mi) { var Y = window.TuelsanYonKur, n = navigator.hardwareConcurrency || 2; try { return j.is === 'kur' && !j.eksik && j.mim && Y ? Y.yonler(j.pl, j.pl.temiz, Mi, n >= 8 ? 6 : n >= 6 ? 4 : n >= 4 ? 3 : n >= 2 ? 2 : 1) : ['duz']; } catch (e) { console.error(e); return ['duz']; } }
   function dkKur(iy) {
     var pl = tpPlan(), ist = {}; document.querySelectorAll('dialog[open] [data-dk]').forEach(function (e) { ist[e.dataset.dk] = e.checked; }); var sy = {}; document.querySelectorAll('dialog[open] [data-dkis]').forEach(function (e) { var v = parseFloat(String(e.value).replace(',', '.')); if (v > 0) sy[e.dataset.dkis] = v; }); if (!pl) { pencereKapat(); return; }   // pencere kapatılmadan içeriği değişir (kapanma olayı sonradan gelir, işi durdururdu)
     var once = JSON.stringify(pl), don = function (m) { var y = JSON.parse(m); Object.keys(pl).forEach(function (k) { delete pl[k]; }); Object.assign(pl, y); }, onceN = pl.semboller.length, eskiL = pl.semboller.some(function (q) { return typeof q.l === 'number'; }), Mi = tpMimari(pl), r, yeni;

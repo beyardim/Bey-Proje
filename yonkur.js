@@ -10,7 +10,7 @@
   function Cd() { return nd ? require('./tesisat_cad.js') : root.TuelsanCad; }
   function kop(o) { return JSON.parse(JSON.stringify(o)); }
   function r4(v) { return Math.round(v * 1e4) / 1e4; }
-  var YON = ['duz', 'duz2', 'ayna', 'r90a', 'r90', 'r180'];   // duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri de güzergâhta duvar sayılarak
+  var YON = ['duz', 'r90a', 'r180', 'ayna', 'r90', 'duz2'];   // sıra: 12 örnek planda en çok kazandıran önce (az çekirdekte ilk iki, üç, dört yol denenir). duz2: aynı yönde, kapı menteşesinin yanındaki duvar yüzleri de güzergâhta duvar sayılarak
   // nokta ve sembol açısı (derece) çevirici; W, H: çevrilmeden önceki plan ölçüsü
   function cev(y, W, H) {
     if (y === 'ayna') return { W: W, H: H, p: function (x, z) { return [r4(W - x), z]; }, r: function (r) { return 180 - r; }, ters: true, g: function (x, z) { return [r4(W - x), z]; }, gr: function (r) { return 180 - r; } };
